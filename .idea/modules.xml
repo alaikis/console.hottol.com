@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/../4plwxa/.idea/4plwxa.iml" filepath="$PROJECT_DIR$/../4plwxa/.idea/4plwxa.iml" />
+      <module fileurl="file://$PROJECT_DIR$/../ezdesk/.idea/ezdesk.iml" filepath="$PROJECT_DIR$/../ezdesk/.idea/ezdesk.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/iam.hottol.com.iml" filepath="$PROJECT_DIR$/.idea/iam.hottol.com.iml" />
+      <module fileurl="file://$PROJECT_DIR$/../web.freight.hottol.com/.idea/web.freight.hottol.com.iml" filepath="$PROJECT_DIR$/../web.freight.hottol.com/.idea/web.freight.hottol.com.iml" />
+    </modules>
+  </component>
+</project>

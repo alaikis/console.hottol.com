@@ -1,0 +1,21 @@
+#topL{list-style: none; display: flex; justify-content: flex-start; align-items: stretch; padding-left: 0; padding-top: 14px;}
+#topL li{padding-right: 22px;}
+#topL li:before{content: '|'; margin-right: 12px;}
+#topL li:first-child:before{content: none;}
+#topR li:after{content: '|'; margin-left: 12px;}
+#topR li{padding-right: 22px;}
+#topR li:last-child:after{content: none;}
+#topR a{color: white;}
+#sidebar{left: 0; top:62px; bottom: 0; background-color:white;position: fixed;  z-index: 1!important; overflow-y: auto; height: calc(100vh - 62px)!important;}
+#sign{text-align: center; padding-top: 35vh!important;}
+#topNav{z-index: 200; position: fixed; top:0;left: 0;width: 100%;}
+#bodycontaniner{ margin-top: 94px; margin-right: 26px; }
+.topRightMenu{display: flex!important; justify-content: flex-end!important;}
+.sidepopup{width: 60vw; top:68px!important; height: calc(100vh - 68px); overflow-y: auto; background-color: white;}
+.sidepopup ul[role=menu]{display: flex!important; justify-content: flex-start; box-shadow: none!important; flex-wrap: wrap; height: calc(100% - 68px);}
+.sidepopup ul .ant-menu-item-group{flex-basis: calc(20% - 8px);}
+.sidepopup .ant-menu-item-group-list{padding: 0!important;}
+.sidepopup .ant-menu-item-group-title{color: black; font-size: 16px!important;}
+.sidepopup .ant-menu-item{padding: 0 0 0 14px!important;}
+#sidebar .svg-inline--fa{margin-right: 10px;}
+#sidebar{border-right: 1px solid #cccccc; overflow-x: hidden; overflow-y: auto;}

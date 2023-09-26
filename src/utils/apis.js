@@ -1,0 +1,64 @@
+import HttpPost from "./request"
+
+
+
+var apis = {
+     /**
+      * 工作流管理
+      * @param {*} workflow 
+      */
+     WorkflowManage: function (workflow) {
+        return HttpPost("flow/workflowadmin", workflow)
+    },
+    /**
+     * 重置用户密码
+     * @param {*} userId 
+     */
+    ResetUserPassword: function (userId) {
+        return HttpPost("iam/resetuserpassword", {id: userId})
+    },
+    /**
+     * 工作流节点管理
+     * @param {*} node 
+     */
+    WorkflowNodeAdmin: function (node) {
+        return HttpPost("flow/nodeadmin", node)
+    },
+    /**
+     * 工作流表单管理
+     * @param {*} form 
+     */
+    WorkflowFormAdmin: function (form) {
+        return HttpPost("flow/formadmin", form)
+    },
+    /**
+     * 工作流表单字段管理
+     * @param {*} field 
+     */
+    WorkflowFromFieldAdmin: function (field) {
+        return HttpPost("flow/formfieldadmin", field)
+    },
+    /**
+     * 工作流表单字段列表
+     * @param {*} formId 
+     */
+    WorlflowFormFieldList: function (formId) {
+        return HttpPost("flow/formfieldlist", {form_id: formId})
+    },
+    /**
+     * 获得工作流表单详情
+     * @param {*} formId 
+     */
+    getWorkflowDetailInfo: function (formId) {
+        return HttpPost("flow/formdetail", {id: formId})
+    },
+    /**
+     * 工作流流程设计提交
+     * @param {*} line 
+     */
+    workflowTransitionLineHandle: function (line) {
+        return HttpPost("flow/transitionlinehandle", line)
+    }
+}
+
+export default apis
