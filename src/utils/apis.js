@@ -1,4 +1,4 @@
-import HttpPost from "./request"
+import HttpPost,{GWAPI} from "./request"
 
 
 
@@ -59,6 +59,14 @@ var apis = {
     workflowTransitionLineHandle: function (line) {
         return HttpPost("flow/transitionlinehandle", line)
     },
+    /**
+     * 发送手机短信
+     * @param {*} args 
+     * @returns 
+     */
+    sendMmsMessage: function (args) {
+        return HttpPost("merchant/smssend", args)
+    }
     
 }
 

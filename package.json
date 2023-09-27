@@ -19,7 +19,7 @@
     "@testing-library/react": "^9.3.2",
     "@testing-library/user-event": "^7.1.2",
     "ant-design": "^1.0.0",
-    "antd": "4.19.5",
+    "antd": "^4.19.5",
     "antv": "^0.2.2",
     "axios": "^1.0.0",
     "babel-jest": "^27.4.2",

@@ -199,8 +199,8 @@ export default class SendTemplate extends Component{
                                     load.HasLoaded();
                                     if (resp.data.code===200){
                                         if(resp.data.data.code===200){
-                                            ui.message.success("签名已经通过审核")
-                                            this.GetTable(1)
+                                            ui.message.success("模板已经通过审核")
+                                            that.GetTable(1)
                                         } else {
                                             ui.message.error(resp.data.data.msg)
                                         }
