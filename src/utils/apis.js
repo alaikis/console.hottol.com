@@ -58,7 +58,8 @@ var apis = {
      */
     workflowTransitionLineHandle: function (line) {
         return HttpPost("flow/transitionlinehandle", line)
-    }
+    },
+    
 }
 
 export default apis

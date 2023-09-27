@@ -6,6 +6,7 @@ import SmsHome from "./Sms/SmsHome";
 import SignGraph from "./Sms/SignGraph";
 import SendTemplate from "./Sms/SendTemplate";
 import SmsApp from "./Sms/SmsApp";
+import SendSMSMessage from "./Sms/SendSMSMessage";
 export default class SmsLayout extends React.Component{
     render() {
         return (
@@ -28,15 +29,9 @@ export default class SmsLayout extends React.Component{
                                 <ui.Menu.Item key={"3"}>
                                     <a href={"/devops/sms/template"}>短信模板</a>
                                 </ui.Menu.Item>
-                                {/*<ui.Menu.Item key={"6"}>*/}
-                                {/*    <a href={"/devops/sms/user"}>用户组</a>*/}
-                                {/*</ui.Menu.Item>*/}
-                                {/*<ui.Menu.Item key={"4"}>*/}
-                                {/*    <a href={"/devops/sms/groupsend"}>批量发送</a>*/}
-                                {/*</ui.Menu.Item>*/}
-                                {/*<ui.Menu.Item key={"5"}>*/}
-                                {/*    <a href={"/devops/sms/record"}>发送历史</a>*/}
-                                {/*</ui.Menu.Item>*/}
+                                <ui.Menu.Item key={"4"}>
+                                    <a href={"/devops/sms/send"}>短信推送</a>
+                                </ui.Menu.Item>
                             </ui.Menu>
                         </div>
                     </ui.Col>
@@ -46,6 +41,7 @@ export default class SmsLayout extends React.Component{
                             <Route exact path={`/devops/sms/sign`} component={SignGraph}></Route>
                             <Route exact path={`/devops/sms/template`} component={SendTemplate}></Route>
                             <Route exact path={`/devops/sms/application`} component={SmsApp}></Route>
+                            <Route exact path={`/devops/sms/send`} component={SendSMSMessage}></Route>
                         </Switch>
                     </ui.Col>
                 </ui.Row>

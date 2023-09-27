@@ -1,7 +1,8 @@
 import axios from 'axios';
 
 let ssoUrl = "https://graph.hottol.com/sign"
-let apiUrl = "https://api.tapjek.com/iam"
+let apiUrl = "https://api.hottol.com/iam"
+const GWAPIUrl = "https://api.hottol.com/op"
 if (process.env.NODE_ENV==="development") {
     ssoUrl = 'http://htapi.appify.cn/home/sign';
     apiUrl = 'http://htapi.appify.cn';
@@ -52,4 +53,17 @@ const HttpPost = (url, params = null) => {
     }
     return axios.post(api, params)
 }
+
+const GWPost = (url, params = null) => {
+    url = `${GWAPIUrl}${url}`
+    return HttpPost(url, params)
+}
+
+const GWAPI = {
+    getCountries: function (filter) {
+        
+    }
+}
+
 export default HttpPost
+export {GWAPI}
