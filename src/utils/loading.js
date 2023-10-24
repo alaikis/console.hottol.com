@@ -2,7 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom';
 import * as UI from "antd";
 
-export var Loading=()=>{
+var Loading=()=>{
     let doc=document.createElement("div");
     doc.setAttribute("id","loading");
     doc.style.width='100vw';
@@ -21,11 +21,17 @@ export var Loading=()=>{
     );
 }
 
-export var HasLoaded=()=>{
+var HasLoaded=()=>{
     try {
         document.body.removeChild(document.getElementById("loading"));
     } catch (e) {
         console.log(e);
     }
 
+}
+
+
+export {
+    HasLoaded,
+    Loading
 }

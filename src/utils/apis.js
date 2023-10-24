@@ -66,6 +66,13 @@ var apis = {
      */
     sendMmsMessage: function (args) {
         return HttpPost("merchant/smssend", args)
+    },
+    /**
+     * oauth2重新授权
+     * @param grantId
+     */
+    makeOauth: function (grantId) {
+        return HttpPost("grant/oauth", {id: grantId})
     }
     
 }

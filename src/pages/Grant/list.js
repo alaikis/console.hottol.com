@@ -27,6 +27,11 @@ export default class GrantList extends React.Component{
         this.GetGrants();
         this.getTablePage(1);
     }
+
+    /**
+     * 可用授权分组
+     * @constructor
+     */
     GetGrantGroups=()=>{
         let that = this;
         let para = {};
@@ -38,6 +43,10 @@ export default class GrantList extends React.Component{
             })
         })
     }
+    /**
+     * 可用授权通道
+     * @constructor
+     */
     GetGrants=()=>{
         let that = this;
         HttpPost("grant/getgrants").then(function (resp) {
@@ -46,6 +55,11 @@ export default class GrantList extends React.Component{
             })
         })
     }
+    /**
+     * 提交授权信息
+     * @param values
+     * @constructor
+     */
     Handle=(values)=>{
         var that = this;
         if (Object.keys(that.state.editGrantCurr).length > 0) {
@@ -70,6 +84,12 @@ export default class GrantList extends React.Component{
                         editGrantCurr: {}
                     })
                     that.getTablePage(1)
+                    if (resp.data.data.url) {//oauth2.0授权页面跳转
+                        setTimeout(() => {
+                            window.open(resp.data.data.url)
+                        }, 1000)
+                    }
+
                 } else {
                     UI.message.warning(resp.data.data.msg)
                 }
@@ -78,6 +98,10 @@ export default class GrantList extends React.Component{
             }
         })
     }
+    /**
+     * 加载搜索字段
+     * @param gid
+     */
     GetGrantFields=(gid)=>{
         var that = this;
         var para = {};
@@ -90,6 +114,11 @@ export default class GrantList extends React.Component{
             })
         })
     }
+
+    /**
+     * 搜索
+     * @param keywords
+     */
     MakeSearch=(keywords)=>{
         var that = this;
         this.setState({
@@ -97,6 +126,12 @@ export default class GrantList extends React.Component{
         })
         that.getTablePage(1)
     }
+
+    /**
+     * 加载表单数据
+     * @param page
+     * @param pageSize
+     */
     getTablePage=(page,pageSize=20)=>{
         let that = this;
         let para = {};
@@ -191,6 +226,18 @@ export default class GrantList extends React.Component{
                                     editGrantShow: true
                                 })
                             }}>编辑</UI.Button>
+                            {row.grant.oauth &&
+                                <UI.Button type="link" onClick={()=>{
+                                    Loading()
+                                    apis.makeOauth(row.grant.id).then(resp => {
+                                        if (resp.data.code === 200 && resp.data.data.url) {
+                                            window.open(resp.data.data.url)
+                                        } else {
+                                            UI.message.error("发起Oauth2.0重新授权失败")
+                                        }
+                                    })
+                                }}>重新授权</UI.Button>
+                            }
                         </div>
                     )
                 }
