@@ -30,8 +30,13 @@ var HasLoaded=()=>{
 
 }
 
+var LoadingStart = Loading
+
+var LoadingEnded = HasLoaded
 
 export {
     HasLoaded,
-    Loading
+    Loading,
+    LoadingStart,
+    LoadingEnded
 }
