@@ -230,7 +230,7 @@ export default class GrantList extends React.Component{
                             {row.grant.oauth &&
                                 <UI.Button type="link" onClick={()=>{
                                     Loading()
-                                    apis.makeOauth(row.grant.id).then(resp => {
+                                    apis.makeOauth(row.id).then(resp => {
                                         if (resp.data.code === 200 && resp.data.data.url) {
                                             window.open(resp.data.data.url)
                                         } else {
