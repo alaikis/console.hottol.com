@@ -153,8 +153,10 @@ export default class ExecuteGroup extends Component{
                     return (
                         <span>
                              <ui.Button onClick={()=>{
+                                 var data = JSON.parse(JSON.stringify(row))
+                                 data.type_id = data.type.id
                                  that.setState({
-                                     editCurr: JSON.parse(JSON.stringify(row)),
+                                     editCurr: data,
                                      editShow: true
                                  })
                              }} type={"link"}>编辑</ui.Button>
