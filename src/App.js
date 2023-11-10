@@ -1,7 +1,7 @@
 import React from 'react';
-import './style.css';
 import Layout from './layout/Layout'
 import "@ant-design/flowchart/dist/index.css"
+import './style.css';
 
 function App() {
   return (

@@ -26,6 +26,7 @@ import Authorizes from '../pages/Apps/Authorizes';
 import WorkflowLayout from '../pages/BIZ/Workflow/WorkflowLayout';
 import Users from '../pages/IAM/Users';
 import FinanceLayout from '../pages/Finance/FinanceLayout';
+import SchedulerHomepage from "../pages/BIZ/Calc/Scheduler/SchedulerHomepage";
 
 
 const routers = [
@@ -72,6 +73,19 @@ const routers = [
                 path: '/corp/info',
                 component: Merchant,
                 exact:true
+            }
+        ]
+    },
+    {
+
+        path: '/calc',
+        component: SideLayout,
+        exact: false,
+        children: [
+            {
+                path: '/calc/scheduler',
+                component: SchedulerHomepage,
+                exact:false
             }
         ]
     },
@@ -211,30 +225,6 @@ const routers = [
             }
         ]
     },
-    // {
-    //     path:  "/orders",
-    //     component: SideLayout,
-    //     exact: false,
-    //     children: [
-    //         {
-    //             path: '/orders/list',
-    //             component:Orders,
-    //             exact:false
-    //         }
-    //     ]
-    // },
-    // {
-    //     path:  "/finance",
-    //     component: SideLayout,
-    //     exact: false,
-    //     children: [
-    //         {
-    //             path: '/finance/invoice',
-    //             component:Invoice,
-    //             exact:false
-    //         }
-    //     ]
-    // },
     {
         path:  "/purchase",
         component: SideLayout,

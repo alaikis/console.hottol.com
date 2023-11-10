@@ -1,2 +1,3 @@
 .sidepopup .ant-menu-vertical{display: flex; flex-wrap: wrap;}
 .full_menu_item{flex-basis: calc(25% - 3px);}
+.ant-page-header{padding: 0!important; margin-bottom: 26px;}

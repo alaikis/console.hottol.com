@@ -73,8 +73,39 @@ var apis = {
      */
     makeOauth: function (grantId) {
         return HttpPost("grant/oauth", {id: grantId})
+    },
+    /**
+     * 执行器注册
+     * @param registry
+     * @returns {Promise<axios.AxiosResponse<any>> | * | Promise<AxiosResponse<any>>}
+     */
+    schedulerExecuteRegistry: function (registry) {
+        return HttpPost("scheduler/executeregistry", registry)
+    },
+    /**
+     * 系统配置
+     * @param filter
+     * @returns {Promise<axios.AxiosResponse<any>> | * | Promise<AxiosResponse<any>>}
+     */
+    systemSettings: function (filter) {
+        return HttpPost("system/settings", filter)
+    },
+    /**
+     * 计划任选运行组管理
+     * @param group
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    schedulerExecuteGroupAdmin: function (group) {
+        return HttpPost("scheduler/schedulergroup", group)
+    },
+    /**
+     * 计划任务分组列表
+     * @param filter
+     * @returns {Promise<axios.AxiosResponse<any>> | * | Promise<AxiosResponse<any>>}
+     */
+    schedulerGroups: function (filter) {
+        return HttpPost("scheduler/group", filter)
     }
-    
 }
 
 export default apis

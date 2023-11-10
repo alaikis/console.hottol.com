@@ -77,12 +77,17 @@ export default class Layout extends Component{
         } else {
             return (
                 <div id="app">
-                    <div id="topNav" style={{background:'#475669', color: 'white',display:'flex',alignItems:'center',paddingLeft:'26px',paddingRight:'26px'}}>
+                    <div id="topNav" style={{background:'#475669', color: 'white',display:'flex',alignItems:'center',paddingRight:'26px'}}>
                         <div style={{display:'flex',justifyContent:'flex-start',alignItems:'center'}}>
                             <ul id="topL">
                                 <li>
+                                    <UI.Button onClick={this.exchangeCollapsed} type="link" style={{color:"#ffffff",fontWeight:"bold",fontSize:'20px'}}>
+                                        <FontAwesomeIcon icon={fa.faBars}/>
+                                    </UI.Button>
+                                </li>
+                                <li>
                                     <a href="/" style={{textDecoration:'none'}}>
-                                        <span style={{color:'#FFFFFF',fontSize:'22px',fontWeight:'bolder'}}>HOTTOL 洛河图志</span>
+                                        <span style={{color:'#FFFFFF',fontSize:'22px',fontWeight:'bolder'}}>HOTTOL 河图洛书</span>
                                     </a>
                                 </li>
                                 <li>
@@ -156,12 +161,6 @@ export default class Layout extends Component{
                     </div>
                     <div id="body" style={{display:'flex',justifyContent:'flex-start'}}>
                         <div id="sidebar" style={{width: this.state.sidewidth}}>
-                            <div id="sidebarbtn" style={{paddingLeft:'12px'}}>
-                                <UI.Button onClick={this.exchangeCollapsed} type="link" style={{marginTop:'32px',color:"#000000",fontWeight:"bold",fontSize:'20px'}}>
-                                    <FontAwesomeIcon icon={fa.faBars}/>
-                                </UI.Button>
-                            </div>
-                            <UI.Divider/>
                             <UI.Menu inlineCollapsed={this.state.collapsed} 
                             defaultOpenKeys={['8']}
                             defaultSelectedKeys={['1']}
