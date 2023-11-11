@@ -220,7 +220,7 @@ export default class ExecuteGroup extends Component{
                             })
                             if (resp.data.code === 200 && resp.data.data.code === 200) {
                                 ui.message.success("提交信息成功")
-                                that.tableDataSync(that.state.editCurr.id ? that.state.tablePage.currPage : 1)
+                                that.tableDataSync(that.state.editCurr.id ? that.state.paging.pageNumber : 1)
                                 that.setState({
                                     submitting: false,
                                     editShow: false,
