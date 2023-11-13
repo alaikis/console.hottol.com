@@ -232,7 +232,7 @@ export default class ExecuteGroup extends Component{
                         })
                     })} labelCol={{span:24}} labelAlign={"left"} initialValues={that.state.editCurr}>
                         <ui.Form.Item label={"分组名称"} name={"app_name"} rules={[{required:true,message:'分组名称'}]}>
-                            <ui.Input placeholder={"分组名称"}/>
+                            <ui.Input disabled={that.state.editCurr.id} placeholder={"分组名称"}/>
                         </ui.Form.Item>
                         <ui.Form.Item label={"分组标题"} name={"title"} rules={[{required:true,message:'分组标题'}]}>
                             <ui.Input placeholder={"分组标题"}/>

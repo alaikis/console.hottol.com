@@ -13,23 +13,154 @@ import {BellOutlined} from "@ant-design/icons";
 
 
 const {TextArea} = ui.Input
+const {Option} = ui.Select
 
 export default class Registry extends Component{
     constructor() {
         super();
         this.state = {
             tableData: [],
-            tablePager: {total: 0,pageNumber: 1},
+            paging: {total: 0,pageNumber: 1, pageSize: 20},
             tableLoad: false,
             searchKey: {},
             editShow: false,
             editCurr: {},
             submitting: false,
+            executeGroup: []
         }
     }
+    componentDidMount() {
+        this.executeGroupSync()
+        this.tableDataSync(1)
+    }
+
+    /**
+     * 加载执行分组
+     */
+    executeGroupSync () {
+        var param = {}
+        param.pageNumber = 1
+        param.pageSize = 2000
+        var that = this
+        apis.schedulerGroups(param).then(res => {
+            that.setState({
+                executeGroup: res.data.data.data
+            })
+        })
+    }
+
+    /**
+     * 发起搜索
+     * @param params
+     * @constructor
+     */
+    makeSearch=(params)=>{
+        this.setState({
+            searchKey: params
+        })
+        var that = this
+        setTimeout(function () {
+            that.tableDataSync()
+        },200)
+    }
+    /**
+     * 签名列表
+     * @param pageNumber
+     Object.assign(para, that.state.keywords)
+     * @param pageSize
+     * @constructor
+     */
+    tableDataSync=(pageNumber=1)=>{
+        let that = this;
+        let para = {};
+        para.pageNumber = pageNumber;
+        para.pageSize = 20;
+        that.setState({
+            tableLoad: true
+        })
+        Object.assign(para,that.state.searchKey)
+        apis.schedulerRegistryList(para).then(function (resp) {
+            that.setState({
+                tableLoad: false
+            })
+            var curr = {
+                total: resp.data.data.total,
+                pageNumber: pageNumber
+            }
+            that.setState({
+                tableData: resp.data.data.data,
+                paging: curr
+            })
+        })
+    }
+
+
 
     render() {
         var that = this
+
+        const  columns = [
+            {
+                title: "ID",
+                dataIndex: "id"
+            },
+            {
+                title: "执行器名称",
+                key: "id",
+                render: function (value, row, index) {
+                    return (
+                        <div style={{fontSize:"22px",color:"darkcyan"}}>{row.name}</div>
+                    )
+                }
+            },
+            {
+                title: "绑定分组",
+                key: "id",
+                render: function (value, row, index) {
+                    return (
+                        <div>{row.group.app_name}</div>
+                    )
+                }
+            },
+            {
+                title: "执行地址",
+                key: "id",
+                render: function (value, row, index) {
+                    return (
+                        <ui.Button shape={"round"} type={"dashed"}>{row.value}</ui.Button>
+                    )
+                }
+            },
+            {
+                title: "可用",
+                key: "id",
+                render: function (value, row, index) {
+                    return (
+                        <ui.Button shape={"round"} type={"circle"}>{row.state ?　'是' : '否'}</ui.Button>
+                    )
+                }
+            },
+            {
+                title: "管理",
+                key: "id",
+                fixed: "right",
+                render: function (value, row, index) {
+                    return (
+                        <span>
+                             <ui.Button onClick={()=>{
+                                 var data = JSON.parse(JSON.stringify(row))
+                                 data.group = data.group.id
+                                 that.setState({
+                                     editCurr: data,
+                                     editShow: true
+                                 })
+                             }} type={"link"}>编辑</ui.Button>
+                        </span>
+                    )
+                }
+            }
+        ]
+
         return (
             <div>
                 <ui.PageHeader title="执行客户端管理" subTitle="手机挂载执行器到分发中心" extra={[
@@ -41,7 +172,7 @@ export default class Registry extends Component{
                         })
                     }}>注册客户端</ui.Button>
                 ]}/>
-                <div style={{color:"red", fontSize:"10px",marginBottom:"16px"}}><BellOutlined /> 免费用户可创建一个执行组</div>
+                <div style={{color:"darkcyan", fontSize:"10px",marginBottom:"16px"}}><BellOutlined /> 免费用户可注册两个执行终端，每天总运行CU为500</div>
                 <ui.Card>
                     <div style={{marginTop:'22px'}}>
                         <ui.Form onFinish={that.MakeSearch} layout={"inline"}>
@@ -54,6 +185,15 @@ export default class Registry extends Component{
                         </ui.Form>
                     </div>
                 </ui.Card>
+
+                <div style={{marginTop:'22px'}}>
+                    <ui.Table
+                        rowKey="id"
+                        dataSource={this.state.tableData}
+                        columns={columns}
+                        loading={this.state.tableLoad}
+                        pagination={{total:this.state.paging.total,defaultPageSize:20,defaultCurrent:this.state.paging.pageNumber,onChange:this.tableDataSync}}/>
+                </div>
 
                 <ui.Modal visible={that.state.editShow} title={'定时任务执行客户端名称'} onCancel={()=>{
                     that.setState({
@@ -75,7 +215,7 @@ export default class Registry extends Component{
                             })
                             if (resp.data.code === 200 && resp.data.data.code === 200) {
                                 ui.message.success("提交信息成功")
-                                that.GetTable(that.state.editCurr.id ? that.state.tablePage.currPage : 1)
+                                that.tableDataSync(that.state.editCurr.id ? that.state.tablePage.currPage : 1)
                                 that.setState({
                                     submitting: false,
                                     editShow: false,
@@ -87,7 +227,16 @@ export default class Registry extends Component{
                         })
                     })} labelCol={{span:24}} labelAlign={"left"} initialValues={that.state.editCurr}>
                         <ui.Form.Item label={"执行客户端名称"} name={"name"} rules={[{required:true,message:'执行客户端名称'}]}>
-                            <ui.Input placeholder={"执行客户端名称"}/>
+                            <ui.Input placeholder={"执行客户端名称"} disabled={that.state.editCurr.id}/>
+                        </ui.Form.Item>
+                        <ui.Form.Item label={"执行组"} name={"group"} rules={[{required:true,message:'执行组'}]}>
+                            <ui.Select placeholder={"先选择你要配置的执行组"}  style={{width:"100%"}}>
+                                {that.state.executeGroup.map(item => {
+                                    return (
+                                        <Option value={item.id} key={item.id}>{item.app_name}</Option>
+                                    )
+                                })}
+                            </ui.Select>
                         </ui.Form.Item>
                         <ui.Form.Item label={"执行客户端名称"} name={"state"} rules={[{required:true,message:'执行客户端名称'}]}>
                             <ui.Radio.Group>
@@ -99,7 +248,7 @@ export default class Registry extends Component{
                             <ui.Input placeholder={"执行器"}/>
                         </ui.Form.Item>
                         <ui.Form.Item>
-                            <ui.Button htmlType={"submit"} loading={that.state.hanldeLoading} type={"primary"} block>提交工作流节点信息</ui.Button>
+                            <ui.Button htmlType={"submit"} loading={that.state.submitting} type={"primary"} block>提交工作流节点信息</ui.Button>
                         </ui.Form.Item>
                     </ui.Form>
                 </ui.Modal>

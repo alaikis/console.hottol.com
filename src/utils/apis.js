@@ -83,6 +83,14 @@ var apis = {
         return HttpPost("scheduler/executeregistry", registry)
     },
     /**
+     * 已注册执行器列表
+     * @param filter
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    schedulerRegistryList: function (filter) {
+        return HttpPost("scheduler/registries", filter)
+    },
+    /**
      * 系统配置
      * @param filter
      * @returns {Promise<axios.AxiosResponse<any>> | * | Promise<AxiosResponse<any>>}
