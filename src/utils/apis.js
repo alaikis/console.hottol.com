@@ -113,6 +113,22 @@ var apis = {
      */
     schedulerGroups: function (filter) {
         return HttpPost("scheduler/group", filter)
+    },
+    /**
+     * 计划任务管理
+     * @param job
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    schedulerJobAdmin: function (job) {
+        return HttpPost("scheduler/jobadmin", job)
+    },
+    /**
+     * 计划任务列表
+     * @param filter
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    schedulerJobList: function (filter) {
+        return HttpPost("scheduler/joblist", filter)
     }
 }
 
