@@ -590,7 +590,7 @@ module.exports = function (webpackEnv) {
         )
       ),
       // Inlines the webpack runtime script. This script is too small to warrant
-      // a network request.
+      // a Network request.
       // https://github.com/facebook/create-react-app/issues/5358
       isEnvProduction &&
         shouldInlineRuntimeChunk &&

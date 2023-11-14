@@ -23,13 +23,13 @@ export default class SchedulerHomepage extends React.Component{
                             <h2 style={{fontWeight:'bold',margin:"0 auto"}}>计划任务</h2>
                             <ui.Divider/>
                             <ui.Menu mode={"inline"} style={{borderRight:"none"}}>
-                                <ui.Menu.Item key={"1"}>
+                                <ui.Menu.Item key={"t1"}>
                                     <a href={"/calc/scheduler/home"}>计划任务管理</a>
                                 </ui.Menu.Item>
-                                <ui.Menu.Item key={"2"}>
+                                <ui.Menu.Item key={"t2"}>
                                     <a href={"/calc/scheduler/execute_group"}>执行分组管理</a>
                                 </ui.Menu.Item>
-                                <ui.Menu.Item key={"2"}>
+                                <ui.Menu.Item key={"t3"}>
                                     <a href={"/calc/scheduler/registry"}>执行器管理</a>
                                 </ui.Menu.Item>
                             </ui.Menu>

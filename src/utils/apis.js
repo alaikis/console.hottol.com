@@ -129,6 +129,38 @@ var apis = {
      */
     schedulerJobList: function (filter) {
         return HttpPost("scheduler/joblist", filter)
+    },
+    /**
+     * 内鸩穿透客户端管理
+     * @param client
+     * @returns {Promise<axios.AxiosResponse<any>> | * | Promise<AxiosResponse<any>>}
+     */
+    inpClientAdmin: function (client) {
+        return HttpPost("inp/clientadmin", client)
+    },
+    /**
+     * 内网穿透客户端列表
+     * @param filter
+     * @returns {Promise<axios.AxiosResponse<any>> | * | Promise<AxiosResponse<any>>}
+     */
+    inpClientList: function (filter) {
+        return HttpPost("inp/clientlist", filter)
+    },
+    /**
+     * 内网穿透域名解析管理
+     * @param domain
+     * @returns {Promise<axios.AxiosResponse<any>> | * | Promise<AxiosResponse<any>>}
+     */
+    inpDomainAdmin: function (domain) {
+        return HttpPost("inp/domainadmin", domain)
+    },
+    /**
+     * 内网穿透域名解析列表
+     * @param filter
+     * @returns {Promise<axios.AxiosResponse<any>> | * | Promise<AxiosResponse<any>>}
+     */
+    inpDomainList: function (filter) {
+        return HttpPost("inp/domainlist", filter)
     }
 }
 

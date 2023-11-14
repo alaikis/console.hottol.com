@@ -294,10 +294,10 @@ export default class Job extends Component{
                         </ui.Form.Item>
 
                         {/*任务配置*/}
-                        <ui.Form.Item label={"执行器任务handler"} name={"execute_handler"} rules={[{required:false,message:'执行器任务handler'}]} help={"在运行模式为BEAN时填写"}>
+                        <ui.Form.Item label={"执行器任务handler"} name={"executor_handler"} rules={[{required:false,message:'执行器任务handler'}]} help={"在运行模式为BEAN时填写"}>
                             <ui.Input  placeholder={"执行器任务handler"} />
                         </ui.Form.Item>
-                        <ui.Form.Item label={"任务参数"} name={"execute_param"} rules={[{required:false,message:'任务参数'}]}>
+                        <ui.Form.Item label={"任务参数"} name={"executor_param"} rules={[{required:false,message:'任务参数'}]}>
                             <TextArea rows={6} placeholder={"任务参数"} />
                         </ui.Form.Item>
 
@@ -319,14 +319,14 @@ export default class Job extends Component{
                                 <ui.Radio value={"FIRE_ONCE_NOW"}>立即执行一次</ui.Radio>
                             </ui.Radio.Group>
                         </ui.Form.Item>
-                        <ui.Form.Item label={"阻塞处理策略"} name={"execute_block_strategy"} rules={[{required:true,message:'过期策略'}]}>
+                        <ui.Form.Item label={"阻塞处理策略"} name={"executor_block_strategy"} rules={[{required:true,message:'过期策略'}]}>
                             <ui.Radio.Group>
                                 <ui.Radio value={"SERIAL_EXECUTION"}>单机串行</ui.Radio>
                                 <ui.Radio value={"DISCARD_LATER"}>丢弃后续调度</ui.Radio>
                                 <ui.Radio value={"COVER_EARLY"}>覆盖之前调度</ui.Radio>
                             </ui.Radio.Group>
                         </ui.Form.Item>
-                        <ui.Form.Item label={"调度路由策略"} name={"execute_route_strategy"} rules={[{required:true,message:'调度路由策略'}]}>
+                        <ui.Form.Item label={"调度路由策略"} name={"executor_route_strategy"} rules={[{required:true,message:'调度路由策略'}]}>
                             <ui.Radio.Group>
                                 <ui.Radio value={"FIRST"}>第一个</ui.Radio>
                                 <ui.Radio value={"LAST"}>最后一个</ui.Radio>
@@ -340,10 +340,10 @@ export default class Job extends Component{
                                 <ui.Radio value={"SHARDING_BROADCAST"}>分片广播</ui.Radio>
                             </ui.Radio.Group>
                         </ui.Form.Item>
-                        <ui.Form.Item label={"任务超时时间"} name={"execute_timeout"} rules={[{required:false,message:'任务超时时间'}]}>
+                        <ui.Form.Item label={"任务超时时间"} name={"executor_timeout"} rules={[{required:false,message:'任务超时时间'}]}>
                             <ui.InputNumber style={{width:"100%"}}   placeholder={"任务超时时间,单位秒，大于0生效"} />
                         </ui.Form.Item>
-                        <ui.Form.Item label={"失败重试次数"} name={"execute_fail_retry_count"} rules={[{required:false,message:'失败重试次数'}]}>
+                        <ui.Form.Item label={"失败重试次数"} name={"executor_fail_retry_count"} rules={[{required:false,message:'失败重试次数'}]}>
                             <ui.InputNumber style={{width:"100%"}}  placeholder={"失败重试次数,单位秒，大于0生效"} />
                         </ui.Form.Item>
                         <ui.Form.Item>
@@ -372,8 +372,8 @@ export default class Job extends Component{
                                 that.tableDataSync(that.state.editCurr.id ? that.state.paging.pageNumber : 1)
                                 that.setState({
                                     glueHandling: false,
-                                    editShow: false,
-                                    editCurr: {}
+                                    glueShow: false,
+                                    glueCurr: {}
                                 })
                             } else {
                                 ui.message.error(resp.data.data.msg ? resp.data.data.msg : resp.data.msg)

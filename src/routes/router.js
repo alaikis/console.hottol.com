@@ -27,6 +27,7 @@ import WorkflowLayout from '../pages/BIZ/Workflow/WorkflowLayout';
 import Users from '../pages/IAM/Users';
 import FinanceLayout from '../pages/Finance/FinanceLayout';
 import SchedulerHomepage from "../pages/BIZ/Calc/Scheduler/SchedulerHomepage";
+import InpLayout from "../pages/BIZ/Network/Inp/InpLayout";
 
 
 const routers = [
@@ -77,7 +78,18 @@ const routers = [
         ]
     },
     {
-
+        path: '/network',
+        component: SideLayout,
+        exact: false,
+        children: [
+            {
+                path: '/network/inp',
+                component: InpLayout,
+                exact:false
+            }
+        ]
+    },
+    {
         path: '/calc',
         component: SideLayout,
         exact: false,
