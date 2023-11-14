@@ -80,7 +80,7 @@ export default class Domains extends Component
             tableLoad: true
         })
         Object.assign(para, that.state.searchKey)
-        apis.schedulerRegistryList(para).then(function (resp) {
+        apis.inpDomainList(para).then(function (resp) {
             that.setState({
                 tableLoad: false
             })
@@ -106,30 +106,46 @@ export default class Domains extends Component
                 dataIndex: "id"
             },
             {
-                title: "执行器名称",
+                title: "备注",
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <div style={{fontSize: "22px", color: "darkcyan"}}>{row.name}</div>
+                        <div style={{fontSize: "14px", color: "darkcyan"}}>{row.remark}</div>
                     )
                 }
             },
             {
-                title: "绑定分组",
+                title: "节点",
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <div>{row.group.app_name}</div>
+                        <div>{row.client.endpoint.code}</div>
                     )
                 }
             },
             {
-                title: "执行地址",
+                title: "客户端",
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <ui.Button shape={"round"} type={"dashed"}>{row.value}</ui.Button>
+                        <div>{row.client.remark}</div>
                     )
+                }
+            },
+            {
+                title: "域名",
+                key: "id",
+                render: function (value, row, index) {
+                    return (
+                        <ui.Button shape={"round"} type={"dashed"}>{row.host}</ui.Button>
+                    )
+                }
+            },
+            {
+                title: "CNAME",
+                key: "id",
+                render: function (value, row, index) {
+                    return `${row.client.endpoint.code}.inp.alai.pub`
                 }
             },
             {
@@ -150,7 +166,7 @@ export default class Domains extends Component
                         <span>
                              <ui.Button onClick={() => {
                                  var data = JSON.parse(JSON.stringify(row))
-                                 data.group = data.group.id
+                                 data.client = data.client.id
                                  that.setState({
                                      editCurr: data,
                                      editShow: true
@@ -179,8 +195,11 @@ export default class Domains extends Component
                 <ui.Card>
                     <div style={{marginTop: '22px'}}>
                         <ui.Form onFinish={that.MakeSearch} layout={"inline"}>
-                            <ui.Form.Item label={"执行客户端名称"} name={"name__contains"}>
-                                <ui.Input placeholder={"执行客户端名称"}/>
+                            <ui.Form.Item label={"备注说明"} name={"remark__contains"}>
+                                <ui.Input placeholder={"备注说明"}/>
+                            </ui.Form.Item>
+                            <ui.Form.Item label={"域名"} name={"host"}>
+                                <ui.Input placeholder={"域名"}/>
                             </ui.Form.Item>
                             <ui.Form.Item>
                                 <ui.Button type={"primary"} htmlType={"submit"}>快速搜索</ui.Button>
