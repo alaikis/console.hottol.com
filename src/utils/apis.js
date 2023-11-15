@@ -161,6 +161,22 @@ var apis = {
      */
     inpDomainList: function (filter) {
         return HttpPost("inp/domainlist", filter)
+    },
+    /**
+     * 内网穿透隧道管理
+     * @param tunnel
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    inpTunnelAdmin: function (tunnel) {
+        return HttpPost("inp/tunneladmin", tunnel)
+    },
+    /**
+     * 内网穿透隧道列表
+     * @param filter
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    inpTunnelList: function (filter) {
+        return HttpPost("inp/tunnellist", filter)
     }
 }
 

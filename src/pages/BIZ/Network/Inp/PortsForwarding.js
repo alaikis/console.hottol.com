@@ -26,27 +26,26 @@ export default class PortsForwarding extends Component
             editShow: false,
             editCurr: {},
             submitting: false,
-            executeGroup: []
+            clients: []
         }
     }
     componentDidMount()
     {
-        this.executeGroupSync()
+        this.clientSync()
         this.tableDataSync(1)
     }
 
     /**
-     * 加载执行分组
+     * 终端加载
      */
-    executeGroupSync()
-    {
-        var param = {}
-        param.pageNumber = 1
-        param.pageSize = 2000
+    clientSync () {
         var that = this
-        apis.schedulerGroups(param).then(res => {
+        let para = {}
+        para.pageNumber = 1
+        para.pageSize = 2000
+        apis.inpClientList(para).then(function (resp) {
             that.setState({
-                executeGroup: res.data.data.data
+                clients: resp.data.data.data,
             })
         })
     }
@@ -81,7 +80,7 @@ export default class PortsForwarding extends Component
             tableLoad: true
         })
         Object.assign(para, that.state.searchKey)
-        apis.schedulerRegistryList(para).then(function (resp) {
+        apis.inpTunnelList(para).then(function (resp) {
             that.setState({
                 tableLoad: false
             })
@@ -107,30 +106,39 @@ export default class PortsForwarding extends Component
                 dataIndex: "id"
             },
             {
-                title: "执行器名称",
+                title: "备注",
+                dataIndex: "remark"
+            },
+            {
+                title: "客户端",
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <div style={{fontSize: "22px", color: "darkcyan"}}>{row.name}</div>
+                        <div style={{color: "indigo"}}>{row.client.remark}({row.client.endpoint.code})</div>
                     )
                 }
             },
             {
-                title: "绑定分组",
+                title: "转发协议",
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <div>{row.group.app_name}</div>
+                        <ui.Button type={"dashed"} shape={"round"}>{row.port}</ui.Button>
                     )
                 }
             },
             {
-                title: "执行地址",
+                title: "本地资源",
                 key: "id",
                 render: function (value, row, index) {
-                    return (
-                        <ui.Button shape={"round"} type={"dashed"}>{row.value}</ui.Button>
-                    )
+                    return row.target
+                }
+            },
+            {
+                title: "对外端口",
+                key: "id",
+                render: function (value, row, index) {
+                    return row.port
                 }
             },
             {
@@ -151,7 +159,7 @@ export default class PortsForwarding extends Component
                         <span>
                              <ui.Button onClick={() => {
                                  var data = JSON.parse(JSON.stringify(row))
-                                 data.group = data.group.id
+                                 data.client = data.client.id
                                  that.setState({
                                      editCurr: data,
                                      editShow: true
@@ -165,26 +173,24 @@ export default class PortsForwarding extends Component
 
         return (
             <div>
-                <ui.PageHeader title="执行客户端管理" subTitle="手机挂载执行器到分发中心" extra={[
+                <ui.PageHeader title="端口转发服务" subTitle="端口转发服务" extra={[
                     <ui.Button key="1" type="primary" shape="round" onClick={() => {
                         that.setState({
                             editCurr: {},
                             editShow: true,
                             submitting: false
                         })
-                    }}>注册客户端</ui.Button>
+                    }}>新增端口转化</ui.Button>
                 ]}/>
-                <div style={{color: "darkcyan", fontSize: "10px", marginBottom: "16px"}}>
-                    <BellOutlined/> 免费用户可注册两个执行终端，每天总运行CU为500
-                </div>
+
                 <ui.Card>
                     <div style={{marginTop: '22px'}}>
                         <ui.Form onFinish={that.MakeSearch} layout={"inline"}>
-                            <ui.Form.Item label={"执行客户端名称"} name={"name__contains"}>
-                                <ui.Input placeholder={"执行客户端名称"}/>
+                            <ui.Form.Item label={"转发备注"} name={"remark__contains"}>
+                                <ui.Input placeholder={"转发备注"}/>
                             </ui.Form.Item>
                             <ui.Form.Item>
-                                <ui.Button type={"primary"} htmlType={"submit"}>快递搜索</ui.Button>
+                                <ui.Button type={"primary"} htmlType={"submit"}>快速搜索</ui.Button>
                             </ui.Form.Item>
                         </ui.Form>
                     </div>
@@ -218,7 +224,7 @@ export default class PortsForwarding extends Component
                         if (that.state.editCurr.id) {
                             params.id = that.state.editCurr.id
                         }
-                        apis.schedulerExecuteRegistry(params).then(resp => {
+                        apis.inpTunnelAdmin(params).then(resp => {
                             that.setState({
                                 submitting: false
                             })
@@ -235,29 +241,44 @@ export default class PortsForwarding extends Component
                             }
                         })
                     })} labelCol={{span: 24}} labelAlign={"left"} initialValues={that.state.editCurr}>
-                        <ui.Form.Item label={"执行客户端名称"} name={"name"}
-                                      rules={[{required: true, message: '执行客户端名称'}]}>
-                            <ui.Input placeholder={"执行客户端名称"} disabled={that.state.editCurr.id}/>
+                        <ui.Form.Item label={"转发备注"} name={"remark"}
+                                      rules={[{required: true, message: '转发备注'}]}>
+                            <ui.Input placeholder={"转发备注"}/>
                         </ui.Form.Item>
-                        <ui.Form.Item label={"执行组"} name={"group"} rules={[{required: true, message: '执行组'}]}>
-                            <ui.Select placeholder={"先选择你要配置的执行组"} style={{width: "100%"}}>
-                                {that.state.executeGroup.map(item => {
+                        <ui.Form.Item label={"隧道类型"} name={"type"}
+                                      rules={[{required: true, message: '隧道类型'}]}>
+                            <ui.Radio.Group>
+                                <ui.Radio value={"tcp"}>tcp</ui.Radio>
+                                <ui.Radio value={"udp"}>udp</ui.Radio>
+                                <ui.Radio value={"httpProx"}>httpProx</ui.Radio>
+                                <ui.Radio value={"socks5"}>socks5</ui.Radio>
+                                <ui.Radio value={"secret"}>secret</ui.Radio>
+                                <ui.Radio value={"p2p"}>p2p</ui.Radio>
+                            </ui.Radio.Group>
+                        </ui.Form.Item>
+                        <ui.Form.Item label={"绑定客户端"} name={"client"} rules={[{required: true, message: '绑定客户端'}]}>
+                            <ui.Select placeholder={"绑定客户端"} style={{width: "100%"}}>
+                                {that.state.clients.map(item => {
                                     return (
-                                        <Option value={item.id} key={item.id}>{item.app_name}</Option>
+                                        <Option value={item.id} key={item.id}>{item.remark}</Option>
                                     )
                                 })}
                             </ui.Select>
                         </ui.Form.Item>
-                        <ui.Form.Item label={"执行客户端名称"} name={"state"}
-                                      rules={[{required: true, message: '执行客户端名称'}]}>
+                        <ui.Form.Item label={"规则可用"} name={"state"}
+                                      rules={[{required: true, message: '规则可用'}]}>
                             <ui.Radio.Group>
                                 <ui.Radio value={true}>可用</ui.Radio>
                                 <ui.Radio value={false}>禁用</ui.Radio>
                             </ui.Radio.Group>
                         </ui.Form.Item>
-                        <ui.Form.Item label={"执行器"} name={"value"} help="地址样式:http://ip:8999"
-                                      rules={[{required: true, message: '执行器'}]}>
-                            <ui.Input placeholder={"执行器"}/>
+                        <ui.Form.Item label={"本地端口"} name={"target"} help={"例如:127.0.0.1:8080"}
+                                      rules={[{required: true, message: '本地端口'}]}>
+                            <ui.Input placeholder={"本地端口"}/>
+                        </ui.Form.Item>
+                        <ui.Form.Item label={"出口端口"} name={"port"} help={"例如:8080"}
+                                      rules={[{required: true, message: '出口端口'}]}>
+                            <ui.InputNumber style={{width:"100%"}} min={1000} max={99999} placeholder={"出口端口"}/>
                         </ui.Form.Item>
                         <ui.Form.Item>
                             <ui.Button htmlType={"submit"} loading={that.state.submitting} type={"primary"}
