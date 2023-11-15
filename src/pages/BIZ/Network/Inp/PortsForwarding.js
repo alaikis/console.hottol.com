@@ -145,7 +145,7 @@ export default class PortsForwarding extends Component
                 title: "访问地址",
                 key: "id",
                 render: function (value, row, index) {
-                    return `${row.client.endpoint.code}.inp.alai.pub${row.port}`
+                    return `${row.client.endpoint.code}.inp.alai.pub:${row.port}`
                 }
             },
             {
