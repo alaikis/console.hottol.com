@@ -111,7 +111,7 @@ export default class Job extends Component{
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <ui.Button type={"dashed"} shape={"round"} size={"small"} danger>{row.execute.app_name}</ui.Button>
+                        <ui.Button type={"dashed"} shape={"round"} size={"small"} danger>{row.group.app_name}</ui.Button>
                     )
                 }
             },
@@ -179,7 +179,7 @@ export default class Job extends Component{
                              }} type={"link"}>编辑</ui.Button>
                             <ui.Button onClick={()=>{
                                 var data = JSON.parse(JSON.stringify(row))
-                                data.group = data.execute.id
+                                data.group = data.group.id
                                 that.setState({
                                     glueCurr: data,
                                     glueShow: true
