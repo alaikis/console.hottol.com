@@ -177,6 +177,14 @@ var apis = {
      */
     inpTunnelList: function (filter) {
         return HttpPost("inp/tunnellist", filter)
+    },
+    /**
+     * 手动运行任务
+     * @param jobId
+     * @returns {*}
+     */
+    manuelTrigger: function (jobId) {
+        return HttpPost("scheduler/manualexec", {id: jobId})
     }
 }
 

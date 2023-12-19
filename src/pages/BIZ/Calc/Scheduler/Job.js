@@ -8,6 +8,7 @@ import React,{Component} from "react";
 import * as ui from "antd";
 import apis from "../../../../utils/apis";
 import {BellOutlined} from "@ant-design/icons";
+import {LoadingEnded, LoadingStart} from "../../../../utils/loading";
 
 
 
@@ -185,6 +186,18 @@ export default class Job extends Component{
                                     glueShow: true
                                 })
                             }} type={"link"}>GLUE编辑</ui.Button>
+                            <ui.Button onClick={()=>{
+                                var data = JSON.parse(JSON.stringify(row))
+                                LoadingStart()
+                                apis.manuelTrigger(row.id).then(res => {
+                                    LoadingEnded()
+                                    if (res.data.code === 200 && res.data.data.code === 200) {
+                                        ui.message.success(res.data.data.data)
+                                    } else {
+                                        ui.message.error(res.data.data.data ? res.data.data.data : res.data.msg)
+                                    }
+                                })
+                            }} type={"link"}>手动运行</ui.Button>
                         </span>
                     )
                 }
