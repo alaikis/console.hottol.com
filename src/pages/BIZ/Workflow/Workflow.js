@@ -50,7 +50,7 @@ export default class WorkflowManage extends Component{
         para.pageSize = 20000;
         HttpPost('flow/formslist',para).then(function (resp) {
             that.setState({
-                forms: resp.data.data.data
+                forms: resp.data.data.data ? resp.data.data.data : []
             })
         })
     }

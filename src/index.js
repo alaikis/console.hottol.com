@@ -5,6 +5,7 @@ import App from './App';
 import * as serviceWorker from './serviceWorker';
 import 'antd/dist/antd.min.css';
 
+React.sidewidth = "46px"
 ReactDOM.render(
   <App/>,
   document.getElementById('root')

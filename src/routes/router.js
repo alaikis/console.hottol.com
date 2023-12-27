@@ -28,6 +28,7 @@ import Users from '../pages/IAM/Users';
 import FinanceLayout from '../pages/Finance/FinanceLayout';
 import SchedulerHomepage from "../pages/BIZ/Calc/Scheduler/SchedulerHomepage";
 import InpLayout from "../pages/BIZ/Network/Inp/InpLayout";
+import DefaultLayout from "../layout/DefaultLayout";
 
 
 const routers = [
@@ -55,7 +56,7 @@ const routers = [
     },
     {
         path: '/services',
-        component: SideLayout,
+        component: DefaultLayout,
         exact: false,
         children: [
             {
@@ -166,7 +167,7 @@ const routers = [
     },
     {
         path: '/grant',
-        component: SideLayout,
+        component: DefaultLayout,
         exact: false,
         children: [
             {

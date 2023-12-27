@@ -6,7 +6,6 @@ import * as fa from "@fortawesome/fontawesome-free-solid"
 import {Select,Dropdown,Badge,Spin,Menu,Button,Divider} from "antd";
 import * as UI from 'antd'
 import {createBrowserHistory } from "history"
-import "./layout.css"
 import HttpPost from "../utils/request";
 import { Loading } from "../utils/loading";
 const {Option} = Select;
@@ -24,12 +23,31 @@ export default class Layout extends Component{
             staf: {nickName: 'User'},
             extendMenu: [],
             collapsed: true,
-            sidewidth: "68px"
+            sidewidth: "46px",
+            webPadding: "12px"
         }
     };
     componentDidMount() {
         this.getUserMenu()
         this.getCurrStaf()
+        this.appInitial()
+    }
+
+    /**
+     * 应用初始化
+     */
+    appInitial () {
+        var that = this
+        var defaultSidebarWidth = localStorage.getItem("sidebar-width") ? localStorage.getItem("sidebar-width") : "46px"
+        that.setState({
+            sidewidth: defaultSidebarWidth
+        })
+        React.sidewidth = defaultSidebarWidth
+        if (defaultSidebarWidth !== "46px") {
+            that.setState({
+                collapsed: false
+            })
+        }
     }
     /**
      * 当前登陆员工
@@ -58,11 +76,13 @@ export default class Layout extends Component{
      */
     exchangeCollapsed = () => {
         var that = this
-        var sidebarWidth = !that.state.collapsed ? "68px" : "256px"
+        var sidebarWidth = !that.state.collapsed ? "46px" : "256px"
         this.setState({
             collapsed: !that.state.collapsed,
             sidewidth: sidebarWidth
         })
+        localStorage.setItem("sidebar-width", sidebarWidth)
+        React.sidewidth = sidebarWidth
     }
     render() {
         var that = this
@@ -77,30 +97,27 @@ export default class Layout extends Component{
         } else {
             return (
                 <div id="app">
-                    <div id="topNav" style={{background:'#475669', color: 'white',display:'flex',alignItems:'center',paddingRight:'26px',height:"46px"}}>
-                        <div style={{display:'flex',justifyContent:'flex-start',alignItems:'center'}}>
-                            <div>
-                                <UI.Button onClick={this.exchangeCollapsed} type="link" style={{color:"#ffffff",fontWeight:"bold",fontSize:'20px'}}>
-                                    <FontAwesomeIcon icon={fa.faBars}/>
-                                </UI.Button>
-                            </div>
-                            <ul id="topL">
-                                <li>
-                                    <a href="/" style={{textDecoration:'none'}}>
-                                        <span style={{color:'#FFFFFF',fontSize:'22px',fontWeight:'bolder'}}>HOTTOL 河图洛书</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <Select defaultValue="中文简体" style={{ width: '160PX',borderRadius:'16px' }}>
-                                        <Option value="zh_CN">中文简体</Option>
-                                        <Option value="zh_Tw">中文繁体</Option>
-                                        <Option value="en">ENGLISH</Option>
-                                    </Select>
-                                </li>
-                            </ul>
-                        </div>
-                        <div style={{flex:1,textAlign:'right'}}>
-                            <Menu className="topRightMenu" mode="horizontal" style={{backgroundColor:'#475669',borderBottom:'none',color:'#FFFFFF'}}>
+                    <div id="pc-web-header">
+                        <ul id={"pc-web-header-left"}>
+                            <li>
+                                <FontAwesomeIcon icon={fa.faBars} onClick={this.exchangeCollapsed}/>
+                            </li>
+                            <li>
+                                <a href="/" style={{textDecoration:'none'}}>
+                                    <span style={{color:'#FFFFFF',fontSize:'18px',fontWeight:'600'}}>HOTTOL 河图洛书</span>
+                                </a>
+                            </li>
+                            <li>
+                                <Select defaultValue="中文简体" style={{ width: '160PX',borderRadius:'16px' }} size={"small"}>
+                                    <Option value="zh_CN">中文简体</Option>
+                                    <Option value="zh_Tw">中文繁体</Option>
+                                    <Option value="en">ENGLISH</Option>
+                                </Select>
+                            </li>
+                        </ul>
+                        <div id={"top-center"} style={{flex: 1}}></div>
+                        <div id={"top-right"}>
+                            <Menu mode="horizontal" style={{backgroundColor:'rgba(250,250,250, 0)',borderBottom:'none',color:'#FFFFFF'}}>
                                 <SubMenu title="费用与成本">
                                     <Menu.Item key="iamfinanceinvoice">
                                         <a href="/user/finance/bills" rel="noopener noreferrer">支付记录</a>
@@ -159,12 +176,12 @@ export default class Layout extends Component{
                             </Menu>
                         </div>
                     </div>
-                    <div id="body" style={{display:'flex',justifyContent:'flex-start'}}>
-                        <div id="sidebar" style={{width: this.state.sidewidth}}>
-                            <UI.Menu inlineCollapsed={this.state.collapsed} 
-                            defaultOpenKeys={['8']}
-                            defaultSelectedKeys={['1']}
-                            mode="inline">
+
+                    <div id="sidebar" style={{width: this.state.sidewidth}}>
+                        <UI.Menu inlineCollapsed={this.state.collapsed}
+                                 defaultOpenKeys={['8']}
+                                 defaultSelectedKeys={['1']}
+                                 mode="inline">
                             <SubMenu id="fullmenu" key={'fullmenu'} icon={<FontAwesomeIcon icon={fa.faCubes}/>} title={that.state.collapsed ? '' : '服务导航'}  popupClassName="sidepopup">
                                 {this.state.menuList.map(mn => {
                                     if (mn.top === 0 ) {
@@ -184,34 +201,28 @@ export default class Layout extends Component{
                                     }
                                 })}
                             </SubMenu>
-                                {this.state.menuList.map(item => {
-                                    if (item.top ===0) {
-                                        return (
-                                            <SubMenu key={item.id} icon={<FontAwesomeIcon icon={fa[item.icon]}/>} title={that.state.collapsed ?  '' :  item.name}>
-                                               {that.state.menuList.map(sub=>{
-                                                   if(sub.top === item.id) {
-                                                       return (
-                                                           <UI.Menu.Item key={sub.id}>
-                                                               <a href={sub.router}>{sub.name}</a>
-                                                           </UI.Menu.Item>
-                                                       )
-                                                   }
-                                               })}
-                                            </SubMenu>
-                                        )
-                                    }
-                                })}
-                            </UI.Menu>
-                        </div>
-                       {that.state.collapsed ? 
-                         <div id="bodycontaniner" style={{width: ' calc(100vw - 120px)',marginLeft:'94px'}}>
-                                <RouterView/>
-                            </div>
-                            :
-                             <div id="bodycontaniner" style={{width: 'calc(100vw - 308px',marginLeft:'286px'}}>
-                                <RouterView/>
-                            </div>
-                        }
+                            {this.state.menuList.map(item => {
+                                if (item.top ===0) {
+                                    return (
+                                        <SubMenu key={item.id} icon={<FontAwesomeIcon icon={fa[item.icon]}/>} title={that.state.collapsed ?  '' :  item.name}>
+                                            {that.state.menuList.map(sub=>{
+                                                if(sub.top === item.id) {
+                                                    return (
+                                                        <UI.Menu.Item key={sub.id}>
+                                                            <a href={sub.router}>{sub.name}</a>
+                                                        </UI.Menu.Item>
+                                                    )
+                                                }
+                                            })}
+                                        </SubMenu>
+                                    )
+                                }
+                            })}
+                        </UI.Menu>
+                    </div>
+
+                    <div id={"webapp-body"} style={{width: `calc(100vw - ${this.state.sidewidth})`,position:"fixed", left: this.state.sidewidth,padding: this.state.webPadding}}>
+                        <RouterView tt={"dsdsdd"} globalData = {this.state}/>
                     </div>
                 </div>
             )
