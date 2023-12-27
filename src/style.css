@@ -25,6 +25,7 @@
     left: 0;
     bottom: 0;
     overflow-y: auto;
+    border-right: 1px solid #f0f0f0;
     background-color: var(--sidebar-bg-color);
 }
 #sidebar .ant-menu.ant-menu-inline-collapsed{width: inherit;}

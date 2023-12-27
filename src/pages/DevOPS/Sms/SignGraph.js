@@ -306,6 +306,7 @@ export default class SignGraph extends React.Component{
                                 <Option value={4}>应用后台管理截图</Option>
                                 <Option value={5}>小程序设置页面截图</Option>
                                 <Option value={6}>商标注册证</Option>
+                                <Option value={7}>电商平台店铺名全称或简称（阿里云专用）</Option>
                             </ui.Select>
                         </ui.Form.Item>
                         <ui.Form.Item label="证件图片" name={"proof_image"} help={"请使用jpeg格式"} rules={[{required:true,message:'请按你所选择的证件类型上传证件'}]} initialValue={this.state.editCurr.proof_image}>
