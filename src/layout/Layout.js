@@ -77,7 +77,7 @@ export default class Layout extends Component{
         } else {
             return (
                 <div id="app">
-                    <div id="topNav" style={{background:'#475669', color: 'white',display:'flex',alignItems:'center',paddingRight:'26px'}}>
+                    <div id="topNav" style={{background:'#475669', color: 'white',display:'flex',alignItems:'center',paddingRight:'26px',height:"46px"}}>
                         <div style={{display:'flex',justifyContent:'flex-start',alignItems:'center'}}>
                             <div>
                                 <UI.Button onClick={this.exchangeCollapsed} type="link" style={{color:"#ffffff",fontWeight:"bold",fontSize:'20px'}}>

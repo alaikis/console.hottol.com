@@ -272,6 +272,12 @@ export default class SignGraph extends React.Component{
                         <ui.Form.Item label={"签名名称"} name={"name"} rules={[{required:true,message:'请输入签名名称'}]} initialValue={this.state.editCurr.name}>
                             <ui.Input placeholder={"请输入签名名称"}/>
                         </ui.Form.Item>
+                        <ui.Form.Item label={"签名使用区域"} name={"domestic"} rules={[{required:true,message:'签名使用区域'}]} initialValue={this.state.editCurr.is_self_method}>
+                            <ui.Radio.Group style={{width:'100%'}} value={that.state.editCurr.is_self_method}>
+                                <ui.Radio value={true}>中国大陆</ui.Radio>
+                                <ui.Radio value={false}>海外（中国大陆之外）</ui.Radio>
+                            </ui.Radio.Group>
+                        </ui.Form.Item>
                         <ui.Form.Item label={"短信应用"} name={"sms_app"} rules={[{required:true,message:'请选择短信应用'}]} initialValue={this.state.editCurr.sms_app}>
                             <ui.Select placeholder={"请选择短信应用"} defaultValue={that.state.editCurr.sms_app}>
                                 {that.state.graphs.map(gp=>{

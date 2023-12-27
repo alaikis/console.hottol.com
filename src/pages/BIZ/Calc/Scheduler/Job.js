@@ -252,6 +252,8 @@ export default class Job extends Component{
                         if (that.state.editCurr.id) {
                             params.id = that.state.editCurr.id
                         }
+                        params.glue_source = that.state.editCurr.glue_source
+                        params.glue_remark = this.state.editCurr.glue_remark
                         apis.schedulerJobAdmin(params).then(resp => {
                             that.setState({
                                 submitting: false
