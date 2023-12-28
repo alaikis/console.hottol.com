@@ -3,7 +3,6 @@ import * as ui from 'antd'
 import HttpPost, { GWAPI } from "../../../utils/request";
 import * as load from "../../../utils/loading";
 import apis from "../../../utils/apis";
-import {forEach} from "wangeditor/dist/utils/util";
 
 const {TextArea} =ui.Input
 const {Option} = ui.Select

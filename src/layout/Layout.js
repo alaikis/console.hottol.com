@@ -182,7 +182,7 @@ export default class Layout extends Component{
                                  defaultOpenKeys={['8']}
                                  defaultSelectedKeys={['1']}
                                  mode="inline">
-                            <SubMenu id="fullmenu" key={'fullmenu'} icon={<FontAwesomeIcon icon={fa.faCubes}/>} title={that.state.collapsed ? '' : '服务导航'}  popupClassName="sidepopup">
+                            <SubMenu id="full-menu" key={'all-full-menu'} icon={<FontAwesomeIcon icon={fa.faGem}/>} title={that.state.collapsed ? '' : '服务导航'}  popupClassName="sidepopup">
                                 {this.state.menuList.map(mn => {
                                     if (mn.top === 0 ) {
                                         return (
