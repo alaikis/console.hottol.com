@@ -227,7 +227,7 @@ export default class SignGraph extends React.Component{
         ]
         return (
             <div>
-                <ui.PageHeader title="国内短信签名管理" subTitle="短信签名的管理" extra={[
+                <ui.PageHeader title="短信签名管理" subTitle="短信签名的管理" extra={[
                     <ui.Button  key="1" type="primary" shape="round" onClick={()=>{
                         that.setState({
                             editCurr: {},
