@@ -274,6 +274,8 @@ export default class SendTemplate extends Component{
                             <ui.Radio.Group value={this.state.editCurr.sms_typ}>
                                 <ui.Radio value={0}>普通短信</ui.Radio>
                                 <ui.Radio value={1}>营销短信</ui.Radio>
+                                <ui.Radio value={3}>验证码（阿里专用）</ui.Radio>
+                                <ui.Radio value={4}>国际短信(阿里专用)</ui.Radio>
                             </ui.Radio.Group>
                         </ui.Form.Item>
                         <ui.Form.Item label={"短信模板"} help={"示例:{1}为您的登陆验证码，请于{2}分钟内填写，如非本人操作，请忽略本短信."} name={"template"} rules={[{required:true,message:'请输入短信模板'}]} initialValue={this.state.editCurr.template}>

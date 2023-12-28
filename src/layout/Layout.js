@@ -89,7 +89,7 @@ export default class Layout extends Component{
         var currpath = history.location.pathname;
         if (currpath === '/sso') {
             return (
-                <div id="sign" style={{height:"100vh",width:"100vw",backgroundColor:"rgba(0,0,0,.7)"}}>
+                <div id="sign" style={{height:"100vh",width:"100vw",backgroundColor:"rgba(0,0,0,.7)",textAlign:"center", margin:"8vh auto"}}>
                     <Spin size="large" tip="Verifying Your Information..."/>
                     <SSORouter/>
                 </div>
@@ -222,7 +222,7 @@ export default class Layout extends Component{
                     </div>
 
                     <div id={"webapp-body"} style={{width: `calc(100vw - ${this.state.sidewidth})`,position:"fixed", left: this.state.sidewidth,padding: this.state.webPadding}}>
-                        <RouterView tt={"dsdsdd"} globalData = {this.state}/>
+                        <RouterView />
                     </div>
                 </div>
             )

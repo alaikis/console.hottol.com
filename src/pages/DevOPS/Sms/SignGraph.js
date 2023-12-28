@@ -327,7 +327,7 @@ export default class SignGraph extends React.Component{
                             <ui.Input hidden/>
                         </ui.Form.Item>
                         <ui.Form.Item label={"签名"} name={"sign_content"} rules={[{required:true,message:'请输入签名'}]} initialValue={this.state.editCurr.sign_content}>
-                            <ui.Input placeholder={"请输入签名"}/>
+                            <ui.Input placeholder={"请输入签名"} disable={that.state.editCurr.id}/>
                         </ui.Form.Item>
                         <ui.Form.Item label={"签名用途"} name={"is_self_method"} rules={[{required:true,message:'请选择签名用途'}]} initialValue={this.state.editCurr.is_self_method}>
                             <ui.Radio.Group style={{width:'100%'}} value={that.state.editCurr.is_self_method}>
