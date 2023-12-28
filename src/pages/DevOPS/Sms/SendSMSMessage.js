@@ -3,6 +3,7 @@ import * as ui from 'antd'
 import HttpPost, { GWAPI } from "../../../utils/request";
 import * as load from "../../../utils/loading";
 import apis from "../../../utils/apis";
+import {forEach} from "wangeditor/dist/utils/util";
 
 const {TextArea} =ui.Input
 const {Option} = ui.Select
@@ -41,7 +42,17 @@ export default class SendSMSMessage extends Component{
                 <ui.Card style={{width:"760px",margin: "14px auto",borderRadius: "8px"}}>
                     <ui.Form onFinish={(params) => {
                         console.log(params)
-                        params.args = params.args.split("\n")
+                        var argsParam = params.args.split("\n")
+                        if (argsParam[0].indexOf(":")!==-1){
+                            var sendParam = {}
+                            argsParam.forEach(elem => {
+                                var currentKeyValuePair = elem.split(":")
+                                sendParam[currentKeyValuePair[0]] = currentKeyValuePair[1]
+                            })
+                            params.args = sendParam
+                        } else {
+                            params.args = argsParam
+                        }
                         that.setState({
                             handingLoading: true
                         })
