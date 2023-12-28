@@ -211,7 +211,7 @@ export default class SignGraph extends React.Component{
                                     if (resp.data.code===200){
                                         if(resp.data.data.code===200){
                                             ui.message.success("签名已经通过审核")
-                                            this.GetTable(1)
+                                            that.GetTable(1)
                                         } else {
                                             ui.message.error(resp.data.data.msg)
                                         }
@@ -260,7 +260,7 @@ export default class SignGraph extends React.Component{
                         dataSource={this.state.tableData}
                         columns={columns}
                         loading={this.state.tableLoad}
-                        pagination={{total:this.state.tablePage.total,defaultPageSize:20,defaultCurrent:this.state.tablePage.currPage,onChange:this.getTablePage}}/>
+                        pagination={{total:this.state.tablePage.total,defaultPageSize:20,defaultCurrent:this.state.tablePage.currPage,onChange:that.GetTable}}/>
                 </div>
                 <ui.Modal footer={null} visible={that.state.editShow} title={'短信签名管理'} onCancel={()=>{
                     that.setState({
