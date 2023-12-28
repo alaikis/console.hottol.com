@@ -89,7 +89,7 @@ export default class Layout extends Component{
         var currpath = history.location.pathname;
         if (currpath === '/sso') {
             return (
-                <div id="sign" style={{height:"100vh",width:"100vw",backgroundColor:"rgba(0,0,0,.7)",textAlign:"center", margin:"8vh auto"}}>
+                <div id="sign" style={{height:"100vh",width:"100vw",backgroundColor:"rgba(0,0,0,.7)",textAlign:"center", padding:"25vh"}}>
                     <Spin size="large" tip="Verifying Your Information..."/>
                     <SSORouter/>
                 </div>
