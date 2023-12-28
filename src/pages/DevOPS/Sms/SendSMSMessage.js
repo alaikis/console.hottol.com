@@ -76,7 +76,7 @@ export default class SendSMSMessage extends Component{
                             <ui.Input placeholder={"收信手机"}/>
                         </ui.Form.Item>
                         <ui.Form.Item label={"参数值"} name={"args"} rules={[{required:true,message:'参数值'}]}>
-                            <TextArea rows={10} placeholder={"参数值"} help="一行一个参数值，出现顺序需与模板中相应的值对应"/>
+                            <TextArea rows={10} placeholder={"一行一个参数值，出现顺序需与模板中相应的值对应,若为数字参数即直接填入值即可，若为字符参数则以‘key:value’为参考样式"} help="一行一个参数值，出现顺序需与模板中相应的值对应,若为数字参数即直接填入值即可，若为字符参数则以‘key:value’为参考样式"/>
                         </ui.Form.Item>
                         <ui.Form.Item>
                             <ui.Button htmlType={"submit"} type={"primary"} loading={this.state.handingLoading} block>发送测试短信</ui.Button>
