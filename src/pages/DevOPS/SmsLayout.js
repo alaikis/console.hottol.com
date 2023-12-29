@@ -7,6 +7,7 @@ import SignGraph from "./Sms/SignGraph";
 import SendTemplate from "./Sms/SendTemplate";
 import SmsApp from "./Sms/SmsApp";
 import SendSMSMessage from "./Sms/SendSMSMessage";
+import SmsRecord from "./Sms/SmsRecord";
 export default class SmsLayout extends React.Component{
     constructor(props) {
         super(props);
@@ -22,6 +23,9 @@ export default class SmsLayout extends React.Component{
                     <h2 style={{fontWeight:'bold',margin:"0 auto"}}>短信服务</h2>
                     <ui.Divider/>
                     <ui.Menu mode={"inline"} style={{borderRight:"none"}}>
+                        <ui.Menu.Item key={"6"}>
+                            <a href={"/devops/sms/record"}>发送记录</a>
+                        </ui.Menu.Item>
                         <ui.Menu.Item key={"7"}>
                             <a href={"/devops/sms/application"}>短信应用</a>
                         </ui.Menu.Item>
@@ -43,6 +47,7 @@ export default class SmsLayout extends React.Component{
                         <Route exact path={`/devops/sms/template`} component={SendTemplate}></Route>
                         <Route exact path={`/devops/sms/application`} component={SmsApp}></Route>
                         <Route exact path={`/devops/sms/send`} component={SendSMSMessage}></Route>
+                        <Route exact path={`/devops/sms/record`} component={SmsRecord}></Route>
                     </Switch>
                 </div>
             </div>

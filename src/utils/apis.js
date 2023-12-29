@@ -185,6 +185,22 @@ var apis = {
      */
     manuelTrigger: function (jobId) {
         return HttpPost("scheduler/manualexec", {id: jobId})
+    },
+    /**
+     * 短信发送记录
+     * @param filter
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    getSmsRecord: function (filter) {
+        return HttpPost("message/smsrecord", filter)
+    },
+    /**
+     * 查询短信发送状态
+     * @param id
+     * @returns {*}
+     */
+    getSmsRecordStatus: function (id) {
+        return HttpPost("message/getsmssendstatus", {id: id})
     }
 }
 
