@@ -104,11 +104,19 @@ export default class SmsRecord extends Component {
                 }
             },
             {
+                title: "发送时间",
+                key: "id",
+                render: function (value, row, index) {
+                    var dd = new Date(row.create_at)
+                    return `${dd.toLocaleDateString()} ${dd.toLocaleTimeString()}`
+                }
+            },
+            {
                 title: "验证已发送",
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <ui.Button shape={"round"} type={"circle"}>{row.false ? '是' : '否'}</ui.Button>
+                        <ui.Button shape={"round"} type={"circle"} style={{color:"white", backgroundColor: row.sent ? "darkseagreen" : "tomato", border: "none"}}>{row.sent ? '是' : '否'}</ui.Button>
                     )
                 }
             },
