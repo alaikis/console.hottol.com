@@ -290,8 +290,20 @@ export default class EiamEndpoint extends Component {
                             </ui.Radio.Group>
                         </ui.Form.Item>
                         <ui.Form.Item label={"SLUG地址"} name={"slug"}
-                                      rules={[{required: true, message: '执行器'}]}>
-                            <ui.Input placeholder={"执行器"}/>
+                                      rules={[{required: true, message: 'SLUG地址'}]}>
+                            <ui.Input placeholder={"SLUG地址"}/>
+                        </ui.Form.Item>
+                        <ui.Form.Item label={"中间件"} name={"middlewares"}
+                                      rules={[{required: false, message: '中间件'}]}>
+                            <ui.Input placeholder={"中间件"}/>
+                        </ui.Form.Item>
+                        <ui.Form.Item label={"图标"} name={"icon"}
+                                      rules={[{required: false, message: '图标'}]}>
+                            <ui.Input placeholder={"图标"}/>
+                        </ui.Form.Item>
+                        <ui.Form.Item label={"节点介绍"} name={"remark"}
+                                      rules={[{required: false, message: '节点介绍'}]}>
+                            <TextArea rows={8} placeholder={"节点介绍"}/>
                         </ui.Form.Item>
                         <ui.Form.Item>
                             <ui.Button htmlType={"submit"} loading={that.state.submitting} type={"primary"}
