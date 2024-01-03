@@ -201,6 +201,54 @@ var apis = {
      */
     getSmsRecordStatus: function (id) {
         return HttpPost("message/getsmssendstatus", {id: id})
+    },
+    /**
+     * 授权产品管理
+     * @param product
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    eiamProductModify: function (product) {
+        return HttpPost("eiam/productmodify", product)
+    },
+    /**
+     * 授权产品列表
+     * @param filter
+     * @returns {*}
+     */
+    eiamProducts: function (filter) {
+        return HttpPost("eiam/productlist", filter)
+    },
+    /**
+     * 授权分组列表
+     * @param filter
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    eiamGroups: function (filter) {
+        return HttpPost("eiam/grouplist", filter)
+    },
+    /**
+     * 授权分组管理
+     * @param group
+     * @returns {Promise<axios.AxiosResponse<any>> | * | Promise<AxiosResponse<any>>}
+     */
+    eiamGroupAdmin: function (group) {
+        return HttpPost("eiam/groupmodify", group)
+    },
+    /**
+     * 授权节点
+     * @param filter
+     * @returns {Promise<axios.AxiosResponse<any>> | * | Promise<AxiosResponse<any>>}
+     */
+    eiamEndpoints: function (filter) {
+        return HttpPost("eiam/endpointlist", filter)
+    },
+    /**
+     * 节点管理
+     * @param endpoint
+     * @returns {Promise<axios.AxiosResponse<any>> | * | Promise<AxiosResponse<any>>}
+     */
+    eiamEndpointAdmin: function (endpoint) {
+        return HttpPost("eiam/endpointadmin", endpoint)
     }
 }
 

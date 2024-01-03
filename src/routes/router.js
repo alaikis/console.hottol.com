@@ -29,6 +29,7 @@ import FinanceLayout from '../pages/Finance/FinanceLayout';
 import SchedulerHomepage from "../pages/BIZ/Calc/Scheduler/SchedulerHomepage";
 import InpLayout from "../pages/BIZ/Network/Inp/InpLayout";
 import DefaultLayout from "../layout/DefaultLayout";
+import EiamLayout from "../pages/IAM/eiam/EiamLayout";
 
 
 const routers = [
@@ -50,6 +51,11 @@ const routers = [
             {
                 path: '/user/finance',
                 component: FinanceLayout,
+                exact:false
+            },
+            {
+                path: '/user/eiam',
+                component: EiamLayout,
                 exact:false
             }
         ]
