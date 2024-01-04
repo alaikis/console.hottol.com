@@ -19,7 +19,7 @@ export default class TranslateLayout extends React.Component{
         return (
             <div>
                 <div id={"sub-service"} style={{width: "var(--sub-service-width)", position: "fixed", left: React.sidewidth, top: "var(--primary-head-height)"}}>
-                    <h2 style={{fontWeight:'bold',margin:"0 auto"}}>云工作流引擎</h2>
+                    <h2 style={{fontWeight:'bold',margin:"0 auto"}}>私有化智能翻译</h2>
                     <ui.Divider/>
                     <ui.Menu mode={"inline"} style={{borderRight:"none"}}>
                         <ui.Menu.Item key={"1"}>
