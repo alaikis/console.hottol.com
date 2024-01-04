@@ -30,6 +30,7 @@ import SchedulerHomepage from "../pages/BIZ/Calc/Scheduler/SchedulerHomepage";
 import InpLayout from "../pages/BIZ/Network/Inp/InpLayout";
 import DefaultLayout from "../layout/DefaultLayout";
 import EiamLayout from "../pages/IAM/eiam/EiamLayout";
+import TranslateLayout from "../pages/Services/Translate/TranslateLayout";
 
 
 const routers = [
@@ -160,14 +161,9 @@ const routers = [
         exact: false,
         children:[
             {
-                path: '/ai/corpusgroup',
-                component: CorpusGroup,
-                exact:true
-            },
-            {
-                path: '/ai/corpus',
-                component: Corpus,
-                exact:true
+                path: '/ai/translate',
+                component: TranslateLayout,
+                exact: false
             }
         ]
     },

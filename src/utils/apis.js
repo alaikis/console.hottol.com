@@ -249,6 +249,14 @@ var apis = {
      */
     eiamEndpointAdmin: function (endpoint) {
         return HttpPost("eiam/endpointadmin", endpoint)
+    },
+    /**
+     * 搜索列表
+     * @param filter
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    getAuths: function (filter) {
+        return HttpPost("grant/getauths", filter)
     }
 }
 

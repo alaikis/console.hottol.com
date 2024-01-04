@@ -2,11 +2,11 @@ import React from "react";
 import * as UI from "antd";
 import HttpPost from "../../../utils/request";
 import * as load from "../../../utils/loading"
-import FontAwesomeIcon from '@fortawesome/react-fontawesome'
-import * as fa from '@fortawesome/fontawesome-free-solid'
+import apis from "../../../utils/apis";
 
 const {Search,TextArea}=UI.Input;
 const { Meta } = UI.Card;
+const {Option} = UI.Select
 
 export default class CorpusGroup extends React.Component{
     constructor() {
@@ -17,12 +17,32 @@ export default class CorpusGroup extends React.Component{
             tableLoad: false,
             searchKey: {},
             editShow: false,
-            editCurr: {}
+            editCurr: {},
+            engine: []
         }
     }
     componentDidMount() {
         this.GetTable()
+        this.workEngineSync()
     }
+
+    /**
+     * 加载翻译引擎
+     */
+    workEngineSync () {
+        var filter = {}
+        filter.grant__systemGroup__code = "translate"
+        filter.state = true
+        filter.pageNumber = 1
+        filter.pageSize = 2000
+        var that = this
+        apis.getAuths(filter).then(res => {
+            that.setState({
+                engine: res.data.data.data
+            })
+        })
+    }
+
 
     /**
      * 分页查询
@@ -152,6 +172,13 @@ export default class CorpusGroup extends React.Component{
                     <UI.Form labelCol={{span:24}} labelAlign="left" onFinish={this.handle}>
                         <UI.Form.Item name="name" label="翻译领域名称" rules={[{required:true,message:'请输入翻译领域名称'}]} initialValue={this.state.editCurr.name}>
                             <UI.Input placeholder="请输入翻译领域名称..."/>
+                        </UI.Form.Item>
+                        <UI.Form.Item name="work_engine_id" label="智能翻译引擎" rules={[{required:true,message:'智能翻译引擎'}]} initialValue={this.state.editCurr.name}>
+                            <UI.Select placeholder={"请选择自动翻译引擎"}>
+                                {that.state.engine.map(elem => {
+                                    return <Option value={elem.id} key={elem.id}>{elem.name}</Option>
+                                })}
+                            </UI.Select>
                         </UI.Form.Item>
                         <UI.Form.Item name="explain" label="翻译领域说明"  rules={[{required:true,message:'请输入翻译领域说明'}]} initialValue={this.state.editCurr.explain}>
                             <TextArea placeholder="请输入翻译领域说明..." rows={6}/>
