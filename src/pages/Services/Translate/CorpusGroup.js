@@ -118,6 +118,13 @@ export default class CorpusGroup extends React.Component{
                 key: 'name'
             },
             {
+                title: '翻译引擎',
+                key: 'name',
+                render: function (v, row, index) {
+                    return row.work_engine ? row.work_engine.name : "未绑定默认翻译引擎"
+                }
+            },
+            {
                 title: '领域说明',
                 dataIndex: 'explain',
                 key: 'explain'
