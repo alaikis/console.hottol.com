@@ -1,0 +1,181 @@
+/**
+ * author: Alex Lai
+ * Support Website: https://laialex.com
+ * Email: alex@laialex.com
+ * Create Time: 2024/1/9
+ */
+import React, {Component} from "react";
+import * as ui from "antd";
+import apis from "../../../utils/apis";
+import {BellOutlined} from "@ant-design/icons";
+
+
+const {TextArea} = ui.Input
+const {Option} = ui.Select
+
+export default class SesRecords extends Component {
+    constructor() {
+        super();
+        this.state = {
+            tableData: [],
+            paging: {total: 0, pageNumber: 1, pageSize: 20},
+            tableLoad: false,
+            searchKey: {},
+            editShow: false,
+            editCurr: {},
+            submitting: false
+        }
+    }
+
+    componentDidMount() {
+        this.tableDataSync(1)
+    }
+
+    /**
+     * 发起搜索
+     * @param params
+     * @constructor
+     */
+    makeSearch = (params) => {
+        this.setState({
+            searchKey: params
+        })
+        var that = this
+        setTimeout(function () {
+            that.tableDataSync()
+        }, 200)
+    }
+    /**
+     * 签名列表
+     * @param pageNumber
+     Object.assign(para, that.state.keywords)
+     * @param pageSize
+     * @constructor
+     */
+    tableDataSync = (pageNumber = 1) => {
+        let that = this;
+        let para = {};
+        para.pageNumber = pageNumber;
+        para.pageSize = 20;
+        that.setState({
+            tableLoad: true
+        })
+        Object.assign(para, that.state.searchKey)
+        apis.sesRecord(para).then(function (resp) {
+            that.setState({
+                tableLoad: false
+            })
+            var curr = {
+                total: resp.data.data.total,
+                pageNumber: pageNumber
+            }
+            that.setState({
+                tableData: resp.data.data.data,
+                paging: curr
+            })
+        })
+    }
+
+
+    render() {
+        var that = this
+
+        const columns = [
+            {
+                title: "ID",
+                dataIndex: "id"
+            },
+            {
+                title: "发件箱",
+                key: "id",
+                render: function (value, row, index) {
+                    return `${row.account.email_address}@${row.account.domain.domain}`
+                }
+            },
+            {
+                title: "收件人",
+                key: "id",
+                render: function (value, row, index) {
+                    return row.destination
+                }
+            },
+            {
+                title: "发件主题",
+                key: "id",
+                render: function (value, row, index) {
+                    return (
+                        <div>{row.subject}</div>
+                    )
+                }
+            },
+            {
+                title: "发送成功",
+                key: "id",
+                render: function (value, row, index) {
+                    return (
+                        <ui.Button shape={"round"} type={"circle"} style={{color:"#fff",backgroundColor: row.has_sended ? "deepskyblue" : "tomato"}}>{row.has_sended ? '是' : '否'}</ui.Button>
+                    )
+                }
+            },
+            {
+                title: "发件时间",
+                key: "id",
+                render: function (value, row, index) {
+                    var dd = new Date(row.create_at)
+                    return `${dd.toLocaleDateString()} ${dd.toLocaleTimeString()}`
+                }
+            },
+            {
+                title: "管理",
+                key: "id",
+                fixed: "right",
+                render: function (value, row, index) {
+                    return (
+                        <span>
+                             <ui.Button onClick={() => {
+                                 var data = JSON.parse(JSON.stringify(row))
+                                 data.group = data.group.id
+                                 that.setState({
+                                     editCurr: data,
+                                     editShow: true
+                                 })
+                             }} type={"link"}>编辑</ui.Button>
+                        </span>
+                    )
+                }
+            }
+        ]
+
+        return (
+            <div>
+                <ui.PageHeader title="执行客户端管理" subTitle="手机挂载执行器到分发中心" />
+                <ui.Card>
+                    <div style={{marginTop: '22px'}}>
+                        <ui.Form onFinish={that.makeSearch} layout={"inline"}>
+                            <ui.Form.Item label={"执行客户端名称"} name={"name__contains"}>
+                                <ui.Input placeholder={"执行客户端名称"}/>
+                            </ui.Form.Item>
+                            <ui.Form.Item>
+                                <ui.Button type={"primary"} htmlType={"submit"}>快速搜索</ui.Button>
+                            </ui.Form.Item>
+                        </ui.Form>
+                    </div>
+                </ui.Card>
+
+                <div style={{marginTop: '22px'}}>
+                    <ui.Table
+                        rowKey="id"
+                        dataSource={this.state.tableData}
+                        columns={columns}
+                        loading={this.state.tableLoad}
+                        pagination={{
+                            total: this.state.paging.total,
+                            defaultPageSize: 20,
+                            defaultCurrent: this.state.paging.pageNumber,
+                            onChange: this.tableDataSync
+                        }}/>
+                </div>
+            </div>
+        )
+    }
+}

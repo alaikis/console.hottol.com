@@ -257,6 +257,14 @@ var apis = {
      */
     getAuths: function (filter) {
         return HttpPost("grant/getauths", filter)
+    },
+    /**
+     * 邮件发送记录
+     * @param filter
+     * @returns {*}
+     */
+    sesRecord: function (filter) {
+        return HttpPost("message/sesrecord", filter)
     }
 }
 
