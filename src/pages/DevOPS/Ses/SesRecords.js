@@ -147,35 +147,46 @@ export default class SesRecords extends Component {
         ]
 
         return (
-            <div>
-                <ui.PageHeader title="执行客户端管理" subTitle="手机挂载执行器到分发中心" />
-                <ui.Card>
-                    <div style={{marginTop: '22px'}}>
-                        <ui.Form onFinish={that.makeSearch} layout={"inline"}>
-                            <ui.Form.Item label={"执行客户端名称"} name={"name__contains"}>
-                                <ui.Input placeholder={"执行客户端名称"}/>
-                            </ui.Form.Item>
-                            <ui.Form.Item>
-                                <ui.Button type={"primary"} htmlType={"submit"}>快速搜索</ui.Button>
-                            </ui.Form.Item>
-                        </ui.Form>
-                    </div>
-                </ui.Card>
+          <div>
+              <ui.PageHeader title="执行客户端管理" subTitle="手机挂载执行器到分发中心" />
+              <ui.Card>
+                  <div style={{ marginTop: '22px' }}>
+                      <ui.Form onFinish={that.makeSearch} layout={"inline"}>
+                          <ui.Form.Item label={"执行客户端名称"} name={"name__contains"}>
+                              <ui.Input placeholder={"执行客户端名称"} />
+                          </ui.Form.Item>
+                          <ui.Form.Item>
+                              <ui.Button type={"primary"} htmlType={"submit"}>快速搜索</ui.Button>
+                          </ui.Form.Item>
+                      </ui.Form>
+                  </div>
+              </ui.Card>
 
-                <div style={{marginTop: '22px'}}>
-                    <ui.Table
-                        rowKey="id"
-                        dataSource={this.state.tableData}
-                        columns={columns}
-                        loading={this.state.tableLoad}
-                        pagination={{
-                            total: this.state.paging.total,
-                            defaultPageSize: 20,
-                            defaultCurrent: this.state.paging.pageNumber,
-                            onChange: this.tableDataSync
-                        }}/>
-                </div>
-            </div>
+              <div style={{ marginTop: '22px' }}>
+                  <ui.Table
+                    rowKey="id"
+                    dataSource={this.state.tableData}
+                    columns={columns}
+                    loading={this.state.tableLoad}
+                    pagination={{
+                        total: this.state.paging.total,
+                        defaultPageSize: 20,
+                        defaultCurrent: this.state.paging.pageNumber,
+                        onChange: this.tableDataSync
+                    }} />
+              </div>
+              <ui.Modal visible={that.state.editShow} width={'600px'} footer={null} onCancel={() => {
+                  that.setState({
+                      editCurr: {},
+                      editShow: false
+                  })
+              }} destroyOnClose>
+                 <h2>{that.state.editCurr.subject}</h2>
+                  <small>{dayjs(new Date(that.state.editCurr.create_at)).format('YYYY-MM-DD HH:mm:ss')}</small>
+                  <ui.Divider/>
+                  <div dangerouslySetInnerHTML={{__html: this.state.editCurr.content}}></div>
+              </ui.Modal>
+          </div>
         )
     }
 }
