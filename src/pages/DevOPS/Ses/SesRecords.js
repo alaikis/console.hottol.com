@@ -147,15 +147,18 @@ export default class SesRecords extends Component {
 
         return (
           <div>
-              <ui.PageHeader title="执行客户端管理" subTitle="手机挂载执行器到分发中心" />
+              <ui.PageHeader title="邮件记录" subTitle="邮件推送记录" />
               <ui.Card>
                   <div style={{ marginTop: '22px' }}>
-                      <ui.Form onFinish={that.makeSearch} layout={"inline"}>
-                          <ui.Form.Item label={"执行客户端名称"} name={"name__contains"}>
-                              <ui.Input placeholder={"执行客户端名称"} />
+                      <ui.Form onFinish={that.makeSearch} layout={'inline'}>
+                          <ui.Form.Item label={'收件人'} name={'destination'}>
+                              <ui.Input placeholder={'收件人'} />
+                          </ui.Form.Item>
+                          <ui.Form.Item label={'邮件主题'} name={'subject__icontains'}>
+                              <ui.Input placeholder={'邮件主题'} />
                           </ui.Form.Item>
                           <ui.Form.Item>
-                              <ui.Button type={"primary"} htmlType={"submit"}>快速搜索</ui.Button>
+                              <ui.Button type={'primary'} htmlType={'submit'}>快速搜索</ui.Button>
                           </ui.Form.Item>
                       </ui.Form>
                   </div>
