@@ -134,7 +134,6 @@ export default class SesRecords extends Component {
                         <span>
                              <ui.Button onClick={() => {
                                  var data = JSON.parse(JSON.stringify(row))
-                                 data.group = data.group.id
                                  that.setState({
                                      editCurr: data,
                                      editShow: true
