@@ -139,7 +139,7 @@ export default class SesRecords extends Component {
                                      editCurr: data,
                                      editShow: true
                                  })
-                             }} type={"link"}>编辑</ui.Button>
+                             }} type={"link"}>查看邮件</ui.Button>
                         </span>
                     )
                 }
@@ -184,7 +184,11 @@ export default class SesRecords extends Component {
                  <h2>{that.state.editCurr.subject}</h2>
                   <small>{dayjs(new Date(that.state.editCurr.create_at)).format('YYYY-MM-DD HH:mm:ss')}</small>
                   <ui.Divider/>
-                  <div dangerouslySetInnerHTML={{__html: this.state.editCurr.content}}></div>
+                  {this.state.editCurr.content.toString().startsWith('<') ?
+                    <div dangerouslySetInnerHTML={{ __html: this.state.editCurr.content }}></div> :
+                    <div>{this.state.editCurr.content}</div>
+                  }
+
               </ui.Modal>
           </div>
         )
