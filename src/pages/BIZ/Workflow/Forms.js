@@ -426,6 +426,7 @@ export default class WorkflowForms extends React.Component{
                                 <Option value="checkedbox">多选项</Option>
                                 <Option value="date">日期</Option>
                                 <Option value="datetime">时间</Option>
+                                <Option value="html">富文本</Option>
                             </ui.Select>
                         </ui.Form.Item>
                         {that.state.defaultFormFieldType === "number" &&
