@@ -377,23 +377,38 @@ export default class WorkflowForms extends React.Component{
                                 ui.message.error(resp.data.msg)
                             }
                         })
-                    }} labelAlign="left" labelCol={{span: 24}}>
-                        <ui.Form.Item label="字段名称" name={"label"} rules={[{required:true,message:'请输入字段名称'}]} initialValue={this.state.fieldCurr.label}>
-                            <ui.Input placeholder="请输入字段名称"/>
+                    }} labelAlign="left" labelCol={{ span: 24 }}>
+                        <ui.Form.Item label="字段名称" name={"label"}
+                                      rules={[{ required: true, message: '请输入字段名称' }]}
+                                      initialValue={this.state.fieldCurr.label}>
+                            <ui.Input placeholder="请输入字段名称" />
                         </ui.Form.Item>
-                        <ui.Form.Item label="字段可用" name={"state"} rules={[{required:true,message:'字段可用'}]} initialValue={this.state.fieldCurr.state}>
+                        <ui.Form.Item label="字段可用" name={"state"} rules={[{ required: true, message: '字段可用' }]}
+                                      initialValue={this.state.fieldCurr.state}>
                             <ui.Radio.Group>
                                 <ui.Radio value={true}>是</ui.Radio>
                                 <ui.Radio value={false}>否</ui.Radio>
                             </ui.Radio.Group>
                         </ui.Form.Item>
-                        <ui.Form.Item label="排序" name={"sort"} rules={[{required:true,message:'请输入字段排序'}]} initialValue={this.state.fieldCurr.sort ? this.state.fieldCurr.sort : 1}>
-                            <ui.InputNumber style={{width:"100%"}} precision={0} min={1} step={1} placeholder="请输入字段排序"/>
+                        <ui.Form.Item label="多选" name={"state"} rules={[{ required: false, message: '字段多选' }]}
+                                      initialValue={this.state.fieldCurr.state} help={"在文件上传以及下拉选择时使用"}>
+                            <ui.Radio.Group>
+                                <ui.Radio value={true}>是</ui.Radio>
+                                <ui.Radio value={false}>否</ui.Radio>
+                            </ui.Radio.Group>
                         </ui.Form.Item>
-                        <ui.Form.Item label="字段" name={"prop"} rules={[{required:true,message:'请输入字段'}]} initialValue={this.state.fieldCurr.prop}>
-                            <ui.Input placeholder="请输入字段"/>
+                        <ui.Form.Item label="排序" name={"sort"} rules={[{ required: true, message: '请输入字段排序' }]}
+                                      initialValue={this.state.fieldCurr.sort ? this.state.fieldCurr.sort : 1}>
+                            <ui.InputNumber style={{ width: "100%" }} precision={0} min={1} step={1}
+                                            placeholder="请输入字段排序" />
                         </ui.Form.Item>
-                        <ui.Form.Item label="表单字段类型" name={"form_field_type"} rules={[{required:true,message:'表单字段类型'}]} initialValue={this.state.fieldCurr.form_field_type}>
+                        <ui.Form.Item label="字段" name={"prop"} rules={[{ required: true, message: '请输入字段' }]}
+                                      initialValue={this.state.fieldCurr.prop}>
+                            <ui.Input placeholder="请输入字段" />
+                        </ui.Form.Item>
+                        <ui.Form.Item label="表单字段类型" name={"form_field_type"}
+                                      rules={[{ required: true, message: '表单字段类型' }]}
+                                      initialValue={this.state.fieldCurr.form_field_type}>
                             <ui.Select placeholder="请选择表单字段类型" onSelect={(formFieldType) => {
                                 that.setState({
                                     defaultFormFieldType: formFieldType
@@ -402,6 +417,7 @@ export default class WorkflowForms extends React.Component{
                                 <Option value="text">文本文档</Option>
                                 <Option value="textarea">文本域</Option>
                                 <Option value="image">图片</Option>
+                                <Option value="boolean">布尔值</Option>
                                 <Option value="video">视频</Option>
                                 <Option value="number">数字</Option>
                                 <Option value="file">文件</Option>
@@ -412,46 +428,66 @@ export default class WorkflowForms extends React.Component{
                                 <Option value="datetime">时间</Option>
                             </ui.Select>
                         </ui.Form.Item>
-                        {that.state.defaultFormFieldType === "number" && 
-                        <span>
-                            <ui.Form.Item label="最小值" name={"min_value"} rules={[{required:true,message:'最小值'}]} initialValue={this.state.fieldCurr.min_value}>
-                                <ui.InputNumber style={{width:"100%"}} placeholder="最小值"/>
+                        {that.state.defaultFormFieldType === "number" &&
+                          <span>
+                            <ui.Form.Item label="最小值" name={"min_value"}
+                                          rules={[{ required: true, message: '最小值' }]}
+                                          initialValue={this.state.fieldCurr.min_value}>
+                                <ui.InputNumber style={{ width: "100%" }} placeholder="最小值" />
                             </ui.Form.Item>
-                            <ui.Form.Item label="最小值" name={"max_value"} rules={[{required:true,message:'最小值'}]} initialValue={this.state.fieldCurr.max_value}>
-                                <ui.InputNumber style={{width:"100%"}}  placeholder="最大值"/>
+                            <ui.Form.Item label="最小值" name={"max_value"}
+                                          rules={[{ required: true, message: '最小值' }]}
+                                          initialValue={this.state.fieldCurr.max_value}>
+                                <ui.InputNumber style={{ width: "100%" }} placeholder="最大值" />
                             </ui.Form.Item>
-                            <ui.Form.Item label="保留小数位数" name={"precision"} rules={[{required:true,message:'保留小数位数'}]} initialValue={this.state.fieldCurr.precision}>
-                                <ui.InputNumber style={{width:"100%"}} precision={0} min={1} step={0} placeholder="保留小数位数"/>
+                            <ui.Form.Item label="保留小数位数" name={"precision"}
+                                          rules={[{ required: true, message: '保留小数位数' }]}
+                                          initialValue={this.state.fieldCurr.precision}>
+                                <ui.InputNumber style={{ width: "100%" }} precision={0} min={1} step={0}
+                                                placeholder="保留小数位数" />
                             </ui.Form.Item>
                         </span>
                         }
-                        {that.state.defaultFormFieldType === "textarea" && 
-                        <span>
-                            <ui.Form.Item label="文本域行数" name={"rows"} rules={[{required:true,message:'文本域行数'}]} initialValue={this.state.fieldCurr.rows}>
-                                <ui.InputNumber style={{width:"100%"}} precision={0} min={1} step={1} placeholder="文本域行数"/>
+                        {that.state.defaultFormFieldType === "textarea" &&
+                          <span>
+                            <ui.Form.Item label="文本域行数" name={"rows"}
+                                          rules={[{ required: true, message: '文本域行数' }]}
+                                          initialValue={this.state.fieldCurr.rows}>
+                                <ui.InputNumber style={{ width: "100%" }} precision={0} min={1} step={1}
+                                                placeholder="文本域行数" />
                             </ui.Form.Item>
                         </span>
                         }
                         {
-                            ["select", "radio", "checkedbox"].includes(that.state.defaultFormFieldType) && 
-                            <ui.Form.Item label="可选择值" help="一行一个可选择值" name={"available_values"} rules={[{required:true,message:'可选择值'}]} initialValue={this.state.fieldCurr.available_values}>
-                                <TextArea rows={10} placeholder="可选择值"/>
-                            </ui.Form.Item>
+                          ["select", "radio", "checkedbox"].includes(that.state.defaultFormFieldType) &&
+                          <ui.Form.Item label="可选择值" help="一行一个可选择值" name={"available_values"}
+                                        rules={[{ required: true, message: '可选择值' }]}
+                                        initialValue={this.state.fieldCurr.available_values}>
+                              <TextArea rows={10} placeholder="可选择值" />
+                          </ui.Form.Item>
                         }
-                        <ui.Form.Item label="必须字段" name={"required"} rules={[{required:true,message:'必须字段'}]} initialValue={this.state.fieldCurr.required}>
+                        <ui.Form.Item label="必须字段" name={"required"}
+                                      rules={[{ required: true, message: '必须字段' }]}
+                                      initialValue={this.state.fieldCurr.required}>
                             <ui.Radio.Group>
                                 <ui.Radio value={true}>是</ui.Radio>
                                 <ui.Radio value={false}>否</ui.Radio>
                             </ui.Radio.Group>
                         </ui.Form.Item>
-                        <ui.Form.Item label="填写提示" name={"place_holder"} rules={[{required:true,message:'填写提示'}]} initialValue={this.state.fieldCurr.place_holder}>
-                            <ui.Input placeholder="填写提示"/>
+                        <ui.Form.Item label="填写提示" name={"place_holder"}
+                                      rules={[{ required: true, message: '填写提示' }]}
+                                      initialValue={this.state.fieldCurr.place_holder}>
+                            <ui.Input placeholder="填写提示" />
                         </ui.Form.Item>
-                        <ui.Form.Item label="填写说明 / 帮助" name={"help"} rules={[{required:false,message:'填写说明 / 帮助'}]} initialValue={this.state.fieldCurr.help}>
-                            <TextArea rows={5} placeholder="填写说明 / 帮助"/>
+                        <ui.Form.Item label="填写说明 / 帮助" name={"help"}
+                                      rules={[{ required: false, message: '填写说明 / 帮助' }]}
+                                      initialValue={this.state.fieldCurr.help}>
+                            <TextArea rows={5} placeholder="填写说明 / 帮助" />
                         </ui.Form.Item>
                         <ui.Form.Item>
-                            <ui.Button htmlType={"submit"} loading={that.state.fieldHandleLoding} type={"primary"} block>提交字段参数信息</ui.Button>
+                            <ui.Button htmlType={"submit"} loading={that.state.fieldHandleLoding} type={"primary"}
+                                       block>提交字段参数信息
+                            </ui.Button>
                         </ui.Form.Item>
                     </ui.Form>
                 </ui.Modal>
