@@ -187,9 +187,9 @@ export default class SesRecords extends Component {
                  <h2>{that.state.editCurr.subject}</h2>
                   <small>{dayjs(new Date(that.state.editCurr.create_at)).format('YYYY-MM-DD HH:mm:ss')}</small>
                   <ui.Divider/>
-                  {this.state.editCurr.content.toString().startsWith('<') ?
+                  {that.state.editCurr.content && that.state.editCurr.content.toString().startsWith('<') ?
                     <div dangerouslySetInnerHTML={{ __html: this.state.editCurr.content }}></div> :
-                    <div>{this.state.editCurr.content}</div>
+                    <div>{that.state.editCurr.content}</div>
                   }
 
               </ui.Modal>
