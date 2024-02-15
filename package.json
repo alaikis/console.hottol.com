@@ -24,7 +24,7 @@
     "ant-design": "^1.0.0",
     "antd": "^4.19.5",
     "antv": "^0.2.2",
-    "axios": "^1.0.0",
+    "axios": "1.6.7",
     "babel-jest": "^27.4.2",
     "babel-loader": "^8.2.3",
     "babel-plugin-named-asset-import": "^0.3.8",
@@ -54,7 +54,7 @@
     "jest-watch-typeahead": "^1.0.0",
     "mini-css-extract-plugin": "^2.4.5",
     "moment": "^2.29.1",
-    "postcss": "^8.4.4",
+    "postcss": "8.4.35",
     "postcss-flexbugs-fixes": "^5.0.2",
     "postcss-loader": "^6.2.1",
     "postcss-normalize": "^10.0.1",
@@ -62,7 +62,6 @@
     "prompts": "^2.4.2",
     "react": "^16.13.1",
     "react-app-polyfill": "^3.0.0",
-    "react-dev-utils": "^12.0.1",
     "react-dom": "^16.13.1",
     "react-fontawesome": "^1.7.1",
     "react-hot-loader": "^4.5.3",
@@ -103,7 +102,9 @@
     ]
   },
   "devDependencies": {
-    "react-do": "^1.1.6"
+    "react-do": "^1.1.6",
+    "compression-webpack-plugin": "^8.0.0",
+    "react-dev-utils": "^12.0.1"
   },
   "jest": {
     "roots": [
