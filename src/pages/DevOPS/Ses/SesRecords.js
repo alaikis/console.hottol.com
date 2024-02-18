@@ -178,7 +178,7 @@ export default class SesRecords extends Component {
                         onChange: this.tableDataSync
                     }} />
               </div>
-              <ui.Modal visible={that.state.editShow} width={'600px'} footer={null} onCancel={() => {
+              <ui.Modal visible={that.state.editShow} width={'960px'} footer={null} onCancel={() => {
                   that.setState({
                       editCurr: {},
                       editShow: false
