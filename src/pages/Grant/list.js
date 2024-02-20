@@ -281,7 +281,7 @@ export default class GrantList extends React.Component{
                             <UI.Input placeholder="请输入授权名称..."/>
                         </UI.Form.Item>
                         <UI.Form.Item label="授权通道" name="grant" rules={[{required:true,message:"请选择授权渠道"}]}  initialValue={that.state.editGrantCurr.grant}>
-                            <UI.Select placeholder="请选择授权通道..." showSearch={true} onChange={this.GetGrantFields}>
+                            <UI.Select placeholder="请选择授权通道..." showSearch={true} onChange={this.GetGrantFields} disabled={that.state.editGrantCurr.id}>
                                 {this.state.grant.map((item,index)=>{
                                     return (
                                         <Option key={index} value={item.id}>{item.name}</Option>
