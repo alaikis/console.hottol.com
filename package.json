@@ -68,7 +68,9 @@
     "webpack": "^5.90.1",
     "webpack-dev-server": "^5.0.1",
     "webpack-manifest-plugin": "^5.0.0",
-    "workbox-webpack-plugin": "^7.0.0"
+    "workbox-webpack-plugin": "^7.0.0",
+    "@react-buddy/ide-toolbox": "^2.4.0",
+    "@react-buddy/palette-antd": "^4.18.1"
   },
   "scripts": {
     "start": "node scripts/start.js",
