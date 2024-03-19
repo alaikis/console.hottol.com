@@ -298,12 +298,31 @@ export default class GrantList extends React.Component{
                                                   help={fields.help ? fields.help : ""}
                                                   rules={[{required:fields.required,message:fields.placeHolder}]}
                                                   initialValue={this.state.editGrantCurr[fields.field]}>
-                                        {fields.fixValue.map((vls,index)=>{
-                                            return (
-                                                <Option key={index} value={vls.value}>{vls.key}</Option>
-                                            )
-                                        })}
+                                        <UI.Select placeholder={fields.placeHolder}>
+                                            {fields.fixValue.map((vls,index)=>{
+                                                return (
+                                                  <Option key={index} value={vls.value}>{vls.key}</Option>
+                                                )
+                                            })}
+                                        </UI.Select>
                                     </UI.Form.Item>
+                                )
+                            }else if (fields.formType === "radio"){
+                                return (
+                                  <UI.Form.Item key={index}
+                                                label={fields.name}
+                                                name={"property["+fields.field+"]"}
+                                                help={fields.help ? fields.help : ""}
+                                                rules={[{required:fields.required,message:fields.placeHolder}]}
+                                                initialValue={this.state.editGrantCurr[fields.field]}>
+                                      <UI.Radio.Group>
+                                          {fields.fixValue.map((vls,index)=>{
+                                              return (
+                                                <UI.Radio key={index} value={vls.value}>{vls.key}</UI.Radio>
+                                              )
+                                          })}
+                                      </UI.Radio.Group>
+                                  </UI.Form.Item>
                                 )
                             } else if (fields.formType === "textarea") {
                                 return (
