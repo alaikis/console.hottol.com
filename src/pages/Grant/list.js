@@ -299,7 +299,7 @@ export default class GrantList extends React.Component{
                                                   rules={[{required:fields.required,message:fields.placeHolder}]}
                                                   initialValue={this.state.editGrantCurr[fields.field]}>
                                         <UI.Select placeholder={fields.placeHolder}>
-                                            {fields.fixValue.map((vls,index)=>{
+                                            {JSON.parse(fields.fixValue).map((vls,index)=>{
                                                 return (
                                                   <Option key={index} value={vls.value}>{vls.key}</Option>
                                                 )
@@ -316,7 +316,7 @@ export default class GrantList extends React.Component{
                                                 rules={[{required:fields.required,message:fields.placeHolder}]}
                                                 initialValue={this.state.editGrantCurr[fields.field]}>
                                       <UI.Radio.Group>
-                                          {fields.fixValue.map((vls,index)=>{
+                                          {JSON.parse(fields.fixValue).map((vls,index)=>{
                                               return (
                                                 <UI.Radio key={index} value={vls.value}>{vls.key}</UI.Radio>
                                               )
