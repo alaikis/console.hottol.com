@@ -5,6 +5,8 @@ import App from './App'
 import * as serviceWorker from './serviceWorker'
 import 'antd/dist/antd.min.css'
 import { DevSupport } from '@react-buddy/ide-toolbox'
+import ComponentPreviews from './dev/previews'
+import { useInitial } from './dev'
 
 React.sidewidth = '46px'
 ReactDOM.render(
