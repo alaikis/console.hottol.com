@@ -7,13 +7,10 @@
 
 import React,{Component,Fragment} from "react"
 import * as ui from 'antd'
-import  {Switch,Route,Link} from "react-router-dom"
+import  {Route} from "react-router-dom"
 import Registry from "./Registry";
 import ExecuteGroup from "./ExecuteGroup";
 import Job from "./Job";
-import WorkflowManage from "../../Workflow/Workflow";
-import WorkflowNodes from "../../Workflow/Nodes";
-import WorkflowForms from "../../Workflow/Forms";
 
 
 export default class SchedulerHomepage extends React.Component{
@@ -36,11 +33,11 @@ export default class SchedulerHomepage extends React.Component{
                     </ui.Menu>
                 </div>
                 <div id={"sub-app-view"} style={{width: `calc(100vw - var(--sub-service-width) - ${React.sidewidth})`, position: "fixed", left: `calc(${React.sidewidth} + var(--sub-service-width))`, top: "var(--primary-head-height)"}}>
-                    <Switch>
+                    <Route>
                         <Route exact path={`/calc/scheduler/execute_group`} component={ExecuteGroup}></Route>
                         <Route exact path={`/calc/scheduler/registry`} component={Registry}></Route>
                         <Route exact path={`/calc/scheduler/home`} component={Job}></Route>
-                    </Switch>
+                    </Route>
                 </div>
             </div>
         )

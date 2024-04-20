@@ -187,6 +187,14 @@ var apis = {
         return HttpPost("scheduler/manualexec", {id: jobId})
     },
     /**
+     * 手动运行任务
+     * @param jobId
+     * @returns {*}
+     */
+    schedulerExecutorJobLogs: function (jobId) {
+        return HttpPost("scheduler/logs", {id: jobId})
+    },
+    /**
      * 短信发送记录
      * @param filter
      * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}

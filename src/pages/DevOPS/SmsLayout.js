@@ -1,7 +1,7 @@
 import React,{Component,Fragment} from "react";
 import * as ui from 'antd'
 import RouterView from "../../routes/router";
-import  {Switch,Route,Link} from "react-router-dom"
+import  {Route,Link} from "react-router-dom"
 import SmsHome from "./Sms/SmsHome";
 import SignGraph from "./Sms/SignGraph";
 import SendTemplate from "./Sms/SendTemplate";
@@ -41,14 +41,14 @@ export default class SmsLayout extends React.Component{
                     </ui.Menu>
                 </div>
                 <div id={"sub-app-view"} style={{width: `calc(100vw - var(--sub-service-width) - ${React.sidewidth})`, position: "fixed", left: `calc(${React.sidewidth} + var(--sub-service-width))`, top: "var(--primary-head-height)"}}>
-                    <Switch>
+                    <Route>
                         <Route exact path={`/devops/sms/home`} component={SmsHome}></Route>
                         <Route exact path={`/devops/sms/sign`} component={SignGraph}></Route>
                         <Route exact path={`/devops/sms/template`} component={SendTemplate}></Route>
                         <Route exact path={`/devops/sms/application`} component={SmsApp}></Route>
                         <Route exact path={`/devops/sms/send`} component={SendSMSMessage}></Route>
                         <Route exact path={`/devops/sms/record`} component={SmsRecord}></Route>
-                    </Switch>
+                    </Route>
                 </div>
             </div>
         )

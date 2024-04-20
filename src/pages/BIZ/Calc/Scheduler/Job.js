@@ -169,24 +169,24 @@ export default class Job extends Component{
                 width: "120",
                 render: function (value, row, index) {
                     return (
-                        <span>
-                             <ui.Button onClick={()=>{
+                      <span>
+                             <ui.Button onClick={() => {
                                  var data = JSON.parse(JSON.stringify(row))
                                  data.group = data.group.id
                                  that.setState({
                                      editCurr: data,
                                      editShow: true
                                  })
-                             }} type={"link"}>编辑</ui.Button>
-                            <ui.Button onClick={()=>{
+                             }} type={'link'}>编辑</ui.Button>
+                            <ui.Button onClick={() => {
                                 var data = JSON.parse(JSON.stringify(row))
                                 data.group = data.group.id
                                 that.setState({
                                     glueCurr: data,
                                     glueShow: true
                                 })
-                            }} type={"link"}>GLUE编辑</ui.Button>
-                            <ui.Button onClick={()=>{
+                            }} type={'link'}>GLUE编辑</ui.Button>
+                            <ui.Button onClick={() => {
                                 var data = JSON.parse(JSON.stringify(row))
                                 LoadingStart()
                                 apis.manuelTrigger(row.id).then(res => {
@@ -197,7 +197,19 @@ export default class Job extends Component{
                                         ui.message.error(res.data.data.data ? res.data.data.data : res.data.msg)
                                     }
                                 })
-                            }} type={"link"}>手动运行</ui.Button>
+                            }} type={'link'}>手动运行</ui.Button>
+                            <ui.Button onClick={() => {
+                                var data = JSON.parse(JSON.stringify(row))
+                                LoadingStart()
+                                apis.schedulerExecutorJobLogs(row.id).then(res => {
+                                    LoadingEnded()
+                                    if (res.data.code === 200 && res.data.data.code === 200) {
+                                        ui.message.success(res.data.data.data)
+                                    } else {
+                                        ui.message.error(res.data.data.data ? res.data.data.data : res.data.msg)
+                                    }
+                                })
+                            }} type={'link'}>日志查看</ui.Button>
                         </span>
                     )
                 }
@@ -205,19 +217,21 @@ export default class Job extends Component{
         ]
 
         return (
-            <div>
-                <ui.PageHeader title="计划任务管理" subTitle="计划任务的配置，管理，手动触发" extra={[
-                    <ui.Button  key="1" type="primary" shape="round" onClick={()=>{
-                        that.setState({
-                            editCurr: {},
-                            editShow: true,
-                            submitting: false
-                        })
-                    }}>新增计划任务</ui.Button>
-                ]}/>
-                <div style={{color:"darkcyan", fontSize:"10px",marginBottom:"16px"}}><BellOutlined /> 免费用户可注册两个执行终端，每天总运行CU为500</div>
-                <ui.Card>
-                    <div style={{marginTop:'22px'}}>
+          <div>
+              <ui.PageHeader title="计划任务管理" subTitle="计划任务的配置，管理，手动触发" extra={[
+                  <ui.Button key="1" type="primary" shape="round" onClick={() => {
+                      that.setState({
+                          editCurr: {},
+                          editShow: true,
+                          submitting: false
+                      })
+                  }}>新增计划任务</ui.Button>
+              ]} />
+              <div style={{ color: 'darkcyan', fontSize: '10px', marginBottom: '16px' }}>
+                  <BellOutlined /> 免费用户可注册两个执行终端，每天总运行CU为500
+              </div>
+              <ui.Card>
+                  <div style={{ marginTop: '22px'}}>
                         <ui.Form onFinish={that.MakeSearch} layout={"inline"}>
                             <ui.Form.Item label={"任务名称"} name={"name__contains"}>
                                 <ui.Input placeholder={"任务名称"}/>

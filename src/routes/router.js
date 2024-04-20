@@ -14,8 +14,6 @@ import Warehouse from "../pages/Warehouse/Warehouse";
 import Marketplace from "../pages/Services/Marketplace";
 import ClientList from "../pages/Apps/ClientList";
 import MiniPram from "../pages/Services/Minipram";
-import CorpusGroup from "../pages/Services/Translate/CorpusGroup";
-import Corpus from "../pages/Services/Translate/Corpus";
 import Merchant from "../pages/corp/Merchant";
 import Wxa from "../pages/Deposit/Miniprogram";
 import SmsLayout from "../pages/DevOPS/SmsLayout";
@@ -264,9 +262,9 @@ export default class RouterView extends React.Component{
         return (
             <div id="main">
                 <BrowserRouter>
-                    <Switch>
+                    <Route>
                         <RouterMapping routers={routers}/>
-                    </Switch>
+                    </Route>
                 </BrowserRouter>
             </div>
         )
@@ -277,9 +275,9 @@ export class SSORouter extends React.Component{
         return (
             <div id="main">
                 <BrowserRouter>
-                    <Switch>
+                    <Route>
                         <Route path="/sso" component={SSO} exact={true}/>
-                    </Switch>
+                    </Route>
                 </BrowserRouter>
             </div>
         )

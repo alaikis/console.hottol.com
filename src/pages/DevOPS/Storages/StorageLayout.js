@@ -1,6 +1,6 @@
 import React,{Component,Fragment} from "react";
 import * as ui from 'antd'
-import  {Switch,Route,Link} from "react-router-dom"
+import  {Route} from "react-router-dom"
 import Endpoints from "./Endpoints";
 import Buckets from "./Buckets";
 import WorkflowManage from "../../BIZ/Workflow/Workflow";
@@ -24,10 +24,10 @@ export default class StorageLayout extends React.Component{
                     </ui.Menu>
                 </div>
                 <div id={"sub-app-view"} style={{width: `calc(100vw - var(--sub-service-width) - ${React.sidewidth})`, position: "fixed", left: `calc(${React.sidewidth} + var(--sub-service-width))`, top: "var(--primary-head-height)"}}>
-                    <Switch>
+                    <Route>
                         <Route exact path={`/devops/storage/endpoint`} component={Endpoints}></Route>
                         <Route exact path={`/devops/storage/buckets`} component={Buckets}></Route>
-                    </Switch>
+                    </Route>
                 </div>
             </div>
         )

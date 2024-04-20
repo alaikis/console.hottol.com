@@ -1,12 +1,9 @@
 import React,{Component,Fragment} from "react";
 import * as ui from 'antd'
-import  {Switch,Route,Link} from "react-router-dom"
+import  {Route,Link} from "react-router-dom"
 import Saas from "./Saas";
 import SaasServices from "./SaasServices";
-import WorkflowManage from "../../BIZ/Workflow/Workflow";
-import WorkflowNodes from "../../BIZ/Workflow/Nodes";
-import WorkflowForms from "../../BIZ/Workflow/Forms";
-export default class SaasLayout extends React.Component{
+export default class SaasLayout extends React.Component{ v
     render() {
         return (
             <div>
@@ -23,10 +20,10 @@ export default class SaasLayout extends React.Component{
                     </ui.Menu>
                 </div>
                 <div id={"sub-app-view"} style={{width: `calc(100vw - var(--sub-service-width) - ${React.sidewidth})`, position: "fixed", left: `calc(${React.sidewidth} + var(--sub-service-width))`, top: "var(--primary-head-height)"}}>
-                    <Switch>
+                    <Route>
                         <Route exact path={`/services/saas/home`} component={Saas}></Route>
                         <Route exact path={`/services/saas/list`} component={SaasServices}></Route>
-                    </Switch>
+                    </Route>
                 </div>
             </div>
         )

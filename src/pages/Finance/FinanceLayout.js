@@ -1,6 +1,6 @@
 import React,{Component,Fragment} from "react"
 import * as ui from 'antd'
-import  {Switch,Route,Link} from "react-router-dom"
+import  {Route,Link} from "react-router-dom"
 import Invoice from "./Invs"
 import Orders from "../Order/Orders"
 import WorkflowManage from "../BIZ/Workflow/Workflow";
@@ -29,10 +29,10 @@ export default class FinanceLayout extends React.Component{
                     </ui.Menu>
                 </div>
                 <div id={"sub-app-view"} style={{width: `calc(100vw - var(--sub-service-width) - ${React.sidewidth})`, position: "fixed", left: `calc(${React.sidewidth} + var(--sub-service-width))`, top: "var(--primary-head-height)"}}>
-                    <Switch>
+                    <Route>
                         <Route exact path={`/user/finance/bills`} component={Invoice}></Route>
                         <Route exact path={`/user/finance/invoice`} component={Orders}></Route>
-                    </Switch>
+                    </Route>
                 </div>
             </div>
         )

@@ -1,6 +1,6 @@
 import React,{Component,Fragment,useContext} from "react"
 import * as ui from 'antd'
-import  {Switch,Route,Link} from "react-router-dom"
+import  {Route} from "react-router-dom"
 import WorkflowManage from "./Workflow"
 import WorkflowNodes from "./Nodes"
 import WorkflowForms from "./Forms"
@@ -41,11 +41,11 @@ export default class WorkflowLayout extends React.Component{
                     </ui.Menu>
                 </div>
                 <div id={"sub-app-view"} style={{width: `calc(100vw - var(--sub-service-width) - ${React.sidewidth})`, position: "fixed", left: `calc(${React.sidewidth} + var(--sub-service-width))`, top: "var(--primary-head-height)"}}>
-                    <Switch>
+                    <Route>
                         <Route exact path={`/biz/flow/admin`} component={WorkflowManage}></Route>
                         <Route exact path={`/biz/flow/nodes`} component={WorkflowNodes}></Route>
                         <Route exact path={`/biz/flow/forms`} component={WorkflowForms}></Route>
-                    </Switch>
+                    </Route>
                 </div>
             </div>
         )

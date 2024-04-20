@@ -6,7 +6,7 @@
  */
 import React,{Component,Fragment} from "react"
 import * as ui from 'antd'
-import  {Switch,Route,Link} from "react-router-dom"
+import  {Route} from "react-router-dom"
 import Domains from "./Domains";
 import PortsForwarding from "./PortsForwarding";
 import Client from "./Client";
@@ -36,11 +36,11 @@ export default class InpLayout extends React.Component{
                     </ui.Menu>
                 </div>
                 <div id={"sub-app-view"} style={{width: `calc(100vw - var(--sub-service-width) - ${React.sidewidth})`, position: "fixed", left: `calc(${React.sidewidth} + var(--sub-service-width))`, top: "var(--primary-head-height)"}}>
-                    <Switch>
+                    <Route>
                         <Route exact path={`/network/inp/domain`} component={Domains}></Route>
                         <Route exact path={`/network/inp/port`} component={PortsForwarding}></Route>
                         <Route exact path={`/network/inp/client`} component={Client}></Route>
-                    </Switch>
+                    </Route>
                 </div>
             </div>
         )
