@@ -525,10 +525,10 @@ export default class Job extends Component{
                                                       })
                                                       ui.notification.open({
                                                           title: '详细执行日志',
-                                                          style: {width: "80vw"},
+                                                          style: {width: "70vw"},
                                                           message: <div
                                                             style={{height:"90vh",overflowY: "auto"}}
-                                                            dangerouslySetInnerHTML={{ __html: that.state.jobLogDetailData.logContent.replace("\n","<br/>") }}></div>,
+                                                            dangerouslySetInnerHTML={{ __html: that.state.jobLogDetailData.logContent.replace(/\n/g,'<br/>') }}></div>,
                                                           theme: {
                                                                 width: "80vw"
                                                           },
