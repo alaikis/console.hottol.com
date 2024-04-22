@@ -187,12 +187,21 @@ var apis = {
         return HttpPost("scheduler/manualexec", {id: jobId})
     },
     /**
-     * 手动运行任务
+     * 执行参数
      * @param jobId
      * @returns {*}
      */
     schedulerExecutorJobLogs: function (jobId) {
         return HttpPost("scheduler/logs", {id: jobId})
+    },
+    /**
+     * 执行日志详情
+     * @param executeId
+     * @param logId
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    schedulerExecutorJobLogDetails: function (executeId, logId) {
+        return HttpPost("scheduler/logdetails", {id: executeId, logId: logId})
     },
     /**
      * 短信发送记录

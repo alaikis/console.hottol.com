@@ -29,7 +29,13 @@ export default class Job extends Component{
             executeGroup: [],
             glueCurr: {},
             glueShow: false,
-            glueHandling: false
+            glueHandling: false,
+            jobLogs: [],
+            jobLogLoading: false,
+            jobLogShow: false,
+            jobLobViewCurr: {},
+            jobLogDetailShow: false,
+            jobLogDetailData: {}
         }
     }
     componentDidMount() {
@@ -200,14 +206,19 @@ export default class Job extends Component{
                             }} type={'link'}>手动运行</ui.Button>
                             <ui.Button onClick={() => {
                                 var data = JSON.parse(JSON.stringify(row))
-                                LoadingStart()
+                                // LoadingStart()
+                                that.setState({
+                                    jobLogLoading: true,
+                                    jobLogShow: false,
+                                    jobLobViewCurr: data
+                                })
                                 apis.schedulerExecutorJobLogs(row.id).then(res => {
-                                    LoadingEnded()
-                                    if (res.data.code === 200 && res.data.data.code === 200) {
-                                        ui.message.success(res.data.data.data)
-                                    } else {
-                                        ui.message.error(res.data.data.data ? res.data.data.data : res.data.msg)
-                                    }
+                                    // LoadingEnded()
+                                    that.setState({
+                                        jobLogs: res.data.data.data.data,
+                                        jobLogLoading: false,
+                                        jobLogShow: true
+                                    })
                                 })
                             }} type={'link'}>日志查看</ui.Button>
                         </span>
@@ -231,196 +242,313 @@ export default class Job extends Component{
                   <BellOutlined /> 免费用户可注册两个执行终端，每天总运行CU为500
               </div>
               <ui.Card>
-                  <div style={{ marginTop: '22px'}}>
-                        <ui.Form onFinish={that.MakeSearch} layout={"inline"}>
-                            <ui.Form.Item label={"任务名称"} name={"name__contains"}>
-                                <ui.Input placeholder={"任务名称"}/>
-                            </ui.Form.Item>
-                            <ui.Form.Item>
-                                <ui.Button type={"primary"} htmlType={"submit"}>快速搜索</ui.Button>
-                            </ui.Form.Item>
-                        </ui.Form>
-                    </div>
-                </ui.Card>
+                  <div style={{ marginTop: '22px' }}>
+                      <ui.Form onFinish={that.MakeSearch} layout={"inline"}>
+                          <ui.Form.Item label={"任务名称"} name={"name__contains"}>
+                              <ui.Input placeholder={"任务名称"} />
+                          </ui.Form.Item>
+                          <ui.Form.Item>
+                              <ui.Button type={"primary"} htmlType={"submit"}>快速搜索</ui.Button>
+                          </ui.Form.Item>
+                      </ui.Form>
+                  </div>
+              </ui.Card>
 
-                <div style={{marginTop:'22px'}}>
-                    <ui.Table
+              <div style={{ marginTop: '22px' }}>
+                  <ui.Table
+                    rowKey="id"
+                    dataSource={this.state.tableData}
+                    columns={columns}
+                    loading={this.state.tableLoad}
+                    pagination={{
+                        total: this.state.paging.total,
+                        defaultPageSize: 20,
+                        defaultCurrent: this.state.paging.pageNumber,
+                        onChange: this.tableDataSync
+                    }} />
+              </div>
+
+              <ui.Modal visible={that.state.editShow} title={'定时任务执行客户端名称'} onCancel={() => {
+                  that.setState({
+                      editCurr: {},
+                      editShow: false,
+                      submitting: false
+                  })
+              }} footer={null} destroyOnClose>
+                  <ui.Form onFinish={(params => {
+                      that.setState({
+                          submitting: true
+                      })
+                      if (that.state.editCurr.id) {
+                          params.id = that.state.editCurr.id
+                      }
+                      params.glue_source = that.state.editCurr.glue_source
+                      params.glue_remark = this.state.editCurr.glue_remark
+                      apis.schedulerJobAdmin(params).then(resp => {
+                          that.setState({
+                              submitting: false
+                          })
+                          if (resp.data.code === 200 && resp.data.data.code === 200) {
+                              ui.message.success("提交信息成功")
+                              that.tableDataSync(that.state.editCurr.id ? that.state.paging.pageNumber : 1)
+                              that.setState({
+                                  submitting: false,
+                                  editShow: false,
+                                  editCurr: {}
+                              })
+                          } else {
+                              ui.message.error(resp.data.data.msg ? resp.data.data.msg : resp.data.msg)
+                          }
+                      })
+                  })} labelCol={{ span: 24 }} labelAlign={"left"} initialValues={that.state.editCurr}>
+                      <ui.Form.Item label={"执行任务名称"} name={"name"}
+                                    rules={[{ required: true, message: '执行任务名称' }]}>
+                          <ui.Input placeholder={"执行任务名称"} />
+                      </ui.Form.Item>
+                      <ui.Form.Item label={"执行组"} name={"group"} rules={[{ required: true, message: '执行组' }]}>
+                          <ui.Select placeholder={"先选择你要配置的执行组"} style={{ width: "100%" }}>
+                              {that.state.executeGroup.map(item => {
+                                  return (
+                                    <Option value={item.id} key={item.id}>{item.app_name}</Option>
+                                  )
+                              })}
+                          </ui.Select>
+                      </ui.Form.Item>
+                      <ui.Form.Item label={"执行任务状态"} name={"trigger_status"}
+                                    rules={[{ required: true, message: '执行客户端名称' }]}>
+                          <ui.Radio.Group>
+                              <ui.Radio value={true}>可用</ui.Radio>
+                              <ui.Radio value={false}>禁用</ui.Radio>
+                          </ui.Radio.Group>
+                      </ui.Form.Item>
+                      <ui.Form.Item label={"任务备注"} name={"remark"}
+                                    rules={[{ required: true, message: '任务备注' }]}>
+                          <TextArea rows={6} placeholder={"执行任务名称"} />
+                      </ui.Form.Item>
+                      <ui.Form.Item label={"任务负责人"} name={"author"}
+                                    rules={[{ required: true, message: '任务负责人' }]}>
+                          <ui.Input placeholder={"任务负责人"} />
+                      </ui.Form.Item>
+                      <ui.Form.Item label={"通知邮箱"} name={"alarm_email"}
+                                    rules={[{ required: true, message: '通知邮箱' }]}>
+                          <ui.Input placeholder={"通知邮箱"} />
+                      </ui.Form.Item>
+                      <ui.Form.Item label={"调度类型"} name={"scheduler_type"}
+                                    rules={[{ required: true, message: '调度类型' }]}>
+                          <ui.Radio.Group>
+                              <ui.Radio value={"CRON"}>CRON</ui.Radio>
+                              <ui.Radio value={"FIX_RATE"}>固定速度</ui.Radio>
+                          </ui.Radio.Group>
+                      </ui.Form.Item>
+                      <ui.Form.Item label={"调度标准"} name={"scheduler_standard"}
+                                    rules={[{ required: true, message: '调度标准' }]}
+                                    help={"若固定速度则填入周期（秒），若cron则填入cron公式"}>
+                          <ui.Input placeholder={"调度标准"} />
+                      </ui.Form.Item>
+
+                      {/*任务配置*/}
+                      <ui.Form.Item label={"执行器任务handler"} name={"executor_handler"}
+                                    rules={[{ required: false, message: '执行器任务handler' }]}
+                                    help={"在运行模式为BEAN时填写"}>
+                          <ui.Input placeholder={"执行器任务handler"} />
+                      </ui.Form.Item>
+                      <ui.Form.Item label={"任务参数"} name={"executor_param"}
+                                    rules={[{ required: false, message: '任务参数' }]}>
+                          <TextArea rows={6} placeholder={"任务参数"} />
+                      </ui.Form.Item>
+
+                      <ui.Form.Item label={"运行模式"} name={"glue_type"}
+                                    rules={[{ required: true, message: '过期策略' }]}>
+                          <ui.Radio.Group>
+                              <ui.Radio value={"BEAN"}>BEAN</ui.Radio>
+                              <ui.Radio value={"GLUE_GROOVY"}>GLUE(Java)</ui.Radio>
+                              <ui.Radio value={"GLUE_SHELL"}>GLUE(Shell)</ui.Radio>
+                              <ui.Radio value={"GLUE_PYTHON"}>GLUE(Python)</ui.Radio>
+                              <ui.Radio value={"GLUE_PHP"}>GLUE(PHP)</ui.Radio>
+                              <ui.Radio value={"GLUE_NODEJS"}>GLUE(Nodejs)</ui.Radio>
+                              <ui.Radio value={"GLUE_POWERSHELL"}>GLUE(PowerShell)</ui.Radio>
+                          </ui.Radio.Group>
+                      </ui.Form.Item>
+
+                      <ui.Form.Item label={"过期策略"} name={"misfire_strategy"}
+                                    rules={[{ required: true, message: '过期策略' }]}>
+                          <ui.Radio.Group>
+                              <ui.Radio value={"DO_NOTHING"}>忽略</ui.Radio>
+                              <ui.Radio value={"FIRE_ONCE_NOW"}>立即执行一次</ui.Radio>
+                          </ui.Radio.Group>
+                      </ui.Form.Item>
+                      <ui.Form.Item label={"阻塞处理策略"} name={"executor_block_strategy"}
+                                    rules={[{ required: true, message: '过期策略' }]}>
+                          <ui.Radio.Group>
+                              <ui.Radio value={"SERIAL_EXECUTION"}>单机串行</ui.Radio>
+                              <ui.Radio value={"DISCARD_LATER"}>丢弃后续调度</ui.Radio>
+                              <ui.Radio value={"COVER_EARLY"}>覆盖之前调度</ui.Radio>
+                          </ui.Radio.Group>
+                      </ui.Form.Item>
+                      <ui.Form.Item label={"调度路由策略"} name={"executor_route_strategy"}
+                                    rules={[{ required: true, message: '调度路由策略' }]}>
+                          <ui.Radio.Group>
+                              <ui.Radio value={"FIRST"}>第一个</ui.Radio>
+                              <ui.Radio value={"LAST"}>最后一个</ui.Radio>
+                              <ui.Radio value={"ROUND"}>轮询</ui.Radio>
+                              <ui.Radio value={"RANDOM"}>随机</ui.Radio>
+                              <ui.Radio value={"CONSISTENT_HASH"}>一致性HASH</ui.Radio>
+                              <ui.Radio value={"LEAST_FREQUENTLY_USED"}>最不经常使用</ui.Radio>
+                              <ui.Radio value={"LEAST_RECENTLY_USED"}>最近最久未使用</ui.Radio>
+                              <ui.Radio value={"FAILOVER"}>故障转移</ui.Radio>
+                              <ui.Radio value={"BUSYOVER"}>忙碌转移</ui.Radio>
+                              <ui.Radio value={"SHARDING_BROADCAST"}>分片广播</ui.Radio>
+                          </ui.Radio.Group>
+                      </ui.Form.Item>
+                      <ui.Form.Item label={"任务超时时间"} name={"executor_timeout"}
+                                    rules={[{ required: false, message: '任务超时时间' }]}>
+                          <ui.InputNumber style={{ width: "100%" }} placeholder={"任务超时时间,单位秒，大于0生效"} />
+                      </ui.Form.Item>
+                      <ui.Form.Item label={"失败重试次数"} name={"executor_fail_retry_count"}
+                                    rules={[{ required: false, message: '失败重试次数' }]}>
+                          <ui.InputNumber style={{ width: "100%" }} placeholder={"失败重试次数,单位秒，大于0生效"} />
+                      </ui.Form.Item>
+                      <ui.Form.Item>
+                          <ui.Button htmlType={"submit"} loading={that.state.submitting} type={"primary"}
+                                     block>立即提交
+                          </ui.Button>
+                      </ui.Form.Item>
+                  </ui.Form>
+              </ui.Modal>
+              <ui.Modal visible={that.state.glueShow} title={'定时任务执行客户端名称'} onCancel={() => {
+                  that.setState({
+                      glueCurr: {},
+                      glueShow: false,
+                      glueHandling: false
+                  })
+              }} footer={null} destroyOnClose>
+                  <ui.Form onFinish={(params => {
+                      that.setState({
+                          glueHandling: true
+                      })
+                      params.id = that.state.glueCurr.id
+                      apis.schedulerJobAdmin(params).then(resp => {
+                          that.setState({
+                              glueHandling: false
+                          })
+                          if (resp.data.code === 200 && resp.data.data.code === 200) {
+                              ui.message.success("提交信息成功")
+                              that.tableDataSync(that.state.editCurr.id ? that.state.paging.pageNumber : 1)
+                              that.setState({
+                                  glueHandling: false,
+                                  glueShow: false,
+                                  glueCurr: {}
+                              })
+                          } else {
+                              ui.message.error(resp.data.data.msg ? resp.data.data.msg : resp.data.msg)
+                          }
+                      })
+                  })} labelCol={{ span: 24 }} labelAlign={"left"} initialValues={that.state.glueCurr}>
+                      <ui.Form.Item label={"执行脚本"} name={"glue_source"}
+                                    rules={[{ required: true, message: '执行脚本' }]}>
+                          <TextArea rows={10} placeholder={"执行脚本"} />
+                      </ui.Form.Item>
+                      <ui.Form.Item label={"修改备注"} name={"glue_remark"}
+                                    rules={[{ required: true, message: '修改备注' }]}>
+                          <TextArea rows={3} placeholder={"修改备注"} />
+                      </ui.Form.Item>
+                      <ui.Form.Item>
+                          <ui.Button htmlType={"submit"} loading={that.state.glueHandling} type={"primary"}
+                                     block>立即提交
+                          </ui.Button>
+                      </ui.Form.Item>
+                  </ui.Form>
+              </ui.Modal>
+              <ui.Modal mask={true} width={"755px"} open={that.state.jobLogShow} title={'执行日志'} onCancel={() => {
+                  that.setState({
+                      jobLogs: [],
+                      jobLogLoading: false,
+                      jobLogShow: false
+                  })
+              }} footer={null} destroyOnClose>
+                  <div style={{ marginTop: '22px' }}>
+                      <ui.Table
                         rowKey="id"
-                        dataSource={this.state.tableData}
-                        columns={columns}
-                        loading={this.state.tableLoad}
-                        pagination={{total:this.state.paging.total,defaultPageSize:20,defaultCurrent:this.state.paging.pageNumber,onChange:this.tableDataSync}}/>
-                </div>
-
-                <ui.Modal visible={that.state.editShow} title={'定时任务执行客户端名称'} onCancel={()=>{
-                    that.setState({
-                        editCurr: {},
-                        editShow: false,
-                        submitting: false
-                    })
-                }} footer={null} destroyOnClose>
-                    <ui.Form onFinish={(params => {
-                        that.setState({
-                            submitting: true
-                        })
-                        if (that.state.editCurr.id) {
-                            params.id = that.state.editCurr.id
-                        }
-                        params.glue_source = that.state.editCurr.glue_source
-                        params.glue_remark = this.state.editCurr.glue_remark
-                        apis.schedulerJobAdmin(params).then(resp => {
-                            that.setState({
-                                submitting: false
-                            })
-                            if (resp.data.code === 200 && resp.data.data.code === 200) {
-                                ui.message.success("提交信息成功")
-                                that.tableDataSync(that.state.editCurr.id ? that.state.paging.pageNumber : 1)
-                                that.setState({
-                                    submitting: false,
-                                    editShow: false,
-                                    editCurr: {}
-                                })
-                            } else {
-                                ui.message.error(resp.data.data.msg ? resp.data.data.msg : resp.data.msg)
-                            }
-                        })
-                    })} labelCol={{span:24}} labelAlign={"left"} initialValues={that.state.editCurr}>
-                        <ui.Form.Item label={"执行任务名称"} name={"name"} rules={[{required:true,message:'执行任务名称'}]}>
-                            <ui.Input placeholder={"执行任务名称"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"执行组"} name={"group"} rules={[{required:true,message:'执行组'}]}>
-                            <ui.Select placeholder={"先选择你要配置的执行组"}  style={{width:"100%"}}>
-                                {that.state.executeGroup.map(item => {
+                        dataSource={this.state.jobLogs}
+                        columns={[
+                            {
+                                title: "ID",
+                                dataIndex: "id"
+                            },
+                            {
+                                title: "类型",
+                                key: "id",
+                                render: function (value, row, index) {
+                                    var msgType = {
+                                        "0": "请求成功",
+                                        "1": '执行成功',
+                                        "2": '执行失败',
+                                        "3": '运行状态',
+                                    }
+                                    return <ui.Button type={'dashed'}>{msgType[row.alarmStatus.toString()]}</ui.Button>
+                                }
+                            },
+                            {
+                                title: "消息",
+                                key: "id",
+                                render: function (value, row, index) {
+                                    return <div>
+                                        <div>{row.handleMsg}</div>
+                                        <small>{row.executorAddress}</small>
+                                    </div>
+                                }
+                            },
+                            {
+                                title: "创建时间",
+                                dataIndex: "handleTime"
+                            },
+                            {
+                                title: "操作",
+                                key: "id",
+                                render: function (value, row, index) {
                                     return (
-                                        <Option value={item.id} key={item.id}>{item.app_name}</Option>
+                                      <span>
+                                          <ui.Button onClick={() => {
+                                              ui.notification.open({
+                                                  title: '任务执行结果',
+                                                  message: <span
+                                                    dangerouslySetInnerHTML={{ __html: row.triggerMsg }}></span>
+                                              })
+                                          }} type={'link'}>运行详情</ui.Button>
+                                          <ui.Button onClick={() => {
+                                              LoadingStart()
+                                              apis.schedulerExecutorJobLogDetails(that.state.jobLobViewCurr.id, row.id).then(res => {
+                                                  LoadingEnded()
+                                                  if (res.data.code === 200 && res.data.data.code === 200 & res.data.data.data.code === 200) {
+                                                      that.setState({
+                                                          jobLogDetailData: res.data.data.data.content
+                                                      })
+                                                      ui.notification.open({
+                                                          title: '详细执行日志',
+                                                          style: {width: "80vw"},
+                                                          message: <div
+                                                            style={{height:"90vh",overflowY: "auto"}}
+                                                            dangerouslySetInnerHTML={{ __html: that.state.jobLogDetailData.logContent.replace("\n","<br/>") }}></div>,
+                                                          theme: {
+                                                                width: "80vw"
+                                                          },
+                                                          duration: null
+                                                      })
+                                                  } else {
+                                                      ui.message.error(res.data.data.msg ? res.data.data.data.msg ? res.data.data.data.msg : res.data.data.msg : res.data.msg)
+                                                  }
+                                              })
+                                          }} type={'link'}>执行日志</ui.Button>
+                                      </span>
                                     )
-                                })}
-                            </ui.Select>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"执行任务状态"} name={"trigger_status"} rules={[{required:true,message:'执行客户端名称'}]}>
-                            <ui.Radio.Group>
-                                <ui.Radio value={true}>可用</ui.Radio>
-                                <ui.Radio value={false}>禁用</ui.Radio>
-                            </ui.Radio.Group>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"任务备注"} name={"remark"} rules={[{required:true,message:'任务备注'}]}>
-                            <TextArea rows={6} placeholder={"执行任务名称"} />
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"任务负责人"} name={"author"} rules={[{required:true,message:'任务负责人'}]}>
-                            <ui.Input  placeholder={"任务负责人"} />
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"通知邮箱"} name={"alarm_email"} rules={[{required:true,message:'通知邮箱'}]}>
-                            <ui.Input  placeholder={"通知邮箱"} />
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"调度类型"} name={"scheduler_type"} rules={[{required:true,message:'调度类型'}]}>
-                            <ui.Radio.Group>
-                                <ui.Radio value={"CRON"}>CRON</ui.Radio>
-                                <ui.Radio value={"FIX_RATE"}>固定速度</ui.Radio>
-                            </ui.Radio.Group>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"调度标准"} name={"scheduler_standard"} rules={[{required:true,message:'调度标准'}]} help={"若固定速度则填入周期（秒），若cron则填入cron公式"}>
-                            <ui.Input  placeholder={"调度标准"} />
-                        </ui.Form.Item>
-
-                        {/*任务配置*/}
-                        <ui.Form.Item label={"执行器任务handler"} name={"executor_handler"} rules={[{required:false,message:'执行器任务handler'}]} help={"在运行模式为BEAN时填写"}>
-                            <ui.Input  placeholder={"执行器任务handler"} />
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"任务参数"} name={"executor_param"} rules={[{required:false,message:'任务参数'}]}>
-                            <TextArea rows={6} placeholder={"任务参数"} />
-                        </ui.Form.Item>
-
-                        <ui.Form.Item label={"运行模式"} name={"glue_type"} rules={[{required:true,message:'过期策略'}]}>
-                            <ui.Radio.Group>
-                                <ui.Radio value={"BEAN"}>BEAN</ui.Radio>
-                                <ui.Radio value={"GLUE_GROOVY"}>GLUE(Java)</ui.Radio>
-                                <ui.Radio value={"GLUE_SHELL"}>GLUE(Shell)</ui.Radio>
-                                <ui.Radio value={"GLUE_PYTHON"}>GLUE(Python)</ui.Radio>
-                                <ui.Radio value={"GLUE_PHP"}>GLUE(PHP)</ui.Radio>
-                                <ui.Radio value={"GLUE_NODEJS"}>GLUE(Nodejs)</ui.Radio>
-                                <ui.Radio value={"GLUE_POWERSHELL"}>GLUE(PowerShell)</ui.Radio>
-                            </ui.Radio.Group>
-                        </ui.Form.Item>
-
-                        <ui.Form.Item label={"过期策略"} name={"misfire_strategy"} rules={[{required:true,message:'过期策略'}]}>
-                            <ui.Radio.Group>
-                                <ui.Radio value={"DO_NOTHING"}>忽略</ui.Radio>
-                                <ui.Radio value={"FIRE_ONCE_NOW"}>立即执行一次</ui.Radio>
-                            </ui.Radio.Group>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"阻塞处理策略"} name={"executor_block_strategy"} rules={[{required:true,message:'过期策略'}]}>
-                            <ui.Radio.Group>
-                                <ui.Radio value={"SERIAL_EXECUTION"}>单机串行</ui.Radio>
-                                <ui.Radio value={"DISCARD_LATER"}>丢弃后续调度</ui.Radio>
-                                <ui.Radio value={"COVER_EARLY"}>覆盖之前调度</ui.Radio>
-                            </ui.Radio.Group>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"调度路由策略"} name={"executor_route_strategy"} rules={[{required:true,message:'调度路由策略'}]}>
-                            <ui.Radio.Group>
-                                <ui.Radio value={"FIRST"}>第一个</ui.Radio>
-                                <ui.Radio value={"LAST"}>最后一个</ui.Radio>
-                                <ui.Radio value={"ROUND"}>轮询</ui.Radio>
-                                <ui.Radio value={"RANDOM"}>随机</ui.Radio>
-                                <ui.Radio value={"CONSISTENT_HASH"}>一致性HASH</ui.Radio>
-                                <ui.Radio value={"LEAST_FREQUENTLY_USED"}>最不经常使用</ui.Radio>
-                                <ui.Radio value={"LEAST_RECENTLY_USED"}>最近最久未使用</ui.Radio>
-                                <ui.Radio value={"FAILOVER"}>故障转移</ui.Radio>
-                                <ui.Radio value={"BUSYOVER"}>忙碌转移</ui.Radio>
-                                <ui.Radio value={"SHARDING_BROADCAST"}>分片广播</ui.Radio>
-                            </ui.Radio.Group>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"任务超时时间"} name={"executor_timeout"} rules={[{required:false,message:'任务超时时间'}]}>
-                            <ui.InputNumber style={{width:"100%"}}   placeholder={"任务超时时间,单位秒，大于0生效"} />
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"失败重试次数"} name={"executor_fail_retry_count"} rules={[{required:false,message:'失败重试次数'}]}>
-                            <ui.InputNumber style={{width:"100%"}}  placeholder={"失败重试次数,单位秒，大于0生效"} />
-                        </ui.Form.Item>
-                        <ui.Form.Item>
-                            <ui.Button htmlType={"submit"} loading={that.state.submitting} type={"primary"} block>立即提交</ui.Button>
-                        </ui.Form.Item>
-                    </ui.Form>
-                </ui.Modal>
-                <ui.Modal visible={that.state.glueShow} title={'定时任务执行客户端名称'} onCancel={()=>{
-                    that.setState({
-                        glueCurr: {},
-                        glueShow: false,
-                        glueHandling: false
-                    })
-                }} footer={null} destroyOnClose>
-                    <ui.Form onFinish={(params => {
-                        that.setState({
-                            glueHandling: true
-                        })
-                        params.id = that.state.glueCurr.id
-                        apis.schedulerJobAdmin(params).then(resp => {
-                            that.setState({
-                                glueHandling: false
-                            })
-                            if (resp.data.code === 200 && resp.data.data.code === 200) {
-                                ui.message.success("提交信息成功")
-                                that.tableDataSync(that.state.editCurr.id ? that.state.paging.pageNumber : 1)
-                                that.setState({
-                                    glueHandling: false,
-                                    glueShow: false,
-                                    glueCurr: {}
-                                })
-                            } else {
-                                ui.message.error(resp.data.data.msg ? resp.data.data.msg : resp.data.msg)
+                                }
                             }
-                        })
-                    })} labelCol={{span:24}} labelAlign={"left"} initialValues={that.state.glueCurr}>
-                        <ui.Form.Item label={"执行脚本"} name={"glue_source"} rules={[{required:true,message:'执行脚本'}]}>
-                            <TextArea rows={10} placeholder={"执行脚本"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"修改备注"} name={"glue_remark"} rules={[{required:true,message:'修改备注'}]}>
-                            <TextArea rows={3} placeholder={"修改备注"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item>
-                            <ui.Button htmlType={"submit"} loading={that.state.glueHandling} type={"primary"} block>立即提交</ui.Button>
-                        </ui.Form.Item>
-                    </ui.Form>
-                </ui.Modal>
-            </div>
+                        ]}
+                        loading={this.state.jobLogLoading}
+                        pagination={false} />
+                  </div>
+              </ui.Modal>
+          </div>
         )
     }
 }
