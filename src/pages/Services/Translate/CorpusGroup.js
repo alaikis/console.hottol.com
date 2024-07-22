@@ -31,7 +31,7 @@ export default class CorpusGroup extends React.Component{
      */
     workEngineSync () {
         var filter = {}
-        filter.grant__systemGroup__code = "translate"
+        filter.scene = "TransChannelIds"
         filter.state = true
         filter.pageNumber = 1
         filter.pageSize = 2000
