@@ -180,6 +180,12 @@ export default class CorpusGroup extends React.Component{
                         <UI.Form.Item name="name" label="翻译领域名称" rules={[{required:true,message:'请输入翻译领域名称'}]} initialValue={this.state.editCurr.name}>
                             <UI.Input placeholder="请输入翻译领域名称..."/>
                         </UI.Form.Item>
+                        <UI.Form.Item name="model" label="大模型" rules={[{required:false,message:'请输入大模型名称'}]} initialValue={this.state.editCurr.model}>
+                            <UI.Input placeholder="请输入大模型名称..."/>
+                        </UI.Form.Item>
+                        <UI.Form.Item name="model_version" label="大模型版本" rules={[{required:false,message:'请输入大模型版本'}]} initialValue={this.state.editCurr.model_version}>
+                            <UI.Input placeholder="请输入大模型版本..."/>
+                        </UI.Form.Item>
                         <UI.Form.Item name="work_engine_id" label="智能翻译引擎" rules={[{required:true,message:'智能翻译引擎'}]} initialValue={this.state.editCurr.name}>
                             <UI.Select placeholder={"请选择自动翻译引擎"}>
                                 {that.state.engine.map(elem => {
