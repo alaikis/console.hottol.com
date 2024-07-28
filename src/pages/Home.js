@@ -93,7 +93,7 @@ export default class Home extends Component{
                                     if (item.level ===2) {
                                         return (
                                             <UI.Col key={item.id}  span={6}  style={{padding:"6px"}}>
-                                               <a href={item.router} style={{color:"#666666"}}>
+                                               <a href={item.redirect_url ? item.redirect_url : item.router} style={{color:"#666666"}}>
                                                     <div style={{backgroundColor:"#d3dce6",padding:"8px",display:"flex",flexDirection:"row",justifyContent:'space-between'}}>
                                                         <span>{item.name}</span>
                                                         <span>-</span>

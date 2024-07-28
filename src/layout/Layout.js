@@ -254,7 +254,7 @@ export default class Layout extends Component{
                                                     if(mnn.top === mn.id) {
                                                         return (
                                                             <UI.Menu.Item key={`${mn.id}-${mnn.id}`}>
-                                                                <a href={mnn.router}>{mnn.name}</a>
+                                                                <a href={mnn.redirect_url ? mnn.redirect_url : mnn.router}>{mnn.name}</a>
                                                             </UI.Menu.Item>
                                                         )
                                                     }
@@ -272,7 +272,7 @@ export default class Layout extends Component{
                                                 if(sub.top === item.id) {
                                                     return (
                                                         <UI.Menu.Item key={sub.id}>
-                                                            <a href={sub.router}>{sub.name}</a>
+                                                            <a href={sub.redirect_url ? sub.redirect_url : sub.router}>{sub.name}</a>
                                                         </UI.Menu.Item>
                                                     )
                                                 }
