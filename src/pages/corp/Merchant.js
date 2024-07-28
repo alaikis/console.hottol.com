@@ -1,5 +1,6 @@
 import React from "react";
 import * as UI from "antd";
+import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost,{UploadProps} from "../../utils/request";
 import * as load from "../../utils/loading"
 
@@ -50,7 +51,7 @@ export default class Merchant extends React.Component{
         if (Object.keys(that.state.merchant).length){
             return (
                 <div style={{width:"520px",margin:"28px auto",backgroundColor:"#ffffff",padding:"16px"}}>
-                    <UI.PageHeader
+                    <PageHeader
                         className="site-page-header"
                         onBack={() => null}
                         title={that.state.merchant.name}

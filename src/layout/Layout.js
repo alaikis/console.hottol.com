@@ -5,9 +5,11 @@ import {faBell} from "@fortawesome/fontawesome-free-solid"
 import * as fa from "@fortawesome/fontawesome-free-solid"
 import {Select,Dropdown,Badge,Spin,Menu,Button,Divider} from "antd";
 import * as UI from 'antd'
+import { PageHeader } from '@ant-design/pro-layout'
 import {createBrowserHistory } from "history"
 import HttpPost from "../utils/request";
 import { Loading } from "../utils/loading";
+import { RouterProvider } from 'react-router-dom'
 const {Option} = Select;
 const history = createBrowserHistory()
 const { SubMenu } = Menu;
@@ -24,12 +26,14 @@ export default class Layout extends Component{
             extendMenu: [],
             collapsed: true,
             sidewidth: "46px",
-            webPadding: "12px"
+            webPadding: "12px",
+            siblingNavLinks: [],
+            parentNode: null
         }
     };
     componentDidMount() {
         this.getUserMenu()
-        this.getCurrStaf()
+        this.getCurrStaff()
         this.appInitial()
     }
 
@@ -52,7 +56,7 @@ export default class Layout extends Component{
     /**
      * 当前登陆员工
      */
-    getCurrStaf=()=>{
+    getCurrStaff=()=>{
         var that = this
         HttpPost('system/getuser').then(function (resp) {
             that.setState({
@@ -69,6 +73,9 @@ export default class Layout extends Component{
             that.setState({
                 menuList: res.data.data
             })
+            setTimeout(() => {
+                that.getParentNavNode()
+            }, 200)
         })
     }
      /**
@@ -84,6 +91,62 @@ export default class Layout extends Component{
         localStorage.setItem("sidebar-width", sidebarWidth)
         React.sidewidth = sidebarWidth
     }
+    /**
+     * 获得级目录
+     * @returns {string|null}
+     */
+    getParentNavNode= ()=> {
+        var that = this
+        if (this.state.menuList === null || this.state.menuList.length === 0) {
+            that.setState({
+                parentNode: null
+            })
+            return
+        }
+        var currentUrl = window.location.pathname // 获取当前URL
+        if (currentUrl === '/') {
+            that.setState({
+                parentNode: null
+            })
+            return
+        }
+
+        var parentNodeMapping = {}
+        var NodeRouteMapping = {}
+        var NodeIdMapping = {}
+        that.state.menuList.forEach(item =>  {
+            NodeRouteMapping[item.router] = item
+            NodeIdMapping[item.id] = item
+            if (item.top !== 0) {
+                if (!parentNodeMapping[item.top]) {
+                    parentNodeMapping[item.top] = []
+                }
+                if (!parentNodeMapping[item.top].includes(item.id)) {
+                    parentNodeMapping[item.top].push(item)
+                }
+            }
+        })
+
+        if (NodeRouteMapping[currentUrl]) {
+            var currentNode = NodeRouteMapping[currentUrl]
+            if (currentNode.top !== 0) {
+                var node =  {
+                    currentNode: currentNode,
+                    parentNode: NodeIdMapping[currentNode.top],
+                    children: parentNodeMapping[currentNode.top]
+                }
+                console.log(node)
+                that.setState({
+                    parentNode: node
+                })
+                return
+            }
+        }
+        that.setState({
+            parentNode: null
+        })
+    }
+
     render() {
         var that = this
         var currpath = history.location.pathname;
@@ -220,9 +283,41 @@ export default class Layout extends Component{
                             })}
                         </UI.Menu>
                     </div>
+                    {that.state.parentNode &&
+                      <div id={"sub-service"} style={{
+                          width: "var(--sub-service-width)",
+                          position: "fixed",
+                          left: React.sidewidth,
+                          top: "var(--primary-head-height)"
+                      }}>
+                          <h2 style={{ fontWeight: 'bold', margin: "0 auto" }}>
+                              {that.state.parentNode.parentNode.name}
+                          </h2>
+                          <UI.Divider />
+                          <UI.Menu mode={"inline"} style={{ borderRight: "none" }}>
+                              {that.state.parentNode.children.map((item, index) => {
+                                  return <UI.Menu.Item key={index}><a href={item.router}>{item.name}</a></UI.Menu.Item>
+                              })}
+                          </UI.Menu>
+                      </div>
+                    }
+                    <div id={"webapp-body"} style={that.state.parentNode ?
+                      {
+                          width: `calc(100vw - ${this.state.sidewidth} - var(--sub-service-width))`,
+                          position: "fixed",
+                          left: `calc(${this.state.sidewidth} +  var(--sub-service-width))`,
+                          padding: this.state.webPadding
+                      }
+                      :
+                      {
+                          width: `calc(100vw - ${this.state.sidewidth})`,
+                          position: "fixed",
+                          left: this.state.sidewidth,
+                          padding: this.state.webPadding
+                      }
 
-                    <div id={"webapp-body"} style={{width: `calc(100vw - ${this.state.sidewidth})`,position:"fixed", left: this.state.sidewidth,padding: this.state.webPadding}}>
-                        <RouterView />
+                    }>
+                        <RouterProvider router={RouterView}></RouterProvider>
                     </div>
                 </div>
             )

@@ -1,5 +1,6 @@
 import React from "react";
 import * as UI from "antd";
+import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost,{UploadProps} from "../../utils/request";
 import * as load from "../../utils/loading"
 
@@ -126,7 +127,7 @@ export default class Recharge extends React.Component{
         }else {
             return (
                 <div>
-                    <UI.PageHeader
+                    <PageHeader
                         title="订单结算"
                         onBack={()=>{
                             that.props.history.push("/")

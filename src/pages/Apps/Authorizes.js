@@ -1,5 +1,6 @@
 import React from "react";
 import * as UI from "antd";
+import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost,{UploadProps} from "../../utils/request";
 import * as load from "../../utils/loading"
 import moment from "moment";
@@ -164,7 +165,7 @@ export default class Authorizes extends React.Component {
         ]
         return (
             <div>
-                <UI.PageHeader title="开发者集中管理" subTitle="终端开发者帐户集中生成与状态管理" extra={[
+                <PageHeader title="开发者集中管理" subTitle="终端开发者帐户集中生成与状态管理" extra={[
                     <UI.Button type={"primary"} shape={"round"} onClick={()=>{
                         that.setState({
                             editCurr: {},

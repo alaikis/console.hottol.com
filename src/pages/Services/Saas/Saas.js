@@ -1,10 +1,11 @@
 import React,{Component,Fragment} from "react";
-import * as ui from 'antd'
+import * as UI from 'antd'
+import { PageHeader } from '@ant-design/pro-layout'
 import  {Switch,Route,Link} from "react-router-dom"
 import HttpPost from "../../../utils/request";
 
 
-const {Meta} = ui.Card
+const {Meta} = UI.Card
 
 export default class Saas extends Component{
     constructor() {
@@ -62,38 +63,38 @@ export default class Saas extends Component{
         var pageProperty = {total:this.state.tablePage.total,defaultPageSize:20,defaultCurrent:this.state.tablePage.currPage,onChange:this.GetTable}
         return (
             <div>
-                <ui.PageHeader title="软件即应用" subTitle="软件即应用服务"/>
+                <PageHeader title="软件即应用" subTitle="软件即应用服务"/>
                 <div style={{marginTop:'22px',marginButtom:"32px"}}>
-                    <ui.Form onFinish={that.MakeSearch} layout={"inline"}>
-                        <ui.Form.Item name="title__icontains" label="产品名称">
-                            <ui.Input placeholder="请输入软件名称..."/>
-                        </ui.Form.Item>
-                        <ui.Form.Item>
-                            <ui.Button type={"primary"} htmlType={"submit"}>产品搜索</ui.Button>
-                        </ui.Form.Item>
-                    </ui.Form>
+                    <UI.Form onFinish={that.MakeSearch} layout={"inline"}>
+                        <UI.Form.Item name="title__icontains" label="产品名称">
+                            <UI.Input placeholder="请输入软件名称..."/>
+                        </UI.Form.Item>
+                        <UI.Form.Item>
+                            <UI.Button type={"primary"} htmlType={"submit"}>产品搜索</UI.Button>
+                        </UI.Form.Item>
+                    </UI.Form>
                 </div>
-                <ui.Divider/>
-                <ui.Row gutter={14}>
+                <UI.Divider/>
+                <UI.Row gutter={14}>
                     {that.state.tableData.map(item=>{
                         return (
-                            <ui.Col key={item.mpn} span={6}>
-                                <ui.Card hoverable cover={<img alt={item.title} style={{width:"100%"}} src={"//os.alipayobjects.com/rmsportal/QBnOOoLaAfKPirc.png"}/>}>
+                            <UI.Col key={item.mpn} span={6}>
+                                <UI.Card hoverable cover={<img alt={item.title} style={{width:"100%"}} src={"//os.alipayobjects.com/rmsportal/QBnOOoLaAfKPirc.png"}/>}>
                                    <Meta title={item.title} description={item.content}/>
                                    <div style={{textAlign:"right",marginTop:"28px"}}>
-                                       <ui.Button.Group>
-                                           <ui.Button shape={"round"} type={"primary"}>
+                                       <UI.Button.Group>
+                                           <UI.Button shape={"round"} type={"primary"}>
                                                <a href={`/purchase/item/${item.mpn}`}>采购</a>
-                                           </ui.Button>
-                                       </ui.Button.Group>
+                                           </UI.Button>
+                                       </UI.Button.Group>
                                    </div>
-                                </ui.Card>
-                            </ui.Col>
+                                </UI.Card>
+                            </UI.Col>
                         )
                     })}
-                </ui.Row>
+                </UI.Row>
                 <div style={{marginTop:"28px"}}>
-                    <ui.Pagination {...pageProperty} />
+                    <UI.Pagination {...pageProperty} />
                 </div>
             </div>
         )

@@ -1,5 +1,6 @@
 import React from "react";
-import * as ui from 'antd'
+import * as UI from 'antd'
+import { PageHeader } from '@ant-design/pro-layout'
 import HttpPost from "../../utils/request";
 import {Loading,HasLoaded} from "../../utils/loading";
 import {DateFormat} from "../../utils/tools"
@@ -91,7 +92,7 @@ export default class Users extends React.Component {
                 key: 'id',
                 render: function (value, row, index) {
                     return (
-                        <ui.Button type="primary" shape="circle" danger={row.staf}>{row.staf ? "是" : "否"}</ui.Button>
+                        <UI.Button type="primary" shape="circle" danger={row.staf}>{row.staf ? "是" : "否"}</UI.Button>
                     )
                 }
             },
@@ -100,7 +101,7 @@ export default class Users extends React.Component {
                 key: 'id',
                 render: function (value, row, index) {
                     return (
-                        <ui.Button type="primary" shape="circle" danger={row.superUser}>{row.superUser ? "是" : "否"}</ui.Button>
+                        <UI.Button type="primary" shape="circle" danger={row.superUser}>{row.superUser ? "是" : "否"}</UI.Button>
                     )
                 }
             },
@@ -115,10 +116,10 @@ export default class Users extends React.Component {
                     row=JSON.parse(JSON.stringify(row));
                     return (
                         <span className="opt">
-                            <ui.Button type="link" onClick={()=>{
-                                ui.message.error("当前不支持用户信息直接修改")
-                            }}>信息编辑</ui.Button>
-                            <ui.Button type="link" onClick={()=>{
+                            <UI.Button type="link" onClick={()=>{
+                                UI.message.error("当前不支持用户信息直接修改")
+                            }}>信息编辑</UI.Button>
+                            <UI.Button type="link" onClick={()=>{
                                 Loading()
                                 apis.ResetUserPassword(row.id).then(resp => {
                                     HasLoaded()
@@ -129,13 +130,13 @@ export default class Users extends React.Component {
 
                                         })
                                     } else {
-                                        ui.message.error(resp.data.data && resp.data.data.msg ? resp.data.data.msg : resp.data.msg)
+                                        UI.message.error(resp.data.data && resp.data.data.msg ? resp.data.data.msg : resp.data.msg)
                                     }
                                 })
-                            }}>重置密码</ui.Button>
-                            <ui.Button type="link" onClick={()=>{
-                                ui.message.info("请先行配置邮件发送渠道以及默认发送帐户")
-                            }}>发送消息</ui.Button>
+                            }}>重置密码</UI.Button>
+                            <UI.Button type="link" onClick={()=>{
+                                UI.message.info("请先行配置邮件发送渠道以及默认发送帐户")
+                            }}>发送消息</UI.Button>
                         </span>
                     )
                 }
@@ -143,31 +144,31 @@ export default class Users extends React.Component {
         ]
         return (
             <div id="users">
-                <ui.PageHeader
+                <PageHeader
                     title="会员管理"
                     subTitle="会员管理，消息通知，会员营销"
                     extra={[]}/>
                 <div id="tablecontains">
                     <div id="toolbar">
-                        <ui.Form onFinish={that.MakeSearch} layout={"inline"}>
-                            <ui.Form.Item label={"登陆邮箱"} name={"email"}>
-                                <ui.Input placeholder={"登陆邮箱"}/>
-                            </ui.Form.Item>
-                            <ui.Form.Item>
-                                <ui.Button type={"primary"} htmlType={"submit"}>用户搜索</ui.Button>
-                            </ui.Form.Item>
-                        </ui.Form>
+                        <UI.Form onFinish={that.MakeSearch} layout={"inline"}>
+                            <UI.Form.Item label={"登陆邮箱"} name={"email"}>
+                                <UI.Input placeholder={"登陆邮箱"}/>
+                            </UI.Form.Item>
+                            <UI.Form.Item>
+                                <UI.Button type={"primary"} htmlType={"submit"}>用户搜索</UI.Button>
+                            </UI.Form.Item>
+                        </UI.Form>
                     </div>
                 </div>
                 <div style={{marginTop:'22px'}}>
-                    <ui.Table
+                    <UI.Table
                         rowKey="id"
                         dataSource={this.state.tableData}
                         columns={tableConfig}
                         loading={this.state.tableLoad}
                         pagination={{total:this.state.tablePage.total,defaultPageSize:20,defaultCurrent:this.state.tablePage.currPage,onChange:this.getTablePage}}/>
                 </div>
-                <ui.Modal visible={that.state.passShow} title={'发件人管理'} onCancel={()=>{
+                <UI.Modal visible={that.state.passShow} title={'发件人管理'} onCancel={()=>{
                     that.setState({
                         currPassed: "",
                         passShow: false
@@ -175,7 +176,7 @@ export default class Users extends React.Component {
                 }} footer={null} destroyOnClose>
                     密码重置成功，请妥善保存以下密码，系统将不会再次显示此信息：<br/>
                     <span style={{color:"red"}}>{that.state.currPassed}</span>
-                </ui.Modal>
+                </UI.Modal>
             </div>
         )
     }

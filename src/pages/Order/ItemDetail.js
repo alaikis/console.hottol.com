@@ -1,5 +1,6 @@
 import React from "react";
 import * as UI from "antd";
+import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost,{UploadProps} from "../../utils/request";
 import * as load from "../../utils/loading"
 
@@ -238,7 +239,7 @@ export default class ItemDetail extends React.Component{
         var that = this;
         return (
             <div>
-                <UI.PageHeader
+                <PageHeader
                     title="产品在线采购"
                     onBack={()=>{
                         that.props.history.push(this.state.item.sys_url)

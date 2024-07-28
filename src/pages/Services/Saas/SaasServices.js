@@ -1,11 +1,12 @@
 import React,{Component,Fragment} from "react";
-import * as ui from 'antd'
+import * as UI from 'antd'
+import { PageHeader } from '@ant-design/pro-layout'
 import  {Switch,Route,Link} from "react-router-dom"
 import * as load from "../../../utils/loading";
 import HttpPost from "../../../utils/request";
 import moment from "moment";
 
-const {Option} = ui.Select
+const {Option} = UI.Select
 
 export default class SaasServices extends Component{
     constructor() {
@@ -71,17 +72,17 @@ export default class SaasServices extends Component{
             load.HasLoaded();
             if (resp.data.code===200){
                 if (resp.data.data.code===200) {
-                    ui.message.success("提交软件应用成功")
+                    UI.message.success("提交软件应用成功")
                     this.setState({
                         editShow: false,
                         editCurr: {}
                     })
                     this.GetTable(1)
                 } else {
-                    ui.message.warning(resp.data.data.msg)
+                    UI.message.warning(resp.data.data.msg)
                 }
             }else {
-                ui.message.error(resp.data.msg)
+                UI.message.error(resp.data.msg)
             }
         })
     }
@@ -159,7 +160,7 @@ export default class SaasServices extends Component{
                 key:"id",
                 render: function (value, row, index) {
                     return (
-                        <ui.Button size={"small"} danger shape={"round"} type={"dashed"}>{moment(row.create_at).format("YYYY-MM-DD hh:mm:ss")}</ui.Button>
+                        <UI.Button size={"small"} danger shape={"round"} type={"dashed"}>{moment(row.create_at).format("YYYY-MM-DD hh:mm:ss")}</UI.Button>
                     )
                 }
             },
@@ -168,7 +169,7 @@ export default class SaasServices extends Component{
                 key:"id",
                 render: function (value, row, index) {
                     return (
-                        <ui.Button size={"small"} danger shape={"round"} type={"dashed"}>{moment(row.expired).format("YYYY-MM-DD hh:mm:ss")}</ui.Button>
+                        <UI.Button size={"small"} danger shape={"round"} type={"dashed"}>{moment(row.expired).format("YYYY-MM-DD hh:mm:ss")}</UI.Button>
                     )
                 }
             },
@@ -185,7 +186,7 @@ export default class SaasServices extends Component{
                 key:"id",
                 render: function (value, row, index) {
                     return (
-                        <ui.Button danger shape={"circle"}>{row.deploied ? '是' : '否'}</ui.Button>
+                        <UI.Button danger shape={"circle"}>{row.deploied ? '是' : '否'}</UI.Button>
                     )
                 }
             },
@@ -196,70 +197,70 @@ export default class SaasServices extends Component{
                 fixed:"right",
                 render: function (value, row, index) {
                     return (
-                        <ui.Button  type={"link"} onClick={()=>{
+                        <UI.Button  type={"link"} onClick={()=>{
                             var data = JSON.parse(JSON.stringify(row))
                             data.deploy_property = data.deploy_property !=="" ? JSON.parse(data.deploy_property) : {}
                             that.setState({
                                 editCurr: data,
                                 editShow: true
                             })
-                        }}>应用编辑</ui.Button>
+                        }}>应用编辑</UI.Button>
                     )
                 }
             }
         ]
         return (
             <div>
-                <ui.PageHeader title="SAAS服务列表" subTitle="对所有采购的SAAS进行续费与更新部署管理"/>
+                <PageHeader title="SAAS服务列表" subTitle="对所有采购的SAAS进行续费与更新部署管理"/>
                 <div style={{marginTop:'22px',marginButtom:"32px"}}>
-                    <ui.Form onFinish={that.MakeSearch} layout={"inline"}>
-                        <ui.Form.Item name="Product__Title__icontains" label="产品名称">
-                            <ui.Input placeholder="请输入软件名称..."/>
-                        </ui.Form.Item>
-                        <ui.Form.Item name="Client__Name__icontains" label="应用名称">
-                            <ui.Input placeholder="请输入应用名称..."/>
-                        </ui.Form.Item>
-                        <ui.Form.Item>
-                            <ui.Button type={"primary"} htmlType={"submit"}>应用搜索</ui.Button>
-                        </ui.Form.Item>
-                    </ui.Form>
+                    <UI.Form onFinish={that.MakeSearch} layout={"inline"}>
+                        <UI.Form.Item name="Product__Title__icontains" label="产品名称">
+                            <UI.Input placeholder="请输入软件名称..."/>
+                        </UI.Form.Item>
+                        <UI.Form.Item name="Client__Name__icontains" label="应用名称">
+                            <UI.Input placeholder="请输入应用名称..."/>
+                        </UI.Form.Item>
+                        <UI.Form.Item>
+                            <UI.Button type={"primary"} htmlType={"submit"}>应用搜索</UI.Button>
+                        </UI.Form.Item>
+                    </UI.Form>
                 </div>
                 <div style={{marginTop:'22px'}}>
-                    <ui.Table
+                    <UI.Table
                         rowKey="id"
                         dataSource={this.state.tableData}
                         columns={columns}
                         loading={this.state.tableLoad}
                         pagination={{total:this.state.tablePage.total,defaultPageSize:20,defaultCurrent:this.state.tablePage.currPage,onChange:this.getTablePage}}/>
                 </div>
-                <ui.Modal visible={that.state.editShow} title={"应用部署管理"} footer={null} onCancel={()=>{
+                <UI.Modal visible={that.state.editShow} title={"应用部署管理"} footer={null} onCancel={()=>{
                     that.setState({
                         editCurr: {},
                         editShow: false
                     })
                 }} destroyOnClose>
-                    <ui.Form onFinish={that.handle} labelCol={{span:24}} labelAlign={"left"}>
-                        <ui.Form.Item label={"商户端系统名称"}
+                    <UI.Form onFinish={that.handle} labelCol={{span:24}} labelAlign={"left"}>
+                        <UI.Form.Item label={"商户端系统名称"}
                                       rules={[{required:true,message:'请输入商户端系统名称'}]} initialValue={this.state.editCurr.deploy_property ? this.state.editCurr.deploy_property.appname : null}
                                       name={"property__appname"}>
-                            <ui.Input placeholder={'请输入商户端系统名称'}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"应用客户端"}
+                            <UI.Input placeholder={'请输入商户端系统名称'}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"应用客户端"}
                                       rules={[{required:true,message:'请选择应用客户端'}]} initialValue={this.state.editCurr.client ? this.state.editCurr.client.id : null}
                                       name={"client"}>
-                            <ui.Select placeholder={"请选择应用客户端"}>
+                            <UI.Select placeholder={"请选择应用客户端"}>
                                 {that.state.clients.map(option=>{
                                     return (
                                         <Option value={option.id} key={option.id}>{option.name}</Option>
                                     )
                                 })}
-                            </ui.Select>
-                        </ui.Form.Item>
-                        <ui.Form.Item>
-                            <ui.Button type="primary" shape="round" block htmlType="submit">提交第四方物流系统基础配置</ui.Button>
-                        </ui.Form.Item>
-                    </ui.Form>
-                </ui.Modal>
+                            </UI.Select>
+                        </UI.Form.Item>
+                        <UI.Form.Item>
+                            <UI.Button type="primary" shape="round" block htmlType="submit">提交第四方物流系统基础配置</UI.Button>
+                        </UI.Form.Item>
+                    </UI.Form>
+                </UI.Modal>
             </div>
         )
     }

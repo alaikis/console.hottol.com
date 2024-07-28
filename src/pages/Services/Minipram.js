@@ -1,5 +1,6 @@
 import React from "react";
 import * as UI from "antd";
+import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost from "../../utils/request";
 import * as load from "../../utils/loading"
 import FontAwesomeIcon from '@fortawesome/react-fontawesome'
@@ -423,7 +424,7 @@ export default class MiniPram extends  React.Component{
         }
         return (
             <div>
-                <UI.PageHeader title="微应用列表" subTitle="用户可在线对所采购微应用进行管理，续费等操作"/>
+                <PageHeader title="微应用列表" subTitle="用户可在线对所采购微应用进行管理，续费等操作"/>
                 <div style={{padding:'22px',backgroundColor:'#ffffff'}}>
                     <UI.Form layout={"inline"}>
                         <UI.Form.Item label='应用分类' name='Service__Id'>

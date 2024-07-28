@@ -1,5 +1,6 @@
 import React from "react";
 import * as UI from "antd";
+import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost,{UploadProps} from "../../utils/request";
 import * as load from "../../utils/loading"
 
@@ -287,7 +288,7 @@ export default class LogisticsSystemAccount extends React.Component{
 
         return (
             <div>
-                <UI.PageHeader title="第四方物流自动部署系统" subTitle="用户可根据需要部署以及配置无限套第四方物流系统，且不同系统间可以选择是否使用相同的会员系统" extra={[
+                <PageHeader title="第四方物流自动部署系统" subTitle="用户可根据需要部署以及配置无限套第四方物流系统，且不同系统间可以选择是否使用相同的会员系统" extra={[
                     <a href="/purchase/item/4pl" key="2"><UI.Button type="primary" shape="round">系统采购</UI.Button></a>
                 ]}/>
                 <div id="tablecontains">

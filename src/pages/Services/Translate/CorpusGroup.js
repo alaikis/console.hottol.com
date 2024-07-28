@@ -1,5 +1,6 @@
 import React from "react";
 import * as UI from "antd";
+import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost from "../../../utils/request";
 import * as load from "../../../utils/loading"
 import apis from "../../../utils/apis";
@@ -150,7 +151,7 @@ export default class CorpusGroup extends React.Component{
         ]
         return (
             <div id="corpusgroup">
-                <UI.PageHeader title="翻译领域管理" subTitle="通过设定专业的翻译领域，用户可针对本行业或则特定应用场景针对性的翻译，从而提高语言翻译的精准度" extra={[
+                <PageHeader title="翻译领域管理" subTitle="通过设定专业的翻译领域，用户可针对本行业或则特定应用场景针对性的翻译，从而提高语言翻译的精准度" extra={[
                     <UI.Button  key="1" type="primary" shape="round" onClick={()=>{
                         that.setState({
                             editCurr: {},

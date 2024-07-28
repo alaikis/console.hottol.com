@@ -1,5 +1,6 @@
 import React from "react";
 import * as UI from "antd";
+import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost,{UploadProps} from "../../utils/request";
 import * as load from "../../utils/loading"
 
@@ -133,7 +134,7 @@ export default class Invoice extends React.Component{
         ]
         return (
             <div>
-                <UI.PageHeader
+                <PageHeader
                     title="用户消费流水"
                     subTitle="用户可对历史消费进入查看与管理"/>
                 <div id="tablecontains">

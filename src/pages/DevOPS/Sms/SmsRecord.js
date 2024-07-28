@@ -5,14 +5,15 @@
  * Create Time: 2023/12/29
  */
 import React, {Component} from "react";
-import * as ui from "antd";
+import * as UI from "antd";
+import { PageHeader } from '@ant-design/pro-layout';
 import {BellOutlined} from "@ant-design/icons";
 import apis from "../../../utils/apis";
 import {LoadingEnded, LoadingStart} from "../../../utils/loading";
 
 
-const {TextArea} = ui.Input
-const {Option} = ui.Select
+const {TextArea} = UI.Input
+const {Option} = UI.Select
 
 export default class SmsRecord extends Component {
     constructor() {
@@ -116,7 +117,7 @@ export default class SmsRecord extends Component {
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <ui.Button shape={"round"} type={"circle"} style={{color:"white", backgroundColor: row.sent ? "darkseagreen" : "tomato", border: "none"}}>{row.sent ? '是' : '否'}</ui.Button>
+                        <UI.Button shape={"round"} type={"circle"} style={{color:"white", backgroundColor: row.sent ? "darkseagreen" : "tomato", border: "none"}}>{row.sent ? '是' : '否'}</UI.Button>
                     )
                 }
             },
@@ -127,17 +128,17 @@ export default class SmsRecord extends Component {
                 render: function (value, row, index) {
                     return (
                         <span>
-                             <ui.Button onClick={() => {
+                             <UI.Button onClick={() => {
                                  LoadingStart()
                                  apis.getSmsRecordStatus(row.id).then(res => {
                                      LoadingEnded()
                                      if (res.data.code === 200 && res.data.data.code === 200) {
-                                         ui.message.success("当前短信已经发送成功")
+                                         UI.message.success("当前短信已经发送成功")
                                      } else {
-                                         ui.message.error(res.data.data.msg ? res.data.data.msg : "当前短信发送失败")
+                                         UI.message.error(res.data.data.msg ? res.data.data.msg : "当前短信发送失败")
                                      }
                                  })
-                             }} type={"link"}>状态查询</ui.Button>
+                             }} type={"link"}>状态查询</UI.Button>
                         </span>
                     )
                 }
@@ -146,25 +147,25 @@ export default class SmsRecord extends Component {
 
         return (
             <div>
-                <ui.PageHeader title="短信发送记录" subTitle="短信发送记录查看,发送失败原因查看"/>
-                <ui.Card>
+                <PageHeader title="短信发送记录" subTitle="短信发送记录查看,发送失败原因查看"/>
+                <UI.Card>
                     <div style={{marginTop: '22px'}}>
-                        <ui.Form onFinish={that.makeSearch} layout={"inline"}>
-                            <ui.Form.Item label={"收件手机号"} name={"mobile"}>
-                                <ui.Input placeholder={"收件手机号"}/>
-                            </ui.Form.Item>
-                            <ui.Form.Item label={"国际区号"} name={"itac"}>
-                                <ui.Input placeholder={"国际区号"}/>
-                            </ui.Form.Item>
-                            <ui.Form.Item>
-                                <ui.Button type={"primary"} htmlType={"submit"}>快速搜索</ui.Button>
-                            </ui.Form.Item>
-                        </ui.Form>
+                        <UI.Form onFinish={that.makeSearch} layout={"inline"}>
+                            <UI.Form.Item label={"收件手机号"} name={"mobile"}>
+                                <UI.Input placeholder={"收件手机号"}/>
+                            </UI.Form.Item>
+                            <UI.Form.Item label={"国际区号"} name={"itac"}>
+                                <UI.Input placeholder={"国际区号"}/>
+                            </UI.Form.Item>
+                            <UI.Form.Item>
+                                <UI.Button type={"primary"} htmlType={"submit"}>快速搜索</UI.Button>
+                            </UI.Form.Item>
+                        </UI.Form>
                     </div>
-                </ui.Card>
+                </UI.Card>
 
                 <div style={{marginTop: '22px'}}>
-                    <ui.Table
+                    <UI.Table
                         rowKey="id"
                         dataSource={this.state.tableData}
                         columns={columns}

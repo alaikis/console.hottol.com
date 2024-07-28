@@ -1,5 +1,6 @@
 import React from "react";
 import * as UI from "antd";
+import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost,{UploadProps} from "../../utils/request";
 import * as load from "../../utils/loading"
 
@@ -171,7 +172,7 @@ export default class Applications extends React.Component{
         let that = this;
         return (
             <div id="appadmin">
-                <UI.PageHeader title="应用集中管理" subTitle="相同应用拥有相同的用户体系，可实现不同的终端间SSO登陆，如未有用户分拆需求，一个商户一个应用即可" extra={[
+                <PageHeader title="应用集中管理" subTitle="相同应用拥有相同的用户体系，可实现不同的终端间SSO登陆，如未有用户分拆需求，一个商户一个应用即可" extra={[
                     <UI.Button  key="1" type="primary" shape="round" onClick={()=>{
                         that.setState({
                             editCurr: {},

@@ -2,6 +2,7 @@ import React,{Component} from "react";
 import HttpPost from "../utils/request";
 import './home.css';
 import * as UI from 'antd'
+import { PageHeader } from '@ant-design/pro-layout'
 const columns = [
     {
         title: '国家代码',
@@ -89,7 +90,7 @@ export default class Home extends Component{
                         <UI.Card>
                             <UI.Row gutter={16}>
                                 {this.state.menuList.map(item=>{
-                                    if (item.top !==0) {
+                                    if (item.level ===2) {
                                         return (
                                             <UI.Col key={item.id}  span={6}  style={{padding:"6px"}}>
                                                <a href={item.router} style={{color:"#666666"}}>

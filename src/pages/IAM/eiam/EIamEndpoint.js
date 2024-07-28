@@ -5,15 +5,16 @@
  * Create Time: 2024/1/3
  */
 import React, {Component} from "react";
-import * as ui from "antd";
+import * as UI from "antd";
+import { PageHeader } from '@ant-design/pro-layout';
 import apis from "../../../utils/apis";
 import {BellOutlined} from "@ant-design/icons";
 
 
-const {TextArea} = ui.Input
-const {Option} = ui.Select
+const {TextArea} = UI.Input
+const {Option} = UI.Select
 
-export default class EiamEndpoint extends Component {
+export default class EIamEndpoint extends Component {
     constructor() {
         super();
         this.state = {
@@ -150,7 +151,7 @@ export default class EiamEndpoint extends Component {
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <ui.Button shape={"round"} type={"circle"} style={{backgroundColor: row.state ? "green" : "red",color: "white"}}>{row.state ? '是' : '否'}</ui.Button>
+                        <UI.Button shape={"round"} type={"circle"} style={{backgroundColor: row.state ? "green" : "red",color: "white"}}>{row.state ? '是' : '否'}</UI.Button>
                     )
                 }
             },
@@ -161,14 +162,14 @@ export default class EiamEndpoint extends Component {
                 render: function (value, row, index) {
                     return (
                         <span>
-                             <ui.Button onClick={() => {
+                             <UI.Button onClick={() => {
                                  var data = JSON.parse(JSON.stringify(row))
                                  data.group = data.group.id
                                  that.setState({
                                      editCurr: data,
                                      editShow: true
                                  })
-                             }} type={"link"}>编辑</ui.Button>
+                             }} type={"link"}>编辑</UI.Button>
                         </span>
                     )
                 }
@@ -177,8 +178,8 @@ export default class EiamEndpoint extends Component {
 
         return (
             <div>
-                <ui.PageHeader title="授权节点" subTitle="授权节点管理" extra={[
-                    <ui.Button key="1" type="primary" shape="round" onClick={() => {
+                <PageHeader title="授权节点" subTitle="授权节点管理" extra={[
+                    <UI.Button key="1" type="primary" shape="round" onClick={() => {
                         that.setState({
                             editCurr: {
                                 filter_value: 'view',
@@ -187,29 +188,29 @@ export default class EiamEndpoint extends Component {
                             editShow: true,
                             submitting: false
                         })
-                    }}>新增节点</ui.Button>
+                    }}>新增节点</UI.Button>
                 ]}/>
-                <ui.Card>
+                <UI.Card>
                     <div style={{marginTop: '22px'}}>
-                        <ui.Form onFinish={that.makeSearch} layout={"inline"}>
-                            <ui.Form.Item label={"节点名称"} name={"name__contains"}>
-                                <ui.Input placeholder={"节点名称"}/>
-                            </ui.Form.Item>
-                            <ui.Form.Item label={"分组名称"} name={"group__name__contains"}>
-                                <ui.Input placeholder={"分组名称"}/>
-                            </ui.Form.Item>
-                            <ui.Form.Item label={"产品名称"} name={"group__product__name__contains"}>
-                                <ui.Input placeholder={"产品名称"}/>
-                            </ui.Form.Item>
-                            <ui.Form.Item>
-                                <ui.Button type={"primary"} htmlType={"submit"}>快速搜索</ui.Button>
-                            </ui.Form.Item>
-                        </ui.Form>
+                        <UI.Form onFinish={that.makeSearch} layout={"inline"}>
+                            <UI.Form.Item label={"节点名称"} name={"name__contains"}>
+                                <UI.Input placeholder={"节点名称"}/>
+                            </UI.Form.Item>
+                            <UI.Form.Item label={"分组名称"} name={"group__name__contains"}>
+                                <UI.Input placeholder={"分组名称"}/>
+                            </UI.Form.Item>
+                            <UI.Form.Item label={"产品名称"} name={"group__product__name__contains"}>
+                                <UI.Input placeholder={"产品名称"}/>
+                            </UI.Form.Item>
+                            <UI.Form.Item>
+                                <UI.Button type={"primary"} htmlType={"submit"}>快速搜索</UI.Button>
+                            </UI.Form.Item>
+                        </UI.Form>
                     </div>
-                </ui.Card>
+                </UI.Card>
 
                 <div style={{marginTop: '22px'}}>
-                    <ui.Table
+                    <UI.Table
                         rowKey="id"
                         dataSource={this.state.tableData}
                         columns={columns}
@@ -222,14 +223,14 @@ export default class EiamEndpoint extends Component {
                         }}/>
                 </div>
 
-                <ui.Modal visible={that.state.editShow} title={'权限节点管理'} onCancel={() => {
+                <UI.Modal visible={that.state.editShow} title={'权限节点管理'} onCancel={() => {
                     that.setState({
                         editCurr: {},
                         editShow: false,
                         submitting: false
                     })
                 }} footer={null} destroyOnClose>
-                    <ui.Form onFinish={(params => {
+                    <UI.Form onFinish={(params => {
                         that.setState({
                             submitting: true
                         })
@@ -241,7 +242,7 @@ export default class EiamEndpoint extends Component {
                                 submitting: false
                             })
                             if (resp.data.code === 200 && resp.data.data.code === 200) {
-                                ui.message.success("提交信息成功")
+                                UI.message.success("提交信息成功")
                                 that.tableDataSync(that.state.editCurr.id ? that.state.paging.pageNumber : 1)
                                 that.setState({
                                     submitting: false,
@@ -249,69 +250,69 @@ export default class EiamEndpoint extends Component {
                                     editCurr: {}
                                 })
                             } else {
-                                ui.message.error(resp.data.data.msg ? resp.data.data.msg : resp.data.msg)
+                                UI.message.error(resp.data.data.msg ? resp.data.data.msg : resp.data.msg)
                             }
                         })
                     })} labelCol={{span: 24}} labelAlign={"left"} initialValues={that.state.editCurr}>
-                        <ui.Form.Item label={"节点名称"} name={"name"}
+                        <UI.Form.Item label={"节点名称"} name={"name"}
                                       rules={[{required: true, message: '节点名称'}]}>
-                            <ui.Input placeholder={"节点名称"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"排序"} name={"sort"}
+                            <UI.Input placeholder={"节点名称"}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"排序"} name={"sort"}
                                       rules={[{required: true, message: '排序'}]}>
-                            <ui.InputNumber min={1} style={{width: "100%"}} placeholder={"排序"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"节点代码"} name={"code"}
+                            <UI.InputNumber min={1} style={{width: "100%"}} placeholder={"排序"}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"节点代码"} name={"code"}
                                       rules={[{required: true, message: '节点代码'}]}>
-                            <ui.Input placeholder={"节点代码"} disable={that.state.editCurr.id}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"过滤参数"} name={"filter_value"}
+                            <UI.Input placeholder={"节点代码"} disable={that.state.editCurr.id}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"过滤参数"} name={"filter_value"}
                                       rules={[{required: true, message: '过滤参数'}]}>
-                            <ui.Input placeholder={"过滤参数"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"终端代码"} name={"terminal_code"}
+                            <UI.Input placeholder={"过滤参数"}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"终端代码"} name={"terminal_code"}
                                       rules={[{required: true, message: '终端代码'}]}>
-                            <ui.Input placeholder={"终端代码"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"授权组"} name={"group_id"} rules={[{required: true, message: '授权组'}]}>
-                            <ui.Select placeholder={"授权组"} style={{width: "100%"}}>
+                            <UI.Input placeholder={"终端代码"}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"授权组"} name={"group_id"} rules={[{required: true, message: '授权组'}]}>
+                            <UI.Select placeholder={"授权组"} style={{width: "100%"}}>
                                 {that.state.group.map(item => {
                                     return (
                                         <Option value={item.id} key={item.id}>{item.name}</Option>
                                     )
                                 })}
-                            </ui.Select>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"节点状态"} name={"state"}
+                            </UI.Select>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"节点状态"} name={"state"}
                                       rules={[{required: true, message: '节点状态'}]}>
-                            <ui.Radio.Group>
-                                <ui.Radio value={true}>可用</ui.Radio>
-                                <ui.Radio value={false}>禁用</ui.Radio>
-                            </ui.Radio.Group>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"SLUG地址"} name={"slug"}
+                            <UI.Radio.Group>
+                                <UI.Radio value={true}>可用</UI.Radio>
+                                <UI.Radio value={false}>禁用</UI.Radio>
+                            </UI.Radio.Group>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"SLUG地址"} name={"slug"}
                                       rules={[{required: true, message: 'SLUG地址'}]}>
-                            <ui.Input placeholder={"SLUG地址"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"中间件"} name={"middlewares"}
+                            <UI.Input placeholder={"SLUG地址"}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"中间件"} name={"middlewares"}
                                       rules={[{required: false, message: '中间件'}]}>
-                            <ui.Input placeholder={"中间件"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"图标"} name={"icon"}
+                            <UI.Input placeholder={"中间件"}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"图标"} name={"icon"}
                                       rules={[{required: false, message: '图标'}]}>
-                            <ui.Input placeholder={"图标"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"节点介绍"} name={"remark"}
+                            <UI.Input placeholder={"图标"}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"节点介绍"} name={"remark"}
                                       rules={[{required: false, message: '节点介绍'}]}>
                             <TextArea rows={8} placeholder={"节点介绍"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item>
-                            <ui.Button htmlType={"submit"} loading={that.state.submitting} type={"primary"}
+                        </UI.Form.Item>
+                        <UI.Form.Item>
+                            <UI.Button htmlType={"submit"} loading={that.state.submitting} type={"primary"}
                                        block>立即提交
-                            </ui.Button>
-                        </ui.Form.Item>
-                    </ui.Form>
-                </ui.Modal>
+                            </UI.Button>
+                        </UI.Form.Item>
+                    </UI.Form>
+                </UI.Modal>
             </div>
         )
     }

@@ -1,5 +1,6 @@
 import React from "react";
 import * as UI from "antd";
+import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost,{UploadProps} from "../../utils/request";
 import { Image } from 'antd';
 import * as load from "../../utils/loading"
@@ -315,7 +316,7 @@ export default class Wxa extends React.Component{
         }
         return (
             <div id="miniprams">
-                <UI.PageHeader title="托管小程序集中化管理" subTitle="" extra={[]}/>
+                <PageHeader title="托管小程序集中化管理" subTitle="" extra={[]}/>
                 <UI.Row gutter={16}>
                     {that.state.tableData.map(wxa => {
                         return (

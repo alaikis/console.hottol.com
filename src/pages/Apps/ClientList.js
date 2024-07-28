@@ -1,5 +1,6 @@
 import React from "react";
 import * as UI from "antd";
+import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost,{UploadProps} from "../../utils/request";
 import * as load from "../../utils/loading"
 
@@ -244,7 +245,7 @@ export default class ClientList extends React.Component{
         ]
         return (
             <div>
-                <UI.PageHeader title="客户端集中管理" subTitle="终端集中化管理平台，可对终端信息以及终端的用户群进行集中化管理" extra={[
+                <PageHeader title="客户端集中管理" subTitle="终端集中化管理平台，可对终端信息以及终端的用户群进行集中化管理" extra={[
                     <UI.Button type={"primary"} shape={"round"} onClick={()=>{
                         that.setState({
                             editCurr: {},

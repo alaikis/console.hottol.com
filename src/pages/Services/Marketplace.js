@@ -1,5 +1,6 @@
 import React from "react";
 import * as UI from "antd";
+import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost from "../../utils/request";
 import * as load from "../../utils/loading"
 import FontAwesomeIcon from '@fortawesome/react-fontawesome'
@@ -70,7 +71,7 @@ export default class Marketplace extends React.Component{
         let that = this
         return(
             <div>
-                <UI.PageHeader title="应用市场" subTitle="用户可根据自己实际需要激活相应的解决方案"/>
+                <PageHeader title="应用市场" subTitle="用户可根据自己实际需要激活相应的解决方案"/>
                 <div style={{backgroundColor:"#ffffff",padding:"20px"}}>
                     <UI.Radio.Group onChange={(gid)=>{
                         that.setState({

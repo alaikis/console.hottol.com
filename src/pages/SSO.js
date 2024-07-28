@@ -2,20 +2,20 @@ import React,{Component} from "react";
 import HttpPost, {BaseUrl} from "../utils/request";
 import {message} from "antd"
 
+
 export default class SSO extends Component {
+    constructor(props) {
+        super(props);
+    }
     componentDidMount() {
         this.makeSign()
     }
     makeSign () {
-        var paraString = this.props.location.search.replace("?",'');
-        var params = {};
-        paraString.split('&').forEach(function (ks) {
-            var KL = ks.split("=");
-            params[KL[0]]=KL[1]
-        })
+        var params = new URLSearchParams(window.location.search)
+        var code = params.get("code")
         var api = 'graph/exchangetoken';
-        if (params.code) {
-            HttpPost(api,{code:params.code}).then(function (res) {
+        if (code) {
+            HttpPost(api,{code:code}).then(function (res) {
                 if (res.data.code === 200) {
                     message.success("登陆成功")
                     if (res.data.data.length > 0) {

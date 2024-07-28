@@ -1,10 +1,11 @@
 import React from "react";
-import * as ui from "antd";
+import * as UI from "antd";
+import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost from "../../../utils/request";
 import * as load from "../../../utils/loading";
 
 
-const {Option} = ui.Select
+const {Option} = UI.Select
 
 export  default  class SmsApp extends React.Component{
     constructor() {
@@ -105,17 +106,17 @@ export  default  class SmsApp extends React.Component{
             load.HasLoaded();
             if (resp.data.code===200){
                 if(resp.data.data.code===200){
-                    ui.message.success("短信应用信息提交成功")
+                    UI.message.success("短信应用信息提交成功")
                     this.setState({
                         editShow: false,
                         editCurr: {}
                     })
                     this.getTablePage(1)
                 } else {
-                    ui.message.warning(resp.data.data.msg)
+                    UI.message.warning(resp.data.data.msg)
                 }
             }else {
-                ui.message.error(resp.data.msg)
+                UI.message.error(resp.data.msg)
             }
         })
     }
@@ -164,9 +165,9 @@ export  default  class SmsApp extends React.Component{
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <ui.Button shape={"round"} size={'small'} type={"primary"}>
+                        <UI.Button shape={"round"} size={'small'} type={"primary"}>
                             {row.graph.name}
-                        </ui.Button>
+                        </UI.Button>
                     )
                 }
             },
@@ -175,9 +176,9 @@ export  default  class SmsApp extends React.Component{
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <ui.Button shape={"round"} size={'small'} type={"primary"}>
+                        <UI.Button shape={"round"} size={'small'} type={"primary"}>
                             {row.graph.grant.name}
-                        </ui.Button>
+                        </UI.Button>
                     )
                 }
             },
@@ -188,7 +189,7 @@ export  default  class SmsApp extends React.Component{
                 fixed: 'right',
                 render: function (value, row, index) {
                     return (
-                        <ui.Button onClick={()=>{
+                        <UI.Button onClick={()=>{
                             that.setState({
                                 choosedChannel: null
                             })
@@ -208,62 +209,62 @@ export  default  class SmsApp extends React.Component{
                             })
                         }} type={"link"}>
                             应用编辑
-                        </ui.Button>
+                        </UI.Button>
                     )
                 }
             }
         ]
         return (
             <div>
-                <ui.PageHeader title="短信应用" subTitle="对平台短信应用的集中管理" extra={[
-                    <ui.Button  key="1" type="primary" shape="round" onClick={()=>{
+                <PageHeader title="短信应用" subTitle="对平台短信应用的集中管理" extra={[
+                    <UI.Button  key="1" type="primary" shape="round" onClick={()=>{
                         that.setState({
                             editCurr: {},
                             editShow: true,
                             choosedChannel: null
                         })
-                    }}>新增短信应用</ui.Button>
+                    }}>新增短信应用</UI.Button>
                 ]}/>
                 <div style={{marginTop:'22px'}}>
-                    <ui.Form onFinish={that.MakeSearch} layout={"inline"}>
-                        <ui.Form.Item label={"应用名称"} name={"name__contains"}>
-                            <ui.Input placeholder={"请输入应用名称"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"应用通道"} name={"Graph__Id"}>
-                            <ui.Select placeholder={"请选择合理的应用通道"}>
+                    <UI.Form onFinish={that.MakeSearch} layout={"inline"}>
+                        <UI.Form.Item label={"应用名称"} name={"name__contains"}>
+                            <UI.Input placeholder={"请输入应用名称"}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"应用通道"} name={"Graph__Id"}>
+                            <UI.Select placeholder={"请选择合理的应用通道"}>
                                 {that.state.graphs.map(gp=>{
                                     return (
                                         <Option key={gp.id} value={gp.id}>{gp.name}</Option>
                                     )
                                 })}
-                            </ui.Select>
-                        </ui.Form.Item>
-                        <ui.Form.Item>
-                            <ui.Button type={"primary"} htmlType={"submit"}>应用搜索</ui.Button>
-                        </ui.Form.Item>
-                    </ui.Form>
+                            </UI.Select>
+                        </UI.Form.Item>
+                        <UI.Form.Item>
+                            <UI.Button type={"primary"} htmlType={"submit"}>应用搜索</UI.Button>
+                        </UI.Form.Item>
+                    </UI.Form>
                 </div>
                 <div style={{marginTop:'22px'}}>
-                    <ui.Table
+                    <UI.Table
                         rowKey="id"
                         dataSource={this.state.tableData}
                         columns={columns}
                         loading={this.state.tableLoad}
                         pagination={{total:this.state.tablePage.total,defaultPageSize:20,defaultCurrent:this.state.tablePage.currPage,onChange:this.getTablePage}}/>
                 </div>
-                <ui.Modal footer={null} visible={that.state.editShow} title={'短信应用管理'} onCancel={()=>{
+                <UI.Modal footer={null} visible={that.state.editShow} title={'短信应用管理'} onCancel={()=>{
                     that.setState({
                         editCurr: {},
                         editShow: false,
                         choosedChannel: null
                     })
                 }} destroyOnClose>
-                    <ui.Form onFinish={that.Handle} labelAlign={"left"} labelCol={{span:24}}>
-                        <ui.Form.Item label={"应用名称"} name={"name"} rules={[{required:true,message:'请输入应用名称'}]} initialValue={this.state.editCurr.name}>
-                            <ui.Input placeholder={"请输入应用名称"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"应用通道"} name={"graph"} rules={[{required:true,message:'请选择合理的应用通道'}]} initialValue={this.state.editCurr.graph}>
-                            <ui.Select placeholder={"请选择合理的应用通道"} onChange={(value,option)=>{
+                    <UI.Form onFinish={that.Handle} labelAlign={"left"} labelCol={{span:24}}>
+                        <UI.Form.Item label={"应用名称"} name={"name"} rules={[{required:true,message:'请输入应用名称'}]} initialValue={this.state.editCurr.name}>
+                            <UI.Input placeholder={"请输入应用名称"}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"应用通道"} name={"graph"} rules={[{required:true,message:'请选择合理的应用通道'}]} initialValue={this.state.editCurr.graph}>
+                            <UI.Select placeholder={"请选择合理的应用通道"} onChange={(value,option)=>{
                                 that.setState({
                                     choosedChannel: that.state.grantMappping[value].id
                                 })
@@ -273,27 +274,27 @@ export  default  class SmsApp extends React.Component{
                                         <Option key={gp.id} value={gp.id}>{gp.name}</Option>
                                     )
                                 })}
-                            </ui.Select>
-                        </ui.Form.Item>
+                            </UI.Select>
+                        </UI.Form.Item>
                         {that.state.choosedChannel &&
                         <fieldset>
                             {that.state.fields.map(field => {
                                 if (parseInt(field.figure) === that.state.choosedChannel) {
                                     return (
-                                        <ui.Form.Item help={field.help ? field.help : ''} key={field.id} label={field.label} name={`property__${field.prop}`}
+                                        <UI.Form.Item help={field.help ? field.help : ''} key={field.id} label={field.label} name={`property__${field.prop}`}
                                                       rules={[{required:field.required,message:`请输入${field.label}`}]}
                                                       initialValue={this.state.editCurr.property ? this.state.editCurr.property[field.prop] : undefined}>
-                                            <ui.Input placeholder={`请输入${field.label}`}/>
-                                        </ui.Form.Item>
+                                            <UI.Input placeholder={`请输入${field.label}`}/>
+                                        </UI.Form.Item>
                                     )
                                 }
                             })}
                         </fieldset>}
-                        <ui.Form.Item>
-                            <ui.Button htmlType={"submit"} type={"primary"} block>提应短信应用信息</ui.Button>
-                        </ui.Form.Item>
-                    </ui.Form>
-                </ui.Modal>
+                        <UI.Form.Item>
+                            <UI.Button htmlType={"submit"} type={"primary"} block>提应短信应用信息</UI.Button>
+                        </UI.Form.Item>
+                    </UI.Form>
+                </UI.Modal>
             </div>
         )
     }

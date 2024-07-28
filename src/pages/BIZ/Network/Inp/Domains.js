@@ -5,13 +5,14 @@
  * Create Time: 2023/11/14
  */
 import React, {Component} from "react";
-import * as ui from "antd";
+import * as UI from "antd";
+import { PageHeader } from '@ant-design/pro-layout';
 import apis from "../../../../utils/apis";
 import {BellOutlined} from "@ant-design/icons";
 
 
-const {TextArea} = ui.Input
-const {Option} = ui.Select
+const {TextArea} = UI.Input
+const {Option} = UI.Select
 
 export default class Domains extends Component
 {
@@ -137,7 +138,7 @@ export default class Domains extends Component
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <ui.Button shape={"round"} type={"dashed"}>{row.host}</ui.Button>
+                        <UI.Button shape={"round"} type={"dashed"}>{row.host}</UI.Button>
                     )
                 }
             },
@@ -153,7 +154,7 @@ export default class Domains extends Component
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <ui.Button shape={"round"} type={"circle"}>{row.state ? '是' : '否'}</ui.Button>
+                        <UI.Button shape={"round"} type={"circle"}>{row.state ? '是' : '否'}</UI.Button>
                     )
                 }
             },
@@ -164,14 +165,14 @@ export default class Domains extends Component
                 render: function (value, row, index) {
                     return (
                         <span>
-                             <ui.Button onClick={() => {
+                             <UI.Button onClick={() => {
                                  var data = JSON.parse(JSON.stringify(row))
                                  data.client = data.client.id
                                  that.setState({
                                      editCurr: data,
                                      editShow: true
                                  })
-                             }} type={"link"}>编辑</ui.Button>
+                             }} type={"link"}>编辑</UI.Button>
                         </span>
                     )
                 }
@@ -180,36 +181,36 @@ export default class Domains extends Component
 
         return (
             <div>
-                <ui.PageHeader title="穿透域名管理" subTitle="穿透域名管理" extra={[
-                    <ui.Button key="1" type="primary" shape="round" onClick={() => {
+                <PageHeader title="穿透域名管理" subTitle="穿透域名管理" extra={[
+                    <UI.Button key="1" type="primary" shape="round" onClick={() => {
                         that.setState({
                             editCurr: {},
                             editShow: true,
                             submitting: false
                         })
-                    }}>绑定域名</ui.Button>
+                    }}>绑定域名</UI.Button>
                 ]}/>
                 <div style={{color: "darkcyan", fontSize: "10px", marginBottom: "16px"}}>
                     <BellOutlined/> 免费用户可绑定五个域名
                 </div>
-                <ui.Card>
+                <UI.Card>
                     <div style={{marginTop: '22px'}}>
-                        <ui.Form onFinish={that.MakeSearch} layout={"inline"}>
-                            <ui.Form.Item label={"备注说明"} name={"remark__contains"}>
-                                <ui.Input placeholder={"备注说明"}/>
-                            </ui.Form.Item>
-                            <ui.Form.Item label={"域名"} name={"host"}>
-                                <ui.Input placeholder={"域名"}/>
-                            </ui.Form.Item>
-                            <ui.Form.Item>
-                                <ui.Button type={"primary"} htmlType={"submit"}>快速搜索</ui.Button>
-                            </ui.Form.Item>
-                        </ui.Form>
+                        <UI.Form onFinish={that.MakeSearch} layout={"inline"}>
+                            <UI.Form.Item label={"备注说明"} name={"remark__contains"}>
+                                <UI.Input placeholder={"备注说明"}/>
+                            </UI.Form.Item>
+                            <UI.Form.Item label={"域名"} name={"host"}>
+                                <UI.Input placeholder={"域名"}/>
+                            </UI.Form.Item>
+                            <UI.Form.Item>
+                                <UI.Button type={"primary"} htmlType={"submit"}>快速搜索</UI.Button>
+                            </UI.Form.Item>
+                        </UI.Form>
                     </div>
-                </ui.Card>
+                </UI.Card>
 
                 <div style={{marginTop: '22px'}}>
-                    <ui.Table
+                    <UI.Table
                         rowKey="id"
                         dataSource={this.state.tableData}
                         columns={columns}
@@ -222,14 +223,14 @@ export default class Domains extends Component
                         }}/>
                 </div>
 
-                <ui.Modal visible={that.state.editShow} title={'定时任务执行客户端名称'} onCancel={() => {
+                <UI.Modal visible={that.state.editShow} title={'定时任务执行客户端名称'} onCancel={() => {
                     that.setState({
                         editCurr: {},
                         editShow: false,
                         submitting: false
                     })
                 }} footer={null} destroyOnClose>
-                    <ui.Form onFinish={(params => {
+                    <UI.Form onFinish={(params => {
                         that.setState({
                             submitting: true
                         })
@@ -241,7 +242,7 @@ export default class Domains extends Component
                                 submitting: false
                             })
                             if (resp.data.code === 200 && resp.data.data.code === 200) {
-                                ui.message.success("提交信息成功")
+                                UI.message.success("提交信息成功")
                                 that.tableDataSync(that.state.editCurr.id ? that.state.paging.pageNumber : 1)
                                 that.setState({
                                     submitting: false,
@@ -249,65 +250,65 @@ export default class Domains extends Component
                                     editCurr: {}
                                 })
                             } else {
-                                ui.message.error(resp.data.data.msg ? resp.data.data.msg : resp.data.msg)
+                                UI.message.error(resp.data.data.msg ? resp.data.data.msg : resp.data.msg)
                             }
                         })
                     })} labelCol={{span: 24}} labelAlign={"left"} initialValues={that.state.editCurr}>
-                        <ui.Form.Item label={"域名备注"} name={"remark"}
+                        <UI.Form.Item label={"域名备注"} name={"remark"}
                                       rules={[{required: true, message: '域名备注'}]}>
-                            <ui.Input placeholder={"域名备注"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"绑定客户端"} name={"client"} rules={[{required: true, message: '绑定客户端'}]}>
-                            <ui.Select placeholder={"绑定客户端"} style={{width: "100%"}}>
+                            <UI.Input placeholder={"域名备注"}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"绑定客户端"} name={"client"} rules={[{required: true, message: '绑定客户端'}]}>
+                            <UI.Select placeholder={"绑定客户端"} style={{width: "100%"}}>
                                 {that.state.clients.map(item => {
                                     return (
                                         <Option value={item.id} key={item.id}>{item.remark}</Option>
                                     )
                                 })}
-                            </ui.Select>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"解析状态"} name={"state"}
+                            </UI.Select>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"解析状态"} name={"state"}
                                       rules={[{required: true, message: '解析状态'}]}>
-                            <ui.Radio.Group>
-                                <ui.Radio value={true}>可用</ui.Radio>
-                                <ui.Radio value={false}>禁用</ui.Radio>
-                            </ui.Radio.Group>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"绑定域名"} name={"host"}
+                            <UI.Radio.Group>
+                                <UI.Radio value={true}>可用</UI.Radio>
+                                <UI.Radio value={false}>禁用</UI.Radio>
+                            </UI.Radio.Group>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"绑定域名"} name={"host"}
                                       rules={[{required: true, message: '绑定域名'}]}>
-                            <ui.Input placeholder={"绑定域名"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"可用协议"} name={"scheme"}
+                            <UI.Input placeholder={"绑定域名"}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"可用协议"} name={"scheme"}
                                       rules={[{required: true, message: '可用协议'}]}>
-                            <ui.Radio.Group>
-                                <ui.Radio value={"all"}>所有http / https</ui.Radio>
-                                <ui.Radio value={"http"}>http</ui.Radio>
-                                <ui.Radio value={"https"}>https</ui.Radio>
-                            </ui.Radio.Group>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"反向代理目录"} name={"location"}
+                            <UI.Radio.Group>
+                                <UI.Radio value={"all"}>所有http / https</UI.Radio>
+                                <UI.Radio value={"http"}>http</UI.Radio>
+                                <UI.Radio value={"https"}>https</UI.Radio>
+                            </UI.Radio.Group>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"反向代理目录"} name={"location"}
                                       rules={[{required: false, message: '反向代理目录'}]} help={"url路由 空则为不限制"}>
-                            <ui.Input placeholder={"反向代理目录"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"内网访问地址"} name={"target"}
+                            <UI.Input placeholder={"反向代理目录"}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"内网访问地址"} name={"target"}
                                       rules={[{required: false, message: '内网访问地址'}]} help={"例如:192.168.1.11:8080,不包含协议"}>
-                            <ui.Input placeholder={"内网访问地址"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"请求头"} name={"header"}
+                            <UI.Input placeholder={"内网访问地址"}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"请求头"} name={"header"}
                                       rules={[{required: false, message: '请求头'}]} help={"一行一个"}>
                             <TextArea rows={5} placeholder={"请求头"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"请求主机"} name={"hostchange"}
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"请求主机"} name={"hostchange"}
                                       rules={[{required: false, message: '请求主机'}]} help={"用于修改真实请求主机"}>
-                            <ui.Input placeholder={"请求主机"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item>
-                            <ui.Button htmlType={"submit"} loading={that.state.submitting} type={"primary"}
+                            <UI.Input placeholder={"请求主机"}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item>
+                            <UI.Button htmlType={"submit"} loading={that.state.submitting} type={"primary"}
                                        block>立即提交
-                            </ui.Button>
-                        </ui.Form.Item>
-                    </ui.Form>
-                </ui.Modal>
+                            </UI.Button>
+                        </UI.Form.Item>
+                    </UI.Form>
+                </UI.Modal>
             </div>
         )
     }

@@ -1,5 +1,6 @@
 import React from "react";
 import * as UI from 'antd'
+import { PageHeader } from '@ant-design/pro-layout'
 import "./group.css"
 import HttpPost from "../../utils/request";
 import {Loading,HasLoaded} from "../../utils/loading";
@@ -246,7 +247,7 @@ export default class GrantList extends React.Component{
         ]
         return (
             <div id="grantApp">
-                <UI.PageHeader
+                <PageHeader
                     title="授权集中管理"
                     subTitle="授权集中化分组管理，可通过管理中心统一授权，也可通过API管理授权以方便多系统管理"
                     extra={[

@@ -5,14 +5,15 @@
  * Create Time: 2024/1/9
  */
 import React, {Component} from "react";
-import * as ui from "antd";
+import * as UI from "antd";
+import { PageHeader } from '@ant-design/pro-layout';
 import apis from "../../../utils/apis";
 import dayjs from "dayjs";
 import {BellOutlined} from "@ant-design/icons";
 
 
-const {TextArea} = ui.Input
-const {Option} = ui.Select
+const {TextArea} = UI.Input
+const {Option} = UI.Select
 
 export default class SesRecords extends Component {
     constructor() {
@@ -114,7 +115,7 @@ export default class SesRecords extends Component {
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <ui.Button shape={"round"} type={"circle"} style={{color:"#fff",backgroundColor: row.has_sended ? "deepskyblue" : "tomato"}}>{row.has_sended ? '是' : '否'}</ui.Button>
+                        <UI.Button shape={"round"} type={"circle"} style={{color:"#fff",backgroundColor: row.has_sended ? "deepskyblue" : "tomato"}}>{row.has_sended ? '是' : '否'}</UI.Button>
                     )
                 }
             },
@@ -133,13 +134,13 @@ export default class SesRecords extends Component {
                 render: function (value, row, index) {
                     return (
                         <span>
-                             <ui.Button onClick={() => {
+                             <UI.Button onClick={() => {
                                  var data = JSON.parse(JSON.stringify(row))
                                  that.setState({
                                      editCurr: data,
                                      editShow: true
                                  })
-                             }} type={"link"}>查看邮件</ui.Button>
+                             }} type={"link"}>查看邮件</UI.Button>
                         </span>
                     )
                 }
@@ -148,25 +149,25 @@ export default class SesRecords extends Component {
 
         return (
           <div>
-              <ui.PageHeader title="邮件记录" subTitle="邮件推送记录" />
-              <ui.Card>
+              <PageHeader title="邮件记录" subTitle="邮件推送记录" />
+              <UI.Card>
                   <div style={{ marginTop: '22px' }}>
-                      <ui.Form onFinish={that.makeSearch} layout={'inline'}>
-                          <ui.Form.Item label={'收件人'} name={'destination'}>
-                              <ui.Input placeholder={'收件人'} />
-                          </ui.Form.Item>
-                          <ui.Form.Item label={'邮件主题'} name={'subject__icontains'}>
-                              <ui.Input placeholder={'邮件主题'} />
-                          </ui.Form.Item>
-                          <ui.Form.Item>
-                              <ui.Button type={'primary'} htmlType={'submit'}>快速搜索</ui.Button>
-                          </ui.Form.Item>
-                      </ui.Form>
+                      <UI.Form onFinish={that.makeSearch} layout={'inline'}>
+                          <UI.Form.Item label={'收件人'} name={'destination'}>
+                              <UI.Input placeholder={'收件人'} />
+                          </UI.Form.Item>
+                          <UI.Form.Item label={'邮件主题'} name={'subject__icontains'}>
+                              <UI.Input placeholder={'邮件主题'} />
+                          </UI.Form.Item>
+                          <UI.Form.Item>
+                              <UI.Button type={'primary'} htmlType={'submit'}>快速搜索</UI.Button>
+                          </UI.Form.Item>
+                      </UI.Form>
                   </div>
-              </ui.Card>
+              </UI.Card>
 
               <div style={{ marginTop: '22px' }}>
-                  <ui.Table
+                  <UI.Table
                     rowKey="id"
                     dataSource={this.state.tableData}
                     columns={columns}
@@ -178,7 +179,7 @@ export default class SesRecords extends Component {
                         onChange: this.tableDataSync
                     }} />
               </div>
-              <ui.Modal visible={that.state.editShow} width={'960px'} footer={null} onCancel={() => {
+              <UI.Modal visible={that.state.editShow} width={'960px'} footer={null} onCancel={() => {
                   that.setState({
                       editCurr: {},
                       editShow: false
@@ -186,13 +187,13 @@ export default class SesRecords extends Component {
               }} destroyOnClose>
                  <h2>{that.state.editCurr.subject}</h2>
                   <small>{dayjs(new Date(that.state.editCurr.create_at)).format('YYYY-MM-DD HH:mm:ss')}</small>
-                  <ui.Divider/>
+                  <UI.Divider/>
                   {that.state.editCurr.content && that.state.editCurr.content.toString().startsWith('<') ?
                     <div dangerouslySetInnerHTML={{ __html: this.state.editCurr.content }}></div> :
                     <div>{that.state.editCurr.content}</div>
                   }
 
-              </ui.Modal>
+              </UI.Modal>
           </div>
         )
     }

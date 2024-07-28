@@ -1,5 +1,6 @@
 import React from "react";
 import * as UI from "antd";
+import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost,{UploadProps} from "../../utils/request";
 import * as load from "../../utils/loading"
 
@@ -226,7 +227,7 @@ export default class Warehouse extends React.Component{
         ]
         return (
             <div>
-                <UI.PageHeader title="云仓库在线自动采购部署系统" subTitle="可在线对仓库进行采购，升级，配置，初始化等操作，注，因为系统的复杂性，系统只可升级无法降级" extra={[
+                <PageHeader title="云仓库在线自动采购部署系统" subTitle="可在线对仓库进行采购，升级，配置，初始化等操作，注，因为系统的复杂性，系统只可升级无法降级" extra={[
                     <a href="/purchase/item/wms" key="2"><UI.Button type="primary" shape="round">系统采购</UI.Button></a>
                 ]}/>
                 <div id="tablecontains">

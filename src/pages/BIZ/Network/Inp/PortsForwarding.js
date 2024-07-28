@@ -5,13 +5,14 @@
  * Create Time: 2023/11/14
  */
 import React, {Component} from "react";
-import * as ui from "antd";
+import * as UI from "antd";
+import { PageHeader } from '@ant-design/pro-layout';
 import apis from "../../../../utils/apis";
 import {BellOutlined} from "@ant-design/icons";
 
 
-const {TextArea} = ui.Input
-const {Option} = ui.Select
+const {TextArea} = UI.Input
+const {Option} = UI.Select
 
 export default class PortsForwarding extends Component
 {
@@ -123,7 +124,7 @@ export default class PortsForwarding extends Component
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <ui.Button type={"dashed"} shape={"round"}>{row.port}</ui.Button>
+                        <UI.Button type={"dashed"} shape={"round"}>{row.port}</UI.Button>
                     )
                 }
             },
@@ -153,7 +154,7 @@ export default class PortsForwarding extends Component
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <ui.Button shape={"round"} type={"circle"}>{row.state ? '是' : '否'}</ui.Button>
+                        <UI.Button shape={"round"} type={"circle"}>{row.state ? '是' : '否'}</UI.Button>
                     )
                 }
             },
@@ -164,14 +165,14 @@ export default class PortsForwarding extends Component
                 render: function (value, row, index) {
                     return (
                         <span>
-                             <ui.Button onClick={() => {
+                             <UI.Button onClick={() => {
                                  var data = JSON.parse(JSON.stringify(row))
                                  data.client = data.client.id
                                  that.setState({
                                      editCurr: data,
                                      editShow: true
                                  })
-                             }} type={"link"}>编辑</ui.Button>
+                             }} type={"link"}>编辑</UI.Button>
                         </span>
                     )
                 }
@@ -180,31 +181,31 @@ export default class PortsForwarding extends Component
 
         return (
             <div>
-                <ui.PageHeader title="端口转发服务" subTitle="端口转发服务" extra={[
-                    <ui.Button key="1" type="primary" shape="round" onClick={() => {
+                <PageHeader title="端口转发服务" subTitle="端口转发服务" extra={[
+                    <UI.Button key="1" type="primary" shape="round" onClick={() => {
                         that.setState({
                             editCurr: {},
                             editShow: true,
                             submitting: false
                         })
-                    }}>新增端口转化</ui.Button>
+                    }}>新增端口转化</UI.Button>
                 ]}/>
 
-                <ui.Card>
+                <UI.Card>
                     <div style={{marginTop: '22px'}}>
-                        <ui.Form onFinish={that.MakeSearch} layout={"inline"}>
-                            <ui.Form.Item label={"转发备注"} name={"remark__contains"}>
-                                <ui.Input placeholder={"转发备注"}/>
-                            </ui.Form.Item>
-                            <ui.Form.Item>
-                                <ui.Button type={"primary"} htmlType={"submit"}>快速搜索</ui.Button>
-                            </ui.Form.Item>
-                        </ui.Form>
+                        <UI.Form onFinish={that.MakeSearch} layout={"inline"}>
+                            <UI.Form.Item label={"转发备注"} name={"remark__contains"}>
+                                <UI.Input placeholder={"转发备注"}/>
+                            </UI.Form.Item>
+                            <UI.Form.Item>
+                                <UI.Button type={"primary"} htmlType={"submit"}>快速搜索</UI.Button>
+                            </UI.Form.Item>
+                        </UI.Form>
                     </div>
-                </ui.Card>
+                </UI.Card>
 
                 <div style={{marginTop: '22px'}}>
-                    <ui.Table
+                    <UI.Table
                         rowKey="id"
                         dataSource={this.state.tableData}
                         columns={columns}
@@ -217,14 +218,14 @@ export default class PortsForwarding extends Component
                         }}/>
                 </div>
 
-                <ui.Modal visible={that.state.editShow} title={'定时任务执行客户端名称'} onCancel={() => {
+                <UI.Modal visible={that.state.editShow} title={'定时任务执行客户端名称'} onCancel={() => {
                     that.setState({
                         editCurr: {},
                         editShow: false,
                         submitting: false
                     })
                 }} footer={null} destroyOnClose>
-                    <ui.Form onFinish={(params => {
+                    <UI.Form onFinish={(params => {
                         that.setState({
                             submitting: true
                         })
@@ -236,7 +237,7 @@ export default class PortsForwarding extends Component
                                 submitting: false
                             })
                             if (resp.data.code === 200 && resp.data.data.code === 200) {
-                                ui.message.success("提交信息成功")
+                                UI.message.success("提交信息成功")
                                 that.tableDataSync(that.state.editCurr.id ? that.state.paging.pageNumber : 1)
                                 that.setState({
                                     submitting: false,
@@ -244,56 +245,56 @@ export default class PortsForwarding extends Component
                                     editCurr: {}
                                 })
                             } else {
-                                ui.message.error(resp.data.data.msg ? resp.data.data.msg : resp.data.msg)
+                                UI.message.error(resp.data.data.msg ? resp.data.data.msg : resp.data.msg)
                             }
                         })
                     })} labelCol={{span: 24}} labelAlign={"left"} initialValues={that.state.editCurr}>
-                        <ui.Form.Item label={"转发备注"} name={"remark"}
+                        <UI.Form.Item label={"转发备注"} name={"remark"}
                                       rules={[{required: true, message: '转发备注'}]}>
-                            <ui.Input placeholder={"转发备注"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"隧道类型"} name={"type"}
+                            <UI.Input placeholder={"转发备注"}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"隧道类型"} name={"type"}
                                       rules={[{required: true, message: '隧道类型'}]}>
-                            <ui.Radio.Group>
-                                <ui.Radio value={"tcp"}>tcp</ui.Radio>
-                                <ui.Radio value={"udp"}>udp</ui.Radio>
-                                <ui.Radio value={"httpProx"}>httpProx</ui.Radio>
-                                <ui.Radio value={"socks5"}>socks5</ui.Radio>
-                                <ui.Radio value={"secret"}>secret</ui.Radio>
-                                <ui.Radio value={"p2p"}>p2p</ui.Radio>
-                            </ui.Radio.Group>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"绑定客户端"} name={"client"} rules={[{required: true, message: '绑定客户端'}]}>
-                            <ui.Select placeholder={"绑定客户端"} style={{width: "100%"}}>
+                            <UI.Radio.Group>
+                                <UI.Radio value={"tcp"}>tcp</UI.Radio>
+                                <UI.Radio value={"udp"}>udp</UI.Radio>
+                                <UI.Radio value={"httpProx"}>httpProx</UI.Radio>
+                                <UI.Radio value={"socks5"}>socks5</UI.Radio>
+                                <UI.Radio value={"secret"}>secret</UI.Radio>
+                                <UI.Radio value={"p2p"}>p2p</UI.Radio>
+                            </UI.Radio.Group>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"绑定客户端"} name={"client"} rules={[{required: true, message: '绑定客户端'}]}>
+                            <UI.Select placeholder={"绑定客户端"} style={{width: "100%"}}>
                                 {that.state.clients.map(item => {
                                     return (
                                         <Option value={item.id} key={item.id}>{item.remark}</Option>
                                     )
                                 })}
-                            </ui.Select>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"规则可用"} name={"state"}
+                            </UI.Select>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"规则可用"} name={"state"}
                                       rules={[{required: true, message: '规则可用'}]}>
-                            <ui.Radio.Group>
-                                <ui.Radio value={true}>可用</ui.Radio>
-                                <ui.Radio value={false}>禁用</ui.Radio>
-                            </ui.Radio.Group>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"本地端口"} name={"target"} help={"例如:127.0.0.1:8080"}
+                            <UI.Radio.Group>
+                                <UI.Radio value={true}>可用</UI.Radio>
+                                <UI.Radio value={false}>禁用</UI.Radio>
+                            </UI.Radio.Group>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"本地端口"} name={"target"} help={"例如:127.0.0.1:8080"}
                                       rules={[{required: true, message: '本地端口'}]}>
-                            <ui.Input placeholder={"本地端口"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"出口端口"} name={"port"} help={"例如:8080"}
+                            <UI.Input placeholder={"本地端口"}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"出口端口"} name={"port"} help={"例如:8080"}
                                       rules={[{required: true, message: '出口端口'}]}>
-                            <ui.InputNumber style={{width:"100%"}} min={1000} max={99999} placeholder={"出口端口"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item>
-                            <ui.Button htmlType={"submit"} loading={that.state.submitting} type={"primary"}
+                            <UI.InputNumber style={{width:"100%"}} min={1000} max={99999} placeholder={"出口端口"}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item>
+                            <UI.Button htmlType={"submit"} loading={that.state.submitting} type={"primary"}
                                        block>提交工作流节点信息
-                            </ui.Button>
-                        </ui.Form.Item>
-                    </ui.Form>
-                </ui.Modal>
+                            </UI.Button>
+                        </UI.Form.Item>
+                    </UI.Form>
+                </UI.Modal>
             </div>
         )
     }

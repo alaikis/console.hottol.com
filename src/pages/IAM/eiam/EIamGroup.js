@@ -5,15 +5,16 @@
  * Create Time: 2024/1/3
  */
 import React, {Component} from "react";
-import * as ui from "antd";
+import * as UI from "antd";
+import { PageHeader } from '@ant-design/pro-layout';
 import apis from "../../../utils/apis";
 import {BellOutlined} from "@ant-design/icons";
 
 
-const {TextArea} = ui.Input
-const {Option} = ui.Select
+const {TextArea} = UI.Input
+const {Option} = UI.Select
 
-export default class EiamGroup extends Component {
+export default class EIamGroup extends Component {
     constructor() {
         super();
         this.state = {
@@ -129,7 +130,7 @@ export default class EiamGroup extends Component {
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <ui.Button shape={"round"} type={"circle"}>{row.state ? '是' : '否'}</ui.Button>
+                        <UI.Button shape={"round"} type={"circle"}>{row.state ? '是' : '否'}</UI.Button>
                     )
                 }
             },
@@ -140,14 +141,14 @@ export default class EiamGroup extends Component {
                 render: function (value, row, index) {
                     return (
                         <span>
-                             <ui.Button onClick={() => {
+                             <UI.Button onClick={() => {
                                  var data = JSON.parse(JSON.stringify(row))
                                  data.product_id = data.product.id
                                  that.setState({
                                      editCurr: data,
                                      editShow: true
                                  })
-                             }} type={"link"}>编辑</ui.Button>
+                             }} type={"link"}>编辑</UI.Button>
                         </span>
                     )
                 }
@@ -156,30 +157,30 @@ export default class EiamGroup extends Component {
 
         return (
             <div>
-                <ui.PageHeader title="执行客户端管理" subTitle="手机挂载执行器到分发中心" extra={[
-                    <ui.Button key="1" type="primary" shape="round" onClick={() => {
+                <PageHeader title="执行客户端管理" subTitle="手机挂载执行器到分发中心" extra={[
+                    <UI.Button key="1" type="primary" shape="round" onClick={() => {
                         that.setState({
                             editCurr: {},
                             editShow: true,
                             submitting: false
                         })
-                    }}>新增授权分组</ui.Button>
+                    }}>新增授权分组</UI.Button>
                 ]}/>
-                <ui.Card>
+                <UI.Card>
                     <div style={{marginTop: '22px'}}>
-                        <ui.Form onFinish={that.makeSearch} layout={"inline"}>
-                            <ui.Form.Item label={"执行客户端名称"} name={"name__contains"}>
-                                <ui.Input placeholder={"执行客户端名称"}/>
-                            </ui.Form.Item>
-                            <ui.Form.Item>
-                                <ui.Button type={"primary"} htmlType={"submit"}>快速搜索</ui.Button>
-                            </ui.Form.Item>
-                        </ui.Form>
+                        <UI.Form onFinish={that.makeSearch} layout={"inline"}>
+                            <UI.Form.Item label={"执行客户端名称"} name={"name__contains"}>
+                                <UI.Input placeholder={"执行客户端名称"}/>
+                            </UI.Form.Item>
+                            <UI.Form.Item>
+                                <UI.Button type={"primary"} htmlType={"submit"}>快速搜索</UI.Button>
+                            </UI.Form.Item>
+                        </UI.Form>
                     </div>
-                </ui.Card>
+                </UI.Card>
 
                 <div style={{marginTop: '22px'}}>
-                    <ui.Table
+                    <UI.Table
                         rowKey="id"
                         dataSource={this.state.tableData}
                         columns={columns}
@@ -192,14 +193,14 @@ export default class EiamGroup extends Component {
                         }}/>
                 </div>
 
-                <ui.Modal visible={that.state.editShow} title={'定时任务执行客户端名称'} onCancel={() => {
+                <UI.Modal visible={that.state.editShow} title={'定时任务执行客户端名称'} onCancel={() => {
                     that.setState({
                         editCurr: {},
                         editShow: false,
                         submitting: false
                     })
                 }} footer={null} destroyOnClose>
-                    <ui.Form onFinish={(params => {
+                    <UI.Form onFinish={(params => {
                         that.setState({
                             submitting: true
                         })
@@ -211,7 +212,7 @@ export default class EiamGroup extends Component {
                                 submitting: false
                             })
                             if (resp.data.code === 200 && resp.data.data.code === 200) {
-                                ui.message.success("提交信息成功")
+                                UI.message.success("提交信息成功")
                                 that.tableDataSync(that.state.editCurr.id ? that.state.paging.pageNumber : 1)
                                 that.setState({
                                     submitting: false,
@@ -219,45 +220,45 @@ export default class EiamGroup extends Component {
                                     editCurr: {}
                                 })
                             } else {
-                                ui.message.error(resp.data.data.msg ? resp.data.data.msg : resp.data.msg)
+                                UI.message.error(resp.data.data.msg ? resp.data.data.msg : resp.data.msg)
                             }
                         })
                     })} labelCol={{span: 24}} labelAlign={"left"} initialValues={that.state.editCurr}>
-                        <ui.Form.Item label={"分组名称"} name={"name"}
+                        <UI.Form.Item label={"分组名称"} name={"name"}
                                       rules={[{required: true, message: '分组名称'}]}>
-                            <ui.Input placeholder={"分组名称"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"分组代码"} name={"code"}
+                            <UI.Input placeholder={"分组名称"}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"分组代码"} name={"code"}
                                       rules={[{required: true, message: '分组代码'}]}>
-                            <ui.Input placeholder={"分组代码"} disabled={that.state.editCurr.id}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"所属产品"} name={"product_id"} rules={[{required: true, message: '所属产品'}]}>
-                            <ui.Select placeholder={"所属产品"} style={{width: "100%"}}>
+                            <UI.Input placeholder={"分组代码"} disabled={that.state.editCurr.id}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"所属产品"} name={"product_id"} rules={[{required: true, message: '所属产品'}]}>
+                            <UI.Select placeholder={"所属产品"} style={{width: "100%"}}>
                                 {that.state.products.map(item => {
                                     return (
                                         <Option value={item.id} key={item.id}>{item.name}</Option>
                                     )
                                 })}
-                            </ui.Select>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"分组可用"} name={"state"}
+                            </UI.Select>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"分组可用"} name={"state"}
                                       rules={[{required: true, message: '分组可用'}]}>
-                            <ui.Radio.Group>
-                                <ui.Radio value={true}>可用</ui.Radio>
-                                <ui.Radio value={false}>禁用</ui.Radio>
-                            </ui.Radio.Group>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"分组说明"} name={"remark"}
+                            <UI.Radio.Group>
+                                <UI.Radio value={true}>可用</UI.Radio>
+                                <UI.Radio value={false}>禁用</UI.Radio>
+                            </UI.Radio.Group>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"分组说明"} name={"remark"}
                                       rules={[{required: true, message: '执行器'}]}>
                             <TextArea rows={6} placeholder={"分组说明"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item>
-                            <ui.Button htmlType={"submit"} loading={that.state.submitting} type={"primary"}
+                        </UI.Form.Item>
+                        <UI.Form.Item>
+                            <UI.Button htmlType={"submit"} loading={that.state.submitting} type={"primary"}
                                        block>立即提交
-                            </ui.Button>
-                        </ui.Form.Item>
-                    </ui.Form>
-                </ui.Modal>
+                            </UI.Button>
+                        </UI.Form.Item>
+                    </UI.Form>
+                </UI.Modal>
             </div>
         )
     }

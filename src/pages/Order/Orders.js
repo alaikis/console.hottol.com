@@ -1,5 +1,6 @@
 import React from "react";
 import * as UI from "antd";
+import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost,{UploadProps} from "../../utils/request";
 import * as load from "../../utils/loading"
 
@@ -155,7 +156,7 @@ export default class Orders extends React.Component{
         ]
         return (
             <div>
-                <UI.PageHeader
+                <PageHeader
                     title="产品订单管理"
                     subTitle="查看历史订单以及对订单进行售后处理以及结算"/>
                 <div id="tablecontains">

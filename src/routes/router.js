@@ -1,7 +1,10 @@
 import React from 'react';
-import RouterMapping from "../components/System/RouterMapping"
 import Home from "../pages/Home"
-import {BrowserRouter, Switch,Route} from "react-router-dom";
+import {
+    BrowserRouter,
+    Routes,
+    Route, createBrowserRouter, createHashRouter
+} from 'react-router-dom'
 import SideLayout from "../layout/SideLayout";
 import GrantList from "../pages/Grant/list";
 import GrantGroup from "../pages/Grant/group";
@@ -26,258 +29,387 @@ import Users from '../pages/IAM/Users';
 import FinanceLayout from '../pages/Finance/FinanceLayout';
 import SchedulerHomepage from "../pages/BIZ/Calc/Scheduler/SchedulerHomepage";
 import InpLayout from "../pages/BIZ/Network/Inp/InpLayout";
-import DefaultLayout from "../layout/DefaultLayout";
-import EiamLayout from "../pages/IAM/eiam/EiamLayout";
-import TranslateLayout from "../pages/Services/Translate/TranslateLayout";
-
+import EIamLayout from "../pages/IAM/eiam/EIamLayout";
+import Domains from '../pages/BIZ/Network/Inp/Domains'
+import Corpus from '../pages/Services/Translate/Corpus'
+import WorkflowManage from '../pages/BIZ/Workflow/Workflow'
+import Job from '../pages/BIZ/Calc/Scheduler/Job'
+import Registry from '../pages/BIZ/Calc/Scheduler/Registry'
+import ExecuteGroup from '../pages/BIZ/Calc/Scheduler/ExecuteGroup'
+import CorpusGroup from '../pages/Services/Translate/CorpusGroup'
+import PortsForwarding from '../pages/BIZ/Network/Inp/PortsForwarding'
+import Client from '../pages/BIZ/Network/Inp/Client'
+import Saas from '../pages/Services/Saas/Saas'
+import SaasServices from '../pages/Services/Saas/SaasServices'
+import WorkflowNodes from '../pages/BIZ/Workflow/Nodes'
+import WorkflowForms from '../pages/BIZ/Workflow/Forms'
+import SmsHome from '../pages/DevOPS/Sms/SmsHome'
+import SignGraph from '../pages/DevOPS/Sms/SignGraph'
+import SendTemplate from '../pages/DevOPS/Sms/SendTemplate'
+import SmsApp from '../pages/DevOPS/Sms/SmsApp'
+import SendSMSMessage from '../pages/DevOPS/Sms/SendSMSMessage'
+import SmsRecord from '../pages/DevOPS/Sms/SmsRecord'
+import SesDomains from '../pages/DevOPS/Ses/SesDomains'
+import SesAccounts from '../pages/DevOPS/Ses/SESAccounts'
+import SesRecords from '../pages/DevOPS/Ses/SesRecords'
+import Endpoints from '../pages/DevOPS/Storages/Endpoints'
+import Buckets from '../pages/DevOPS/Storages/Buckets'
+import Invoice from '../pages/Finance/Invs'
+import Orders from '../pages/Order/Orders'
 
 const routers = [
     {
         path: '/',
-        component: Home,
+        element: <Home />,
         exact: true
     },
     {
         path: '/user',
-        component: SideLayout,
+        
         exact: false,
         children: [
             {
                 path: '/user/manage',
-                component: Users,
+                element: <Users />,
                 exact:true
             },
             {
                 path: '/user/finance',
-                component: FinanceLayout,
-                exact:false
+                element: <FinanceLayout />,
+                exact:false,
+                children: [
+                    {
+                        path: '/user/finance/bills',
+                        element: <Invoice />,
+                    },
+                    {
+                        path: '/user/finance/invoice',
+                        element: <Orders />,
+                    },
+                    {
+                        path: '/user/finance/recharge',
+                        element: <Recharge />,
+                    }
+                ]
             },
             {
                 path: '/user/eiam',
-                component: EiamLayout,
+                element: <EIamLayout />,
                 exact:false
             }
         ]
     },
     {
         path: '/services',
-        component: DefaultLayout,
+        
         exact: false,
         children: [
             {
                 path: '/services/saas',
-                component: SaasLayout,
-                exact:false
+                exact:false,
+                children: [
+                    {
+                        path: '/services/saas/home',
+                        element: <Saas />,
+                    },
+                    {
+                        path: '/services/saas/list',
+                        element: <SaasServices />,
+                    }
+                ]
             }
         ]
     },
     {
         path: '/corp',
-        component: SideLayout,
+        
         exact: false,
         children: [
             {
                 path: '/corp/info',
-                component: Merchant,
+                element: <Merchant />,
                 exact:true
             }
         ]
     },
     {
         path: '/network',
-        component: SideLayout,
+        
         exact: false,
         children: [
             {
                 path: '/network/inp',
-                component: InpLayout,
-                exact:false
+                exact:false,
+                children: [
+                    {
+                        path: '/network/inp/domain',
+                        element: <Domains />,
+                        exact:false,
+                    },
+                    {
+                        path: '/network/inp/port',
+                        element: <PortsForwarding />,
+                    },
+                    {
+                        path: '/network/inp/client',
+                        element: <Client />,
+                    }
+                ]
             }
         ]
     },
     {
         path: '/calc',
-        component: SideLayout,
+        
         exact: false,
         children: [
             {
                 path: '/calc/scheduler',
-                component: SchedulerHomepage,
-                exact:false
+                exact:false,
+                children: [
+                    {
+                        path: '/calc/scheduler/home',
+                        element: <Job />,
+                    },
+                    {
+                        path: '/calc/scheduler/registry',
+                        element: <Registry />,
+                    },
+                    {
+                        path: '/calc/scheduler/execute_group',
+                        element: <ExecuteGroup />,
+                    }
+                ]
             }
         ]
     },
     {
         path: '/devops',
-        component: SideLayout,
+        
         exact: false,
         children: [
             {
                 path: '/devops/sms',
-                component: SmsLayout,
-                exact:false
+                exact:false,
+                children: [
+                    {
+                        path: '/devops/sms/home',
+                        element: <SmsHome />,
+                    },
+                    {
+                        path: '/devops/sms/sign',
+                        element: <SignGraph />,
+                    },
+                    {
+                        path: '/devops/sms/template',
+                        element: <SendTemplate />,
+                    },
+                    {
+                        path: '/devops/sms/application',
+                        element: <SmsApp />,
+                    },
+                    {
+                        path: '/devops/sms/send',
+                        element: <SendSMSMessage />,
+                    },
+                    {
+                        path: '/devops/sms/record',
+                        element: <SmsRecord />,
+                    }
+                ]
             },
             {
                 path: '/devops/ses',
-                component: SesLayout,
-                exact:false
+                exact:false,
+                children: [
+                    {
+                        path: '/devops/ses/domain',
+                        element: <SesDomains />,
+                    },
+                    {
+                        path: '/devops/ses/account',
+                        element: <SesAccounts />,
+                    },
+                    {
+                        path: '/devops/ses/records',
+                        element: <SesRecords />,
+                    },
+
+                ]
             },
             {
                 path: '/devops/storage',
-                component: StorageLayout,
-                exact:false
+                exact:false,
+                children: [
+                   {
+                        path: '/devops/storage/endpoint',
+                        element: <Endpoints />,
+                    },
+                   {
+                        path: '/devops/storage/buckets',
+                        element: <Buckets />,
+                    },
+                ]
             }
         ]
     },
     {
         path:  '/biz',
-        component: SideLayout,
         exact: false,
         children: [
             {
                 path: '/biz/flow',
-                component: WorkflowLayout,
-                exact: false
+                exact: false,
+                children: [
+                    {
+                        path: '/biz/flow/admin',
+                        element: <WorkflowManage />,
+                    },
+                    {
+                        path: '/biz/flow/nodes',
+                        element: <WorkflowNodes />,
+                    },
+                    {
+                        path: '/biz/flow/forms',
+                        element: <WorkflowForms />,
+                    }
+                ]
             }
         ]
     },
     {
         path: '/deposit',
-        component: SideLayout,
         exact: false,
         children: [
             {
                 path: '/deposit/wxa',
-                component: Wxa,
+                element: <Wxa/>,
                 exact:true
             }
         ]
     },
     {
         path: '/ai',
-        component: SideLayout,
-        exact: false,
         children:[
             {
                 path: '/ai/translate',
-                component: TranslateLayout,
-                exact: false
+                children: [
+                    {
+                        path: '/ai/translate/list',
+                        element: <Corpus />,
+                        exact: false,
+                    },
+                    {
+                        path: '/ai/translate/group',
+                        element: <CorpusGroup />,
+                    }
+                ]
             }
         ]
     },
     {
         path: '/grant',
-        component: DefaultLayout,
         exact: false,
         children: [
             {
                 path: '/grant/list',
-                component: GrantList,
+                element: <GrantList/>,
                 exact:true
             },
             {
                 path: '/grant/group',
-                component:GrantGroup,
+                element:<GrantGroup />,
                 exact:true
             }
         ]
     },
     {
         path:  "/applications",
-        component: SideLayout,
+        
         exact: false,
         children: [
             {
                 path: '/applications/list',
-                component: Applications,
+                element: <Applications/>,
                 exact:true
             },
             {
                 path: '/applications/clients',
-                component: ClientList,
+                element: <ClientList/>,
                 exact:true
             },
             {
                 path: '/applications/authorizes',
-                component: Authorizes,
+                element: <Authorizes/>,
                 exact:true
             }
         ]
     },
     {
         path:  "/suitcase",
-        component: SideLayout,
         exact: false,
         children: [
             {
                 path: "/suitcase/4pl",
                 exact: false,
-                component: SideLayout,
+                
                 children: [
                     {
                         path: "/suitcase/4pl/list",
                         exact: false,
-                        component: LogisticsSystemAccount,
+                        element: <LogisticsSystemAccount/>,
                     }
                 ]
             },
             {
                 path: "/suitcase/wms",
                 exact: false,
-                component: Warehouse,
+                element: <Warehouse/>,
             },
             {
                 path: "/suitcase/marketplace",
                 exact: false,
-                component: Marketplace,
+                element: <Marketplace/>,
             },
             {
                 path: "/suitcase/minipram",
                 exact: false,
-                component: MiniPram,
+                element: <MiniPram/>,
             }
         ]
     },
     {
         path:  "/purchase",
-        component: SideLayout,
         exact: false,
         children: [
             {
                 path: '/purchase/item/:mpn',
-                component:ItemDetail,
+                element:<ItemDetail />,
                 exact:false
             },
             {
                 path: '/purchase/recharge/:orderId',
-                component:Recharge,
+                element: <Recharge />,
                 exact:false
             },
         ]
     }
 ]
 
-export default class RouterView extends React.Component{
+const RouterView = createBrowserRouter(routers)
+
+export default RouterView
+
+export class SSORouter extends React.Component {
     render() {
         return (
             <div id="main">
                 <BrowserRouter>
-                    <Route>
-                        <RouterMapping routers={routers}/>
-                    </Route>
-                </BrowserRouter>
-            </div>
-        )
-    }
-}
-export class SSORouter extends React.Component{
-    render() {
-        return (
-            <div id="main">
-                <BrowserRouter>
-                    <Route>
-                        <Route path="/sso" component={SSO} exact={true}/>
-                    </Route>
+                    <Routes>
+                        <Route>
+                            <Route path="/sso" element={<SSO />} exact={true}/>
+                        </Route>
+                    </Routes>
                 </BrowserRouter>
             </div>
         )

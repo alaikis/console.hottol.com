@@ -1,14 +1,15 @@
 import React,{Component,useState, useEffect} from "react";
 import HttpPost, {UploadProps} from "../../../utils/request";
-import * as ui from 'antd'
+import * as UI from 'antd'
+import { PageHeader } from '@ant-design/pro-layout'
 import { Input } from 'antd'
 import apis from "../../../utils/apis";
 import * as echarts from 'echarts';
 
 
 
-const {Option} = ui.Select
-const {TextArea} = ui.Input
+const {Option} = UI.Select
+const {TextArea} = UI.Input
 export default class WorkflowManage extends Component{
     constructor() {
         super();
@@ -259,13 +260,13 @@ export default class WorkflowManage extends Component{
                 render: function (value, row, index) {
                     return (
                         <span>
-                           <ui.Button onClick={()=>{
+                           <UI.Button onClick={()=>{
                                that.setState({
                                    editCurr: JSON.parse(JSON.stringify(row)),
                                    editShow: true
                                })
-                           }} type={"link"}>工作流编辑</ui.Button>
-                           <ui.Button type={"link"} onClick={() => {
+                           }} type={"link"}>工作流编辑</UI.Button>
+                           <UI.Button type={"link"} onClick={() => {
                             that.setState({
                                 designCurr: JSON.parse(JSON.stringify(row)),
                                 designHandleing: false,
@@ -274,7 +275,7 @@ export default class WorkflowManage extends Component{
                                 linesPagination: {total: 0,currPage:1}
                             })
                             that.getWorkflowTransitionLines(row.id)
-                           }}>流程设计</ui.Button>
+                           }}>流程设计</UI.Button>
                        </span>
 
                     )
@@ -311,7 +312,7 @@ export default class WorkflowManage extends Component{
                 title: "可用",
                 key: "id",
                 render: function (vlaue, row, inde) {
-                    return <ui.Button shape="circle">{row.state ? "是" : "否"}</ui.Button>
+                    return <UI.Button shape="circle">{row.state ? "是" : "否"}</UI.Button>
                 }
             },
             {
@@ -320,14 +321,14 @@ export default class WorkflowManage extends Component{
                 render: function (vlaue, row, inde) {
                     return (
                         <span>
-                            <ui.Button type={"link"} onClick={() => {
+                            <UI.Button type={"link"} onClick={() => {
                             that.setState({
                                 flowCurr: JSON.parse(JSON.stringify(row)),
                                 flowHandleLoading: false,
                                 flowShow: true
                             })
                             console.log(row)
-                           }}>编辑</ui.Button>
+                           }}>编辑</UI.Button>
                         </span>
                     )
                 }
@@ -335,41 +336,41 @@ export default class WorkflowManage extends Component{
         ]
         return (
             <div>
-                <ui.PageHeader title="工作流管理" subTitle="工作流配置与管理" extra={[
-                    <ui.Button  key="1" type="primary" shape="round" onClick={()=>{
+                <PageHeader title="工作流管理" subTitle="工作流配置与管理" extra={[
+                    <UI.Button  key="1" type="primary" shape="round" onClick={()=>{
                         that.setState({
                             editCurr: {},
                             editShow: true,
                             hanldeLoading: false
                         })
-                    }}>新增工作流</ui.Button>
+                    }}>新增工作流</UI.Button>
                 ]}/>
                 <div style={{marginTop:'22px'}}>
-                    <ui.Form onFinish={that.MakeSearch} layout={"inline"}>
-                        <ui.Form.Item label={"工作流名称"} name={"name__contains"}>
-                            <ui.Input placeholder={"请输入工作流名称"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item>
-                            <ui.Button type={"primary"} htmlType={"submit"}>工作流搜索</ui.Button>
-                        </ui.Form.Item>
-                    </ui.Form>
+                    <UI.Form onFinish={that.MakeSearch} layout={"inline"}>
+                        <UI.Form.Item label={"工作流名称"} name={"name__contains"}>
+                            <UI.Input placeholder={"请输入工作流名称"}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item>
+                            <UI.Button type={"primary"} htmlType={"submit"}>工作流搜索</UI.Button>
+                        </UI.Form.Item>
+                    </UI.Form>
                 </div>
                 <div style={{marginTop:'22px'}}>
-                    <ui.Table
+                    <UI.Table
                         rowKey="id"
                         dataSource={this.state.tableData}
                         columns={columns}
                         loading={this.state.tableLoad}
                         pagination={{total:this.state.tablePage.total,defaultPageSize:20,defaultCurrent:this.state.tablePage.currPage,onChange:this.getTablePage}}/>
                 </div>
-                <ui.Modal visible={that.state.editShow} title={'工作流'} onCancel={()=>{
+                <UI.Modal visible={that.state.editShow} title={'工作流'} onCancel={()=>{
                     that.setState({
                         editCurr: {},
                         editShow: false,
                         hanldeLoading: false
                     })
                 }} footer={null} destroyOnClose>
-                    <ui.Form onFinish={(params => {
+                    <UI.Form onFinish={(params => {
                         that.setState({
                             hanldeLoading: true
                         })
@@ -381,7 +382,7 @@ export default class WorkflowManage extends Component{
                                 hanldeLoading: false
                             })
                             if (resp.data.code === 200 && resp.data.data.code === 200) {
-                                ui.message.success("提交工作流信息成功")
+                                UI.message.success("提交工作流信息成功")
                                 that.GetTable(that.state.editCurr.id ? that.state.tablePage.currPage : 1)
                                 that.setState({
                                     hanldeLoading: false,
@@ -389,34 +390,34 @@ export default class WorkflowManage extends Component{
                                     editCurr: {}
                                 })
                             } else {
-                                ui.message.error(resp.data.msg)
+                                UI.message.error(resp.data.msg)
                             }
                         })
                     })} labelCol={{span:24}} labelAlign={"left"}>
-                        <ui.Form.Item label={"工作流名称"} name={"name"} rules={[{required:true,message:'请输入工作流名称名称'}]} initialValue={this.state.editCurr.name}>
-                            <ui.Input placeholder={"请输入工作流名称"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"起始节点ID"} name={"start_with"} help="起始节点ID" rules={[{required:true,message:'起始节点ID'}]} initialValue={this.state.editCurr.start_with}>
-                            <ui.Input placeholder={"起始节点ID"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"组织唯一代码"} name={"org_id"} help="用于类似集团公司类型子公司间识别，如ID，可为空" rules={[{required:false,message:'请输入组织唯一代码'}]} initialValue={this.state.editCurr.org_id}>
-                            <ui.Input placeholder={"请输入组织唯一代码"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"部门唯一代码"} name={"dept_id"} help="用于公司内部门间识别，如ID，可为空" rules={[{required:false,message:'请输入部门唯一代码'}]} initialValue={this.state.editCurr.dept_id}>
-                            <ui.Input placeholder={"请输入部门唯一代码"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"员工唯一代码"} name={"guest_id"} help="用于员工唯一性识别，如ID，可为空" rules={[{required:false,message:'请输入员工唯一代码'}]} initialValue={this.state.editCurr.guest_id}>
-                            <ui.Input placeholder={"请输入员工唯一代码"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item label={"工作流介绍"} name={"explain"} help="用途，应用场景说明" rules={[{required:true,message:'请输入工作流工作流介绍'}]} initialValue={this.state.editCurr.explain}>
+                        <UI.Form.Item label={"工作流名称"} name={"name"} rules={[{required:true,message:'请输入工作流名称名称'}]} initialValue={this.state.editCurr.name}>
+                            <UI.Input placeholder={"请输入工作流名称"}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"起始节点ID"} name={"start_with"} help="起始节点ID" rules={[{required:true,message:'起始节点ID'}]} initialValue={this.state.editCurr.start_with}>
+                            <UI.Input placeholder={"起始节点ID"}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"组织唯一代码"} name={"org_id"} help="用于类似集团公司类型子公司间识别，如ID，可为空" rules={[{required:false,message:'请输入组织唯一代码'}]} initialValue={this.state.editCurr.org_id}>
+                            <UI.Input placeholder={"请输入组织唯一代码"}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"部门唯一代码"} name={"dept_id"} help="用于公司内部门间识别，如ID，可为空" rules={[{required:false,message:'请输入部门唯一代码'}]} initialValue={this.state.editCurr.dept_id}>
+                            <UI.Input placeholder={"请输入部门唯一代码"}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"员工唯一代码"} name={"guest_id"} help="用于员工唯一性识别，如ID，可为空" rules={[{required:false,message:'请输入员工唯一代码'}]} initialValue={this.state.editCurr.guest_id}>
+                            <UI.Input placeholder={"请输入员工唯一代码"}/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label={"工作流介绍"} name={"explain"} help="用途，应用场景说明" rules={[{required:true,message:'请输入工作流工作流介绍'}]} initialValue={this.state.editCurr.explain}>
                             <TextArea rows={8} placeholder={"请输入工作流工作流介绍"}/>
-                        </ui.Form.Item>
-                        <ui.Form.Item>
-                            <ui.Button htmlType={"submit"} loading={that.state.hanldeLoading} type={"primary"} block>提交工作流信息</ui.Button>
-                        </ui.Form.Item>
-                    </ui.Form>
-                </ui.Modal>
-                <ui.Modal width={"70vw"} bodyStyle={{padding:"22px"}}  visible={that.state.designShow} onCancel={()=>{
+                        </UI.Form.Item>
+                        <UI.Form.Item>
+                            <UI.Button htmlType={"submit"} loading={that.state.hanldeLoading} type={"primary"} block>提交工作流信息</UI.Button>
+                        </UI.Form.Item>
+                    </UI.Form>
+                </UI.Modal>
+                <UI.Modal width={"70vw"} bodyStyle={{padding:"22px"}}  visible={that.state.designShow} onCancel={()=>{
                     that.setState({
                         designCurr: {},
                         designShow: false,
@@ -424,34 +425,34 @@ export default class WorkflowManage extends Component{
                     })
                 }} footer={null} destroyOnClose>
                     <h1>工作流程设计器</h1>
-                    <ui.Divider/>
-                    <ui.Row gutter={[16, 22]}>
-                        <ui.Col span={10}>
+                    <UI.Divider/>
+                    <UI.Row gutter={[16, 22]}>
+                        <UI.Col span={10}>
                             <div id="toolbox" style={{width:"100%",textAlign:"right"}}>
-                                <ui.Button shape="round" type="primary" size="small" onClick={() => {
+                                <UI.Button shape="round" type="primary" size="small" onClick={() => {
                                     that.setState({
                                         flowCurr: {},
                                         flowShow: true,
                                         flowHandleLoading: false
                                     })
-                                }}>新增工作流程</ui.Button>
+                                }}>新增工作流程</UI.Button>
                             </div>
-                            <ui.Divider/>
+                            <UI.Divider/>
                             <div style={{marginTop:'22px'}}>
-                                <ui.Table
+                                <UI.Table
                                     rowKey="id"
                                     dataSource={this.state.workflowData}
                                     columns={flowColumns}
                                     loading={this.state.lineLoading}
                                     pagination={null}/>
                             </div>
-                        </ui.Col>
-                        <ui.Col span={14}>
+                        </UI.Col>
+                        <UI.Col span={14}>
                             <div id="workflow_echart_show" style={{height:"600px"}}></div>
-                        </ui.Col>
-                    </ui.Row>
-                </ui.Modal>
-                <ui.Modal visible={that.state.flowShow} mask={true} maskStyle={{backgroundColor:"#666666"}} onCancel={()=>{
+                        </UI.Col>
+                    </UI.Row>
+                </UI.Modal>
+                <UI.Modal visible={that.state.flowShow} mask={true} maskStyle={{backgroundColor:"#666666"}} onCancel={()=>{
                     that.setState({
                         flowCurr: {},
                         flowShow: false,
@@ -459,8 +460,8 @@ export default class WorkflowManage extends Component{
                     })
                 }} footer={null} destroyOnClose>
                     <h1>工作流管理</h1>
-                    <ui.Divider/>
-                    <ui.Form labelAlign="left" labelCol={{span:24}} onFinish= {(worflow) => {
+                    <UI.Divider/>
+                    <UI.Form labelAlign="left" labelCol={{span:24}} onFinish= {(worflow) => {
                         console.log(worflow)
                         that.setState({
                             flowHandleLoading: true
@@ -471,7 +472,7 @@ export default class WorkflowManage extends Component{
                                 flowHandleLoading: false
                             })
                             if (resp.data.code === 200) {
-                                ui.message.success("工作流线路设计信息提交成功")
+                                UI.message.success("工作流线路设计信息提交成功")
                                 that.setState({
                                     flowCurr: {},
                                     flowShow: false,
@@ -479,18 +480,18 @@ export default class WorkflowManage extends Component{
                                 })
                                 Object.keys(that.state.flowCurr) > 0 ? that.getWorkflowTransitionLines(that.state.linesPagination.currPage) : that.getWorkflowTransitionLines()
                             } else {
-                                ui.message.error(resp.data.data.msg ? resp.data.data.msg : resp.data.msg)
+                                UI.message.error(resp.data.data.msg ? resp.data.data.msg : resp.data.msg)
                             }
                         })
                     }}>
-                        <ui.Form.Item name={"state"} label="流程可用" rules={[{required:true,message:'流程是否可用'}]} initialValue={this.state.flowCurr.state ? this.state.flowCurr.state: true}>
-                            <ui.Radio.Group>
-                                <ui.Radio value={true}>可用</ui.Radio>
-                                <ui.Radio value={false}>不可用</ui.Radio>
-                            </ui.Radio.Group>  
-                        </ui.Form.Item>
-                        <ui.Form.Item name={"source"} label="当前节点" rules={[{required:true,message:'请选择当前编辑节点'}]} initialValue={this.state.flowCurr.source ? this.state.flowCurr.source.id : null}>
-                            <ui.Select placeholder="请选择当前编辑节点">
+                        <UI.Form.Item name={"state"} label="流程可用" rules={[{required:true,message:'流程是否可用'}]} initialValue={this.state.flowCurr.state ? this.state.flowCurr.state: true}>
+                            <UI.Radio.Group>
+                                <UI.Radio value={true}>可用</UI.Radio>
+                                <UI.Radio value={false}>不可用</UI.Radio>
+                            </UI.Radio.Group>  
+                        </UI.Form.Item>
+                        <UI.Form.Item name={"source"} label="当前节点" rules={[{required:true,message:'请选择当前编辑节点'}]} initialValue={this.state.flowCurr.source ? this.state.flowCurr.source.id : null}>
+                            <UI.Select placeholder="请选择当前编辑节点">
                                 {that.state.nodes.map(node => {
                                     return (
                                         <Option value={node.id} key={node.id}>
@@ -498,10 +499,10 @@ export default class WorkflowManage extends Component{
                                         </Option>
                                     )
                                 })}
-                            </ui.Select>
-                        </ui.Form.Item>
-                        <ui.Form.Item name={"target"} label="目标节点" rules={[{required:true,message:'请选择当前目标节点'}]} initialValue={this.state.flowCurr.target ? this.state.flowCurr.target.id : null}>
-                            <ui.Select placeholder="请选择目标节点">
+                            </UI.Select>
+                        </UI.Form.Item>
+                        <UI.Form.Item name={"target"} label="目标节点" rules={[{required:true,message:'请选择当前目标节点'}]} initialValue={this.state.flowCurr.target ? this.state.flowCurr.target.id : null}>
+                            <UI.Select placeholder="请选择目标节点">
                                 {that.state.nodes.map(node => {
                                     return (
                                         <Option value={node.id} key={node.id}>
@@ -509,10 +510,10 @@ export default class WorkflowManage extends Component{
                                         </Option>
                                     )
                                 })}
-                            </ui.Select>
-                        </ui.Form.Item>
-                        <ui.Form.Item name={"form"} label="必要表单" rules={[{required:false,message:'请选择必要表单'}]} initialValue={this.state.flowCurr.form ? this.state.flowCurr.form.id : null}>
-                            <ui.Select placeholder="请选择必要表单">
+                            </UI.Select>
+                        </UI.Form.Item>
+                        <UI.Form.Item name={"form"} label="必要表单" rules={[{required:false,message:'请选择必要表单'}]} initialValue={this.state.flowCurr.form ? this.state.flowCurr.form.id : null}>
+                            <UI.Select placeholder="请选择必要表单">
                                 <Option>无须必要表单</Option>
                                 {that.state.forms.map(form => {
                                     return (
@@ -521,13 +522,13 @@ export default class WorkflowManage extends Component{
                                         </Option>
                                     )
                                 })}
-                            </ui.Select>
-                        </ui.Form.Item>  
-                        <ui.Form.Item style={{textAlign:"right"}}>
-                            <ui.Button shape="round" htmlType="submit" loading={that.state.flowHandleLoading} type="primary">提交工作流流程信息</ui.Button>
-                        </ui.Form.Item>
-                    </ui.Form>
-                </ui.Modal>
+                            </UI.Select>
+                        </UI.Form.Item>  
+                        <UI.Form.Item style={{textAlign:"right"}}>
+                            <UI.Button shape="round" htmlType="submit" loading={that.state.flowHandleLoading} type="primary">提交工作流流程信息</UI.Button>
+                        </UI.Form.Item>
+                    </UI.Form>
+                </UI.Modal>
             </div>
         );
     }

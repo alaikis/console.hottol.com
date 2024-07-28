@@ -1,5 +1,6 @@
 import React from "react";
 import * as UI from "antd";
+import { PageHeader } from '@ant-design/pro-layout';
 import "./group.css"
 import HttpPost from "../../utils/request";
 import * as load from "../../utils/loading"
@@ -115,7 +116,7 @@ export default class GrantGroup extends React.Component{
         ]
         return (
             <div id="grant-list">
-                <UI.PageHeader title="授权分组管理" subTitle="结第三方授权进行分组，以方便不同的应用进行调用" extra={[
+                <PageHeader title="授权分组管理" subTitle="结第三方授权进行分组，以方便不同的应用进行调用" extra={[
                         <UI.Button  key="1" type="primary" shape="round" onClick={()=>{
                             that.setState({
                                 editCurr: {},

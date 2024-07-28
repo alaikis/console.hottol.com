@@ -1,9 +1,10 @@
 import * as UI from 'antd'
+import { PageHeader } from '@ant-design/pro-layout'
 import React from "react"
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome"
 import "./style/servicemenu.css"
 import * as fa from "@fortawesome/fontawesome-free-solid"
-const { SubMenu } = UI.Menu;
+const { SubMenu } = UIMenu;
 export default class Menus extends React.Component{
     constructor(props) {
         super(props)

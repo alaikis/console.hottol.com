@@ -1,5 +1,6 @@
 import React from "react";
 import * as UI from "antd";
+import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost from "../../../utils/request";
 import * as load from "../../../utils/loading"
 import FontAwesomeIcon from '@fortawesome/react-fontawesome'
@@ -177,7 +178,7 @@ export default class Corpus extends React.Component{
         ]
         return (
             <div id="corpus">
-                <UI.PageHeader title="语料管理" subTitle="配置翻译个性化语料，使翻译系统能够更专业的进行个性化，专业化翻译" extra={[
+                <PageHeader title="语料管理" subTitle="配置翻译个性化语料，使翻译系统能够更专业的进行个性化，专业化翻译" extra={[
                     <UI.Button  key="1" type="primary" shape="round" onClick={()=>{
                         that.setState({
                             editCurr: {},

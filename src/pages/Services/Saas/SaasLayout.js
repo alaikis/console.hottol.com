@@ -1,6 +1,7 @@
 import React,{Component,Fragment} from "react";
-import * as ui from 'antd'
-import  {Route,Link} from "react-router-dom"
+import * as UI from 'antd'
+import { PageHeader } from '@ant-design/pro-layout'
+import  {Route,Link,Routes} from "react-router-dom"
 import Saas from "./Saas";
 import SaasServices from "./SaasServices";
 export default class SaasLayout extends React.Component{ v
@@ -9,21 +10,21 @@ export default class SaasLayout extends React.Component{ v
             <div>
                 <div id={"sub-service"} style={{width: "var(--sub-service-width)", position: "fixed", left: React.sidewidth, top: "var(--primary-head-height)"}}>
                     <h2 style={{fontWeight:'bold',margin:"0 auto"}}>软件即服务</h2>
-                    <ui.Divider/>
-                    <ui.Menu mode={"inline"} style={{borderRight:"none"}}>
-                        <ui.Menu.Item key={"7"}>
+                    <UI.Divider/>
+                    <UI.Menu mode={"inline"} style={{borderRight:"none"}}>
+                        <UI.Menu.Item key={"7"}>
                             <a href={"/services/saas/home"}>产品采购</a>
-                        </ui.Menu.Item>
-                        <ui.Menu.Item key={"2"}>
+                        </UI.Menu.Item>
+                        <UI.Menu.Item key={"2"}>
                             <a href={"/services/saas/list"}>服务列表</a>
-                        </ui.Menu.Item>
-                    </ui.Menu>
+                        </UI.Menu.Item>
+                    </UI.Menu>
                 </div>
                 <div id={"sub-app-view"} style={{width: `calc(100vw - var(--sub-service-width) - ${React.sidewidth})`, position: "fixed", left: `calc(${React.sidewidth} + var(--sub-service-width))`, top: "var(--primary-head-height)"}}>
-                    <Route>
+                    <Routes>
                         <Route exact path={`/services/saas/home`} component={Saas}></Route>
                         <Route exact path={`/services/saas/list`} component={SaasServices}></Route>
-                    </Route>
+                    </Routes>
                 </div>
             </div>
         )
