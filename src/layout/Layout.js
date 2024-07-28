@@ -290,8 +290,8 @@ export default class Layout extends Component{
                           left: React.sidewidth,
                           top: "var(--primary-head-height)"
                       }}>
-                          <h2 style={{ fontWeight: 'bold', margin: "0 auto" }}>
-                              {that.state.parentNode.parentNode.name}
+                          <h2 style={{ fontWeight: 'bold', margin: "0 auto", fontSize: '1em' }}>
+                              :: {that.state.parentNode.parentNode.name}
                           </h2>
                           <UI.Divider />
                           <UI.Menu mode={"inline"} style={{ borderRight: "none" }}>
