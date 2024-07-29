@@ -31,7 +31,7 @@
 #sidebar .ant-menu.ant-menu-inline-collapsed{width: inherit;}
 ul[id="*fullmenu-popup"]{background-color: red;}
 #sub-service{background-color: white; height: calc(100% - var(--primary-head-height)); overflow-y: auto;}
-#sub-service h2{padding: 12px;}
+#sub-service h2{padding: 12px 8px 0 22px;}
 #sub-app-view{padding: 12px; height: calc(100% - var(--primary-head-height)); overflow-y: auto;}
 #webapp-body .ant-page-header{padding: 6px 0;}
 

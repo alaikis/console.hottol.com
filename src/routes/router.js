@@ -65,7 +65,6 @@ const routers = [
     },
     {
         path: '/user',
-        
         exact: false,
         children: [
             {
@@ -75,7 +74,6 @@ const routers = [
             },
             {
                 path: '/user/finance',
-                element: <FinanceLayout />,
                 exact:false,
                 children: [
                     {
@@ -101,7 +99,6 @@ const routers = [
     },
     {
         path: '/services',
-        
         exact: false,
         children: [
             {
@@ -122,7 +119,6 @@ const routers = [
     },
     {
         path: '/corp',
-        
         exact: false,
         children: [
             {
@@ -134,7 +130,6 @@ const routers = [
     },
     {
         path: '/network',
-        
         exact: false,
         children: [
             {
@@ -185,7 +180,6 @@ const routers = [
     },
     {
         path: '/devops',
-        
         exact: false,
         children: [
             {
@@ -352,7 +346,6 @@ const routers = [
             {
                 path: "/suitcase/4pl",
                 exact: false,
-                
                 children: [
                     {
                         path: "/suitcase/4pl/list",
