@@ -283,6 +283,7 @@ var apis = {
     sesRecord: function (filter) {
         return HttpPost("message/sesrecord", filter)
     }
+
 }
 
 export default apis
