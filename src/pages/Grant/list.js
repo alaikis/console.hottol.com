@@ -325,6 +325,20 @@ export default class GrantList extends React.Component{
                                       </UI.Radio.Group>
                                   </UI.Form.Item>
                                 )
+                            }else if (fields.formType === "boolen"){
+                                return (
+                                  <UI.Form.Item key={index}
+                                                label={fields.name}
+                                                name={"property["+fields.field+"]"}
+                                                help={fields.help ? fields.help : ""}
+                                                rules={[{required:fields.required,message:fields.placeHolder}]}
+                                                initialValue={this.state.editGrantCurr[fields.field]}>
+                                      <UI.Radio.Group>
+                                          <UI.Radio value={"true"}>是</UI.Radio>
+                                          <UI.Radio value={"false"}>否</UI.Radio>
+                                      </UI.Radio.Group>
+                                  </UI.Form.Item>
+                                )
                             } else if (fields.formType === "textarea") {
                                 return (
                                     <UI.Form.Item key={index}
