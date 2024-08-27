@@ -157,6 +157,22 @@ export default class GrantList extends React.Component{
             })
         })
     }
+    getStringJson = (targetString) => {
+        var target = []
+        try {
+            var originData = JSON.parse(targetString)
+            Object.entries(originData).forEach(function (key, value) {
+                target.push({
+                    key: key,
+                    value: value
+                })
+            })
+        } catch (e) {
+            console.log(e)
+        }
+        return target
+    }
+
     render() {
         let that = this;
         let tableConfig = [
@@ -300,7 +316,7 @@ export default class GrantList extends React.Component{
                                                   rules={[{required:fields.required,message:fields.placeHolder}]}
                                                   initialValue={this.state.editGrantCurr[fields.field]}>
                                         <UI.Select placeholder={fields.placeHolder}>
-                                            {JSON.parse(fields.fixValue).map((vls,index)=>{
+                                            {that.getStringJson(fields.fixValue).map((vls,index)=>{
                                                 return (
                                                   <Option key={index} value={vls.value}>{vls.key}</Option>
                                                 )
@@ -317,7 +333,7 @@ export default class GrantList extends React.Component{
                                                 rules={[{required:fields.required,message:fields.placeHolder}]}
                                                 initialValue={this.state.editGrantCurr[fields.field]}>
                                       <UI.Radio.Group>
-                                          {JSON.parse(fields.fixValue).map((vls,index)=>{
+                                          {that.getStringJson(fields.fixValue).map((vls,index)=>{
                                               return (
                                                 <UI.Radio key={index} value={vls.value}>{vls.key}</UI.Radio>
                                               )
@@ -325,7 +341,7 @@ export default class GrantList extends React.Component{
                                       </UI.Radio.Group>
                                   </UI.Form.Item>
                                 )
-                            }else if (fields.formType === "boolen"){
+                            }else if (fields.formType === "boolean"){
                                 return (
                                   <UI.Form.Item key={index}
                                                 label={fields.name}
