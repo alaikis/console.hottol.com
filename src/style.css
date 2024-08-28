@@ -37,3 +37,4 @@ ul[id="*fullmenu-popup"]{background-color: red;}
 #webapp-body .ant-page-header{padding: 6px 0;}
 
 ul[id$="all-full-menu-popup"]{width: 40vw!important; display: flex; flex-direction: column; flex-basis: 25%; flex-wrap: wrap; border: 2px solid rgba(255,255,255,.9)}
+#toolbar,#hot-top-toolbar{position: sticky; top: 0; z-index: 202410}
