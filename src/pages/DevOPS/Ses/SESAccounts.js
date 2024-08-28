@@ -231,8 +231,8 @@ export default class SesAccounts extends Component{
                         <UI.Form.Item label={"发件人名称"} name={"name"} rules={[{required:true,message:'请输入发件人名称'}]} initialValue={this.state.editCurr.name}>
                             <UI.Input placeholder={"请输入发件人名称"}/>
                         </UI.Form.Item>
-                        <UI.Form.Item label={"短信域名"} name={"domain"} rules={[{required:true,message:'请选择短信域名'}]} initialValue={this.state.editCurr.domain}>
-                            <UI.Select placeholder={"请选择短信域名"} defaultValue={that.state.editCurr.sms_app}>
+                        <UI.Form.Item label={"邮件域名"} name={"domain"} rules={[{required:true,message:'请选择邮件域名'}]} initialValue={this.state.editCurr.domain}>
+                            <UI.Select placeholder={"请选择邮件域名"} defaultValue={that.state.editCurr.sms_app}>
                                 {that.state.graphs.map(gp=>{
                                     return (
                                         <Option key={gp.id} value={gp.id}>{gp.domain} - {gp.name}</Option>
