@@ -236,7 +236,7 @@ export default class SignGraph extends React.Component{
                         })
                     }}>新增签名</UI.Button>
                 ]}/>
-                <div style={{marginTop:'22px'}}>
+                <div style={{marginTop:'22px'}} id="hot-top-toolbar">
                     <UI.Form onFinish={that.MakeSearch} layout={"inline"}>
                         <UI.Form.Item label={"签名名称"} name={"name__contains"}>
                             <UI.Input placeholder={"请输入签名名称"}/>

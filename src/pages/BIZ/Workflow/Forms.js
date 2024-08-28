@@ -255,7 +255,7 @@ export default class WorkflowForms extends React.Component{
                         })
                     }}>新增工作流表单</UI.Button>
                 ]}/>
-                <div style={{marginTop:'22px'}}>
+                <div style={{marginTop:'22px'}} id="hot-top-toolbar">
                     <UI.Form onFinish={that.MakeSearch} layout={"inline"}>
                         <UI.Form.Item label={"工作流表单名称"} name={"name__contains"}>
                             <UI.Input placeholder={"请输工作流表单名称"}/>

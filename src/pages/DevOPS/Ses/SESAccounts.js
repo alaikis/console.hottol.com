@@ -194,7 +194,7 @@ export default class SesAccounts extends Component{
                         })
                     }}>新增邮箱帐户</UI.Button>
                 ]}/>
-                <div style={{marginTop:'22px'}}>
+                <div style={{marginTop:'22px'}} id="hot-top-toolbar">
                     <UI.Form onFinish={that.MakeSearch} layout={"inline"}>
                         <UI.Form.Item label={"帐户名称"} name={"name__contains"}>
                             <UI.Input placeholder={"请输入帐户名称"}/>

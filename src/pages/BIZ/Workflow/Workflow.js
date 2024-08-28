@@ -345,7 +345,7 @@ export default class WorkflowManage extends Component{
                         })
                     }}>新增工作流</UI.Button>
                 ]}/>
-                <div style={{marginTop:'22px'}}>
+                <div style={{marginTop:'22px'}} id="hot-top-toolbar">
                     <UI.Form onFinish={that.MakeSearch} layout={"inline"}>
                         <UI.Form.Item label={"工作流名称"} name={"name__contains"}>
                             <UI.Input placeholder={"请输入工作流名称"}/>

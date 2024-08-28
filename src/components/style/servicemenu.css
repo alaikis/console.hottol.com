@@ -6,3 +6,5 @@
 .sidepopup .ant-menu-item-group-list{padding: 0!important;}
 .sidepopup .ant-menu-item-group-title{color: black; font-size: 16px!important;}
 .sidepopup .ant-menu-item{padding: 0 0 0 14px!important;}
+
+#toolbar,#hot-top-toolbar{position: sticky; top: 0; z-index: 202410}

@@ -225,7 +225,7 @@ export default class SendTemplate extends Component{
                         })
                     }}>新增短信模板</UI.Button>
                 ]}/>
-                <div style={{marginTop:'22px'}}>
+                <div style={{marginTop:'22px'}} id="hot-top-toolbar">
                     <UI.Form onFinish={that.MakeSearch} layout={"inline"}>
                         <UI.Form.Item label={"模板名称"} name={"name__contains"}>
                             <UI.Input placeholder={"请输入模板名称"}/>

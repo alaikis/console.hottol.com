@@ -186,7 +186,7 @@ export default class Corpus extends React.Component{
                         })
                     }}>新增语料</UI.Button>
                 ]}/>
-                <div style={{marginTop:'22px'}}>
+                <div style={{marginTop:'22px'}} id="hot-top-toolbar">
                     <UI.Form onFinish={that.MakeSearch} layout={"inline"}>
                         <UI.Form.Item name="from" label="原始语言">
                             <UI.Select placeholder="请选择原始语言" showSearch>
