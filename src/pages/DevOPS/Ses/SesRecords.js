@@ -10,6 +10,7 @@ import { PageHeader } from '@ant-design/pro-layout';
 import apis from "../../../utils/apis";
 import dayjs from "dayjs";
 import {BellOutlined} from "@ant-design/icons";
+import Button from 'antd/es/button'
 
 
 const {TextArea} = UI.Input
@@ -179,21 +180,34 @@ export default class SesRecords extends Component {
                         onChange: this.tableDataSync
                     }} />
               </div>
-              <UI.Modal visible={that.state.editShow} width={'960px'} footer={null} onCancel={() => {
+              <UI.Drawer open={that.state.editShow} width={'60vw'} placement={'right'} footer={null} onClose={() => {
                   that.setState({
                       editCurr: {},
                       editShow: false
                   })
               }} destroyOnClose>
-                 <h2>{that.state.editCurr.subject}</h2>
+                 <h2 style={{fontSize: "2.2em"}}>{that.state.editCurr.subject}</h2>
                   <small>{dayjs(new Date(that.state.editCurr.create_at)).format('YYYY-MM-DD HH:mm:ss')}</small>
+                  {that.state.editCurr.attachment && that.state.editCurr.attachment!=="" &&
+                  <UI.Row gutter={"8"} style={{marginTop: "14px"}}>
+                      {JSON.parse(that.state.editCurr.attachment).map(((attachment ,index)=>{
+                          return <UI.Col key={index} span={24}>
+                              <UI.Card styles={{ body: { padding: '0' } }}>
+                                  <UI.Button type={'primary'} size={'large'} icon={<i class={"fa fa-link"}/>} href={attachment.url} target={"_blank"}>
+                                      {attachment.name}
+                                  </UI.Button>
+                              </UI.Card>
+                          </UI.Col>
+                      }))}
+                  </UI.Row>
+                  }
                   <UI.Divider/>
                   {that.state.editCurr.content && that.state.editCurr.content.toString().startsWith('<') ?
                     <div dangerouslySetInnerHTML={{ __html: this.state.editCurr.content }}></div> :
                     <div>{that.state.editCurr.content}</div>
                   }
 
-              </UI.Modal>
+              </UI.Drawer>
           </div>
         )
     }

@@ -3,6 +3,7 @@ import * as UI from "antd";
 import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost,{UploadProps} from "../../utils/request";
 import * as load from "../../utils/loading"
+import { useParams } from 'react-router-dom'
 
 const {Search, TextArea}=UI.Input;
 const { Option } = UI.Select;
@@ -34,6 +35,7 @@ export default class ItemDetail extends React.Component{
             clients: []
         }
     }
+
     componentDidMount() {
         this.GetItemInformation()
         this.GetVariants()
@@ -51,7 +53,9 @@ export default class ItemDetail extends React.Component{
         })
     }
     GetVariants = () => {
+        console.log("开始检查 ")
         var that = this;
+        console.log(this.props)
         var mpn = this.props.match.params.mpn;
         var para = {};
         para.mpn = mpn;

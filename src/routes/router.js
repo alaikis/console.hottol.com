@@ -5,7 +5,6 @@ import {
     Routes,
     Route, createBrowserRouter, createHashRouter
 } from 'react-router-dom'
-import SideLayout from "../layout/SideLayout";
 import GrantList from "../pages/Grant/list";
 import GrantGroup from "../pages/Grant/group";
 import SSO from "../pages/SSO";
@@ -19,16 +18,8 @@ import ClientList from "../pages/Apps/ClientList";
 import MiniPram from "../pages/Services/Minipram";
 import Merchant from "../pages/corp/Merchant";
 import Wxa from "../pages/Deposit/Miniprogram";
-import SmsLayout from "../pages/DevOPS/SmsLayout";
-import SesLayout from "../pages/DevOPS/Ses/SesLayout";
-import SaasLayout from "../pages/Services/Saas/SaasLayout";
-import StorageLayout from "../pages/DevOPS/Storages/StorageLayout";
 import Authorizes from '../pages/Apps/Authorizes';
-import WorkflowLayout from '../pages/BIZ/Workflow/WorkflowLayout';
 import Users from '../pages/IAM/Users';
-import FinanceLayout from '../pages/Finance/FinanceLayout';
-import SchedulerHomepage from "../pages/BIZ/Calc/Scheduler/SchedulerHomepage";
-import InpLayout from "../pages/BIZ/Network/Inp/InpLayout";
 import EIamLayout from "../pages/IAM/eiam/EIamLayout";
 import Domains from '../pages/BIZ/Network/Inp/Domains'
 import Corpus from '../pages/Services/Translate/Corpus'
@@ -376,9 +367,15 @@ const routers = [
         exact: false,
         children: [
             {
-                path: '/purchase/item/:mpn',
-                element:<ItemDetail />,
-                exact:false
+                path:  "/purchase/item",
+                exact: false,
+                children: [
+                    {
+                        path: '/purchase/item/:mpn',
+                        element:<ItemDetail />,
+                        exact:false
+                    }
+                ]
             },
             {
                 path: '/purchase/recharge/:orderId',
