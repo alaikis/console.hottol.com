@@ -151,8 +151,8 @@ export default class SesRecords extends Component {
         return (
           <div>
               <PageHeader title="邮件记录" subTitle="邮件推送记录" />
-              <UI.Card>
-                  <div style={{ marginTop: '22px' }} id="hot-top-toolbar">
+              <UI.Card id="hot-top-toolbar">
+                  <div style={{ marginTop: '22px' }} >
                       <UI.Form onFinish={that.makeSearch} layout={'inline'}>
                           <UI.Form.Item label={'收件人'} name={'destination'}>
                               <UI.Input placeholder={'收件人'} />
