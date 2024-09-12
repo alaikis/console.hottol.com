@@ -2,7 +2,7 @@ import React,{Component,Fragment} from "react";
 import HttpPost, {UploadProps} from "../../../../../utils/request";
 import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
-import SmsLayout from "../../../../DevOPS/SmsLayout"
+
 import * as load from "../../../../../utils/loading";
 
 const {Option} = UI.Select
