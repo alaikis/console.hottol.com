@@ -2,10 +2,10 @@ import React from "react";
 import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
 import "./group.css"
-import HttpPost from "../../utils/request";
-import {Loading,HasLoaded} from "../../utils/loading";
-import {DateFormat} from "../../utils/tools"
-import apis from "../../utils/apis";
+import HttpPost from "../../../../utils/request";
+import {Loading,HasLoaded} from "../../../../utils/loading";
+import {DateFormat} from "../../../../utils/tools"
+import apis from "../../../../utils/apis";
 
 const {Search,TextArea} =UI.Input;
 const { Option } = UI.Select;

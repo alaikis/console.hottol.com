@@ -4,9 +4,9 @@ import { PageHeader } from '@ant-design/pro-layout'
 import  {Route,Link,Routes} from "react-router-dom"
 import Invoice from "./Invs"
 import Orders from "../Order/Orders"
-import WorkflowManage from "../BIZ/Workflow/Workflow";
-import WorkflowNodes from "../BIZ/Workflow/Nodes";
-import WorkflowForms from "../BIZ/Workflow/Forms";
+import WorkflowManage from "../../Services/Workflow/Workflow";
+import WorkflowNodes from "../../Services/Workflow/Nodes";
+import WorkflowForms from "../../Services/Workflow/Forms";
 
 
 

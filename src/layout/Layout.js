@@ -194,13 +194,13 @@ export default class Layout extends Component{
                                 </SubMenu>
                                 <SubMenu title="企业与组织">
                                     <Menu.Item key="iamcorpinfo">
-                                        <a href="/corp/info" rel="noopener noreferrer">企业管理</a>
+                                        <a href="/Self/corp/info" rel="noopener noreferrer">企业管理</a>
                                     </Menu.Item>
                                     <Menu.Item key="iamcorpstaf">
-                                        <a href="/corp/staf" rel="noopener noreferrer">员工管理</a>
+                                        <a href="/Self/corp/staf" rel="noopener noreferrer">员工管理</a>
                                     </Menu.Item>
                                     <Menu.Item key="corpbu">
-                                        <a href="/corp/bu" rel="noopener noreferrer">组织管理</a>
+                                        <a href="/Self/corp/bu" rel="noopener noreferrer">组织管理</a>
                                     </Menu.Item>
                                 </SubMenu>
                                 <SubMenu title="帮助">
@@ -216,10 +216,10 @@ export default class Layout extends Component{
                                 </SubMenu>
                                 <SubMenu title={'您好! ' + this.state.staf.nickName}>
                                     <Menu.Item key="iaminfo">
-                                        <a href="/iam/info" rel="noopener noreferrer">基本信息</a>
+                                        <a href="/Services/Authorize/IAM/info" rel="noopener noreferrer">基本信息</a>
                                     </Menu.Item>
                                     <Menu.Item key="iamsecurity">
-                                        <a href="/iam/security" rel="noopener noreferrer">安全管理</a>
+                                        <a href="/Services/Authorize/IAM/security" rel="noopener noreferrer">安全管理</a>
                                     </Menu.Item>
                                     <Menu.Item>
                                         <Button style={{color:'black',padding:'0'}} type="link" onClick={()=>{

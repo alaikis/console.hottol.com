@@ -1,8 +1,8 @@
 import React from "react";
 import * as UI from "antd";
 import { PageHeader } from '@ant-design/pro-layout';
-import HttpPost,{UploadProps} from "../../utils/request";
-import * as load from "../../utils/loading"
+import HttpPost,{UploadProps} from "../../../utils/request";
+import * as load from "../../../utils/loading"
 
 const {Search, TextArea}=UI.Input;
 export default class Orders extends React.Component{

@@ -1,9 +1,9 @@
 import React,{Component} from "react";
 import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
-import HttpPost, { GWAPI } from "../../../utils/request";
-import * as load from "../../../utils/loading";
-import apis from "../../../utils/apis";
+import HttpPost, { GWAPI } from "../../../../../utils/request";
+import * as load from "../../../../../utils/loading";
+import apis from "../../../../../utils/apis";
 
 const {TextArea} =UI.Input
 const {Option} = UI.Select

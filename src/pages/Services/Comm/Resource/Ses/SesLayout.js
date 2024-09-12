@@ -4,9 +4,9 @@ import { PageHeader } from '@ant-design/pro-layout'
 import  {Route,Routes} from "react-router-dom"
 import SesAccounts from "./SESAccounts";
 import SesDomains from "./SesDomains";
-import WorkflowManage from "../../BIZ/Workflow/Workflow";
-import WorkflowNodes from "../../BIZ/Workflow/Nodes";
-import WorkflowForms from "../../BIZ/Workflow/Forms";
+import WorkflowManage from "../../../Workflow/Workflow";
+import WorkflowNodes from "../../../Workflow/Nodes";
+import WorkflowForms from "../../../Workflow/Forms";
 import SesRecords from "./SesRecords";
 
 export default class SesLayout extends React.Component{

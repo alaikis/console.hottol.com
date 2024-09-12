@@ -5,48 +5,50 @@ import {
     Routes,
     Route, createBrowserRouter, createHashRouter
 } from 'react-router-dom'
-import GrantList from "../pages/Grant/list";
-import GrantGroup from "../pages/Grant/group";
+import GrantList from "../pages/Services/Authorize/Grant/list";
+import GrantGroup from "../pages/Services/Authorize/Grant/group";
 import SSO from "../pages/SSO";
-import Applications from "../pages/Apps/AppsList"
-import LogisticsSystemAccount from "../pages/4PL/Account";
-import ItemDetail from "../pages/Order/ItemDetail";
-import Recharge from "../pages/Order/Recharge";
-import Warehouse from "../pages/Warehouse/Warehouse";
-import Marketplace from "../pages/Services/Marketplace";
-import ClientList from "../pages/Apps/ClientList";
-import MiniPram from "../pages/Services/Minipram";
-import Merchant from "../pages/corp/Merchant";
-import Wxa from "../pages/Deposit/Miniprogram";
-import Authorizes from '../pages/Apps/Authorizes';
-import Users from '../pages/IAM/Users';
-import EIamLayout from "../pages/IAM/eiam/EIamLayout";
-import Domains from '../pages/BIZ/Network/Inp/Domains'
+import Applications from "../pages/Services/Authorize/Developer/AppsList"
+import LogisticsSystemAccount from "../pages/Services/Saas/Product/4PL/Account";
+import ItemDetail from "../pages/Self/Order/ItemDetail";
+import Recharge from "../pages/Self/Order/Recharge";
+import Warehouse from "../pages/Services/Saas/Product/Warehouse/Warehouse";
+import Marketplace from "../pages/Services/Marletplace/Marketplace";
+import ClientList from "../pages/Services/Authorize/Developer/ClientList";
+import MiniPram from "../pages/Services/Marletplace/Minipram";
+import Merchant from "../pages/Self/corp/Merchant";
+import Wxa from "../pages/Services/Saas/Deposit/Miniprogram";
+import Authorizes from '../pages/Services/Authorize/Developer/Authorizes';
+import Users from '../pages/Services/Authorize/IAM/Users';
+import EIamLayout from "../pages/Services/Authorize/IAM/eiam/EIamLayout";
+import Domains from '../pages/Services/Network/Inp/Domains'
 import Corpus from '../pages/Services/Translate/Corpus'
-import WorkflowManage from '../pages/BIZ/Workflow/Workflow'
-import Job from '../pages/BIZ/Calc/Scheduler/Job'
-import Registry from '../pages/BIZ/Calc/Scheduler/Registry'
-import ExecuteGroup from '../pages/BIZ/Calc/Scheduler/ExecuteGroup'
+import WorkflowManage from '../pages/Services/Workflow/Workflow'
+import Job from '../pages/Services/Calc/Scheduler/Job'
+import Registry from '../pages/Services/Calc/Scheduler/Registry'
+import ExecuteGroup from '../pages/Services/Calc/Scheduler/ExecuteGroup'
 import CorpusGroup from '../pages/Services/Translate/CorpusGroup'
-import PortsForwarding from '../pages/BIZ/Network/Inp/PortsForwarding'
-import Client from '../pages/BIZ/Network/Inp/Client'
-import Saas from '../pages/Services/Saas/Saas'
-import SaasServices from '../pages/Services/Saas/SaasServices'
-import WorkflowNodes from '../pages/BIZ/Workflow/Nodes'
-import WorkflowForms from '../pages/BIZ/Workflow/Forms'
-import SmsHome from '../pages/DevOPS/Sms/SmsHome'
-import SignGraph from '../pages/DevOPS/Sms/SignGraph'
-import SendTemplate from '../pages/DevOPS/Sms/SendTemplate'
-import SmsApp from '../pages/DevOPS/Sms/SmsApp'
-import SendSMSMessage from '../pages/DevOPS/Sms/SendSMSMessage'
-import SmsRecord from '../pages/DevOPS/Sms/SmsRecord'
-import SesDomains from '../pages/DevOPS/Ses/SesDomains'
-import SesAccounts from '../pages/DevOPS/Ses/SESAccounts'
-import SesRecords from '../pages/DevOPS/Ses/SesRecords'
-import Endpoints from '../pages/DevOPS/Storages/Endpoints'
-import Buckets from '../pages/DevOPS/Storages/Buckets'
-import Invoice from '../pages/Finance/Invs'
-import Orders from '../pages/Order/Orders'
+import PortsForwarding from '../pages/Services/Network/Inp/PortsForwarding'
+import Client from '../pages/Services/Network/Inp/Client'
+import Saas from '../pages/Services/Saas/Portal/Saas'
+import SaasServices from '../pages/Services/Saas/Portal/SaasServices'
+import WorkflowNodes from '../pages/Services/Workflow/Nodes'
+import WorkflowForms from '../pages/Services/Workflow/Forms'
+import SmsHome from '../pages/Services/Comm/Resource/Sms/SmsHome'
+import SignGraph from '../pages/Services/Comm/Resource/Sms/SignGraph'
+import SendTemplate from '../pages/Services/Comm/Resource/Sms/SendTemplate'
+import SmsApp from '../pages/Services/Comm/Resource/Sms/SmsApp'
+import SendSMSMessage from '../pages/Services/Comm/Resource/Sms/SendSMSMessage'
+import SmsRecord from '../pages/Services/Comm/Resource/Sms/SmsRecord'
+import SesDomains from '../pages/Services/Comm/Resource/Ses/SesDomains'
+import SesAccounts from '../pages/Services/Comm/Resource/Ses/SESAccounts'
+import SesRecords from '../pages/Services/Comm/Resource/Ses/SesRecords'
+import Endpoints from '../pages/Services/Comm/Resource/Storages/Endpoints'
+import Buckets from '../pages/Services/Comm/Resource/Storages/Buckets'
+import Invoice from '../pages/Self/Finance/Invs'
+import Orders from '../pages/Self/Order/Orders'
+import Channels from '../pages/Services/Comm/Push/Channels'
+import Consumer from '../pages/Services/Comm/Push/Consumer'
 
 const routers = [
     {
@@ -270,6 +272,27 @@ const routers = [
                 path: '/deposit/wxa',
                 element: <Wxa/>,
                 exact:true
+            }
+        ]
+    },
+    {
+
+        path: '/comm',
+        exact: false,
+        children: [
+            {
+                path: '/comm/msg-push',
+                exact:false,
+                children: [
+                    {
+                        path: '/comm/msg-push/channel',
+                        element: <Channels />,
+                    },
+                    {
+                        path: '/comm/msg-push/consumer',
+                        element: <Consumer />,
+                    }
+                ]
             }
         ]
     },

@@ -1,13 +1,13 @@
 import React from "react";
 import * as UI from "antd";
 import { PageHeader } from '@ant-design/pro-layout';
-import HttpPost from "../../utils/request";
-import * as load from "../../utils/loading"
+import HttpPost from "../../../utils/request";
+import * as load from "../../../utils/loading"
 import FontAwesomeIcon from '@fortawesome/react-fontawesome'
 import * as fa from '@fortawesome/fontawesome-free-solid'
-import {Loading} from "../../utils/loading";
-import {HasLoaded} from "../../utils/loading";
-import FormUtils from "../../utils/FormUtils";
+import {Loading} from "../../../utils/loading";
+import {HasLoaded} from "../../../utils/loading";
+import FormUtils from "../../../utils/FormUtils";
 
 const {Search,TextArea}=UI.Input;
 const { Meta } = UI.Card;

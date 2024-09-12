@@ -6,11 +6,11 @@ import WorkflowManage from "./Workflow"
 import WorkflowNodes from "./Nodes"
 import WorkflowForms from "./Forms"
 import {GlobalDataContext} from "../../../utils/globalData";
-import SmsHome from "../../DevOPS/Sms/SmsHome";
-import SignGraph from "../../DevOPS/Sms/SignGraph";
-import SendTemplate from "../../DevOPS/Sms/SendTemplate";
-import SmsApp from "../../DevOPS/Sms/SmsApp";
-import SendSMSMessage from "../../DevOPS/Sms/SendSMSMessage";
+import SmsHome from "../Comm/Resource/Sms/SmsHome";
+import SignGraph from "../Comm/Resource/Sms/SignGraph";
+import SendTemplate from "../Comm/Resource/Sms/SendTemplate";
+import SmsApp from "../Comm/Resource/Sms/SmsApp";
+import SendSMSMessage from "../Comm/Resource/Sms/SendSMSMessage";
 
 export default class WorkflowLayout extends React.Component{
     constructor(props) {
