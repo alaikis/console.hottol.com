@@ -247,6 +247,13 @@ export default class Consumer extends Component {
                           rules={[{ required: true, message: '目标受众名称' }]}>
               <ui.Input placeholder={'目标受众名称'} />
             </ui.Form.Item>
+            <ui.Form.Item label={'群组受众'} name={'is_group'}
+                          rules={[{ required: true, message: '群组受众' }]}>
+              <ui.Radio.Group>
+                <ui.Radio value={true}>群组</ui.Radio>
+                <ui.Radio value={false}>个人</ui.Radio>
+              </ui.Radio.Group>
+            </ui.Form.Item>
             <ui.Form.Item label={'目标受众帐户'} name={'user_name'}
                           rules={[{ required: true, message: '目标受众帐户' }]}>
               <ui.Input placeholder={'目标受众帐户'} />
