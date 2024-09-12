@@ -309,6 +309,23 @@ var apis = {
     messagePushChannelList: function (filter) {
         return HttpPost("message/push/chanenl/list", filter)
     },
+    /**
+     * 消息推送渠道管理
+     * @param channel
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    messagePushAudienceModify: function (channel) {
+        return HttpPost("message/push/audience/modify", channel)
+    },
+
+    /**
+     * 消息推送渠道列表
+     * @param filter
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    messagePushAudienceList: function (filter) {
+        return HttpPost("message/push/audience/list", filter)
+    },
 }
 
 export default apis
