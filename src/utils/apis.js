@@ -282,8 +282,33 @@ var apis = {
      */
     sesRecord: function (filter) {
         return HttpPost("message/sesrecord", filter)
-    }
+    },
+    /**
+     * 系统配置授权列表
+     * @param filter
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    systemConfigureAuthorizes: function (filter) {
+        return HttpPost("merchant/specuse/auths", filter)
+    },
 
+    /**
+     * 消息推送渠道管理
+     * @param channel
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    messagePushChannelModify: function (channel) {
+        return HttpPost("message/push/chanenl/modify", channel)
+    },
+
+    /**
+     * 消息推送渠道列表
+     * @param filter
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    messagePushChannelList: function (filter) {
+        return HttpPost("message/push/chanenl/list", filter)
+    },
 }
 
 export default apis

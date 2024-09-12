@@ -9,6 +9,8 @@ import * as ui from 'antd'
 import apis from '../../../../utils/apis'
 import { BellOutlined } from '@ant-design/icons'
 import { PageHeader } from '@ant-design/pro-layout';
+import HttpPost from '../../../../utils/request'
+import dayjs from 'dayjs'
 
 
 const { TextArea } = ui.Input
@@ -25,26 +27,28 @@ export default class Channels extends Component {
       editShow: false,
       editCurr: {},
       submitting: false,
-      executeGroup: []
+      availableAuthorize: []
     }
   }
 
   componentDidMount() {
-    this.executeGroupSync()
+    this.availableAuthorizeSync()
     this.tableDataSync(1)
   }
 
   /**
    * 加载执行分组
    */
-  executeGroupSync() {
+  availableAuthorizeSync() {
     var param = {}
     param.pageNumber = 1
     param.pageSize = 2000
+    param.code = 'channel'
+    param.service = 'MsgBot'
     var that = this
-    apis.schedulerGroups(param).then(res => {
+    apis.systemConfigureAuthorizes(param).then(res => {
       that.setState({
-        executeGroup: res.data.data.data
+        availableAuthorize: res.data.data.data
       })
     })
   }
@@ -79,7 +83,7 @@ export default class Channels extends Component {
       tableLoad: true
     })
     Object.assign(para, that.state.searchKey)
-    apis.schedulerRegistryList(para).then(function(resp) {
+    apis.messagePushChannelList(para).then(function(resp) {
       that.setState({
         tableLoad: false
       })
@@ -104,30 +108,24 @@ export default class Channels extends Component {
         dataIndex: 'id'
       },
       {
-        title: '执行器名称',
+        title: '通道名称',
         key: 'id',
         render: function(value, row, index) {
-          return (
-            <div style={{ fontSize: '22px', color: 'darkcyan' }}>{row.name}</div>
-          )
+          return row.name
         }
       },
       {
-        title: '绑定分组',
+        title: '授权节点',
         key: 'id',
         render: function(value, row, index) {
-          return (
-            <div>{row.id}</div>
-          )
+          return <ui.Button shape={'round'}>{row.authorize_channel.name}</ui.Button>
         }
       },
       {
-        title: '执行地址',
+        title: '创建时间',
         key: 'id',
         render: function(value, row, index) {
-          return (
-            <ui.Button shape={'round'} type={'dashed'}>{row.value}</ui.Button>
-          )
+          return dayjs(row.created_time).format('YYYY-MM-DD HH:mm:ss')
         }
       },
       {
@@ -135,7 +133,7 @@ export default class Channels extends Component {
         key: 'id',
         render: function(value, row, index) {
           return (
-            <ui.Button shape={'round'} type={'circle'}>{row.state ? '是' : '否'}</ui.Button>
+            <ui.Button shape={'circle'} size={'small'} type={'primary'} danger={true}>{row.state ? '是' : '否'}</ui.Button>
           )
         }
       },
@@ -146,15 +144,15 @@ export default class Channels extends Component {
         render: function(value, row, index) {
           return (
             <span>
-                             <ui.Button onClick={() => {
-                               var data = JSON.parse(JSON.stringify(row))
-                               data.group = data.group.id
-                               that.setState({
-                                 editCurr: data,
-                                 editShow: true
-                               })
-                             }} type={'link'}>编辑</ui.Button>
-                        </span>
+                 <ui.Button onClick={() => {
+                   var data = JSON.parse(JSON.stringify(row))
+                   data.authorize_channel_id = data.authorize_channel.id
+                   that.setState({
+                     editCurr: data,
+                     editShow: true
+                   })
+                 }} type={'link'}>编辑</ui.Button>
+            </span>
           )
         }
       }
@@ -162,23 +160,23 @@ export default class Channels extends Component {
 
     return (
       <div>
-        <PageHeader title="执行客户端管理" subTitle="手机挂载执行器到分发中心" extra={[
+        <PageHeader title="消息推送通道管理" subTitle="配置消息统一推送通道" extra={[
           <ui.Button key="1" type="primary" shape="round" onClick={() => {
             that.setState({
               editCurr: {},
               editShow: true,
               submitting: false
             })
-          }}>注册客户端</ui.Button>
+          }}>注册新通道</ui.Button>
         ]} />
         <div style={{ color: 'darkcyan', fontSize: '10px', marginBottom: '16px' }}>
-          <BellOutlined /> 免费用户可注册两个执行终端，每天总运行CU为500
+          <BellOutlined /> 免费用户可配置两个消息推送通道，付费用户可配置多个消息推送通道
         </div>
         <ui.Card>
           <div style={{ marginTop: '22px' }}>
             <ui.Form onFinish={that.makeSearch} layout={'inline'}>
-              <ui.Form.Item label={'执行客户端名称'} name={'name__contains'}>
-                <ui.Input placeholder={'执行客户端名称'} />
+              <ui.Form.Item label={'通道名称'} name={'name__contains'}>
+                <ui.Input placeholder={'通道名称'} />
               </ui.Form.Item>
               <ui.Form.Item>
                 <ui.Button type={'primary'} htmlType={'submit'}>快速搜索</ui.Button>
@@ -201,7 +199,7 @@ export default class Channels extends Component {
             }} />
         </div>
 
-        <ui.Modal visible={that.state.editShow} title={'定时任务执行客户端名称'} onCancel={() => {
+        <ui.Modal open={that.state.editShow} title={'定时任务推送通道名称'} onCancel={() => {
           that.setState({
             editCurr: {},
             editShow: false,
@@ -215,11 +213,11 @@ export default class Channels extends Component {
             if (that.state.editCurr.id) {
               params.id = that.state.editCurr.id
             }
-            apis.schedulerExecuteRegistry(params).then(resp => {
+            apis.messagePushChannelModify(params).then(resp => {
               that.setState({
                 submitting: false
               })
-              if (resp.data.code === 200 && resp.data.data.code === 200) {
+              if (resp.data.code === 200) {
                 ui.message.success('提交信息成功')
                 that.tableDataSync(that.state.editCurr.id ? that.state.paging.pageNumber : 1)
                 that.setState({
@@ -228,33 +226,33 @@ export default class Channels extends Component {
                   editCurr: {}
                 })
               } else {
-                ui.message.error(resp.data.data.msg ? resp.data.data.msg : resp.data.msg)
+                ui.message.error(resp.data.msg)
               }
             })
           })} labelCol={{ span: 24 }} labelAlign={'left'} initialValues={that.state.editCurr}>
-            <ui.Form.Item label={'执行客户端名称'} name={'name'}
-                          rules={[{ required: true, message: '执行客户端名称' }]}>
-              <ui.Input placeholder={'执行客户端名称'} disabled={that.state.editCurr.id} />
+            <ui.Form.Item label={'推送通道名称'} name={'name'}
+                          rules={[{ required: true, message: '推送通道名称' }]}>
+              <ui.Input placeholder={'推送通道名称'} disabled={that.state.editCurr.id} />
             </ui.Form.Item>
-            <ui.Form.Item label={'执行组'} name={'group'} rules={[{ required: true, message: '执行组' }]}>
-              <ui.Select placeholder={'先选择你要配置的执行组'} style={{ width: '100%' }}>
-                {that.state.executeGroup.map(item => {
+            <ui.Form.Item label={'授权终端'} name={'authorize_channel_id'} rules={[{ required: true, message: '授权终端' }]}>
+              <ui.Select placeholder={'授权终端'} style={{ width: '100%' }}>
+                {that.state.availableAuthorize.map(item => {
                   return (
-                    <Option value={item.id} key={item.id}>{item.app_name}</Option>
+                    <Option value={item.id} key={item.id}>{item.name}</Option>
                   )
                 })}
               </ui.Select>
             </ui.Form.Item>
-            <ui.Form.Item label={'执行客户端名称'} name={'state'}
-                          rules={[{ required: true, message: '执行客户端名称' }]}>
+            <ui.Form.Item label={'推送通道状态'} name={'state'}
+                          rules={[{ required: true, message: '推送通道状态' }]}>
               <ui.Radio.Group>
                 <ui.Radio value={true}>可用</ui.Radio>
                 <ui.Radio value={false}>禁用</ui.Radio>
               </ui.Radio.Group>
             </ui.Form.Item>
-            <ui.Form.Item label={'执行器'} name={'value'} help="地址样式:http://ip:8999"
-                          rules={[{ required: true, message: '执行器' }]}>
-              <ui.Input placeholder={'执行器'} />
+            <ui.Form.Item label={'通道说明'} name={'brief'}
+                          rules={[{ required: true, message: '通道说明' }]}>
+              <TextArea rows={8} placeholder={'执行器'} />
             </ui.Form.Item>
             <ui.Form.Item>
               <ui.Button htmlType={'submit'} loading={that.state.submitting} type={'primary'} block>立即提交</ui.Button>
