@@ -25,7 +25,10 @@ export default class Consumer extends Component {
       editShow: false,
       editCurr: {},
       submitting: false,
-      audienceChannels: []
+      audienceChannels: [],
+      msgCurr: {},
+      msgShow: false,
+      msgHandling: false
     }
   }
 
@@ -150,18 +153,28 @@ export default class Consumer extends Component {
       {
         title: '管理',
         key: 'id',
+        widget: '160',
+        align: 'center',
         fixed: 'right',
         render: function(value, row, index) {
           return (
             <span>
-                 <ui.Button onClick={() => {
-                   var data = JSON.parse(JSON.stringify(row))
-                   data.push_channel = data.push_channel.id
-                   that.setState({
-                     editCurr: data,
-                     editShow: true
-                   })
-                 }} type={'link'}>编辑</ui.Button>
+               <ui.Button onClick={() => {
+                 var data = JSON.parse(JSON.stringify(row))
+                 data.push_channel = data.push_channel.id
+                 that.setState({
+                   editCurr: data,
+                   editShow: true
+                 })
+               }} type={'link'}>编辑</ui.Button>
+              <ui.Button onClick={() => {
+                var data = JSON.parse(JSON.stringify(row))
+                that.setState({
+                  msgCurr: data,
+                  msgShow: true,
+                  msgHandling: false
+                })
+              }} type={'link'}>发送测试</ui.Button>
             </span>
           )
         }
@@ -212,7 +225,7 @@ export default class Consumer extends Component {
             }} />
         </div>
 
-        <ui.Modal visible={that.state.editShow} title={'目标受众在线管理'} onCancel={() => {
+        <ui.Modal open={that.state.editShow} title={'目标受众在线管理'} onCancel={() => {
           that.setState({
             editCurr: {},
             editShow: false,
@@ -276,6 +289,57 @@ export default class Consumer extends Component {
             </ui.Form.Item>
             <ui.Form.Item>
               <ui.Button htmlType={'submit'} loading={that.state.submitting} type={'primary'} block>立即提交</ui.Button>
+            </ui.Form.Item>
+          </ui.Form>
+        </ui.Modal>
+        <ui.Modal open={that.state.msgShow}  onCancel={() => {
+          that.setState({
+            msgCurr: {},
+            msgShow: false,
+            msgHandling: false
+          })
+        }} footer={null} destroyOnClose>
+          <h2>受众消息发送测试</h2>
+          <small>使用当前通道实时推送信息到用户</small>
+          <ui.Divider />
+          <ui.Form onFinish={(params => {
+            that.setState({
+              submitting: true
+            })
+            if (that.state.msgCurr.id) {
+              params.account_id = that.state.msgCurr.id
+            }
+            apis.messagePushSend(params).then(resp => {
+              that.setState({
+                submitting: false
+              })
+              if (resp.data.code === 200) {
+                ui.message.success('提交信息成功')
+                that.setState({
+                  msgCurr: {},
+                  msgShow: false,
+                  msgHandling: false
+                })
+              } else {
+                ui.message.error(resp.data.msg)
+              }
+            })
+          })} labelCol={{ span: 24 }} labelAlign={'left'} initialValues={that.state.editCurr}>
+            <ui.Form.Item label={'消息内容'} name={'msg_type'}
+                          rules={[{ required: true, message: '消息内容' }]}>
+              <ui.Radio.Group>
+                <ui.Radio value={'text'}>文本内容</ui.Radio>
+                <ui.Radio value={'video'}>视频连接</ui.Radio>
+                <ui.Radio value={'image'}>图片连接</ui.Radio>
+                <ui.Radio value={'file'}>文件连接</ui.Radio>
+              </ui.Radio.Group>
+            </ui.Form.Item>
+            <ui.Form.Item label={'消息内容'} name={'arguments'}
+                          rules={[{ required: true, message: '消息内容' }]}>
+              <TextArea rows={10} placeholder={'消息内容'} />
+            </ui.Form.Item>
+            <ui.Form.Item>
+              <ui.Button htmlType={'submit'} loading={that.state.submitting} type={'primary'} block>立即推送</ui.Button>
             </ui.Form.Item>
           </ui.Form>
         </ui.Modal>

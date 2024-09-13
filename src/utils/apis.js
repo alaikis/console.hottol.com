@@ -326,6 +326,15 @@ var apis = {
     messagePushAudienceList: function (filter) {
         return HttpPost("message/push/audience/list", filter)
     },
+
+    /**
+     * 消息发送
+     * @param argument
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    messagePushSend: function (argument) {
+        return HttpPost("message/push/message/send", argument)
+    },
 }
 
 export default apis
