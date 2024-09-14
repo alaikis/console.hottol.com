@@ -335,6 +335,15 @@ var apis = {
     messagePushSend: function (argument) {
         return HttpPost("message/push/message/send", argument)
     },
+
+    /**
+     * 消息推送记录
+     * @param filter
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    messagePushHistory: function (filter) {
+        return HttpPost("message/push/message/record", filter)
+    }
 }
 
 export default apis

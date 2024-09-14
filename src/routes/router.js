@@ -49,6 +49,7 @@ import Invoice from '../pages/Self/Finance/Invs'
 import Orders from '../pages/Self/Order/Orders'
 import Channels from '../pages/Services/Comm/Push/Channels'
 import Consumer from '../pages/Services/Comm/Push/Consumer'
+import Record from '../pages/Services/Comm/Push/Record'
 
 const routers = [
     {
@@ -291,6 +292,10 @@ const routers = [
                     {
                         path: '/comm/msg-push/consumer',
                         element: <Consumer />,
+                    },
+                    {
+                        path: '/comm/msg-push/record',
+                        element: <Record />,
                     }
                 ]
             }
