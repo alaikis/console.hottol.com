@@ -343,7 +343,7 @@ var apis = {
      */
     messagePushHistory: function (filter) {
         return HttpPost("message/push/message/record", filter)
-    }
+    },
 }
 
 export default apis
