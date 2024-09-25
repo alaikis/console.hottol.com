@@ -88,6 +88,14 @@ export default class Record extends Component {
         dataIndex: 'id'
       },
       {
+        title: "发信时间",
+        key: "id",
+        render: function (value, row, index) {
+          var dd = new Date(row.created_at)
+          return `${dd.toLocaleDateString()} ${dd.toLocaleTimeString()}`
+        }
+      },
+      {
         title: '群发消息',
         key: 'id',
         render: function(value, row, index) {
