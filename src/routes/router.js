@@ -50,6 +50,7 @@ import Orders from '../pages/Self/Order/Orders'
 import Channels from '../pages/Services/Comm/Push/Channels'
 import Consumer from '../pages/Services/Comm/Push/Consumer'
 import Record from '../pages/Services/Comm/Push/Record'
+import DatabaseBackup from "../pages/Services/Comm/data/Backup";
 
 const routers = [
     {
@@ -167,6 +168,16 @@ const routers = [
                     {
                         path: '/calc/scheduler/execute_group',
                         element: <ExecuteGroup />,
+                    }
+                ]
+            },
+            {
+                path: '/calc/backup',
+                exact:false,
+                children: [
+                    {
+                        path: '/calc/backup/database',
+                        element: <DatabaseBackup />
                     }
                 ]
             }

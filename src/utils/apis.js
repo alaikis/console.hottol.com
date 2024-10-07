@@ -344,6 +344,23 @@ var apis = {
     messagePushHistory: function (filter) {
         return HttpPost("message/push/message/record", filter)
     },
+
+    /**
+     * 授权数据库列表
+     * @param grantId
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    getTargetGrantDatabaseList: function (grantId) {
+        return HttpPost("biz/bigdata/database/db/list", {grant_id: grantId})
+    },
+    /**
+     * 提交数据库备份任务
+     * @param plan
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    handleDbBackupPlan: function (plan) {
+        return HttpPost("/biz/bigdata/database/db/backup/plan/modify", plan)
+    }
 }
 
 export default apis
