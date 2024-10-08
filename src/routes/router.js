@@ -51,6 +51,9 @@ import Channels from '../pages/Services/Comm/Push/Channels'
 import Consumer from '../pages/Services/Comm/Push/Consumer'
 import Record from '../pages/Services/Comm/Push/Record'
 import DatabaseBackup from "../pages/Services/Comm/data/Backup";
+import Engine from '../pages/Services/bigdata/crawler/Engine'
+import CrawlerRule from '../pages/Services/bigdata/crawler/CrawlerRule'
+import CrawlerUrls from '../pages/Services/bigdata/crawler/CrawlerUrls'
 
 const routers = [
     {
@@ -421,6 +424,30 @@ const routers = [
                 element: <Recharge />,
                 exact:false
             },
+        ]
+    },
+    {
+        path:  "/bigdata",
+        exact: false,
+        children: [
+            {
+                path:  "/bigdata/crawler",
+                exact: false,
+                children: [
+                    {
+                        path: '/bigdata/crawler/engine',
+                        element:<Engine />,
+                    },
+                    {
+                        path: '/bigdata/crawler/rule',
+                        element:<CrawlerRule />,
+                    },
+                    {
+                        path: '/bigdata/crawler/target_urls',
+                        element:<CrawlerUrls />,
+                    }
+                ]
+            }
         ]
     }
 ]

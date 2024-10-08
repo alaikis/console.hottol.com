@@ -25,26 +25,25 @@ export default class Engine extends Component {
       editShow: false,
       editCurr: {},
       submitting: false,
-      executeGroup: []
+      executeGroup: [],
+      gatherType: []
     }
   }
 
   componentDidMount() {
-    this.executeGroupSync()
+    this.gatherTypeSync()
     this.tableDataSync(1)
   }
 
+
   /**
-   * 加载执行分组
+   * 采集类型加载
    */
-  executeGroupSync() {
-    var param = {}
-    param.pageNumber = 1
-    param.pageSize = 2000
+  gatherTypeSync() {
     var that = this
-    apis.schedulerGroups(param).then(res => {
+    apis.crawlerTypeList({}).then(res => {
       that.setState({
-        executeGroup: res.data.data.data
+        gatherType: res.data.data
       })
     })
   }
@@ -79,7 +78,7 @@ export default class Engine extends Component {
       tableLoad: true
     })
     Object.assign(para, that.state.searchKey)
-    apis.schedulerRegistryList(para).then(function(resp) {
+    apis.crawlerSourceList(para).then(function(resp) {
       that.setState({
         tableLoad: false
       })
@@ -104,29 +103,38 @@ export default class Engine extends Component {
         dataIndex: 'id'
       },
       {
-        title: '执行器名称',
+        title: '源名称',
         key: 'id',
         render: function(value, row, index) {
           return (
-            <div style={{ fontSize: '22px', color: 'darkcyan' }}>{row.name}</div>
+            <div style={{ fontSize: '22px'}}>{row.name}</div>
           )
         }
       },
       {
-        title: '绑定分组',
+        title: '源域名',
         key: 'id',
         render: function(value, row, index) {
           return (
-            <div>{row.id}</div>
+            <div style={{ fontSize: '22px'}}>{row.domain}</div>
           )
         }
       },
       {
-        title: '执行地址',
+        title: '采集类型',
         key: 'id',
         render: function(value, row, index) {
           return (
-            <ui.Button shape={'round'} type={'dashed'}>{row.value}</ui.Button>
+            <div>{row.gather_type.name}</div>
+          )
+        }
+      },
+      {
+        title: '采集器',
+        key: 'id',
+        render: function(value, row, index) {
+          return (
+            <ui.Button shape={'round'} type={'dashed'} size={"small"}>{row.spider}</ui.Button>
           )
         }
       },
@@ -146,15 +154,15 @@ export default class Engine extends Component {
         render: function(value, row, index) {
           return (
             <span>
-                             <ui.Button onClick={() => {
-                               var data = JSON.parse(JSON.stringify(row))
-                               data.group = data.group.id
-                               that.setState({
-                                 editCurr: data,
-                                 editShow: true
-                               })
-                             }} type={'link'}>编辑</ui.Button>
-                        </span>
+                 <ui.Button onClick={() => {
+                   var data = JSON.parse(JSON.stringify(row))
+                   data.gather_type = data.gather_type.id
+                   that.setState({
+                     editCurr: data,
+                     editShow: true
+                   })
+                 }} type={'link'}>编辑</ui.Button>
+            </span>
           )
         }
       }
@@ -162,23 +170,20 @@ export default class Engine extends Component {
 
     return (
       <div>
-        <PageHeader title="执行客户端管理" subTitle="手机挂载执行器到分发中心" extra={[
+        <PageHeader title="采集源管理" subTitle="统一管理采集数据源" extra={[
           <ui.Button key="1" type="primary" shape="round" onClick={() => {
             that.setState({
               editCurr: {},
               editShow: true,
               submitting: false
             })
-          }}>注册客户端</ui.Button>
+          }}>新增采集源</ui.Button>
         ]} />
-        <div style={{ color: 'darkcyan', fontSize: '10px', marginBottom: '16px' }}>
-          <BellOutlined /> 免费用户可注册两个执行终端，每天总运行CU为500
-        </div>
         <ui.Card>
           <div style={{ marginTop: '22px' }}>
             <ui.Form onFinish={that.makeSearch} layout={'inline'}>
-              <ui.Form.Item label={'执行客户端名称'} name={'name__contains'}>
-                <ui.Input placeholder={'执行客户端名称'} />
+              <ui.Form.Item label={'采集源名称'} name={'name__contains'}>
+                <ui.Input placeholder={'采集源名称'} />
               </ui.Form.Item>
               <ui.Form.Item>
                 <ui.Button type={'primary'} htmlType={'submit'}>快速搜索</ui.Button>
@@ -201,7 +206,7 @@ export default class Engine extends Component {
             }} />
         </div>
 
-        <ui.Modal open={that.state.editShow} title={'定时任务执行客户端名称'} onCancel={() => {
+        <ui.Modal open={that.state.editShow} title={'定时任务采集源名称'} onCancel={() => {
           that.setState({
             editCurr: {},
             editShow: false,
@@ -215,7 +220,7 @@ export default class Engine extends Component {
             if (that.state.editCurr.id) {
               params.id = that.state.editCurr.id
             }
-            apis.schedulerExecuteRegistry(params).then(resp => {
+            apis.crawlerSourceModify(params).then(resp => {
               that.setState({
                 submitting: false
               })
@@ -232,30 +237,88 @@ export default class Engine extends Component {
               }
             })
           })} labelCol={{ span: 24 }} labelAlign={'left'} initialValues={that.state.editCurr}>
-            <ui.Form.Item label={'执行客户端名称'} name={'name'}
-                          rules={[{ required: true, message: '执行客户端名称' }]}>
-              <ui.Input placeholder={'执行客户端名称'} disabled={that.state.editCurr.id} />
+            <ui.Form.Item label={'采集源名称'} name={'name'}
+                          rules={[{ required: true, message: '采集源名称' }]}>
+              <ui.Input placeholder={'采集源名称'} />
             </ui.Form.Item>
-            <ui.Form.Item label={'执行组'} name={'group'} rules={[{ required: true, message: '执行组' }]}>
-              <ui.Select placeholder={'先选择你要配置的执行组'} style={{ width: '100%' }}>
-                {that.state.executeGroup.map(item => {
+            <ui.Form.Item label={'采集类型'} name={'gather_type'} rules={[{ required: true, message: '采集类型' }]}>
+              <ui.Select placeholder={'选择使用的采集类型'} style={{ width: '100%' }}>
+                {that.state.gatherType.map(item => {
                   return (
-                    <Option value={item.id} key={item.id}>{item.app_name}</Option>
+                    <Option value={item.id} key={item.id}>{item.name}</Option>
                   )
                 })}
               </ui.Select>
             </ui.Form.Item>
-            <ui.Form.Item label={'执行客户端名称'} name={'state'}
-                          rules={[{ required: true, message: '执行客户端名称' }]}>
+            <ui.Form.Item label={'采集源状态'} name={'state'}
+                          rules={[{ required: true, message: '采集源状态' }]}>
               <ui.Radio.Group>
                 <ui.Radio value={true}>可用</ui.Radio>
                 <ui.Radio value={false}>禁用</ui.Radio>
               </ui.Radio.Group>
             </ui.Form.Item>
-            <ui.Form.Item label={'执行器'} name={'value'} help="地址样式:http://ip:8999"
-                          rules={[{ required: true, message: '执行器' }]}>
-              <ui.Input placeholder={'执行器'} />
+            <ui.Form.Item label={'访问器'} name={'state'}
+                          rules={[{ required: true, message: '采集源状态' }]}>
+              <ui.Radio.Group>
+                <ui.Radio value={"httpGet"}>http请求</ui.Radio>
+                <ui.Radio value={"browser"}>浏览器访问</ui.Radio>
+              </ui.Radio.Group>
             </ui.Form.Item>
+            <ui.Form.Item label={'域名'} name={'domain'} help="地址样式:baidu.com"
+                          rules={[{ required: true, message: '域名' }]}>
+              <ui.Input placeholder={'域名'} />
+            </ui.Form.Item>
+            <ui.Form.Item label={'基础URL'} name={'base_url'} help="地址样式:https://www.baidu.com"
+                          rules={[{ required: true, message: '基础URL' }]}>
+              <ui.Input placeholder={'基础URL'} />
+            </ui.Form.Item>
+            <fieldset>
+              <legend style={{ fontSize: '12px', color: '#ccc' }}>以下为列表采集规则，未配置则不自动采集列表</legend>
+              <ui.Form.Item label={'下级目录拾取器'} name={'sub_directory'}
+                            rules={[{ required: false, message: '下级目录拾取器' }]}>
+                <TextArea rows={6} placeholder={'下级目录拾取器'} />
+              </ui.Form.Item>
+              <ui.Form.Item label={'详情页拾取器'} name={'page_rule'}
+                            rules={[{ required: false, message: '详情页拾取器' }]}>
+                <TextArea rows={6} placeholder={'详情页拾取器'} />
+              </ui.Form.Item>
+              <ui.Form.Item label={'页面入口地址'} name={'gate_url'}
+                            rules={[{ required: false, message: '页面入口地址' }]}>
+                <TextArea rows={6} placeholder={'页面入口地址'} />
+              </ui.Form.Item>
+              <ui.Form.Item label={'入口节点拾取器'} name={'gate_node'}
+                            rules={[{ required: false, message: '入口节点拾取器' }]}>
+                <TextArea rows={6} placeholder={'入口节点拾取器'} />
+              </ui.Form.Item>
+              <ui.Form.Item label={'入口节点取值范围'} name={'gate_range'}
+                            rules={[{ required: false, message: '入口节点取值范围' }]} help={'如：1,6'}>
+                <TextArea rows={6} placeholder={'入口节点取值范围'} />
+              </ui.Form.Item>
+              <ui.Form.Item label={'入口节点目标拾取器'} name={'gate_target'}
+                            rules={[{ required: false, message: '入口节点目标拾取器' }]} help={'如：1,6'}>
+                <TextArea rows={6} placeholder={'入口节点目标拾取器'} />
+              </ui.Form.Item>
+              <ui.Form.Item label={'入口连接节点拾取器'} name={'link_node'}
+                            rules={[{ required: false, message: '入口连接节点拾取器' }]}>
+                <TextArea rows={6} placeholder={'入口连接节点拾取器'} />
+              </ui.Form.Item>
+              <ui.Form.Item label={'入口连接拾取器'} name={'link_target'}
+                            rules={[{ required: false, message: '入口连接拾取器' }]}>
+                <TextArea rows={6} placeholder={'入口连接目标拾取器'} />
+              </ui.Form.Item>
+              <ui.Form.Item label={'入口连接名称拾取器'} name={'link_name'}
+                            rules={[{ required: false, message: '入口连接名称拾取器' }]}>
+                <TextArea rows={6} placeholder={'入口连接名称拾取器'} />
+              </ui.Form.Item>
+              <ui.Form.Item label={'休停规则'} name={'sleep_range'}
+                            rules={[{ required: false, message: '休停规则' }]} help={'如:2,6休停2到6秒'}>
+                <ui.Input placeholder={'休停规则'} />
+              </ui.Form.Item>
+              <ui.Form.Item label={'最大页数'} name={'max_page_size'}
+                            rules={[{ required: false, message: '最大页数' }]} help={'如:2,6休停2到6秒'}>
+                <ui.InputNumber style={{width:"100%"}} placeholder={'最大采集页数'} />
+              </ui.Form.Item>
+            </fieldset>
             <ui.Form.Item>
               <ui.Button htmlType={'submit'} loading={that.state.submitting} type={'primary'} block>立即提交</ui.Button>
             </ui.Form.Item>

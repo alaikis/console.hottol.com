@@ -359,8 +359,34 @@ var apis = {
      * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
      */
     handleDbBackupPlan: function (plan) {
-        return HttpPost("/biz/bigdata/database/db/backup/plan/modify", plan)
-    }
+        return HttpPost("biz/bigdata/database/db/backup/plan/modify", plan)
+    },
+
+    /**
+     * 采集源列表
+     * @param filter
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    crawlerSourceList: function (filter) {
+        return HttpPost("biz/bigdata/crawler/source/list", filter)
+    },
+
+    /**
+     * 采集源管理
+     * @param source
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    crawlerSourceModify: function (source) {
+        return HttpPost("biz/bigdata/crawler/source/modify", source)
+    },
+
+    /**
+     * 采集类型列表
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    crawlerTypeList: function (filter) {
+        return HttpPost("biz/bigdata/crawler/gather/type",filter)
+    },
 }
 
 export default apis
