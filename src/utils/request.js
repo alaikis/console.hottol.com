@@ -18,12 +18,20 @@ export var UploadProps = {
         Authorization: 'AppToken ' + localStorage.getItem('appToken')
     }
 }
+
+function getSignUrl() {
+    var queryParams= window.location.search
+    console.log(queryParams)
+    var redirectPath = `${window.location.pathname}${queryParams.length > 0 ? '?' : ''}${queryParams}`
+    return `${ssoUrl}?redirectUrl=${encodeURI(redirectPath)}`
+}
+
 axios.interceptors.request.use(
     config => {
         let appToken = localStorage.getItem('appToken')
         let currPath = window.location.pathname
         if (!appToken && currPath!=='/sso') {
-            window.location.href = ssoUrl
+            window.location.href = getSignUrl()
         } else {
             if (appToken) {
                 config.headers.Authorization = 'AppToken ' + appToken
@@ -40,7 +48,7 @@ axios.interceptors.response.use(
     response => {
         let currPath = window.location.pathname
         if (response.data.code === 900 && currPath!=='/sso') {
-            window.location.href = ssoUrl
+            window.location.href = getSignUrl()
         } else {
             return response
         }

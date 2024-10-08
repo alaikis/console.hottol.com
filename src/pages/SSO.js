@@ -21,7 +21,8 @@ export default class SSO extends Component {
                     if (res.data.data.length > 0) {
                         localStorage.setItem("appToken",res.data.data)
                         setTimeout(function () {
-                            window.location.href = "/";
+                            var searchParams = new URLSearchParams(window.location.search)
+                            window.location.href =  searchParams.get("redirectUrl") ? decodeURI(searchParams.get("redirectUrl")) : "/";
                         },3000)
                     } else {
                         message.warning("登陆信息错误，请返回重新登陆");
