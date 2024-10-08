@@ -337,6 +337,15 @@ var apis = {
     },
 
     /**
+     * 消息重发
+     * @param id
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    messagePushResend: function (id) {
+        return HttpPost("message/push/message/resend", {id: id})
+    },
+
+    /**
      * 消息推送记录
      * @param filter
      * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
@@ -386,6 +395,31 @@ var apis = {
      */
     crawlerTypeList: function (filter) {
         return HttpPost("biz/bigdata/crawler/gather/type",filter)
+    },
+
+    /**
+     * 采集字段类型
+     * @param filter
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    crawlerFieldTypes: function (filter) {
+        return HttpPost("biz/bigdata/crawler/gather/fields/type", filter)
+    },
+    /**
+     * 数据模型管理
+     * @param model
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    crawlerModelModifying: function (model) {
+        return HttpPost("biz/bigdata/crawler/model/modify", model)
+    },
+    /**
+     * 数据模型列表
+     * @param filter
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    crawlerModelList: function (filter) {
+        return HttpPost("biz/bigdata/crawler/model/list", filter)
     },
 }
 

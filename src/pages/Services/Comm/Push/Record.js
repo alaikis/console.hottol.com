@@ -9,6 +9,7 @@ import * as ui from 'antd'
 import apis from '../../../../utils/apis'
 import { BellOutlined } from '@ant-design/icons'
 import { PageHeader } from '@ant-design/pro-layout';
+import { LoadingEnded, LoadingStart } from '../../../../utils/loading'
 
 
 const { TextArea } = ui.Input
@@ -145,6 +146,37 @@ export default class Record extends Component {
         fixed: 'right',
         render: function(value, row, index) {
           return row.ret_msg
+        }
+      },
+      {
+        title: '操作',
+        key: 'id',
+        fixed: 'right',
+        render: function(value, row, index) {
+          return (
+            <span>
+              {!row.effected &&
+                <ui.Button
+                  onClick={() => {
+                    LoadingStart()
+                    apis.messagePushResend(row.id).then(res => {
+                      LoadingEnded()
+                      if (res.data.code === 200) {
+                        ui.message.success('消息推送成功')
+                        that.tableDataSync(that.state.paging.pageNumber)
+                      } else {
+                        ui.message.error(res.data.msg)
+                      }
+                    })
+                  }}
+                  shape={'round'}
+                  type={'link'}>
+                  重新发送
+                </ui.Button>
+              }
+            </span>
+
+          )
         }
       }
     ]

@@ -54,6 +54,7 @@ import DatabaseBackup from "../pages/Services/Comm/data/Backup";
 import Engine from '../pages/Services/bigdata/crawler/Engine'
 import CrawlerRule from '../pages/Services/bigdata/crawler/CrawlerRule'
 import CrawlerUrls from '../pages/Services/bigdata/crawler/CrawlerUrls'
+import CrawlerModel from '../pages/Services/bigdata/crawler/CrawlerModel'
 
 const routers = [
     {
@@ -445,7 +446,12 @@ const routers = [
                     {
                         path: '/bigdata/crawler/target_urls',
                         element:<CrawlerUrls />,
+                    },
+                    {
+                        path: '/bigdata/crawler/model',
+                        element:<CrawlerModel />,
                     }
+
                 ]
             }
         ]
