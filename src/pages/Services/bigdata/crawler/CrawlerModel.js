@@ -10,6 +10,7 @@ import apis from '../../../../utils/apis'
 import { BellOutlined } from '@ant-design/icons'
 import { PageHeader } from '@ant-design/pro-layout'
 import Button from 'antd/es/button'
+import dayjs from 'dayjs'
 
 
 const { TextArea } = ui.Input
@@ -26,7 +27,10 @@ export default class CrawlerModel extends Component {
       editShow: false,
       editCurr: {},
       submitting: false,
-      stdFieldType: []
+      stdFieldType: [],
+      fieldsModifyCurr: {},
+      fieldsModifyLoading: false,
+      fieldsModifyVisible: false,
     }
   }
 
@@ -100,29 +104,20 @@ export default class CrawlerModel extends Component {
         dataIndex: 'id'
       },
       {
-        title: '执行器名称',
+        title: '模型名称',
         key: 'id',
         render: function(value, row, index) {
           return (
-            <div style={{ fontSize: '22px', color: 'darkcyan' }}>{row.name}</div>
+            <div style={{ fontSize: '22px' }}>{row.name}</div>
           )
         }
       },
       {
-        title: '绑定分组',
+        title: '模型说明',
         key: 'id',
         render: function(value, row, index) {
           return (
-            <div>{row.id}</div>
-          )
-        }
-      },
-      {
-        title: '执行地址',
-        key: 'id',
-        render: function(value, row, index) {
-          return (
-            <ui.Button shape={'round'} type={'dashed'}>{row.value}</ui.Button>
+            <div>{row.brief}</div>
           )
         }
       },
@@ -136,15 +131,24 @@ export default class CrawlerModel extends Component {
         }
       },
       {
+        title: '创建时间',
+        key: 'id',
+        render: function(value, row, index) {
+          return (
+            <div>{dayjs(row.created_at).format("YYYY-MM-DD hh:mm:ss")}</div>
+          )
+        }
+      },
+      {
         title: '管理',
         key: 'id',
+        width: 150,
         fixed: 'right',
         render: function(value, row, index) {
           return (
             <span>
                  <ui.Button onClick={() => {
                    var data = JSON.parse(JSON.stringify(row))
-                   data.group = data.group.id
                    that.setState({
                      editCurr: data,
                      editShow: true
@@ -227,19 +231,86 @@ export default class CrawlerModel extends Component {
           })} labelCol={{ span: 24 }} labelAlign={'left'} initialValues={that.state.editCurr}>
             <ui.Form.Item label={'数据模型名称'} name={'name'}
                           rules={[{ required: true, message: '数据模型名称' }]}>
-              <ui.Input placeholder={'数据模型名称'}/>
+              <ui.Input placeholder={'数据模型名称'} />
             </ui.Form.Item>
             <ui.Form.Item label={'数据模型说明'} name={'Brief'}
                           rules={[{ required: true, message: '数据模型说明' }]}>
-              <TextArea rows={6} placeholder={'数据模型说明'}/>
+              <TextArea rows={6} placeholder={'数据模型说明'} />
             </ui.Form.Item>
             {that.state.editCurr.id &&
-              <ui.Card>
-                有模有样d
-              </ui.Card>
+              <ui.Form.Item>
+                <ui.Card bordered={false}
+                         actions={[
+                           <ui.Button onClick={() => {
+                             that.setState({
+                               fieldsModifyCurr: {},
+                               fieldsModifyLoading: false,
+                               fieldsModifyVisible: true,
+                             })
+                           }} type={'dashed'}>+ 新增字段</ui.Button>
+                         ]}
+                         styles={{ body: { padding: '8px' } }}>
+                </ui.Card>
+              </ui.Form.Item>
             }
             <ui.Form.Item>
               <ui.Button htmlType={'submit'} loading={that.state.submitting} type={'primary'} block>立即提交</ui.Button>
+            </ui.Form.Item>
+          </ui.Form>
+        </ui.Modal>
+
+        <ui.Modal open={that.state.fieldsModifyVisible} title={'数据模型字段管理'} onCancel={() => {
+          that.setState({
+            fieldsModifyCurr: {},
+            fieldsModifyLoading: false,
+            fieldsModifyVisible: false,
+          })
+        }} footer={null} destroyOnClose>
+          <ui.Form onFinish={(params => {
+            that.setState({
+              submitting: true
+            })
+            if (that.state.editCurr.id) {
+              params.id = that.state.editCurr.id
+            }
+            apis.crawlerModelModifying(params).then(resp => {
+              that.setState({
+                submitting: false
+              })
+              if (resp.data.code === 200) {
+                ui.message.success('提交信息成功')
+                that.tableDataSync(that.state.editCurr.id ? that.state.paging.pageNumber : 1)
+                that.setState({
+                  submitting: false,
+                  editShow: false,
+                  editCurr: {}
+                })
+              } else {
+                ui.message.error(resp.data.data.msg ? resp.data.data.msg : resp.data.msg)
+              }
+            })
+          })} labelCol={{ span: 24 }} labelAlign={'left'} initialValues={that.state.editCurr}>
+            <ui.Form.Item label={'字段名称'}
+                          rules={[{ required: true, message: '字段名称' }]}
+                name={'name'} >
+              <ui.Input placeholder={'字段名称'} />
+            </ui.Form.Item>
+            <ui.Form.Item label={'字段 / 英文'}
+                          rules={[{ required: true, message: '字段' }]}
+                name={'field'} >
+              <ui.Input placeholder={'字段'} />
+            </ui.Form.Item>
+            <ui.Form.Item label={'字段类型'} name={'field_type'} rules={[{ required: true, message: '字段类型' }]}>
+              <ui.Select placeholder={'字段类型'} style={{ width: '100%' }}>
+                {that.state.stdFieldType.map(item => {
+                  return (
+                    <Option value={item.id} key={item.id}>{item.field_type}</Option>
+                  )
+                })}
+              </ui.Select>
+            </ui.Form.Item>
+            <ui.Form.Item>
+              <ui.Button htmlType={'submit'} type={'primary'} block>立即提交</ui.Button>
             </ui.Form.Item>
           </ui.Form>
         </ui.Modal>
