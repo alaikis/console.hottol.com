@@ -478,6 +478,14 @@ var apis = {
         return HttpPost("biz/bigdata/crawler/snapshot/list",filter)
     },
 
+    /**
+     * 采集对像管理
+     * @param object
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    crawlerObjectModify:function(object){
+        return HttpPost("biz/bigdata/crawler/object/modify",object)
+    },
 
 }
 

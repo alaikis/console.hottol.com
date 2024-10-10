@@ -25,30 +25,14 @@ export default class CrawlerObjects extends Component {
       searchKey: {},
       editShow: false,
       editCurr: {},
-      submitting: false,
-      executeGroup: []
+      submitting: false
     }
   }
 
   componentDidMount() {
-    this.executeGroupSync()
     this.tableDataSync(1)
   }
 
-  /**
-   * 加载执行分组
-   */
-  executeGroupSync() {
-    var param = {}
-    param.pageNumber = 1
-    param.pageSize = 2000
-    var that = this
-    apis.schedulerGroups(param).then(res => {
-      that.setState({
-        executeGroup: res.data.data.data
-      })
-    })
-  }
 
   /**
    * 发起搜索
@@ -161,7 +145,6 @@ export default class CrawlerObjects extends Component {
             <span>
                  <ui.Button onClick={() => {
                    var data = JSON.parse(JSON.stringify(row))
-                   data.group = data.group.id
                    that.setState({
                      editCurr: data,
                      editShow: true
@@ -189,8 +172,8 @@ export default class CrawlerObjects extends Component {
         <ui.Card>
           <div style={{ marginTop: '22px' }}>
             <ui.Form onFinish={that.makeSearch} layout={'inline'}>
-              <ui.Form.Item label={'执行客户端名称'} name={'name__contains'}>
-                <ui.Input placeholder={'执行客户端名称'} />
+              <ui.Form.Item label={'采集对像名称'} name={'name__contains'}>
+                <ui.Input placeholder={'采集对像名称'} />
               </ui.Form.Item>
               <ui.Form.Item>
                 <ui.Button type={'primary'} htmlType={'submit'}>快速搜索</ui.Button>
@@ -213,7 +196,7 @@ export default class CrawlerObjects extends Component {
             }} />
         </div>
 
-        <ui.Modal open={that.state.editShow} title={'定时任务执行客户端名称'} onCancel={() => {
+        <ui.Modal open={that.state.editShow} title={'定时任务采集对像名称'} onCancel={() => {
           that.setState({
             editCurr: {},
             editShow: false,
@@ -227,7 +210,7 @@ export default class CrawlerObjects extends Component {
             if (that.state.editCurr.id) {
               params.id = that.state.editCurr.id
             }
-            apis.schedulerExecuteRegistry(params).then(resp => {
+            apis.crawlerObjectModify(params).then(resp => {
               that.setState({
                 submitting: false
               })
@@ -240,33 +223,28 @@ export default class CrawlerObjects extends Component {
                   editCurr: {}
                 })
               } else {
-                ui.message.error(resp.data.data.msg ? resp.data.data.msg : resp.data.msg)
+                ui.message.error(resp.data.msg)
               }
             })
           })} labelCol={{ span: 24 }} labelAlign={'left'} initialValues={that.state.editCurr}>
-            <ui.Form.Item label={'执行客户端名称'} name={'name'}
-                          rules={[{ required: true, message: '执行客户端名称' }]}>
-              <ui.Input placeholder={'执行客户端名称'} disabled={that.state.editCurr.id} />
+            <ui.Form.Item label={'采集对像名称'} name={'name'}
+                          rules={[{ required: true, message: '采集对像名称' }]}>
+              <ui.Input placeholder={'采集对像名称'} />
             </ui.Form.Item>
-            <ui.Form.Item label={'执行组'} name={'group'} rules={[{ required: true, message: '执行组' }]}>
-              <ui.Select placeholder={'先选择你要配置的执行组'} style={{ width: '100%' }}>
-                {that.state.executeGroup.map(item => {
-                  return (
-                    <Option value={item.id} key={item.id}>{item.app_name}</Option>
-                  )
-                })}
-              </ui.Select>
-            </ui.Form.Item>
-            <ui.Form.Item label={'执行客户端名称'} name={'state'}
-                          rules={[{ required: true, message: '执行客户端名称' }]}>
+            <ui.Form.Item label={'采集对像状态'} name={'state'}
+                          rules={[{ required: true, message: '采集对像状态' }]}>
               <ui.Radio.Group>
                 <ui.Radio value={true}>可用</ui.Radio>
                 <ui.Radio value={false}>禁用</ui.Radio>
               </ui.Radio.Group>
             </ui.Form.Item>
-            <ui.Form.Item label={'执行器'} name={'value'} help="地址样式:http://ip:8999"
-                          rules={[{ required: true, message: '执行器' }]}>
-              <ui.Input placeholder={'执行器'} />
+            <ui.Form.Item label={'URL地址'} name={'url'}
+                          rules={[{ required: true, message: 'URL地址' }]}>
+              <ui.Input  disabled={that.state.editCurr.id} placeholder={'URL地址'} />
+            </ui.Form.Item>
+            <ui.Form.Item label={'备注'} name={'remark'}
+                          rules={[{ required: false, message: '备注' }]}>
+              <TextArea rows={6} placeholder={'备注'} />
             </ui.Form.Item>
             <ui.Form.Item>
               <ui.Button htmlType={'submit'} loading={that.state.submitting} type={'primary'} block>立即提交</ui.Button>
