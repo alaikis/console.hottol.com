@@ -51,10 +51,11 @@ import Channels from '../pages/Services/Comm/Push/Channels'
 import Consumer from '../pages/Services/Comm/Push/Consumer'
 import Record from '../pages/Services/Comm/Push/Record'
 import DatabaseBackup from "../pages/Services/Comm/data/Backup";
-import Engine from '../pages/Services/bigdata/crawler/Engine'
+import CrawlerEngine from '../pages/Services/bigdata/crawler/CrawlerEngine'
 import CrawlerRule from '../pages/Services/bigdata/crawler/CrawlerRule'
-import CrawlerUrls from '../pages/Services/bigdata/crawler/CrawlerUrls'
+import CrawlerObjects from '../pages/Services/bigdata/crawler/CrawlerObjects'
 import CrawlerModel from '../pages/Services/bigdata/crawler/CrawlerModel'
+import CrawlerSnapshot from '../pages/Services/bigdata/crawler/CrawlerSnapshot'
 
 const routers = [
     {
@@ -437,19 +438,23 @@ const routers = [
                 children: [
                     {
                         path: '/bigdata/crawler/engine',
-                        element:<Engine />,
+                        element:<CrawlerEngine />,
                     },
                     {
-                        path: '/bigdata/crawler/rule',
+                        path: '/bigdata/crawler/ruler',
                         element:<CrawlerRule />,
-                    },
-                    {
-                        path: '/bigdata/crawler/target_urls',
-                        element:<CrawlerUrls />,
                     },
                     {
                         path: '/bigdata/crawler/model',
                         element:<CrawlerModel />,
+                    },
+                    {
+                        path: '/bigdata/crawler/objects',
+                        element:<CrawlerObjects />,
+                    },
+                    {
+                        path: '/bigdata/crawler/record',
+                        element:<CrawlerSnapshot />,
                     }
 
                 ]

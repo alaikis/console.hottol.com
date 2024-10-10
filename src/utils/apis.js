@@ -421,6 +421,64 @@ var apis = {
     crawlerModelList: function (filter) {
         return HttpPost("biz/bigdata/crawler/model/list", filter)
     },
+
+    /**
+     * 数据模型字段管理
+     * @param model
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    crawlerModelFieldModifying: function (model) {
+        return HttpPost("biz/bigdata/crawler/model/fields/modify", model)
+    },
+
+    /**
+     * 数据模型字段列表
+     * @param filter
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    crawlerModelFieldList: function (filter) {
+        return HttpPost("biz/bigdata/crawler/model/fields/list", filter)
+    },
+
+    /**
+     * 采集规则列表
+     * @param filter
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    crawlerFieldList: function(filter){
+        return HttpPost("biz/bigdata/crawler/ruler/list",filter)
+    },
+
+
+    /**
+     * 采集规则管理
+     * @param ruler
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    crawlerFieldModify:function(ruler){
+        return HttpPost("biz/bigdata/crawler/ruler/modify",ruler)
+    },
+
+    /**
+     * 采集对像列表
+     * @param filter
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    crawlerObjectList:function(filter){
+        return HttpPost("biz/bigdata/crawler/object/list",filter)
+
+    },
+
+    /**
+     * 采集快照列表
+     * @param filter
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    crawlerSnapshotList:function(filter){
+        return HttpPost("biz/bigdata/crawler/snapshot/list",filter)
+    },
+
+
 }
 
 export default apis

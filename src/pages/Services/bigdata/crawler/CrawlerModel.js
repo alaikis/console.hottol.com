@@ -11,6 +11,7 @@ import { BellOutlined } from '@ant-design/icons'
 import { PageHeader } from '@ant-design/pro-layout'
 import Button from 'antd/es/button'
 import dayjs from 'dayjs'
+import { LoadingEnded, LoadingStart } from '../../../../utils/loading'
 
 
 const { TextArea } = ui.Input
@@ -31,14 +32,34 @@ export default class CrawlerModel extends Component {
       fieldsModifyCurr: {},
       fieldsModifyLoading: false,
       fieldsModifyVisible: false,
+      modelFields: []
     }
   }
 
   componentDidMount() {
+    console.log(window.location)
     this.stdFieldTypeSync()
     this.tableDataSync(1)
   }
 
+
+  /**
+   * 模型字段加载
+   * @param modelId
+   */
+  modelFieldsSync = (modelId) => {
+    let that = this
+    LoadingStart()
+    apis.crawlerModelFieldList({
+      model__id: modelId,
+      pageSize: 10000
+    }).then(resp => {
+      LoadingEnded()
+      that.setState({
+        modelFields: resp.data.data.data
+      })
+    })
+  }
 
   stdFieldTypeSync = () => {
     let that = this
@@ -150,9 +171,11 @@ export default class CrawlerModel extends Component {
                  <ui.Button onClick={() => {
                    var data = JSON.parse(JSON.stringify(row))
                    that.setState({
+                     modelFields: [],
                      editCurr: data,
                      editShow: true
                    })
+                   that.modelFieldsSync(row.id)
                  }} type={'link'}>编辑</ui.Button>
             </span>
           )
@@ -233,19 +256,96 @@ export default class CrawlerModel extends Component {
                           rules={[{ required: true, message: '数据模型名称' }]}>
               <ui.Input placeholder={'数据模型名称'} />
             </ui.Form.Item>
-            <ui.Form.Item label={'数据模型说明'} name={'Brief'}
+            <ui.Form.Item label={'状态'} name={'state'}
+                          rules={[{ required: true, message: '状态' }]}>
+              <ui.Radio.Group>
+                <ui.Radio value={true}>可用</ui.Radio>
+                <ui.Radio value={false}>禁用</ui.Radio>
+              </ui.Radio.Group>
+            </ui.Form.Item>
+
+            <ui.Form.Item label={'数据模型说明'} name={'brief'}
                           rules={[{ required: true, message: '数据模型说明' }]}>
               <TextArea rows={6} placeholder={'数据模型说明'} />
             </ui.Form.Item>
             {that.state.editCurr.id &&
               <ui.Form.Item>
+                <ui.Card bordered={false} styles={
+                  {
+                    body: {
+                      padding: '0'
+                    }
+                  }
+                }>
+                  <ui.Table
+                    size={'small'}
+                    rowKey="id"
+                    dataSource={that.state.modelFields}
+                    columns={[
+                      {
+                        title: 'Id',
+                        dataIndex: 'id'
+                      },
+                      {
+                        title: '字段名称',
+                        dataIndex: 'label'
+                      },
+                      {
+                        title: '字段',
+                        dataIndex: 'field'
+                      },
+                      {
+                        title: '字段类型',
+                        dataIndex: 'id',
+                        render: function(value, row, index) {
+                          console.log(row)
+                          return (
+                            <div>{row.field_type.field_type}</div>
+                          )
+                        }
+                      },
+                      {
+                        title: '可用',
+                        dataIndex: 'id',
+                        render: function(value, row, index) {
+                          return (
+                            <ui.Button size={'small'} type={'primary'} shape={'circle'}>{row.state ? '是' : '否'}</ui.Button>
+                          )
+                        }
+                      },
+                      {
+                        title: '管理',
+                        width: 80,
+                        fixed: 'right',
+                        dataIndex: 'id',
+                        render: function(value, row, index) {
+                          console.log(row)
+                          return (
+                            <div>
+                              <ui.Button type={'link'}>{row.state ? '禁用' : '启用'}</ui.Button>
+                              <ui.Button type={'link'} onClick={() => {
+                                var data = JSON.parse(JSON.stringify(row))
+                                data.field_type = data.field_type.id
+                                that.setState({
+                                  fieldsModifyLoading: false,
+                                  fieldsModifyCurr: data,
+                                  fieldsModifyVisible: true
+                                })
+                              }}>编辑</ui.Button>
+                            </div>
+                          )
+                        }
+                      }
+                    ]}
+                    pagination={false} />
+                </ui.Card>
                 <ui.Card bordered={false}
                          actions={[
                            <ui.Button onClick={() => {
                              that.setState({
                                fieldsModifyCurr: {},
                                fieldsModifyLoading: false,
-                               fieldsModifyVisible: true,
+                               fieldsModifyVisible: true
                              })
                            }} type={'dashed'}>+ 新增字段</ui.Button>
                          ]}
@@ -263,41 +363,48 @@ export default class CrawlerModel extends Component {
           that.setState({
             fieldsModifyCurr: {},
             fieldsModifyLoading: false,
-            fieldsModifyVisible: false,
+            fieldsModifyVisible: false
           })
         }} footer={null} destroyOnClose>
           <ui.Form onFinish={(params => {
-            that.setState({
-              submitting: true
-            })
-            if (that.state.editCurr.id) {
-              params.id = that.state.editCurr.id
+            if (!that.state.editCurr.id) {
+              ui.message.error('请先创建数据模型')
             }
-            apis.crawlerModelModifying(params).then(resp => {
-              that.setState({
-                submitting: false
-              })
+            params.model = that.state.editCurr.id
+            LoadingStart()
+            if (that.state.fieldsModifyCurr.id) {
+              params.id = that.state.fieldsModifyCurr.id
+            }
+            apis.crawlerModelFieldModifying(params).then(resp => {
+              LoadingEnded()
               if (resp.data.code === 200) {
                 ui.message.success('提交信息成功')
-                that.tableDataSync(that.state.editCurr.id ? that.state.paging.pageNumber : 1)
+                that.modelFieldsSync(that.state.editCurr.id)
                 that.setState({
-                  submitting: false,
-                  editShow: false,
-                  editCurr: {}
+                  fieldsModifyCurr: {},
+                  fieldsModifyLoading: false,
+                  fieldsModifyVisible: false,
                 })
               } else {
-                ui.message.error(resp.data.data.msg ? resp.data.data.msg : resp.data.msg)
+                ui.message.error(resp.data.msg)
               }
             })
-          })} labelCol={{ span: 24 }} labelAlign={'left'} initialValues={that.state.editCurr}>
+          })} labelCol={{ span: 24 }} labelAlign={'left'} initialValues={that.state.fieldsModifyCurr}>
             <ui.Form.Item label={'字段名称'}
                           rules={[{ required: true, message: '字段名称' }]}
-                name={'name'} >
+                          name={'label'}>
               <ui.Input placeholder={'字段名称'} />
+            </ui.Form.Item>
+            <ui.Form.Item label={'状态'} name={'state'}
+                          rules={[{ required: true, message: '状态' }]}>
+              <ui.Radio.Group>
+                <ui.Radio value={true}>可用</ui.Radio>
+                <ui.Radio value={false}>禁用</ui.Radio>
+              </ui.Radio.Group>
             </ui.Form.Item>
             <ui.Form.Item label={'字段 / 英文'}
                           rules={[{ required: true, message: '字段' }]}
-                name={'field'} >
+                          name={'field'}>
               <ui.Input placeholder={'字段'} />
             </ui.Form.Item>
             <ui.Form.Item label={'字段类型'} name={'field_type'} rules={[{ required: true, message: '字段类型' }]}>

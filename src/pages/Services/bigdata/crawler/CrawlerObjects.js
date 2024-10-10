@@ -9,12 +9,13 @@ import * as ui from 'antd'
 import apis from '../../../../utils/apis'
 import { BellOutlined } from '@ant-design/icons'
 import { PageHeader } from '@ant-design/pro-layout'
+import dayjs from 'dayjs'
 
 
 const { TextArea } = ui.Input
 const { Option } = ui.Select
 
-export default class CrawlerUrls extends Component {
+export default class CrawlerObjects extends Component {
   constructor() {
     super()
     this.state = {
@@ -79,7 +80,7 @@ export default class CrawlerUrls extends Component {
       tableLoad: true
     })
     Object.assign(para, that.state.searchKey)
-    apis.schedulerRegistryList(para).then(function(resp) {
+    apis.crawlerObjectList(para).then(function(resp) {
       that.setState({
         tableLoad: false
       })
@@ -104,29 +105,40 @@ export default class CrawlerUrls extends Component {
         dataIndex: 'id'
       },
       {
-        title: '执行器名称',
+        title: '数据源',
         key: 'id',
         render: function(value, row, index) {
           return (
-            <div style={{ fontSize: '22px', color: 'darkcyan' }}>{row.name}</div>
+            <div>
+              <ui.Button type={'dashed'} shape={'round'} style={{backgroundColor: '#666',border:"none", color:"#fff"}} size={'small'}>{row.engine.domain}</ui.Button>
+            </div>
           )
         }
       },
       {
-        title: '绑定分组',
+        title: '页面标题',
         key: 'id',
         render: function(value, row, index) {
           return (
-            <div>{row.id}</div>
+            <div style={{fontSize:"16px"}}>{row.name}</div>
           )
         }
       },
       {
-        title: '执行地址',
+        title: '重试次数',
         key: 'id',
         render: function(value, row, index) {
           return (
-            <ui.Button shape={'round'} type={'dashed'}>{row.value}</ui.Button>
+            <ui.Button type={'dashed'} size={'small'}>{row.retry_count}</ui.Button>
+          )
+        }
+      },
+      {
+        title: '入库时间',
+        key: 'id',
+        render: function(value, row, index) {
+          return (
+            <div>{dayjs(row.created_at).format("YYYY-MM-DD hh:mm:ss")}</div>
           )
         }
       },
@@ -135,26 +147,29 @@ export default class CrawlerUrls extends Component {
         key: 'id',
         render: function(value, row, index) {
           return (
-            <ui.Button shape={'round'} type={'circle'}>{row.state ? '是' : '否'}</ui.Button>
+            <ui.Button shape={'circle'} size={'small'} type={'primary'}>{row.state ? '是' : '否'}</ui.Button>
           )
         }
       },
       {
         title: '管理',
         key: 'id',
+        width: '120px',
         fixed: 'right',
         render: function(value, row, index) {
           return (
             <span>
-                             <ui.Button onClick={() => {
-                               var data = JSON.parse(JSON.stringify(row))
-                               data.group = data.group.id
-                               that.setState({
-                                 editCurr: data,
-                                 editShow: true
-                               })
-                             }} type={'link'}>编辑</ui.Button>
-                        </span>
+                 <ui.Button onClick={() => {
+                   var data = JSON.parse(JSON.stringify(row))
+                   data.group = data.group.id
+                   that.setState({
+                     editCurr: data,
+                     editShow: true
+                   })
+                 }} type={'link'}>编辑</ui.Button>
+              <ui.Button href={row.url} target={'_blank'} type={'link'}>立即访问</ui.Button>
+              <ui.Button href={`/bigdata/crawler/record?url__id=${row.id}`} target={'_blank'} type={'link'}>历史记录</ui.Button>
+            </span>
           )
         }
       }
@@ -162,18 +177,15 @@ export default class CrawlerUrls extends Component {
 
     return (
       <div>
-        <PageHeader title="执行客户端管理" subTitle="手机挂载执行器到分发中心" extra={[
+        <PageHeader title="采集对像管理" subTitle="采集对像集中化管理" extra={[
           <ui.Button key="1" type="primary" shape="round" onClick={() => {
             that.setState({
               editCurr: {},
               editShow: true,
               submitting: false
             })
-          }}>注册客户端</ui.Button>
+          }}>提交采集对像</ui.Button>
         ]} />
-        <div style={{ color: 'darkcyan', fontSize: '10px', marginBottom: '16px' }}>
-          <BellOutlined /> 免费用户可注册两个执行终端，每天总运行CU为500
-        </div>
         <ui.Card>
           <div style={{ marginTop: '22px' }}>
             <ui.Form onFinish={that.makeSearch} layout={'inline'}>

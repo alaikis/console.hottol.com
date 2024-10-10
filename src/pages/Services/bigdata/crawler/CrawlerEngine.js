@@ -14,7 +14,7 @@ import { PageHeader } from '@ant-design/pro-layout'
 const { TextArea } = ui.Input
 const { Option } = ui.Select
 
-export default class Engine extends Component {
+export default class CrawlerEngine extends Component {
   constructor() {
     super()
     this.state = {
@@ -257,8 +257,8 @@ export default class Engine extends Component {
                 <ui.Radio value={false}>禁用</ui.Radio>
               </ui.Radio.Group>
             </ui.Form.Item>
-            <ui.Form.Item label={'访问器'} name={'state'}
-                          rules={[{ required: true, message: '采集源状态' }]}>
+            <ui.Form.Item label={'访问器'} name={'spider'}
+                          rules={[{ required: true, message: '"Merchant", this.GetSignUser().Merchant.Id' }]}>
               <ui.Radio.Group>
                 <ui.Radio value={"httpGet"}>http请求</ui.Radio>
                 <ui.Radio value={"browser"}>浏览器访问</ui.Radio>

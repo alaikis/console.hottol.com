@@ -291,7 +291,7 @@ export default class Layout extends Component{
                           top: "var(--primary-head-height)"
                       }}>
                           <h2 style={{ fontWeight: 'bold', margin: "0 auto", fontSize: '1em' }}>
-                              <i class={"fa fa-sitemap"} style={{marginRight: "8px"}}></i> {that.state.parentNode.parentNode.name}
+                              <i className={"fa fa-sitemap"} style={{marginRight: "8px"}}></i> {that.state.parentNode.parentNode.name}
                           </h2>
                           <UI.Divider />
                           <UI.Menu mode={"inline"} style={{ borderRight: "none" }}>

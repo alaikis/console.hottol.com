@@ -21,8 +21,7 @@ export var UploadProps = {
 
 function getSignUrl() {
     var queryParams= window.location.search
-    console.log(queryParams)
-    var redirectPath = `${window.location.pathname}${queryParams.length > 0 ? '?' : ''}${queryParams}`
+    var redirectPath = `${window.location.pathname}${queryParams.length ?? ''}`
     return `${ssoUrl}?redirectUrl=${encodeURI(redirectPath)}`
 }
 
