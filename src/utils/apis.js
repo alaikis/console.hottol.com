@@ -504,6 +504,24 @@ var apis = {
     crawlerSenseList:function(filter){
         return HttpPost("biz/bigdata/crawler/scribe/sense/list",filter)
     },
+
+    /**
+     * 采集订阅提交
+     * @param subscribe
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    crawlerSubscribeSubmit:function(subscribe){
+        return HttpPost("biz/bigdata/crawler/subscribe/submit",subscribe)
+    },
+    /**
+     * 采集订阅列表
+     * @param filter
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    crawlerSubscribeList:function(filter){
+        return HttpPost("biz/bigdata/crawler/subscribe/list",filter)
+
+    }
 }
 
 export default apis

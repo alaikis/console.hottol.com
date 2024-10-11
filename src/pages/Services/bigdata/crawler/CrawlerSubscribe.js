@@ -9,6 +9,7 @@ import * as ui from 'antd'
 import apis from '../../../../utils/apis'
 import { BellOutlined } from '@ant-design/icons'
 import { PageHeader } from '@ant-design/pro-layout'
+import dayjs from 'dayjs'
 
 
 const { TextArea } = ui.Input
@@ -82,7 +83,7 @@ export default class CrawlerSubscribe extends Component {
       tableLoad: true
     })
     Object.assign(para, that.state.searchKey)
-    apis.schedulerRegistryList(para).then(function(resp) {
+    apis.crawlerSubscribeList(para).then(function(resp) {
       that.setState({
         tableLoad: false
       })
@@ -107,29 +108,38 @@ export default class CrawlerSubscribe extends Component {
         dataIndex: 'id'
       },
       {
-        title: '执行器名称',
+        title: '订阅场景',
         key: 'id',
         render: function(value, row, index) {
           return (
-            <div style={{ fontSize: '22px', color: 'darkcyan' }}>{row.name}</div>
+            <ui.Button size={'small'} type={'primary'}>{row.sense.name}</ui.Button>
           )
         }
       },
       {
-        title: '绑定分组',
+        title: 'URL名称',
         key: 'id',
         render: function(value, row, index) {
           return (
-            <div>{row.id}</div>
+            <div>{row.asset_url.name}</div>
           )
         }
       },
       {
-        title: '执行地址',
+        title: '订阅地址',
         key: 'id',
         render: function(value, row, index) {
           return (
-            <ui.Button shape={'round'} type={'dashed'}>{row.value}</ui.Button>
+            <ui.Button shape={'round'} type={'dashed'}>{row.asset_url.url}</ui.Button>
+          )
+        }
+      },
+      {
+        title: '创建时间',
+        key: 'id',
+        render: function(value, row, index) {
+          return (
+            <div>{dayjs(row.created_at).format("YYYY-MM-DD hh:mm:ss")}</div>
           )
         }
       },
@@ -138,7 +148,7 @@ export default class CrawlerSubscribe extends Component {
         key: 'id',
         render: function(value, row, index) {
           return (
-            <ui.Button shape={'round'} type={'circle'}>{row.state ? '是' : '否'}</ui.Button>
+            <ui.Button shape={'circle'} size={'small'} type={'primary'}>{row.state ? '是' : '否'}</ui.Button>
           )
         }
       },
@@ -215,11 +225,11 @@ export default class CrawlerSubscribe extends Component {
             if (that.state.editCurr.id) {
               params.id = that.state.editCurr.id
             }
-            apis.schedulerExecuteRegistry(params).then(resp => {
+            apis.crawlerSubscribeSubmit(params).then(resp => {
               that.setState({
                 submitting: false
               })
-              if (resp.data.code === 200 && resp.data.data.code === 200) {
+              if (resp.data.code === 200) {
                 ui.message.success('提交信息成功')
                 that.tableDataSync(that.state.editCurr.id ? that.state.paging.pageNumber : 1)
                 that.setState({
@@ -228,7 +238,7 @@ export default class CrawlerSubscribe extends Component {
                   editCurr: {}
                 })
               } else {
-                ui.message.error(resp.data.data.msg ? resp.data.data.msg : resp.data.msg)
+                ui.message.error(resp.data.msg)
               }
             })
           })} labelCol={{ span: 24 }} labelAlign={'left'} initialValues={that.state.editCurr}>
@@ -239,7 +249,7 @@ export default class CrawlerSubscribe extends Component {
                 <ui.Radio value={false}>禁用</ui.Radio>
               </ui.Radio.Group>
             </ui.Form.Item>
-            <ui.Form.Item label={'所属场景'} name={'group'} rules={[{ required: true, message: '所属场景' }]}>
+            <ui.Form.Item label={'所属场景'} name={'sense'} rules={[{ required: true, message: '所属场景' }]}>
               <ui.Select showSearch={true} onSearch={kw => {
                 that.subscribeGroupSync(kw)
               }} placeholder={'所属场景'} style={{ width: '100%' }}>
@@ -251,10 +261,13 @@ export default class CrawlerSubscribe extends Component {
               </ui.Select>
             </ui.Form.Item>
 
-            <ui.Form.Item label={'订阅地址'} name={'subscribe_urls'} help="一行一个"
-                          rules={[{ required: true, message: '订阅地址,一行一个' }]}>
-              <TextArea rows={10} placeholder={'订阅地址'} />
-            </ui.Form.Item>
+            {!that.state.editCurr.id &&
+              <ui.Form.Item label={'订阅地址'} name={'subscribe_urls'} help="一行一个"
+                            rules={[{ required: true, message: '订阅地址,一行一个' }]}>
+                <TextArea rows={10} placeholder={'订阅地址'} />
+              </ui.Form.Item>
+            }
+
             <ui.Form.Item>
               <ui.Button htmlType={'submit'} loading={that.state.submitting} type={'primary'} block>立即提交</ui.Button>
             </ui.Form.Item>
