@@ -56,6 +56,8 @@ import CrawlerRule from '../pages/Services/bigdata/crawler/CrawlerRule'
 import CrawlerObjects from '../pages/Services/bigdata/crawler/CrawlerObjects'
 import CrawlerModel from '../pages/Services/bigdata/crawler/CrawlerModel'
 import CrawlerSnapshot from '../pages/Services/bigdata/crawler/CrawlerSnapshot'
+import CrawlerSubscribeSense from '../pages/Services/bigdata/crawler/CrawlerSubscribeSense'
+import CrawlerSubscribe from '../pages/Services/bigdata/crawler/CrawlerSubscribe'
 
 const routers = [
     {
@@ -455,6 +457,14 @@ const routers = [
                     {
                         path: '/bigdata/crawler/record',
                         element:<CrawlerSnapshot />,
+                    },
+                    {
+                        path: '/bigdata/crawler/sense',
+                        element:<CrawlerSubscribeSense />,
+                    },
+                    {
+                        path: '/bigdata/crawler/subscribe',
+                        element:<CrawlerSubscribe />,
                     }
 
                 ]

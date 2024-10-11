@@ -14,7 +14,7 @@ import { PageHeader } from '@ant-design/pro-layout'
 const { TextArea } = ui.Input
 const { Option } = ui.Select
 
-export default class Subscribe extends Component {
+export default class CrawlerSubscribe extends Component {
   constructor() {
     super()
     this.state = {
@@ -25,26 +25,29 @@ export default class Subscribe extends Component {
       editShow: false,
       editCurr: {},
       submitting: false,
-      executeGroup: []
+      subscribeGroups: []
     }
   }
 
   componentDidMount() {
-    this.executeGroupSync()
+    this.subscribeGroupSync()
     this.tableDataSync(1)
   }
 
   /**
-   * 加载执行分组
+   * 加载分组
    */
-  executeGroupSync() {
+  subscribeGroupSync(name) {
     var param = {}
     param.pageNumber = 1
     param.pageSize = 2000
+    if (name) {
+      param.name__icontains = name
+    }
     var that = this
-    apis.schedulerGroups(param).then(res => {
+    apis.crawlerSenseList(param).then(res => {
       that.setState({
-        executeGroup: res.data.data.data
+        subscribeGroups: res.data.data.data
       })
     })
   }
@@ -146,15 +149,15 @@ export default class Subscribe extends Component {
         render: function(value, row, index) {
           return (
             <span>
-                             <ui.Button onClick={() => {
-                               var data = JSON.parse(JSON.stringify(row))
-                               data.group = data.group.id
-                               that.setState({
-                                 editCurr: data,
-                                 editShow: true
-                               })
-                             }} type={'link'}>编辑</ui.Button>
-                        </span>
+                 <ui.Button onClick={() => {
+                   var data = JSON.parse(JSON.stringify(row))
+                   data.group = data.group.id
+                   that.setState({
+                     editCurr: data,
+                     editShow: true
+                   })
+                 }} type={'link'}>编辑</ui.Button>
+            </span>
           )
         }
       }
@@ -162,23 +165,20 @@ export default class Subscribe extends Component {
 
     return (
       <div>
-        <PageHeader title="执行客户端管理" subTitle="手机挂载执行器到分发中心" extra={[
+        <PageHeader title="用户订阅管理" subTitle="用户订阅管理与维护" extra={[
           <ui.Button key="1" type="primary" shape="round" onClick={() => {
             that.setState({
               editCurr: {},
               editShow: true,
               submitting: false
             })
-          }}>注册客户端</ui.Button>
+          }}>新增订阅</ui.Button>
         ]} />
-        <div style={{ color: 'darkcyan', fontSize: '10px', marginBottom: '16px' }}>
-          <BellOutlined /> 免费用户可注册两个执行终端，每天总运行CU为500
-        </div>
         <ui.Card>
           <div style={{ marginTop: '22px' }}>
             <ui.Form onFinish={that.makeSearch} layout={'inline'}>
-              <ui.Form.Item label={'执行客户端名称'} name={'name__contains'}>
-                <ui.Input placeholder={'执行客户端名称'} />
+              <ui.Form.Item label={'用户订阅名称'} name={'name__contains'}>
+                <ui.Input placeholder={'用户订阅名称'} />
               </ui.Form.Item>
               <ui.Form.Item>
                 <ui.Button type={'primary'} htmlType={'submit'}>快速搜索</ui.Button>
@@ -201,7 +201,7 @@ export default class Subscribe extends Component {
             }} />
         </div>
 
-        <ui.Modal open={that.state.editShow} title={'定时任务执行客户端名称'} onCancel={() => {
+        <ui.Modal open={that.state.editShow} title={'采集任务用户订阅名称'} onCancel={() => {
           that.setState({
             editCurr: {},
             editShow: false,
@@ -232,29 +232,28 @@ export default class Subscribe extends Component {
               }
             })
           })} labelCol={{ span: 24 }} labelAlign={'left'} initialValues={that.state.editCurr}>
-            <ui.Form.Item label={'执行客户端名称'} name={'name'}
-                          rules={[{ required: true, message: '执行客户端名称' }]}>
-              <ui.Input placeholder={'执行客户端名称'} disabled={that.state.editCurr.id} />
-            </ui.Form.Item>
-            <ui.Form.Item label={'执行组'} name={'group'} rules={[{ required: true, message: '执行组' }]}>
-              <ui.Select placeholder={'先选择你要配置的执行组'} style={{ width: '100%' }}>
-                {that.state.executeGroup.map(item => {
-                  return (
-                    <Option value={item.id} key={item.id}>{item.app_name}</Option>
-                  )
-                })}
-              </ui.Select>
-            </ui.Form.Item>
-            <ui.Form.Item label={'执行客户端名称'} name={'state'}
-                          rules={[{ required: true, message: '执行客户端名称' }]}>
+            <ui.Form.Item label={'状态'} name={'state'}
+                          rules={[{ required: true, message: '状态' }]}>
               <ui.Radio.Group>
                 <ui.Radio value={true}>可用</ui.Radio>
                 <ui.Radio value={false}>禁用</ui.Radio>
               </ui.Radio.Group>
             </ui.Form.Item>
-            <ui.Form.Item label={'执行器'} name={'value'} help="地址样式:http://ip:8999"
-                          rules={[{ required: true, message: '执行器' }]}>
-              <ui.Input placeholder={'执行器'} />
+            <ui.Form.Item label={'所属场景'} name={'group'} rules={[{ required: true, message: '所属场景' }]}>
+              <ui.Select showSearch={true} onSearch={kw => {
+                that.subscribeGroupSync(kw)
+              }} placeholder={'所属场景'} style={{ width: '100%' }}>
+                {that.state.subscribeGroups.map(item => {
+                  return (
+                    <Option value={item.id} key={item.id}>{item.name}</Option>
+                  )
+                })}
+              </ui.Select>
+            </ui.Form.Item>
+
+            <ui.Form.Item label={'订阅地址'} name={'subscribe_urls'} help="一行一个"
+                          rules={[{ required: true, message: '订阅地址,一行一个' }]}>
+              <TextArea rows={10} placeholder={'订阅地址'} />
             </ui.Form.Item>
             <ui.Form.Item>
               <ui.Button htmlType={'submit'} loading={that.state.submitting} type={'primary'} block>立即提交</ui.Button>

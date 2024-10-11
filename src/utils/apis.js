@@ -487,6 +487,23 @@ var apis = {
         return HttpPost("biz/bigdata/crawler/object/modify",object)
     },
 
+    /**
+     * 采集场景管理
+     * @param sense
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    crawlerSenseModify:function(sense){
+        return HttpPost("biz/bigdata/crawler/scribe/sense/modify",sense)
+    },
+
+    /**
+     * 采集场景列表
+     * @param filter
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    crawlerSenseList:function(filter){
+        return HttpPost("biz/bigdata/crawler/scribe/sense/list",filter)
+    },
 }
 
 export default apis
