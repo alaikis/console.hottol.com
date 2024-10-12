@@ -3,7 +3,7 @@ import Home from "../pages/Home"
 import {
     BrowserRouter,
     Routes,
-    Route, createBrowserRouter, createHashRouter
+    Route, createBrowserRouter
 } from 'react-router-dom'
 import GrantList from "../pages/Services/Authorize/Grant/list";
 import GrantGroup from "../pages/Services/Authorize/Grant/group";
@@ -58,6 +58,7 @@ import CrawlerModel from '../pages/Services/bigdata/crawler/CrawlerModel'
 import CrawlerSnapshot from '../pages/Services/bigdata/crawler/CrawlerSnapshot'
 import CrawlerSubscribeSense from '../pages/Services/bigdata/crawler/CrawlerSubscribeSense'
 import CrawlerSubscribe from '../pages/Services/bigdata/crawler/CrawlerSubscribe'
+import CrawlerModelMapping from '../pages/Services/bigdata/crawler/CrawlerModelMapping'
 
 const routers = [
     {
@@ -465,6 +466,10 @@ const routers = [
                     {
                         path: '/bigdata/crawler/subscribe',
                         element:<CrawlerSubscribe />,
+                    },
+                    {
+                        path: '/bigdata/crawler/model-mapping',
+                        element:<CrawlerModelMapping />,
                     }
 
                 ]

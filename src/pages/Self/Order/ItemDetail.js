@@ -3,10 +3,11 @@ import * as UI from "antd";
 import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost,{UploadProps} from "../../../utils/request";
 import * as load from "../../../utils/loading"
-import { useParams } from 'react-router-dom'
 
-const {Search, TextArea}=UI.Input;
-const { Option } = UI.Select;
+
+const {Search, TextArea}=UI.Input
+const { Option } = UI.Select
+
 
 export class FormRadio extends React.Component{
     constructor(props) {
@@ -41,6 +42,7 @@ export default class ItemDetail extends React.Component{
         this.GetVariants()
         this.GetClients()
     }
+
     GetClients = () => {
         let para = {};
         para.pageNumber = 1;
@@ -53,10 +55,8 @@ export default class ItemDetail extends React.Component{
         })
     }
     GetVariants = () => {
-        console.log("开始检查 ")
         var that = this;
-        console.log(this.props)
-        var mpn = this.props.match.params.mpn;
+        var mpn = "4pl";
         var para = {};
         para.mpn = mpn;
         HttpPost("system/getvariants", para).then(function (res) {
@@ -88,10 +88,10 @@ export default class ItemDetail extends React.Component{
         return varant;
     }
     GetItemInformation = () => {
+        console.log(this.props)
         var that = this;
-        var mpn = this.props.match.params.mpn;
         var para = {};
-        para.mpn = mpn;
+        para.mpn = "4pl";
         HttpPost("system/getserviceinformation", para).then(function (res) {
             let dd = res.data.data;
             dd.standard_mapping = JSON.parse(dd.standard_mapping);
