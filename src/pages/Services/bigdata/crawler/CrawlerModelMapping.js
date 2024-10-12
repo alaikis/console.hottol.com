@@ -10,6 +10,9 @@ import apis from '../../../../utils/apis'
 import { BellOutlined } from '@ant-design/icons'
 import { PageHeader } from '@ant-design/pro-layout'
 import { LoadingEnded, LoadingStart } from '../../../../utils/loading'
+import Button from 'antd/es/button'
+import FormatUtils from '../../../../utils/FormatUtils'
+import dayjs from 'dayjs'
 
 
 const { TextArea } = ui.Input
@@ -28,6 +31,8 @@ export default class CrawlerModelMapping extends Component {
       submitting: false,
       engine: [],
       model: [],
+      modelFields: [],
+      engineFields: []
     }
   }
 
@@ -57,6 +62,40 @@ export default class CrawlerModelMapping extends Component {
     })
   }
 
+
+  /**
+   * 模型字段
+   * @param modelId
+   */
+  modelFieldsSync = (modelId) => {
+    let that = this
+    LoadingStart()
+    apis.crawlerModelFieldList({
+      model__id: modelId,
+      pageSize: 10000
+    }).then(resp => {
+      LoadingEnded()
+      that.setState({
+        modelFields: resp.data.data.data
+      })
+    })
+
+  }
+
+  engineFieldsSync = (sourceId) => {
+    let that = this
+    LoadingStart()
+    apis.crawlerFieldList({
+      engine__id: sourceId,
+      pageSize: 10000
+    }).then(resp => {
+      LoadingEnded()
+      that.setState({
+        engineFields: resp.data.data.data
+      })
+    })
+
+  }
 
 
   /**
@@ -109,7 +148,7 @@ export default class CrawlerModelMapping extends Component {
       tableLoad: true
     })
     Object.assign(para, that.state.searchKey)
-    apis.schedulerRegistryList(para).then(function(resp) {
+    apis.crawlerModelFieldMappingList(para).then(function(resp) {
       that.setState({
         tableLoad: false
       })
@@ -134,29 +173,20 @@ export default class CrawlerModelMapping extends Component {
         dataIndex: 'id'
       },
       {
-        title: '执行器名称',
+        title: '采集源',
         key: 'id',
         render: function(value, row, index) {
           return (
-            <div style={{ fontSize: '22px', color: 'darkcyan' }}>{row.name}</div>
+            <div>{row.engine.name}</div>
           )
         }
       },
       {
-        title: '绑定分组',
+        title: '数据模型',
         key: 'id',
         render: function(value, row, index) {
           return (
-            <div>{row.id}</div>
-          )
-        }
-      },
-      {
-        title: '执行地址',
-        key: 'id',
-        render: function(value, row, index) {
-          return (
-            <ui.Button shape={'round'} type={'dashed'}>{row.value}</ui.Button>
+            <div>{row.crawler_model.name}</div>
           )
         }
       },
@@ -170,15 +200,31 @@ export default class CrawlerModelMapping extends Component {
         }
       },
       {
+        title: '创建时间',
+        key: 'id',
+        render: function(value, row, index) {
+          return (
+            <div>{dayjs(row.created_at).format("YYYY-MM-DD hh:mm:ss")}</div>
+          )
+        }
+      },
+      {
         title: '管理',
         key: 'id',
+        width: 100,
+        align: 'center',
         fixed: 'right',
         render: function(value, row, index) {
           return (
             <span>
                  <ui.Button onClick={() => {
                    var data = JSON.parse(JSON.stringify(row))
-                   data.group = data.group.id
+                   data.mapping = data.mapping ? JSON.parse(data.mapping) : { }
+                   data = FormatUtils.FormDataJsonEncoder(data,["mapping"])
+                   data.engine = data.engine.id
+                   that.engineFieldsSync(data.engine)
+                   data.crawler_model = data.crawler_model.id
+                   that.modelFieldsSync(data.crawler_model)
                    that.setState({
                      editCurr: data,
                      editShow: true
@@ -236,13 +282,15 @@ export default class CrawlerModelMapping extends Component {
           })
         }} footer={null} destroyOnClose>
           <ui.Form onFinish={(params => {
+            params = FormatUtils.FormDataJsonDecoder(params)
+            params.mapping = JSON.stringify(params.mapping)
             that.setState({
               submitting: true
             })
             if (that.state.editCurr.id) {
               params.id = that.state.editCurr.id
             }
-            apis.schedulerExecuteRegistry(params).then(resp => {
+            apis.crawlerModelFieldMappingModifier(params).then(resp => {
               that.setState({
                 submitting: false
               })
@@ -262,7 +310,9 @@ export default class CrawlerModelMapping extends Component {
             <ui.Form.Item label={'数据源'} name={'engine'} rules={[{ required: true, message: '数据源' }]}>
               <ui.Select showSearch={true} onSearch={kw => {
                 that.sourceSync(kw)
-              }} placeholder={'数据源'} style={{ width: '100%' }}>
+              }} disabled={that.state.editCurr.id}  placeholder={'数据源'} style={{ width: '100%' }} onChange={v => {
+                that.engineFieldsSync(v)
+              }}>
                 {that.state.engine.map(item => {
                   return (
                     <Option value={item.id} key={item.id}>{item.name}</Option>
@@ -270,10 +320,17 @@ export default class CrawlerModelMapping extends Component {
                 })}
               </ui.Select>
             </ui.Form.Item>
-            <ui.Form.Item label={'数据模型'} name={'model'} rules={[{ required: true, message: '数据模型' }]}>
-              <ui.Select showSearch={true} onSearch={kw => {
+            <ui.Form.Item label={'数据模型'} name={'crawler_model'} rules={[{ required: true, message: '数据模型' }]}>
+              <ui.Select disabled={that.state.editCurr.id} showSearch={true} onSearch={kw => {
                 that.modelSync(kw)
-              }} placeholder={'数据模型'} style={{ width: '100%' }}>
+              }} placeholder={'数据模型'} style={{ width: '100%' }} onChange={v => {
+                var tmp = that.state.editCurr
+                tmp.model = v
+                that.setState({
+                  editCurr: tmp
+                })
+                that.modelFieldsSync(v)
+              }}>
                 {that.state.model.map(item => {
                   return (
                     <Option value={item.id} key={item.id}>{item.name}</Option>
@@ -281,13 +338,24 @@ export default class CrawlerModelMapping extends Component {
                 })}
               </ui.Select>
             </ui.Form.Item>
-            <ui.Form.Item label={'模型字典名称'} name={'state'}
-                          rules={[{ required: true, message: '模型字典名称' }]}>
-              <ui.Radio.Group>
-                <ui.Radio value={true}>可用</ui.Radio>
-                <ui.Radio value={false}>禁用</ui.Radio>
-              </ui.Radio.Group>
-            </ui.Form.Item>
+            {that.state.modelFields.length > 0 &&
+              <fieldset>
+                <h4>模型字典</h4>
+                {that.state.modelFields.map(item => {
+                  return (
+                    <ui.Form.Item key={item.id} label={item.label} name={`mapping__${item.field}`} rules={[{ required: true, message: item.name }]}>
+                      <ui.Select placeholder={item.name} style={{ width: '100%' }}>
+                        {that.state.engineFields.map(item => {
+                          return (
+                            <Option value={item.id} key={item.id}>{item.name}</Option>
+                          )
+                        })}
+                      </ui.Select>
+                    </ui.Form.Item>
+                  )
+                })}
+              </fieldset>
+            }
             <ui.Form.Item>
               <ui.Button htmlType={'submit'} loading={that.state.submitting} type={'primary'} block>立即提交</ui.Button>
             </ui.Form.Item>

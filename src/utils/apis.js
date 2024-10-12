@@ -521,6 +521,24 @@ var apis = {
     crawlerSubscribeList:function(filter){
         return HttpPost("biz/bigdata/crawler/subscribe/list",filter)
 
+    },
+
+    /**
+     * 模型字段映射管理
+     * @param fieldMapping
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    crawlerModelFieldMappingModifier: function(fieldMapping){
+        return HttpPost("biz/bigdata/crawler/model-field-mapping/modify", fieldMapping)
+    },
+    /**
+     * 模型字段映射列表
+     * @param filter
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    crawlerModelFieldMappingList: function(filter){
+        return HttpPost("biz/bigdata/crawler/model-field-mapping/list", filter)
+
     }
 }
 
