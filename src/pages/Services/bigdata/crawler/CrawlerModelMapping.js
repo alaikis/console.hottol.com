@@ -294,7 +294,7 @@ export default class CrawlerModelMapping extends Component {
               that.setState({
                 submitting: false
               })
-              if (resp.data.code === 200 && resp.data.data.code === 200) {
+              if (resp.data.code === 200) {
                 ui.message.success('提交信息成功')
                 that.tableDataSync(that.state.editCurr.id ? that.state.paging.pageNumber : 1)
                 that.setState({
@@ -303,7 +303,7 @@ export default class CrawlerModelMapping extends Component {
                   editCurr: {}
                 })
               } else {
-                ui.message.error(resp.data.data.msg ? resp.data.data.msg : resp.data.msg)
+                ui.message.error(resp.data.msg)
               }
             })
           })} labelCol={{ span: 24 }} labelAlign={'left'} initialValues={that.state.editCurr}>
