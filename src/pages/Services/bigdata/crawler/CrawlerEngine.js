@@ -258,6 +258,18 @@ export default class CrawlerEngine extends Component {
                 <ui.Radio value={'fieldRepeat'}>单字段循环</ui.Radio>
               </ui.Radio.Group>
             </ui.Form.Item>
+            {that.state.editCurr.target_type === 'list' &&
+              <ui.Card>
+                <ui.Form.Item label={'列表父节点'} name={'meta__list_container'}
+                              rules={[{ required: false, message: '列表父节点' }]}>
+                  <ui.Input placeholder={'列表父节点'} />
+                </ui.Form.Item>
+                <ui.Form.Item label={'列表节点'} name={'meta__list_node'}
+                              rules={[{ required: true, message: '列表节点' }]}>
+                  <ui.Input placeholder={'列表节点'} />
+                </ui.Form.Item>
+              </ui.Card>
+            }
             {that.state.editCurr.target_type === 'fieldRepeat' &&
               <ui.Form.Item label={'循环字段名称'} name={'meta__repeat_field'}
                             rules={[{ required: true, message: '循环字段名称' }]}>
