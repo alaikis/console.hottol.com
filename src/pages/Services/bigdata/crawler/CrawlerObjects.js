@@ -10,6 +10,8 @@ import apis from '../../../../utils/apis'
 import { BellOutlined } from '@ant-design/icons'
 import { PageHeader } from '@ant-design/pro-layout'
 import dayjs from 'dayjs'
+import { LoadingEnded, LoadingStart } from '../../../../utils/loading'
+import Apis from '../../../../utils/apis'
 
 
 const { TextArea } = ui.Input
@@ -143,6 +145,13 @@ export default class CrawlerObjects extends Component {
         render: function(value, row, index) {
           return (
             <span>
+               <ui.Button onClick={() => {
+                 LoadingStart()
+                 Apis.crawlerObjectDelete(row.id).then(res => {
+                   LoadingEnded()
+                   that.tableDataSync(that.state.paging.pageNumber)
+                 })
+               }} type={'link'}>采集取消</ui.Button>
                  <ui.Button onClick={() => {
                    var data = JSON.parse(JSON.stringify(row))
                    that.setState({
@@ -151,7 +160,8 @@ export default class CrawlerObjects extends Component {
                    })
                  }} type={'link'}>编辑</ui.Button>
               <ui.Button href={row.url} target={'_blank'} type={'link'}>立即访问</ui.Button>
-              <ui.Button href={`/bigdata/crawler/record?url__id=${row.id}`} target={'_blank'} type={'link'}>历史记录</ui.Button>
+              <ui.Button href={`/bigdata/crawler/record?url__id=${row.id}`} target={'_blank'}
+                         type={'link'}>历史记录</ui.Button>
             </span>
           )
         }

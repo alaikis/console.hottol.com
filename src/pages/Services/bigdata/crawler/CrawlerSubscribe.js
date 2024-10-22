@@ -10,6 +10,8 @@ import apis from '../../../../utils/apis'
 import { BellOutlined } from '@ant-design/icons'
 import { PageHeader } from '@ant-design/pro-layout'
 import dayjs from 'dayjs'
+import { LoadingEnded, LoadingStart } from '../../../../utils/loading'
+import Apis from '../../../../utils/apis'
 
 
 const { TextArea } = ui.Input
@@ -159,14 +161,21 @@ export default class CrawlerSubscribe extends Component {
         render: function(value, row, index) {
           return (
             <span>
-                 <ui.Button onClick={() => {
-                   var data = JSON.parse(JSON.stringify(row))
-                   data.group = data.group.id
-                   that.setState({
-                     editCurr: data,
-                     editShow: true
-                   })
-                 }} type={'link'}>编辑</ui.Button>
+              <ui.Button onClick={() => {
+                LoadingStart()
+                Apis.crawlerSubscribeCancel(row.id).then(res => {
+                  LoadingEnded()
+                  that.tableDataSync(that.state.paging.pageNumber)
+                })
+              }} type={'link'}>取消订阅</ui.Button>
+               <ui.Button onClick={() => {
+                 var data = JSON.parse(JSON.stringify(row))
+                 data.group = data.group.id
+                 that.setState({
+                   editCurr: data,
+                   editShow: true
+                 })
+               }} type={'link'}>编辑</ui.Button>
             </span>
           )
         }

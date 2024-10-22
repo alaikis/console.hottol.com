@@ -539,7 +539,25 @@ var apis = {
     crawlerModelFieldMappingList: function(filter){
         return HttpPost("biz/bigdata/crawler/model-field-mapping/list", filter)
 
-    }
+    },
+
+    /**
+     * 采集订阅取消
+     * @param subscribeId
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    crawlerSubscribeCancel: function(subscribeId){
+        return HttpPost("biz/bigdata/crawler/subscribe/cancel", {id: subscribeId})
+    },
+
+    /**
+     * 采集对像列表
+     * @param objectId
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    crawlerObjectDelete: function(objectId){
+        return HttpPost("biz/bigdata/crawler/object/cancel", {id: objectId})
+    },
 }
 
 export default apis
