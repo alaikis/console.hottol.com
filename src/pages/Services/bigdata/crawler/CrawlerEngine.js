@@ -265,7 +265,13 @@ export default class CrawlerEngine extends Component {
               </ui.Form.Item>
             }
             <ui.Form.Item label={'采集类型'} name={'gather_type'} rules={[{ required: true, message: '采集类型' }]}>
-              <ui.Select placeholder={'选择使用的采集类型'} style={{ width: '100%' }}>
+              <ui.Select placeholder={'选择使用的采集类型'} style={{ width: '100%' }} onChange={e => {
+                var tmp = that.state.editCurr
+                tmp.gather_type = e
+                that.setState({
+                  editCurr: tmp
+                })
+              }}>
               {that.state.gatherType.map(item => {
                   return (
                     <Option value={item.id} key={item.id}>{item.name}</Option>
@@ -273,6 +279,46 @@ export default class CrawlerEngine extends Component {
                 })}
               </ui.Select>
             </ui.Form.Item>
+            {that.state.editCurr.gather_type === 1 &&
+              <ui.Card styles={{
+                body: {backgroundColor: "#F0F8FF", padding: "8px"}
+              }}>
+                <ui.Form.Item label={'api地址'} name={'meta__api_url'}
+                              help={'支持python format规则，可使用配置属性值'}
+                              rules={[{ required: true, message: 'api地址' }]}>
+                  <ui.Input placeholder={'api地址'} />
+                </ui.Form.Item>
+
+                <ui.Form.Item label={'api请求方式'} name={'meta__api_method'}
+                              rules={[{ required: true, message: 'api请求方式' }]}>
+                  <ui.Radio.Group >
+                    <ui.Radio value={'get'}>get</ui.Radio>
+                    <ui.Radio value={'post'}>post</ui.Radio>
+                  </ui.Radio.Group>
+                </ui.Form.Item>
+                <ui.Form.Item label={'api参数'} name={'meta__api_arguments'}
+                              help={'json格式:{"name":"value"}'}
+                              rules={[{ required: true, message: 'api参数' }]}>
+                  <ui.Input placeholder={'api参数'} />
+                </ui.Form.Item>
+                <ui.Form.Item label={'请求参数'} name={'meta__api_request_params'}
+                              help={'json格式:{"name":"value"}'}
+                              rules={[{ required: true, message: 'api参数' }]}>
+                  <ui.Input placeholder={'api参数'} />
+                </ui.Form.Item>
+                <ui.Form.Item label={'签名函数'} name={'meta__api_sign_func'}
+                              rules={[{ required: false, message: '签名函数' }]}>
+                  <ui.Input placeholder={'签名函数'} />
+                </ui.Form.Item>
+
+                <ui.Form.Item label={'请求头'} name={'meta__api_request_headers'}
+                              help={'json格式:{"name":"value"}'}
+                              rules={[{ required: false, message: '请求头' }]}>
+                  <ui.Input placeholder={'请求头'} />
+                </ui.Form.Item>
+
+              </ui.Card>
+            }
             <ui.Form.Item label={'采集源状态'} name={'state'}
                           rules={[{ required: true, message: '采集源状态' }]}>
               <ui.Radio.Group>

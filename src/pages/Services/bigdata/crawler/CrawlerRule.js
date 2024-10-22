@@ -343,7 +343,6 @@ export default class CrawlerRule extends Component {
                 <ui.Input placeholder={'自动后缀'} />
               </ui.Form.Item>
               <ui.Form.Item label={'排除键'} name={'exclude_keys'}
-                            help={'自动为结果加后缀，如货币，自动加USD格式化'}
                             rules={[{ required: false, message: '排除键' }]}>
                 <ui.Input placeholder={'排除键'} />
               </ui.Form.Item>
@@ -374,8 +373,12 @@ export default class CrawlerRule extends Component {
                             rules={[{ required: false, message: '属性键值取值属性' }]}>
                 <ui.Input placeholder={'属性键值取值属性'} />
               </ui.Form.Item>
+              <ui.Form.Item label={'属性值清洗代码'} name={'value_script'}
+                            help={'使用python对已经取值的结果进行加工'}
+                            rules={[{ required: false, message: '属性值清洗代码' }]}>
+                <TextArea rows={6} placeholder={'属性值清洗代码'} />
+              </ui.Form.Item>
             </fieldset>
-
 
             <ui.Form.Item label={'目标容器'} name={'node'}
                           rules={[{ required: false, message: '目标容器' }]}>
@@ -399,11 +402,7 @@ export default class CrawlerRule extends Component {
               <TextArea rows={6} placeholder={'取值格式化代码'} />
             </ui.Form.Item>
 
-            <ui.Form.Item label={'属性值清洗代码'} name={'value_script'}
-                          help={'使用python对已经取值的结果进行加工'}
-                          rules={[{ required: false, message: '属性值清洗代码' }]}>
-              <TextArea rows={6} placeholder={'属性值清洗代码'} />
-            </ui.Form.Item>
+
             <ui.Form.Item label={'属性键值取值标准'} name={'value_attr'}
                           help={'若取值类型非primary则必填'}
                           rules={[{ required: false, message: '取值属性' }]}>
