@@ -259,7 +259,9 @@ export default class CrawlerEngine extends Component {
               </ui.Radio.Group>
             </ui.Form.Item>
             {that.state.editCurr.target_type === 'list' &&
-              <ui.Card>
+              <ui.Card title={"列表采集取值参数"} styles={{
+                body: { backgroundColor: '#F0F8FF', padding: '6px' }
+              }}>
                 <ui.Form.Item label={'列表父节点'} name={'meta__list_container'}
                               rules={[{ required: false, message: '列表父节点' }]}>
                   <ui.Input placeholder={'列表父节点'} />
@@ -292,8 +294,8 @@ export default class CrawlerEngine extends Component {
               </ui.Select>
             </ui.Form.Item>
             {that.state.editCurr.gather_type === 1 &&
-              <ui.Card styles={{
-                body: { backgroundColor: '#F0F8FF', padding: '8px' }
+              <ui.Card title={"json请求参数"} styles={{
+                body: { backgroundColor: '#F0F8FF', padding: '6px' }
               }}>
                 <ui.Form.Item label={'操作前处理'} name={'meta__before_request'}
                               rules={[{ required: true, message: '操作前处理' }]}>
