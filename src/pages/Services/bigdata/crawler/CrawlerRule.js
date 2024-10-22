@@ -264,7 +264,7 @@ export default class CrawlerRule extends Component {
               that.setState({
                 submitting: false
               })
-              if (resp.data.code === 200 && resp.data.data.code === 200) {
+              if (resp.data.code === 200) {
                 ui.message.success('提交信息成功')
                 that.tableDataSync(that.state.editCurr.id ? that.state.paging.pageNumber : 1)
                 that.setState({
@@ -273,7 +273,7 @@ export default class CrawlerRule extends Component {
                   editCurr: {}
                 })
               } else {
-                ui.message.error(resp.data.data.msg ? resp.data.data.msg : resp.data.msg)
+                ui.message.error(resp.data.msg)
               }
             })
           })} labelCol={{ span: 24 }} labelAlign={'left'} initialValues={that.state.editCurr} ref={that.editRef}>
@@ -281,7 +281,7 @@ export default class CrawlerRule extends Component {
                           rules={[{ required: true, message: '字段名称' }]}>
               <ui.Input placeholder={'字段名称'} />
             </ui.Form.Item>
-            <ui.Form.Item label={'数据字段'} name={'name'}
+            <ui.Form.Item label={'数据字段'} name={'field'}
                           help={"英文下划线或则驼峰"}
                           rules={[{ required: true, message: '数据字段' }]}>
               <ui.Input placeholder={'数据字段'} />
@@ -365,16 +365,14 @@ export default class CrawlerRule extends Component {
                             rules={[{ required: false, message: '属性键值对分隔符' }]}>
                 <ui.Input placeholder={'属性键值对分隔符'} />
               </ui.Form.Item>
-
-              <ui.Form.Item label={'属性值类型'} name={'value_type'}
-                            help={'默认为:primary,即取element内的内容，若配置则取element的属性值'}
-                            rules={[{ required: false, message: '属性键值对分隔符' }]}>
-                <ui.Input placeholder={'属性键值对分隔符'} />
+              <ui.Form.Item label={'属性键值取值目标节点'} name={'key_target'}
+                            rules={[{ required: false, message: '属性键值取值目标节点' }]}>
+                <ui.Input placeholder={'属性键值取值目标节点'} />
               </ui.Form.Item>
-              <ui.Form.Item label={'属性值清洗代码'} name={'value_script'}
-                            help={'使用python对已经取值的结果进行加工'}
-                            rules={[{ required: false, message: '属性值清洗代码' }]}>
-                <ui.Input placeholder={'属性值清洗代码'} />
+              <ui.Form.Item label={'属性键值取值属性'} name={'key_value_attr'}
+                            help={'若取值类型非primary则必填'}
+                            rules={[{ required: false, message: '属性键值取值属性' }]}>
+                <ui.Input placeholder={'属性键值取值属性'} />
               </ui.Form.Item>
             </fieldset>
 
@@ -390,32 +388,10 @@ export default class CrawlerRule extends Component {
             </ui.Form.Item>
 
             <ui.Form.Item label={'取值属性'} name={'value_attr'}
-                          help={"若取值类型非primary则必填"}
+                          help={'若取值类型非primary则必填'}
                           rules={[{ required: false, message: '取值属性' }]}>
               <ui.Input placeholder={'取值属性'} />
             </ui.Form.Item>
-
-
-            <fieldset>
-              <legend>属性组参数</legend>
-              <ui.Form.Item label={'属性键值取值标准'} name={'value_attr'}
-                            help={'若取值类型非primary则必填'}
-                            rules={[{ required: false, message: '取值属性' }]}>
-                <ui.Radio.Group>
-                  <ui.Radio value={'primary'}>内含内容</ui.Radio>
-                  <ui.Radio value={'attribute'}>element参数</ui.Radio>
-                </ui.Radio.Group>
-              </ui.Form.Item>
-              <ui.Form.Item label={'属性键值取值目标节点'} name={'key_target'}
-                            rules={[{ required: false, message: '属性键值取值目标节点' }]}>
-                <ui.Input placeholder={'属性键值取值目标节点'} />
-              </ui.Form.Item>
-              <ui.Form.Item label={'属性键值取值属性'} name={'key_value_attr'}
-                            help={'若取值类型非primary则必填'}
-                            rules={[{ required: false, message: '属性键值取值属性' }]}>
-                <ui.Input placeholder={'属性键值取值属性'} />
-              </ui.Form.Item>
-            </fieldset>
 
             <ui.Form.Item label={'取值格式化代码'} name={'formatter_script'}
                           help={'若普通清理无法达到目标格式，则可使用python脚本对数据进行进一步清洗'}
@@ -423,6 +399,25 @@ export default class CrawlerRule extends Component {
               <TextArea rows={6} placeholder={'取值格式化代码'} />
             </ui.Form.Item>
 
+            <ui.Form.Item label={'属性值清洗代码'} name={'value_script'}
+                          help={'使用python对已经取值的结果进行加工'}
+                          rules={[{ required: false, message: '属性值清洗代码' }]}>
+              <TextArea rows={6} placeholder={'属性值清洗代码'} />
+            </ui.Form.Item>
+            <ui.Form.Item label={'属性键值取值标准'} name={'value_attr'}
+                          help={'若取值类型非primary则必填'}
+                          rules={[{ required: false, message: '取值属性' }]}>
+              <ui.Radio.Group>
+                <ui.Radio value={'primary'}>内含内容</ui.Radio>
+                <ui.Radio value={'attribute'}>element参数</ui.Radio>
+              </ui.Radio.Group>
+            </ui.Form.Item>
+
+            <ui.Form.Item label={'目标值处理脚本'} name={'exec_script'}
+                          help={'使用python对已经取值的结果进行加工'}
+                          rules={[{ required: false, message: '目标值处理脚本' }]}>
+              <TextArea rows={6} placeholder={'目标值处理脚本'} />
+            </ui.Form.Item>
 
             <ui.Form.Item>
               <ui.Button htmlType={'submit'} loading={that.state.submitting} type={'primary'} block>立即提交</ui.Button>

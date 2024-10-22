@@ -106,7 +106,10 @@ export default class CrawlerObjects extends Component {
         key: 'id',
         render: function(value, row, index) {
           return (
-            <div style={{fontSize:"16px"}}>{row.name}</div>
+            <div>
+              <h2 style={{fontSize:"22"}}>{row.name}</h2>
+              <small>{row.url}</small>
+            </div>
           )
         }
       },

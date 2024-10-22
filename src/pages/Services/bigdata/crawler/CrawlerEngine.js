@@ -9,6 +9,7 @@ import * as ui from 'antd'
 import apis from '../../../../utils/apis'
 import { BellOutlined } from '@ant-design/icons'
 import { PageHeader } from '@ant-design/pro-layout'
+import FormatUtils from '../../../../utils/FormatUtils'
 
 
 const { TextArea } = ui.Input
@@ -173,7 +174,7 @@ export default class CrawlerEngine extends Component {
         <PageHeader title="采集源管理" subTitle="统一管理采集数据源" extra={[
           <ui.Button key="1" type="primary" shape="round" onClick={() => {
             that.setState({
-              editCurr: {},
+              editCurr: {target_type: "single"},
               editShow: true,
               submitting: false
             })
@@ -220,6 +221,7 @@ export default class CrawlerEngine extends Component {
             if (that.state.editCurr.id) {
               params.id = that.state.editCurr.id
             }
+            params = FormatUtils.FormDataJsonDecoder(params)
             apis.crawlerSourceModify(params).then(resp => {
               that.setState({
                 submitting: false
@@ -241,9 +243,30 @@ export default class CrawlerEngine extends Component {
                           rules={[{ required: true, message: '采集源名称' }]}>
               <ui.Input placeholder={'采集源名称'} />
             </ui.Form.Item>
+
+            <ui.Form.Item label={'取值类型'} name={'target_type'}
+                          rules={[{ required: true, message: '采集源状态' }]}>
+              <ui.Radio.Group onChange={e => {
+                var tmp = that.state.editCurr
+                tmp.target_type = e.target.value
+                that.setState({
+                  editCurr: tmp
+                })
+              }}>
+                <ui.Radio value={'single'}>单条记录</ui.Radio>
+                <ui.Radio value={'list'}>记录列表</ui.Radio>
+                <ui.Radio value={'fieldRepeat'}>单字段循环</ui.Radio>
+              </ui.Radio.Group>
+            </ui.Form.Item>
+            {that.state.editCurr.target_type === 'fieldRepeat' &&
+              <ui.Form.Item label={'循环字段名称'} name={'meta__repeat_field'}
+                            rules={[{ required: true, message: '循环字段名称' }]}>
+                <ui.Input placeholder={'循环字段名称'} />
+              </ui.Form.Item>
+            }
             <ui.Form.Item label={'采集类型'} name={'gather_type'} rules={[{ required: true, message: '采集类型' }]}>
               <ui.Select placeholder={'选择使用的采集类型'} style={{ width: '100%' }}>
-                {that.state.gatherType.map(item => {
+              {that.state.gatherType.map(item => {
                   return (
                     <Option value={item.id} key={item.id}>{item.name}</Option>
                   )
@@ -316,7 +339,7 @@ export default class CrawlerEngine extends Component {
               </ui.Form.Item>
               <ui.Form.Item label={'最大页数'} name={'max_page_size'}
                             rules={[{ required: false, message: '最大页数' }]} help={'如:2,6休停2到6秒'}>
-                <ui.InputNumber style={{width:"100%"}} placeholder={'最大采集页数'} />
+                <ui.InputNumber style={{ width: "100%" }} placeholder={'最大采集页数'} />
               </ui.Form.Item>
             </fieldset>
             <ui.Form.Item>
