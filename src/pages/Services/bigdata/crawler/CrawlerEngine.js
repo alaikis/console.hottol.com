@@ -281,8 +281,12 @@ export default class CrawlerEngine extends Component {
             </ui.Form.Item>
             {that.state.editCurr.gather_type === 1 &&
               <ui.Card styles={{
-                body: {backgroundColor: "#F0F8FF", padding: "8px"}
+                body: { backgroundColor: '#F0F8FF', padding: '8px' }
               }}>
+                <ui.Form.Item label={'操作前处理'} name={'meta__before_request'}
+                              rules={[{ required: true, message: '操作前处理' }]}>
+                  <TextArea rows={6} placeholder={'api地址'} />
+                </ui.Form.Item>
                 <ui.Form.Item label={'api地址'} name={'meta__api_url'}
                               help={'支持python format规则，可使用配置属性值'}
                               rules={[{ required: true, message: 'api地址' }]}>
@@ -291,7 +295,7 @@ export default class CrawlerEngine extends Component {
 
                 <ui.Form.Item label={'api请求方式'} name={'meta__api_method'}
                               rules={[{ required: true, message: 'api请求方式' }]}>
-                  <ui.Radio.Group >
+                  <ui.Radio.Group>
                     <ui.Radio value={'get'}>get</ui.Radio>
                     <ui.Radio value={'post'}>post</ui.Radio>
                   </ui.Radio.Group>

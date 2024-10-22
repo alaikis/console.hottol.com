@@ -174,14 +174,15 @@ export default class CrawlerSubscribeSense extends Component {
         render: function(value, row, index) {
           return (
             <span>
-                 <ui.Button onClick={() => {
-                   var data = JSON.parse(JSON.stringify(row))
-                   data.model = data.model.id
-                   that.setState({
-                     editCurr: data,
-                     editShow: true
-                   })
-                 }} type={'link'}>编辑</ui.Button>
+               <ui.Button type={'link'}>推送测试</ui.Button>
+               <ui.Button onClick={() => {
+                 var data = JSON.parse(JSON.stringify(row))
+                 data.model = data.model.id
+                 that.setState({
+                   editCurr: data,
+                   editShow: true
+                 })
+               }} type={'link'}>编辑</ui.Button>
             </span>
           )
         }
