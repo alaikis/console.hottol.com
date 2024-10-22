@@ -294,11 +294,17 @@ export default class CrawlerEngine extends Component {
               </ui.Select>
             </ui.Form.Item>
             {that.state.editCurr.gather_type === 1 &&
-              <ui.Card title={"json请求参数"} styles={{
+              <ui.Card title={'json请求参数'} styles={{
                 body: { backgroundColor: '#F0F8FF', padding: '6px' }
               }}>
                 <ui.Form.Item label={'操作前处理'} name={'meta__before_request'}
-                              rules={[{ required: true, message: '操作前处理' }]}>
+                              help={'python代码，传入参数为url视角,对url处理后会返回新的json对像,入参参数为:\"data\"'}
+                              rules={[{ required: false, message: '操作前处理' }]}>
+                  <TextArea rows={6} placeholder={'api地址'} />
+                </ui.Form.Item>
+                <ui.Form.Item label={'httpclient创建后'} name={'meta__after_client_initialize'}
+                              help={'python代码，客户端传入参数为\"httpClient\"'}
+                              rules={[{ required: false, message: '操作前处理' }]}>
                   <TextArea rows={6} placeholder={'api地址'} />
                 </ui.Form.Item>
                 <ui.Form.Item label={'api地址'} name={'meta__api_url'}
@@ -321,7 +327,7 @@ export default class CrawlerEngine extends Component {
                 </ui.Form.Item>
                 <ui.Form.Item label={'请求参数'} name={'meta__api_request_params'}
                               help={'json格式:{"name":"value"}'}
-                              rules={[{ required: true, message: 'api参数' }]}>
+                              rules={[{ required: false, message: '请求参数' }]}>
                   <ui.Input placeholder={'api参数'} />
                 </ui.Form.Item>
                 <ui.Form.Item label={'签名函数'} name={'meta__api_sign_func'}
@@ -333,6 +339,13 @@ export default class CrawlerEngine extends Component {
                               help={'json格式:{"name":"value"}'}
                               rules={[{ required: false, message: '请求头' }]}>
                   <ui.Input placeholder={'请求头'} />
+                </ui.Form.Item>
+
+
+                <ui.Form.Item label={'额外请求参数'} name={'meta__api_extend_arguments'}
+                              help={'json格式:如{"verify":false,"timeout":120}'}
+                              rules={[{ required: false, message: '额外请求参数' }]}>
+                  <ui.Input placeholder={'额外请求参数'} />
                 </ui.Form.Item>
 
               </ui.Card>
