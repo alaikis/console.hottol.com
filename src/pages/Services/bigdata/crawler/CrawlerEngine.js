@@ -105,7 +105,6 @@ export default class CrawlerEngine extends Component {
         dataIndex: 'id'
       },
       {
-        title: '创建时间',
         key: 'id',
         render: function(value, row, index) {
           return <img style={{borderRadius: "16px",width:"32px",height:"32px"}} src={row.icon}/>
@@ -264,6 +263,12 @@ export default class CrawlerEngine extends Component {
               <ui.Input placeholder={'采集源名称'} />
             </ui.Form.Item>
 
+            {that.state.editCurr.id &&
+              <ui.Form.Item label={'源简介'} name={'brief'}
+                            rules={[{ required: false, message: '源简介' }]}>
+                <TextArea rows={6} placeholder={'源简介'} />
+              </ui.Form.Item>
+            }
             <ui.Form.Item label={'取值类型'} name={'target_type'}
                           rules={[{ required: true, message: '采集源状态' }]}>
               <ui.Radio.Group onChange={e => {
@@ -279,8 +284,8 @@ export default class CrawlerEngine extends Component {
               </ui.Radio.Group>
             </ui.Form.Item>
             {that.state.editCurr.target_type === 'list' &&
-              <ui.Card title={"列表采集取值参数"} style={{backgroundColor: '#F0F8FF'}} styles={{
-                body: {padding: '6px' }
+              <ui.Card title={"列表采集取值参数"} style={{ backgroundColor: '#F0F8FF' }} styles={{
+                body: { padding: '6px' }
               }}>
                 <ui.Form.Item label={'列表父节点'} name={'meta__list_container'}
                               rules={[{ required: false, message: '列表父节点' }]}>
@@ -306,7 +311,7 @@ export default class CrawlerEngine extends Component {
                   editCurr: tmp
                 })
               }}>
-              {that.state.gatherType.map(item => {
+                {that.state.gatherType.map(item => {
                   return (
                     <Option value={item.id} key={item.id}>{item.name}</Option>
                   )
@@ -314,11 +319,11 @@ export default class CrawlerEngine extends Component {
               </ui.Select>
             </ui.Form.Item>
             {that.state.editCurr.gather_type === 1 &&
-              <ui.Card title={'json请求参数'} style={{backgroundColor: '#F0F8FF'}} styles={{
-                body: {padding: '6px' }
+              <ui.Card title={'json请求参数'} style={{ backgroundColor: '#F0F8FF' }} styles={{
+                body: { padding: '6px' }
               }}>
                 <ui.Form.Item label={'操作前处理'} name={'meta__before_request'}
-                              help={'python代码，传入参数为url视角,对url处理后会返回新的json对像,入参参数为:\"data\"'}
+                              help={'python代码，传入参数为url视角,对url处理后会返回新的json对像,入参参数为:\"params\"'}
                               rules={[{ required: false, message: '操作前处理' }]}>
                   <TextArea rows={6} placeholder={'api地址'} />
                 </ui.Form.Item>
