@@ -10,6 +10,7 @@ import apis from '../../../../utils/apis'
 import { BellOutlined } from '@ant-design/icons'
 import { PageHeader } from '@ant-design/pro-layout'
 import FormatUtils from '../../../../utils/FormatUtils'
+import { json } from 'react-router-dom'
 
 
 const { TextArea } = ui.Input
@@ -104,11 +105,22 @@ export default class CrawlerEngine extends Component {
         dataIndex: 'id'
       },
       {
-        title: '源名称',
+        title: '创建时间',
         key: 'id',
         render: function(value, row, index) {
+          return <img style={{borderRadius: "16px",width:"32px",height:"32px"}} src={row.icon}/>
+        }
+      },
+      {
+        title: '源名称',
+        key: 'id',
+        width: "40%",
+        render: function(value, row, index) {
           return (
-            <div style={{ fontSize: '22px'}}>{row.name}</div>
+            <div>
+              <h2 style={{fontSize: "28px"}}>{row.name}</h2>
+              <small>{row.brief}</small>
+            </div>
           )
         }
       },
@@ -116,9 +128,7 @@ export default class CrawlerEngine extends Component {
         title: '源域名',
         key: 'id',
         render: function(value, row, index) {
-          return (
-            <div style={{ fontSize: '22px'}}>{row.domain}</div>
-          )
+          return row.domain
         }
       },
       {
@@ -152,17 +162,24 @@ export default class CrawlerEngine extends Component {
         title: '管理',
         key: 'id',
         fixed: 'right',
+        width: '150px',
         render: function(value, row, index) {
           return (
             <span>
                  <ui.Button onClick={() => {
                    var data = JSON.parse(JSON.stringify(row))
                    data.gather_type = data.gather_type.id
+                   if (data.meta) {
+                     data.meta = JSON.parse(data.meta)
+                     data = FormatUtils.FormDataJsonEncoder(data,["meta"])
+                   }
+                   console.log(data)
                    that.setState({
                      editCurr: data,
                      editShow: true
                    })
                  }} type={'link'}>编辑</ui.Button>
+              <ui.Button type={'link'} href={row.gate_url} target={"_blank"}>立即访问</ui.Button>
             </span>
           )
         }
@@ -222,6 +239,9 @@ export default class CrawlerEngine extends Component {
               params.id = that.state.editCurr.id
             }
             params = FormatUtils.FormDataJsonDecoder(params)
+            if (params.meta) {
+              params.meta = JSON.stringify(params.meta)
+            }
             apis.crawlerSourceModify(params).then(resp => {
               that.setState({
                 submitting: false
@@ -235,7 +255,7 @@ export default class CrawlerEngine extends Component {
                   editCurr: {}
                 })
               } else {
-                ui.message.error(resp.data.data.msg ? resp.data.data.msg : resp.data.msg)
+                ui.message.error(resp.data.msg)
               }
             })
           })} labelCol={{ span: 24 }} labelAlign={'left'} initialValues={that.state.editCurr}>
@@ -259,8 +279,8 @@ export default class CrawlerEngine extends Component {
               </ui.Radio.Group>
             </ui.Form.Item>
             {that.state.editCurr.target_type === 'list' &&
-              <ui.Card title={"列表采集取值参数"} styles={{
-                body: { backgroundColor: '#F0F8FF', padding: '6px' }
+              <ui.Card title={"列表采集取值参数"} style={{backgroundColor: '#F0F8FF'}} styles={{
+                body: {padding: '6px' }
               }}>
                 <ui.Form.Item label={'列表父节点'} name={'meta__list_container'}
                               rules={[{ required: false, message: '列表父节点' }]}>
@@ -294,8 +314,8 @@ export default class CrawlerEngine extends Component {
               </ui.Select>
             </ui.Form.Item>
             {that.state.editCurr.gather_type === 1 &&
-              <ui.Card title={'json请求参数'} styles={{
-                body: { backgroundColor: '#F0F8FF', padding: '6px' }
+              <ui.Card title={'json请求参数'} style={{backgroundColor: '#F0F8FF'}} styles={{
+                body: {padding: '6px' }
               }}>
                 <ui.Form.Item label={'操作前处理'} name={'meta__before_request'}
                               help={'python代码，传入参数为url视角,对url处理后会返回新的json对像,入参参数为:\"data\"'}
@@ -322,13 +342,13 @@ export default class CrawlerEngine extends Component {
                 </ui.Form.Item>
                 <ui.Form.Item label={'api参数'} name={'meta__api_arguments'}
                               help={'json格式:{"name":"value"}'}
-                              rules={[{ required: true, message: 'api参数' }]}>
-                  <ui.Input placeholder={'api参数'} />
+                              rules={[{ required: false, message: 'api参数' }]}>
+                  <TextArea rows={4} placeholder={'api参数'} />
                 </ui.Form.Item>
                 <ui.Form.Item label={'请求参数'} name={'meta__api_request_params'}
                               help={'json格式:{"name":"value"}'}
                               rules={[{ required: false, message: '请求参数' }]}>
-                  <ui.Input placeholder={'api参数'} />
+                  <TextArea rows={4} placeholder={'请求参数'} />
                 </ui.Form.Item>
                 <ui.Form.Item label={'签名函数'} name={'meta__api_sign_func'}
                               rules={[{ required: false, message: '签名函数' }]}>
@@ -364,12 +384,8 @@ export default class CrawlerEngine extends Component {
                 <ui.Radio value={"browser"}>浏览器访问</ui.Radio>
               </ui.Radio.Group>
             </ui.Form.Item>
-            <ui.Form.Item label={'域名'} name={'domain'} help="地址样式:baidu.com"
-                          rules={[{ required: true, message: '域名' }]}>
-              <ui.Input placeholder={'域名'} />
-            </ui.Form.Item>
             <ui.Form.Item label={'基础URL'} name={'base_url'} help="地址样式:https://www.baidu.com"
-                          rules={[{ required: true, message: '基础URL' }]}>
+                          rules={[{ required: false, message: '基础URL' }]}>
               <ui.Input placeholder={'基础URL'} />
             </ui.Form.Item>
             <fieldset>
@@ -383,8 +399,8 @@ export default class CrawlerEngine extends Component {
                 <TextArea rows={6} placeholder={'详情页拾取器'} />
               </ui.Form.Item>
               <ui.Form.Item label={'页面入口地址'} name={'gate_url'}
-                            rules={[{ required: false, message: '页面入口地址' }]}>
-                <TextArea rows={6} placeholder={'页面入口地址'} />
+                            rules={[{ required: true, message: '页面入口地址' }]}>
+                <ui.Input placeholder={'页面入口地址'} />
               </ui.Form.Item>
               <ui.Form.Item label={'入口节点拾取器'} name={'gate_node'}
                             rules={[{ required: false, message: '入口节点拾取器' }]}>
