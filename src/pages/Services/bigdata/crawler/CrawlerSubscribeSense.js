@@ -10,6 +10,8 @@ import apis from '../../../../utils/apis'
 import { BellOutlined } from '@ant-design/icons'
 import { PageHeader } from '@ant-design/pro-layout'
 import dayjs from 'dayjs'
+import { LoadingEnded, LoadingStart } from '../../../../utils/loading'
+import Apis from '../../../../utils/apis'
 
 
 const { TextArea } = ui.Input
@@ -174,7 +176,17 @@ export default class CrawlerSubscribeSense extends Component {
         render: function(value, row, index) {
           return (
             <span>
-               <ui.Button type={'link'}>推送测试</ui.Button>
+               <ui.Button type={'link'} onClick={() => {
+                 LoadingStart()
+                 Apis.crawlerSenseManualNotify(row.id).then(res => {
+                   LoadingEnded()
+                   if (res.status === 200) {
+                     ui.message.success('推送成功')
+                   } else {
+                     ui.message.error(res.data.msg)
+                   }
+                 })
+               }}>推送测试</ui.Button>
                <ui.Button onClick={() => {
                  var data = JSON.parse(JSON.stringify(row))
                  data.model = data.model.id

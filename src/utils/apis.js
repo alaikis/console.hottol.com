@@ -558,6 +558,15 @@ var apis = {
     crawlerObjectDelete: function(objectId){
         return HttpPost("biz/bigdata/crawler/object/cancel", {id: objectId})
     },
+
+    /**
+     * 采集场景手动通知
+     * @param senseId
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    crawlerSenseManualNotify: function(senseId){
+        return HttpPost("biz/bigdata/crawler/sense/manual-notify", {id: senseId})
+    }
 }
 
 export default apis
