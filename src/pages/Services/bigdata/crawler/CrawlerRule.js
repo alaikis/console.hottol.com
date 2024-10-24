@@ -277,9 +277,16 @@ export default class CrawlerRule extends Component {
               }
             })
           })} labelCol={{ span: 24 }} labelAlign={'left'} initialValues={that.state.editCurr} ref={that.editRef}>
-            <ui.Form.Item label={'字段名称'} name={'name'}
+            <ui.Form.Item label={'采集规则名称'} name={'name'}
                           rules={[{ required: true, message: '字段名称' }]}>
               <ui.Input placeholder={'字段名称'} />
+            </ui.Form.Item>
+            <ui.Form.Item label={'采集规则可用状态'} name={'state'}
+                          rules={[{ required: true, message: '采集源状态' }]}>
+              <ui.Radio.Group>
+                <ui.Radio value={true}>可用</ui.Radio>
+                <ui.Radio value={false}>禁用</ui.Radio>
+              </ui.Radio.Group>
             </ui.Form.Item>
             <ui.Form.Item label={'数据字段'} name={'field'}
                           help={"英文下划线或则驼峰"}
@@ -381,6 +388,7 @@ export default class CrawlerRule extends Component {
             </fieldset>
 
             <ui.Form.Item label={'目标容器'} name={'node'}
+                          help={"若为jsonApi,则可用值为: params,targetData,item,originData"}
                           rules={[{ required: false, message: '目标容器' }]}>
               <ui.Input placeholder={'目标容器'} />
             </ui.Form.Item>

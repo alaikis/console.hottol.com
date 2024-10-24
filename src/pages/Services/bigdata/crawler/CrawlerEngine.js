@@ -332,6 +332,11 @@ export default class CrawlerEngine extends Component {
                               rules={[{ required: false, message: '操作前处理' }]}>
                   <TextArea rows={6} placeholder={'api地址'} />
                 </ui.Form.Item>
+                <ui.Form.Item label={'请求完成后'} name={'meta__after_request'}
+                              help={'python代码，可使用originData参数'}
+                              rules={[{ required: false, message: '请求完成后' }]}>
+                  <TextArea rows={6} placeholder={'api地址'} />
+                </ui.Form.Item>
                 <ui.Form.Item label={'api地址'} name={'meta__api_url'}
                               help={'支持python format规则，可使用配置属性值'}
                               rules={[{ required: true, message: 'api地址' }]}>
