@@ -116,7 +116,7 @@ export default class CrawlerSnapshot extends Component {
         key: 'id',
         render: function(value, row, index) {
           return (
-            <div>{dayjs(row.created_at).format('YYYY-MM-DD hh:mm:ss')}</div>
+            <div>{dayjs(row.created_time).format('YYYY-MM-DD hh:mm:ss')}</div>
           )
         }
       },
