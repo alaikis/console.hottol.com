@@ -566,6 +566,14 @@ var apis = {
      */
     crawlerSenseManualNotify: function(senseId){
         return HttpPost("biz/bigdata/crawler/sense/manual-notify", {id: senseId})
+    },
+    /**
+     * 数据库备份计划列表
+     * @param filter
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    backupTaskList: function(filter){
+        return HttpPost("/biz/bigdata/database/db/backup/plan/list", filter)
     }
 }
 
