@@ -183,6 +183,7 @@ export default class DatabaseBackup extends Component {
                      var data = JSON.parse(JSON.stringify(row))
                      data.db_list = data.db_list.split(',')
                      data.scheduler_group_id = row.scheduler.id
+                     data.authorize_channel_id = row.authorize_channel.id
                      data.scheduler_formula = row.scheduler.scheduler_standard
                      that.getDatabaseList(data.authorize_channel.id)
                      that.setState({
@@ -287,7 +288,7 @@ export default class DatabaseBackup extends Component {
                         </ui.Form.Item>
                         <ui.Form.Item label={'授权终端'} name={'authorize_channel_id'}
                                       rules={[{required: true, message: '授权终端'}]}>
-                            <ui.Select placeholder={'授权终端'} style={{width: '100%'}} onChange={v => {
+                            <ui.Select disabled={that.state.editCurr.id} placeholder={'授权终端'} style={{width: '100%'}} onChange={v => {
                                 that.setState({
                                     availableDatabases: []
                                 })
