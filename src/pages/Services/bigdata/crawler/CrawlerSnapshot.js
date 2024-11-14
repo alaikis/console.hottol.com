@@ -154,6 +154,9 @@ export default class CrawlerSnapshot extends Component {
               <ui.Form.Item label={'页面标题'} name={'url__title__icontains'}>
                 <ui.Input placeholder={'页面标题'} />
               </ui.Form.Item>
+              <ui.Form.Item label={'采集对像ID'} name={'url_id'}>
+                <ui.Input placeholder={'采集对像ID'} />
+              </ui.Form.Item>
               <ui.Form.Item>
                 <ui.Button type={'primary'} htmlType={'submit'}>快速搜索</ui.Button>
               </ui.Form.Item>
