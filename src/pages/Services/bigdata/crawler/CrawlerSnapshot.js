@@ -148,8 +148,11 @@ export default class CrawlerSnapshot extends Component {
         <ui.Card>
           <div style={{ marginTop: '22px' }}>
             <ui.Form onFinish={that.makeSearch} layout={'inline'}>
-              <ui.Form.Item label={'执行客户端名称'} name={'name__contains'}>
-                <ui.Input placeholder={'执行客户端名称'} />
+              <ui.Form.Item label={'记录id'} name={'id'}>
+                <ui.Input placeholder={'记录id'} />
+              </ui.Form.Item>
+              <ui.Form.Item label={'页面标题'} name={'url__title__icontains'}>
+                <ui.Input placeholder={'页面标题'} />
               </ui.Form.Item>
               <ui.Form.Item>
                 <ui.Button type={'primary'} htmlType={'submit'}>快速搜索</ui.Button>
