@@ -50,7 +50,7 @@ export default class Corpus extends React.Component{
      */
     GetLans () {
         var that = this;
-        var api = 'https://api.hottol.com/standard/open/language/list';
+        var api = 'https://api.hottol.com/op/open/language/list';
         HttpPost(api).then(function (res) {
             that.setState({
                 lans: res.data.data,
