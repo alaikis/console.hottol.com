@@ -20,7 +20,6 @@ import Merchant from "../pages/Self/corp/Merchant";
 import Wxa from "../pages/Services/Saas/Deposit/Miniprogram";
 import Authorizes from '../pages/Services/Authorize/Developer/Authorizes';
 import Users from '../pages/Services/Authorize/IAM/Users';
-import EIamLayout from "../pages/Services/Authorize/IAM/eiam/EIamLayout";
 import Domains from '../pages/Services/Network/Inp/Domains'
 import Corpus from '../pages/Services/Translate/Corpus'
 import WorkflowManage from '../pages/Services/Workflow/Workflow'
@@ -59,6 +58,9 @@ import CrawlerSnapshot from '../pages/Services/bigdata/crawler/CrawlerSnapshot'
 import CrawlerSubscribeSense from '../pages/Services/bigdata/crawler/CrawlerSubscribeSense'
 import CrawlerSubscribe from '../pages/Services/bigdata/crawler/CrawlerSubscribe'
 import CrawlerModelMapping from '../pages/Services/bigdata/crawler/CrawlerModelMapping'
+import EIamProduct from '../pages/Services/Authorize/IAM/eiam/EIamProduct'
+import EIamGroup from '../pages/Services/Authorize/IAM/eiam/EIamGroup'
+import EIamEndpoint from '../pages/Services/Authorize/IAM/eiam/EIamEndpoint'
 
 const routers = [
     {
@@ -95,8 +97,21 @@ const routers = [
             },
             {
                 path: '/user/eiam',
-                element: <EIamLayout />,
-                exact:false
+                exact:false,
+                children: [
+                    {
+                        path: '/user/eiam/product',
+                        element: <EIamProduct />,
+                    },
+                    {
+                        path: '/user/eiam/group',
+                        element: <EIamGroup />,
+                    },
+                    {
+                        path: '/user/eiam/endpoint',
+                        element: <EIamEndpoint />,
+                    }
+                ]
             }
         ]
     },
