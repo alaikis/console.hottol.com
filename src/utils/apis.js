@@ -574,7 +574,24 @@ var apis = {
      */
     backupTaskList: function(filter){
         return HttpPost("/biz/bigdata/database/db/backup/plan/list", filter)
+    },
+    /**
+     * 文档生成任务列表
+     * @param filter
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    fileCloudGenerateTaskList: function(filter){
+        return HttpPost("/file-cloud/generate/task/list", filter)
+    },
+    /**
+     * 文件生成任务微服务
+     * @param taskId
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    fileCloudGenerateTaskMeshWork: function(taskId,workCode){
+        return HttpPost("/file-cloud/generate/task/re-execute", {task_id: taskId, work_code: workCode})
     }
+
 }
 
 export default apis

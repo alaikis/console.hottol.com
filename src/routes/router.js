@@ -50,17 +50,18 @@ import Channels from '../pages/Services/Comm/Push/Channels'
 import Consumer from '../pages/Services/Comm/Push/Consumer'
 import Record from '../pages/Services/Comm/Push/Record'
 import DatabaseBackup from "../pages/Services/Comm/data/Backup";
-import CrawlerEngine from '../pages/Services/bigdata/crawler/CrawlerEngine'
-import CrawlerRule from '../pages/Services/bigdata/crawler/CrawlerRule'
-import CrawlerObjects from '../pages/Services/bigdata/crawler/CrawlerObjects'
-import CrawlerModel from '../pages/Services/bigdata/crawler/CrawlerModel'
-import CrawlerSnapshot from '../pages/Services/bigdata/crawler/CrawlerSnapshot'
-import CrawlerSubscribeSense from '../pages/Services/bigdata/crawler/CrawlerSubscribeSense'
-import CrawlerSubscribe from '../pages/Services/bigdata/crawler/CrawlerSubscribe'
-import CrawlerModelMapping from '../pages/Services/bigdata/crawler/CrawlerModelMapping'
+import CrawlerEngine from '../pages/Services/Bigdata/crawler/CrawlerEngine'
+import CrawlerRule from '../pages/Services/Bigdata/crawler/CrawlerRule'
+import CrawlerObjects from '../pages/Services/Bigdata/crawler/CrawlerObjects'
+import CrawlerModel from '../pages/Services/Bigdata/crawler/CrawlerModel'
+import CrawlerSnapshot from '../pages/Services/Bigdata/crawler/CrawlerSnapshot'
+import CrawlerSubscribeSense from '../pages/Services/Bigdata/crawler/CrawlerSubscribeSense'
+import CrawlerSubscribe from '../pages/Services/Bigdata/crawler/CrawlerSubscribe'
+import CrawlerModelMapping from '../pages/Services/Bigdata/crawler/CrawlerModelMapping'
 import EIamProduct from '../pages/Services/Authorize/IAM/eiam/EIamProduct'
 import EIamGroup from '../pages/Services/Authorize/IAM/eiam/EIamGroup'
 import EIamEndpoint from '../pages/Services/Authorize/IAM/eiam/EIamEndpoint'
+import XlsGenerateTask from '../pages/Services/Generate/XlsGenerateTask'
 
 const routers = [
     {
@@ -166,6 +167,22 @@ const routers = [
                     {
                         path: '/network/inp/client',
                         element: <Client />,
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        path: '/files',
+        exact: false,
+        children: [
+            {
+                path: '/files/generate',
+                exact:false,
+                children: [
+                    {
+                        path: '/files/generate/task',
+                        element: <XlsGenerateTask />,
                     }
                 ]
             }
@@ -447,43 +464,43 @@ const routers = [
         ]
     },
     {
-        path:  "/bigdata",
+        path:  "/Bigdata",
         exact: false,
         children: [
             {
-                path:  "/bigdata/crawler",
+                path:  "/Bigdata/crawler",
                 exact: false,
                 children: [
                     {
-                        path: '/bigdata/crawler/engine',
+                        path: '/Bigdata/crawler/engine',
                         element:<CrawlerEngine />,
                     },
                     {
-                        path: '/bigdata/crawler/ruler',
+                        path: '/Bigdata/crawler/ruler',
                         element:<CrawlerRule />,
                     },
                     {
-                        path: '/bigdata/crawler/model',
+                        path: '/Bigdata/crawler/model',
                         element:<CrawlerModel />,
                     },
                     {
-                        path: '/bigdata/crawler/objects',
+                        path: '/Bigdata/crawler/objects',
                         element:<CrawlerObjects />,
                     },
                     {
-                        path: '/bigdata/crawler/record',
+                        path: '/Bigdata/crawler/record',
                         element:<CrawlerSnapshot />,
                     },
                     {
-                        path: '/bigdata/crawler/sense',
+                        path: '/Bigdata/crawler/sense',
                         element:<CrawlerSubscribeSense />,
                     },
                     {
-                        path: '/bigdata/crawler/subscribe',
+                        path: '/Bigdata/crawler/subscribe',
                         element:<CrawlerSubscribe />,
                     },
                     {
-                        path: '/bigdata/crawler/model-mapping',
+                        path: '/Bigdata/crawler/model-mapping',
                         element:<CrawlerModelMapping />,
                     }
 
