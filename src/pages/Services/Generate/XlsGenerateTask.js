@@ -177,9 +177,7 @@ export default class XlsGenerateTask extends Component {
                   }} type={'link'}>手动推送</ui.Button>
                   <ui.Button onClick={() => {
                     var resultUrl = JSON.parse(row.result).url
-                    console.log(resultUrl)
                     var fileUrl = resultUrl.startsWith('http') ? resultUrl : `https:${resultUrl}`
-                    console.log(fileUrl)
                     const link = document.createElement('a')
                     link.href = fileUrl
                     link.download = `${row.name}.${row.target_suffix}`
