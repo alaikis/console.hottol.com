@@ -271,6 +271,10 @@ export default class Consumer extends Component {
                           rules={[{ required: true, message: '目标受众帐户' }]}>
               <ui.Input placeholder={'目标受众帐户'} />
             </ui.Form.Item>
+            <ui.Form.Item label={'目标受众唯一id'} name={'user_unique_id'}
+                          rules={[{ required: true, message: '目标受众唯一id' }]}>
+              <ui.Input placeholder={'目标受众唯一id'} />
+            </ui.Form.Item>
             <ui.Form.Item label={'受众渠道'} name={'push_channel'} rules={[{ required: true, message: '受众渠道' }]}>
               <ui.Select placeholder={'受众渠道'} style={{ width: '100%' }}>
                 {that.state.audienceChannels.map(item => {
@@ -292,7 +296,7 @@ export default class Consumer extends Component {
             </ui.Form.Item>
           </ui.Form>
         </ui.Modal>
-        <ui.Modal open={that.state.msgShow}  onCancel={() => {
+        <ui.Modal open={that.state.msgShow} onCancel={() => {
           that.setState({
             msgCurr: {},
             msgShow: false,
