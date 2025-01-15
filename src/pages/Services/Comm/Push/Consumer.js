@@ -272,7 +272,7 @@ export default class Consumer extends Component {
               <ui.Input placeholder={'目标受众帐户'} />
             </ui.Form.Item>
             <ui.Form.Item label={'目标受众唯一id'} name={'user_unique_id'}
-                          rules={[{ required: true, message: '目标受众唯一id' }]}>
+                          rules={[{ required: false, message: '目标受众唯一id' }]}>
               <ui.Input placeholder={'目标受众唯一id'} />
             </ui.Form.Item>
             <ui.Form.Item label={'受众渠道'} name={'push_channel'} rules={[{ required: true, message: '受众渠道' }]}>
