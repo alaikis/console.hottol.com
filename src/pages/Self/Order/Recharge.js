@@ -31,7 +31,7 @@ export default class Recharge extends React.Component{
     }
     GetOrderItems = () =>{
         var that = this;
-        var orderId = this.props.match.params.orderId;
+        var orderId = window.location.pathname.split('/').pop();
         var para = {};
         para.orderId = orderId;
         HttpPost("system/getorderitems",para).then(function (res) {
@@ -59,7 +59,7 @@ export default class Recharge extends React.Component{
     //担交订单结算
     Handle = (values)=>{
         var that = this
-        values.orderId = this.props.match.params.orderId
+        values.orderId = window.location.pathname.split('/').pop();
         load.Loading()
         HttpPost("system/hottolrecharge",values).then(function (res) {
             load.HasLoaded()
