@@ -8,7 +8,6 @@ import * as load from "../../../utils/loading"
 const {Search, TextArea}=UI.Input
 const { Option } = UI.Select
 
-
 export class FormRadio extends React.Component{
     constructor(props) {
         super(props);
@@ -91,7 +90,7 @@ export default class ItemDetail extends React.Component{
         console.log(this.props)
         var that = this;
         var para = {};
-        para.mpn = "4pl";
+        para.mpn = window.location.pathname.split('/').pop();
         HttpPost("system/getserviceinformation", para).then(function (res) {
             let dd = res.data.data;
             dd.standard_mapping = JSON.parse(dd.standard_mapping);

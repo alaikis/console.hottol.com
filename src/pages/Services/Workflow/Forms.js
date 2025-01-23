@@ -4,7 +4,6 @@ import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
 import * as load from "../../../utils/loading";
 import apis from "../../../utils/apis";
-import api from "@fortawesome/fontawesome";
 
 const {Option} = UI.Select
 const {TextArea} = UI.Input

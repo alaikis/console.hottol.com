@@ -40,9 +40,14 @@ export default class Recharge extends React.Component{
             })
         })
     }
+
+    getOrderId = () =>{
+
+    }
+
     GetOrderInformation = () =>{
         var that = this;
-        var orderId = this.props.match.params.orderId;
+        var orderId = window.location.pathname.split('/').pop();
         var para = {};
         para.orderId = orderId;
         HttpPost("system/getorderinformation",para).then(function (res) {
