@@ -56,7 +56,7 @@ export default class Recharge extends React.Component{
             })
         })
     }
-    //担交订单结算
+    //提交订单结算
     Handle = (values)=>{
         var that = this
         values.orderId = window.location.pathname.split('/').pop();
