@@ -4,22 +4,27 @@ import * as UI from "antd";
 import { PageHeader } from '@ant-design/pro-layout';
 
 var Loading=()=>{
-    let doc=document.createElement("div");
-    doc.setAttribute("id","loading");
-    doc.style.width='100vw';
-    doc.style.height='100vh';
-    doc.style.zIndex=9999999999;
-    doc.style.position='fixed';
-    doc.style.top=0;
-    doc.style.left=0;
-    doc.style.textAlign='center';
-    doc.style.paddingTop='35vh';
-    // doc.style.backgroundColor='rgba(255,255,255,.8)'
-    document.body.appendChild(doc);
-    ReactDOM.render(
-        <UI.Spin tip="请求中..." size="large"/>,
-        doc
-    );
+    const loadDom = document.createElement("div")
+    loadDom.setAttribute("id", "loading")
+    loadDom.ariaHidden = "true"
+    loadDom.style.zIndex = "202410"
+    loadDom.style.width = "100vw"
+    loadDom.style.height = "100vh"
+    loadDom.style.position = "fixed"
+    loadDom.style.top = 0
+    loadDom.style.left = 0;
+    loadDom.style.backgroundColor = "rgba(0, 0, 0, 0.6)"
+    loadDom.style.textAlign = "center"
+    loadDom.style.paddingTop = "20vh"
+    const loadChild = document.createElement("div");
+    loadDom.innerHTML = '<div aria-live="polite" aria-busy="true">' +
+      '<span style="font-size: 36px; animation: rotate 2s linear infinite; color: #00b96b; margin-bottom: 10px;" class="fa fa-spinner">' +
+      '</span>' +
+      '<div class="ant-spin-text" style="color: #00b96b;">Loading...</div>' +
+      '</div>'
+    // loadDom.appendChild(spinSpan);
+    loadDom.appendChild(loadChild);
+    document.body.appendChild(loadDom);
 }
 
 var HasLoaded=()=>{
