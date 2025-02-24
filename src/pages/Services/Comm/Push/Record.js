@@ -153,14 +153,15 @@ export default class Record extends Component {
         key: 'id',
         fixed: 'right',
         render: function(value, row, index) {
+          var loading = true
           return (
             <span>
               {!row.effected &&
                 <ui.Button
+                  loading={loading}
                   onClick={() => {
-                    LoadingStart()
                     apis.messagePushResend(row.id).then(res => {
-                      LoadingEnded()
+                      loading = false
                       if (res.data.code === 200) {
                         ui.message.success('消息推送成功')
                         that.tableDataSync(that.state.paging.pageNumber)
