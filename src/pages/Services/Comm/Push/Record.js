@@ -153,12 +153,12 @@ export default class Record extends Component {
         key: 'id',
         fixed: 'right',
         render: function(value, row, index) {
-          LoadingStart()
           return (
             <span>
               {!row.effected &&
                 <ui.Button
                   onClick={() => {
+                    LoadingStart()
                     apis.messagePushResend(row.id).then(res => {
                       LoadingEnded()
                       if (res.data.code === 200) {
