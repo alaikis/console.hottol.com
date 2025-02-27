@@ -149,6 +149,8 @@ export default class XlsGenerateTask extends Component {
         fixed: 'right',
         align: 'center',
         render: function(value, row, index) {
+          var resultUrl = JSON.parse(row.result).url
+          var fileUrl = resultUrl.startsWith('http') ? resultUrl : `https:${resultUrl}`
           return (
             <span>
                <ui.Button onClick={() => {
@@ -176,14 +178,21 @@ export default class XlsGenerateTask extends Component {
                     })
                   }} type={'link'}>手动推送</ui.Button>
                   <ui.Button onClick={() => {
-                    var resultUrl = JSON.parse(row.result).url
-                    var fileUrl = resultUrl.startsWith('http') ? resultUrl : `https:${resultUrl}`
                     const link = document.createElement('a')
                     link.href = fileUrl
                     link.download = `${row.name}.${row.target_suffix}`
                     link.target = '_blank'
                     link.click()
                   }} type={'link'}>文件下载</ui.Button>
+                  {['xls', 'xlsx', 'csv'].includes(row.target_suffix) &&
+                    <ui.Button onClick={() => {
+                      var targetUrl = `https://view.officeapps.live.com/op/view.aspx?src=${escape(fileUrl)}`
+                      const link = document.createElement('a')
+                      link.href = targetUrl
+                      link.target = '_blank'
+                      link.click()
+                    }} type={'link'}>在线查看</ui.Button>
+                  }
                 </span>
               }
             </span>
@@ -198,7 +207,7 @@ export default class XlsGenerateTask extends Component {
         <ui.Card>
           <div style={{ marginTop: '22px' }}>
             <ui.Form onFinish={that.makeSearch} layout={'inline'}>
-            <ui.Form.Item label={'任务名称'} name={'name__contains'}>
+              <ui.Form.Item label={'任务名称'} name={'name__contains'}>
                 <ui.Input placeholder={'任务名称'} />
               </ui.Form.Item>
               <ui.Form.Item>
