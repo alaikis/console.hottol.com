@@ -184,7 +184,7 @@ export default class Record extends Component {
                   link.click()
                 }} type={'link'}>文件下载</ui.Button>
               }
-              {['xls', 'xlsx', 'csv'].includes(row.arguments.substring(row.arguments.lastIndexOf('.') + 1)) &&
+              {['fileUrl'].includes(row.msg_type) && ['xls', 'xlsx', 'csv'].includes(row.arguments.substring(row.arguments.lastIndexOf('.') + 1)) &&
                 <ui.Button onClick={() => {
                   var targetUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURI(row.arguments)}`
                   const link = document.createElement('a')
