@@ -153,6 +153,7 @@ export default class Record extends Component {
         key: 'id',
         fixed: 'right',
         render: function(value, row, index) {
+
           return (
             <span>
               {!row.effected &&
@@ -173,6 +174,24 @@ export default class Record extends Component {
                   type={'link'}>
                   重新发送
                 </ui.Button>
+              }
+              {['fileUrl'].includes(row.msg_type) &&
+                <ui.Button onClick={() => {
+                  const link = document.createElement('a')
+                  link.href = row.arguments
+                  link.download = `${row.name}.${row.arguments.substring(row.arguments.lastIndexOf('.') + 1)}`
+                  link.target = '_blank'
+                  link.click()
+                }} type={'link'}>文件下载</ui.Button>
+              }
+              {['xls', 'xlsx', 'csv'].includes(row.arguments.substring(row.arguments.lastIndexOf('.') + 1)) &&
+                <ui.Button onClick={() => {
+                  var targetUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURI(row.arguments)}`
+                  const link = document.createElement('a')
+                  link.href = targetUrl
+                  link.target = '_blank'
+                  link.click()
+                }} type={'link'}>在线查看</ui.Button>
               }
             </span>
 
