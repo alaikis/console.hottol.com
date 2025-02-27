@@ -147,7 +147,7 @@ export default class XlsGenerateTask extends Component {
         title: '管理',
         key: 'id',
         fixed: 'right',
-        align: 'center',
+        align: 'left',
         render: function(value, row, index) {
           var resultUrl = JSON.parse(row.result).url
           var fileUrl = resultUrl.startsWith('http') ? resultUrl : `https:${resultUrl}`
@@ -186,7 +186,7 @@ export default class XlsGenerateTask extends Component {
                   }} type={'link'}>文件下载</ui.Button>
                   {['xls', 'xlsx', 'csv'].includes(row.target_suffix) &&
                     <ui.Button onClick={() => {
-                      var targetUrl = `https://view.officeapps.live.com/op/view.aspx?src=${escape(fileUrl)}`
+                      var targetUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURI(fileUrl)}`
                       const link = document.createElement('a')
                       link.href = targetUrl
                       link.target = '_blank'
