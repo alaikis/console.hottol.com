@@ -590,6 +590,14 @@ var apis = {
      */
     fileCloudGenerateTaskMeshWork: function(taskId,workCode){
         return HttpPost("/file-cloud/generate/task/re-execute", {task_id: taskId, work_code: workCode})
+    },
+    /**
+     * 生成开发者
+     * @param args
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    developerGenerator: function(args){
+        return HttpPost("/gant/authorize/generator", args)
     }
 
 }

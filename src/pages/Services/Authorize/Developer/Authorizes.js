@@ -4,6 +4,8 @@ import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost,{UploadProps} from "../../../../utils/request";
 import * as load from "../../../../utils/loading"
 import moment from "moment";
+import { LoadingEnded, LoadingStart } from '../../../../utils/loading'
+import Apis from '../../../../utils/apis'
 
 const {Search, TextArea}=UI.Input;
 const { Option } = UI.Select;
@@ -110,7 +112,7 @@ export default class Authorizes extends React.Component {
                 key: 'appId',
                 render: function (value,row,inde) {
                     return (
-                        <UI.Button shape="round" type="dashed ">{row.client.name}</UI.Button>
+                      row.client ? <UI.Button shape="round" type="dashed ">{row.client.name}</UI.Button> : '通用开发者'
                     )
                 }
 
@@ -120,7 +122,7 @@ export default class Authorizes extends React.Component {
                 key: 'appId',
                 render: function (value,row,inde) {
                     return (
-                        <UI.Button shape="round" type="dashed">{row.client.app.name}</UI.Button>
+                      row.client ? <UI.Button shape="round" type="dashed">{row.client.app.name}</UI.Button> : '通用开发者'
                     )
                 }
 
@@ -149,7 +151,7 @@ export default class Authorizes extends React.Component {
                  
             },
             {
-                title: '管理@',
+                title: '管理',
                 key: 'state',
                 render: function (value,row,index) {
                     return (
@@ -167,10 +169,33 @@ export default class Authorizes extends React.Component {
             <div>
                 <PageHeader title="开发者集中管理" subTitle="终端开发者帐户集中生成与状态管理" extra={[
                     <UI.Button type={"primary"} shape={"round"} onClick={()=>{
-                        that.setState({
-                            editCurr: {},
-                            editShow: true
-                        })
+                        LoadingStart()
+                        Apis.developerGenerator({})
+                          .then(res => {
+                              LoadingEnded()
+                              if (res.data.code!==200) {
+                                  UI.message.error(res.data.msg)
+                                  return false
+                              } else {
+                                  if (!res.data.data.ok) {
+                                      UI.message.error(res.data.data.msg)
+                                      return false
+                                  } else {
+                                      UI.Modal.confirm({
+                                          title: '开发者生成成功',
+                                          content: `开发者ID：${res.data.data.dev.appId}\n开发者密钥：${res.data.data.dev.secret}`,
+                                          onOk() {
+                                              return new Promise((resolve) => {
+                                                  setTimeout(resolve, 10000)
+                                              }).catch(() => console.log('Oops errors!'))
+                                          },
+                                      })
+                                      that.getTablePage(1)
+                                  }
+
+                              }
+
+                          })
                     }}>生成新的开发者帐户</UI.Button>
                 ]}/>
                 <div id="tablecontains">

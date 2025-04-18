@@ -3,6 +3,8 @@ import * as UI from "antd";
 import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost,{UploadProps} from "../../../../utils/request";
 import * as load from "../../../../utils/loading"
+import { LoadingEnded, LoadingStart } from '../../../../utils/loading'
+import Apis from '../../../../utils/apis'
 
 const {Search, TextArea}=UI.Input;
 const { Option } = UI.Select;
@@ -167,7 +169,7 @@ export default class ClientList extends React.Component{
                 key: 'jwt_secret'
             },
             {
-                title:'终端名称',
+                title:'客户端名称',
                 dataIndex: 'name',
                 key: 'name'
             },
@@ -187,7 +189,7 @@ export default class ClientList extends React.Component{
                 render: function (value,row,index) {
                     return (
                         <UI.Button shape={"round"} type={"text"}>
-                            {row.open_client ? '开放终端' : '系统终端'}
+                            {row.open_client ? '开放客户端' : '系统客户端'}
                         </UI.Button>
                     )
                 }
@@ -212,40 +214,74 @@ export default class ClientList extends React.Component{
                 }
             },
             {
-                title:'终端管理',
+                title:'客户端管理',
                 key: 'opt',
                 fixed: 'right',
                 render: function (v,row,index) {
                    return (
-                       <UI.Button type="link" onClick={()=>{
-                           var para = JSON.parse(JSON.stringify(row))
-                           if (para.open_id_group) {
-                               para.open_id_group = para.open_id_group.id
-                           }
-                           if (para.app){
-                               para.app = para.app.id
-                           }
-                           if (para.icon) {
-                               that.setState({
-                                   imageUrl: para.icon
+                       <UI.Button.Group>
+                           <UI.Button type="link" onClick={() => {
+                               LoadingStart()
+                               Apis.developerGenerator({
+                                   clientId: row.id
                                })
-                           }else {
+                                 .then(res => {
+                                     LoadingEnded()
+                                     if (res.data.code!==200) {
+                                         UI.message.error(res.data.msg)
+                                         return false
+                                     } else {
+                                         if (!res.data.data.ok) {
+                                             UI.message.error(res.data.data.msg)
+                                             return false
+                                         } else {
+                                             UI.Modal.confirm({
+                                                 title: '开发者生成成功',
+                                                 content: `开发者ID：${res.data.data.dev.appId}\n开发者密钥：${res.data.data.dev.secret}`,
+                                                 onOk() {
+                                                     return new Promise((resolve) => {
+                                                         setTimeout(resolve, 10000)
+                                                     }).catch(() => console.log('Oops errors!'))
+                                                 },
+                                             })
+                                         }
+
+                                     }
+                                 })
+
+                           }}>
+                               生成开发者
+                           </UI.Button>
+                           <UI.Button type="link" onClick={()=>{
+                               var para = JSON.parse(JSON.stringify(row))
+                               if (para.open_id_group) {
+                                   para.open_id_group = para.open_id_group.id
+                               }
+                               if (para.app){
+                                   para.app = para.app.id
+                               }
+                               if (para.icon) {
+                                   that.setState({
+                                       imageUrl: para.icon
+                                   })
+                               }else {
+                                   that.setState({
+                                       imageUrl: null
+                                   })
+                               }
                                that.setState({
-                                   imageUrl: null
+                                   editCurr: para,
+                                   editShow: true
                                })
-                           }
-                           that.setState({
-                               editCurr: para,
-                               editShow: true
-                           })
-                       }}>编辑</UI.Button>
+                           }}>编辑</UI.Button>
+                       </UI.Button.Group>
                    )
                 }
             }
         ]
         return (
             <div>
-                <PageHeader title="客户端集中管理" subTitle="终端集中化管理平台，可对终端信息以及终端的用户群进行集中化管理" extra={[
+                <PageHeader title="客户端集中管理" subTitle="客户端集中化管理平台，可对客户端信息以及客户端的用户群进行集中化管理" extra={[
                     <UI.Button type={"primary"} shape={"round"} onClick={()=>{
                         that.setState({
                             editCurr: {},
@@ -276,17 +312,17 @@ export default class ClientList extends React.Component{
                         loading={this.state.tableLoad}
                         pagination={<UI.Pagination total={this.state.tablePage.total} defaultCurrent={this.state.tablePage.currPage}/>}/>
                 </div>
-                <UI.Modal title="终端管理" visible={this.state.editShow} footer={null} onCancel={()=>{
+                <UI.Modal title="客户端管理" visible={this.state.editShow} footer={null} onCancel={()=>{
                     this.setState({
                         editShow: false,
                         editCurr: {}
                     })
                 }} destroyOnClose>
                     <UI.Form labelCol={{span:24}} labelAlign="left" onFinish={this.handle}>
-                        <UI.Form.Item name="name" label="终端名称" rules={[{required:true,message:'请输入终端名称'}]} initialValue={this.state.editCurr.name}>
-                            <UI.Input placeholder="请输入终端名称..."/>
+                        <UI.Form.Item name="name" label="客户端名称" rules={[{required:true,message:'请输入客户端名称'}]} initialValue={this.state.editCurr.name}>
+                            <UI.Input placeholder="请输入客户端名称..."/>
                         </UI.Form.Item>
-                        <UI.Form.Item label="终端LOGO" required>
+                        <UI.Form.Item label="客户端LOGO" required>
                             <UI.Upload
                                 {...UploadProps}
                                 beforeUpload={that.beforeUpload}
@@ -321,14 +357,14 @@ export default class ClientList extends React.Component{
                         <UI.Form.Item name="homeUrl" label="应用着陆页" rules={[{required:true,message:'请输入应用着陆页'}]} initialValue={this.state.editCurr.homeUrl}>
                             <UI.Input placeholder="请输入应用着陆页..."/>
                         </UI.Form.Item>
-                        <UI.Form.Item name="host" label="终端域名" rules={[{required:true,message:'终端域名'}]} initialValue={this.state.editCurr.host}>
-                            <UI.Input placeholder="终端域名..."/>
+                        <UI.Form.Item name="host" label="客户端域名" rules={[{required:true,message:'客户端域名'}]} initialValue={this.state.editCurr.host}>
+                            <UI.Input placeholder="客户端域名..."/>
                         </UI.Form.Item>
-                        <UI.Form.Item name="intro" label="终端介绍" rules={[{required:true,message:'终端介绍'}]} initialValue={this.state.editCurr.intro}>
-                            <TextArea rows={5} placeholder="终端介绍..."/>
+                        <UI.Form.Item name="intro" label="客户端介绍" rules={[{required:true,message:'客户端介绍'}]} initialValue={this.state.editCurr.intro}>
+                            <TextArea rows={5} placeholder="客户端介绍..."/>
                         </UI.Form.Item>
                         <UI.Form.Item style={{textAlign:'right'}}>
-                            <UI.Button type="primary" shape="round" htmlType="submit">提交终端信息</UI.Button>
+                            <UI.Button type="primary" shape="round" htmlType="submit">提交客户端信息</UI.Button>
                         </UI.Form.Item></UI.Form>
                 </UI.Modal>
             </div>
