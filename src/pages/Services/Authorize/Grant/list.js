@@ -350,8 +350,8 @@ export default class GrantList extends React.Component{
                                                 rules={[{required:fields.required,message:fields.placeHolder}]}
                                                 initialValue={this.state.editGrantCurr[fields.field]}>
                                       <UI.Radio.Group>
-                                          <UI.Radio value={"true"}>是</UI.Radio>
-                                          <UI.Radio value={"false"}>否</UI.Radio>
+                                          <UI.Radio value={true}>是</UI.Radio>
+                                          <UI.Radio value={false}>否</UI.Radio>
                                       </UI.Radio.Group>
                                   </UI.Form.Item>
                                 )
