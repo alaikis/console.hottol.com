@@ -149,7 +149,12 @@ export default class XlsGenerateTask extends Component {
         fixed: 'right',
         align: 'left',
         render: function(value, row, index) {
-          var resultUrl = JSON.parse(row.result).url
+          var resultUrl= ""
+          try {
+            resultUrl = JSON.parse(row.result).url
+          }catch (e) {
+            resultUrl = ''
+          }
           var fileUrl = resultUrl.startsWith('http') ? resultUrl : `https:${resultUrl}`
           return (
             <span>
