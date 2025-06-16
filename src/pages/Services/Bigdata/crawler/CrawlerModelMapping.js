@@ -347,7 +347,7 @@ export default class CrawlerModelMapping extends Component {
                       <ui.Select placeholder={item.name} style={{ width: '100%' }}>
                         {that.state.engineFields.map(item => {
                           return (
-                            <Option value={item.field} key={item.id}>{item.name}</Option>
+                            <Option value={item.field} key={item.id}>{item.name}{item.target_type ? <span style={{color: "indianred",marginLeft: "8px",fontWeight: "bold"}}>[{item.target_type.name}]</span> : ""}</Option>
                           )
                         })}
                       </ui.Select>

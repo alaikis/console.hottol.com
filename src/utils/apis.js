@@ -598,6 +598,18 @@ var apis = {
      */
     developerGenerator: function(args){
         return HttpPost("/gant/authorize/generator", args)
+    },
+    /**
+     * 采集目标管理
+     */
+    crawlerTargetModify: function(target){
+        return HttpPost("/biz/bigdata/crawler/target/modify", target)
+    },
+    /**
+     * 采集目标列表
+     */
+    crawlerTargetList: function(filter){
+        return HttpPost("/biz/bigdata/crawler/target/list", filter)
     }
 
 }

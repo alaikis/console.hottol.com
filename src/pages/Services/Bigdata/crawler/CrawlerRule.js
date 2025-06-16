@@ -28,7 +28,8 @@ export default class CrawlerRule extends Component {
       editCurr: {},
       submitting: false,
       stdFieldType: [],
-      engines: []
+      engines: [],
+      targets: []
     }
   }
 
@@ -39,6 +40,19 @@ export default class CrawlerRule extends Component {
   }
 
 
+
+  getTargets = (engineId) => {
+    const that = this
+    apis.crawlerTargetList({
+      pageSize: 10000,
+      pageNumber: 1,
+      engine_id: engineId,
+    }).then(resp => {
+      that.setState({
+        targets: resp.data.data.data ?? []
+      })
+    })
+  }
 
   editRef = React.createRef()
   /**
@@ -197,10 +211,14 @@ export default class CrawlerRule extends Component {
                    var data = JSON.parse(JSON.stringify(row))
                    data.engine = data.engine.id
                    data.field_type = data.field_type.id
+                   if (row.gather_type) {
+                     data.gather_type = row.gather_type.id
+                   }
                    that.setState({
                      editCurr: data,
                      editShow: true
                    })
+                   that.getTargets(row.engine.id)
                  }} type={'link'}>编辑</ui.Button>
             </span>
           )
@@ -280,6 +298,15 @@ export default class CrawlerRule extends Component {
             <ui.Form.Item label={'采集规则名称'} name={'name'}
                           rules={[{ required: true, message: '字段名称' }]}>
               <ui.Input placeholder={'字段名称'} />
+            </ui.Form.Item>
+            <ui.Form.Item label={'目标类型'} name={'target_type'} rules={[{ required: true, message: '目标类型' }]}>
+              <ui.Radio.Group>
+                {that.state.targets.map(item => {
+                  return (
+                    <ui.Radio value={item.id} key={item.id}>{item.name}</ui.Radio>
+                  )
+                })}
+              </ui.Radio.Group>
             </ui.Form.Item>
             <ui.Form.Item label={'采集规则可用状态'} name={'state'}
                           rules={[{ required: true, message: '采集源状态' }]}>

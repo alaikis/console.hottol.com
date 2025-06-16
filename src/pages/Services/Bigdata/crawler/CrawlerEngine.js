@@ -388,7 +388,7 @@ export default class CrawlerEngine extends Component {
               </ui.Radio.Group>
             </ui.Form.Item>
             <ui.Form.Item label={'访问器'} name={'spider'}
-                          rules={[{ required: true, message: '"Merchant", this.GetSignUser().Merchant.Id' }]}>
+                          rules={[{ required: true, message: '访问器' }]}>
               <ui.Radio.Group>
                 <ui.Radio value={"httpGet"}>http请求</ui.Radio>
                 <ui.Radio value={"browser"}>浏览器访问</ui.Radio>

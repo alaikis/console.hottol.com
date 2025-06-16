@@ -62,6 +62,7 @@ import EIamProduct from '../pages/Services/Authorize/IAM/eiam/EIamProduct'
 import EIamGroup from '../pages/Services/Authorize/IAM/eiam/EIamGroup'
 import EIamEndpoint from '../pages/Services/Authorize/IAM/eiam/EIamEndpoint'
 import XlsGenerateTask from '../pages/Services/Generate/XlsGenerateTask'
+import CrawlerTarget from '../pages/Services/Bigdata/crawler/CrawlerTarget'
 
 const routers = [
     {
@@ -474,6 +475,10 @@ const routers = [
                     {
                         path: '/Bigdata/crawler/engine',
                         element:<CrawlerEngine />,
+                    },
+                    {
+                        path: '/Bigdata/crawler/target',
+                        element:<CrawlerTarget />,
                     },
                     {
                         path: '/Bigdata/crawler/ruler',
