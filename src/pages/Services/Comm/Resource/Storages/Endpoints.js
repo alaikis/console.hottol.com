@@ -55,7 +55,7 @@ export default class Endpoints extends Component{
         para.service = "StorageChannels"
         para.pageNumber = 1
         para.pageSize = 10000
-        HttpPost("merchant/specuseauths",para).then(resp=>{
+        HttpPost("merchant/specuse/auths",para).then(resp=>{
             var map = {}
             resp.data.data.data.forEach(ele=>{
                 map[ele.id] = ele.grant

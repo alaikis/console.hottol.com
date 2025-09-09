@@ -102,7 +102,7 @@ export default class SesAccounts extends Component{
             tableLoad: true
         })
         Object.assign(para,that.state.searchKey)
-        HttpPost('merchant/sesaccountlist',para).then(function (resp) {
+        HttpPost('merchant/ses/account/list',para).then(function (resp) {
             that.setState({
                 tableLoad: false
             })
