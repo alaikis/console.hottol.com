@@ -334,7 +334,6 @@ export default class GrantList extends React.Component{
                                 that.setState({
                                     selectGrant: current
                                 })
-                                console.log(current)
                                 that.GetGrantFields(e)
                             }} disabled={that.state.editGrantCurr.id}>
                                 {this.state.grant.map((item,index)=>{
@@ -347,7 +346,12 @@ export default class GrantList extends React.Component{
                         {that.state.selectGrant.company_required &&
                           <UI.Form.Item label="锚定公司" name="company" rules={[{required:true,message:"请选择锚定公司"}]}  initialValue={that.state.editGrantCurr.company}>
                               <UI.Select placeholder="请选择锚定公司..." showSearch={true} onSearch={ keywords => {
-
+                                  clearTimeout(that.state.companySearching)
+                                  that.setState({
+                                      companySearching: setTimeout(() => {
+                                          that.companySync(keywords)
+                                      }, 500)
+                                  })
                               }} style={{height:"auto"}}>
                                   {this.state.companys.map((item,index)=>{
                                       return (
