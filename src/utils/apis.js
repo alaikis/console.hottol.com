@@ -610,6 +610,15 @@ var apis = {
      */
     crawlerTargetList: function(filter){
         return HttpPost("/biz/bigdata/crawler/target/list", filter)
+    },
+
+    /**
+     * 公司列表
+     * @param filter
+     * @returns {*|Promise<axios.AxiosResponse<any>>}
+     */
+    companyFiletr: function(filter){
+        return HttpPost("/enterprise/company/list", filter)
     }
 
 }

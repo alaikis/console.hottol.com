@@ -21,13 +21,38 @@ export default class GrantList extends React.Component{
             editGrantCurr: {},
             editGrantShow: false,
             grantFields: [],
-            property: {}
+            property: {},
+            selectGrant: {},
+            companys: [],
+            companySearching: null
         }
     }
     componentDidMount() {
         this.GetGrantGroups();
         this.GetGrants();
         this.getTablePage(1);
+        this.companySync()
+    }
+
+
+    /**
+     * 公司信息同步
+     * @param name
+     */
+    companySync = (name=null) => {
+        var params = {
+            pageNumber: 1,
+            pageSize: 20000
+        }
+        if (name) {
+            params.name__icontains = name
+        }
+        var that = this
+        apis.companyFiletr(params).then((resp) => {
+            that.setState({
+                companys: resp.data.data.data
+            })
+        })
     }
 
     /**
@@ -238,6 +263,9 @@ export default class GrantList extends React.Component{
                                 }
                                 row.grant = row.grant.id
                                 row.group =row.group.id
+                                if (row.company) {
+                                    row.company = row.company.id
+                                }
                                 that.GetGrantFields(row.grant)
                                 that.setState({
                                     editGrantCurr:row,
@@ -290,7 +318,10 @@ export default class GrantList extends React.Component{
                 </div>
                 <UI.Modal title="授权管理" footer={null} visible={that.state.editGrantShow} onCancel={()=>{
                     that.setState({
-                        editGrantShow:false
+                        editGrantShow:false,
+                        selectGrant: {},
+                        grantFields: [],
+                        editGrantCurr: {}
                     })
                 }} destroyOnClose>
                     <UI.Form onFinish={this.Handle} labelCol={{span:24}} labelAlign={"left"}>
@@ -298,14 +329,41 @@ export default class GrantList extends React.Component{
                             <UI.Input placeholder="请输入授权名称..."/>
                         </UI.Form.Item>
                         <UI.Form.Item label="授权通道" name="grant" rules={[{required:true,message:"请选择授权渠道"}]}  initialValue={that.state.editGrantCurr.grant}>
-                            <UI.Select placeholder="请选择授权通道..." showSearch={true} onChange={this.GetGrantFields} disabled={that.state.editGrantCurr.id}>
+                            <UI.Select placeholder="请选择授权通道..." showSearch={true} onChange={e => {
+                                var current = that.state.grant.filter(item => item.id === e)[0]
+                                that.setState({
+                                    selectGrant: current
+                                })
+                                console.log(current)
+                                that.GetGrantFields(e)
+                            }} disabled={that.state.editGrantCurr.id}>
                                 {this.state.grant.map((item,index)=>{
                                     return (
-                                        <Option key={index} value={item.id}>{item.name}</Option>
+                                        <Option key={index} value={item.id} data-value={item}>{item.name}</Option>
                                     )
                                 })}
                             </UI.Select>
                         </UI.Form.Item>
+                        {that.state.selectGrant.company_required &&
+                          <UI.Form.Item label="锚定公司" name="company" rules={[{required:true,message:"请选择锚定公司"}]}  initialValue={that.state.editGrantCurr.company}>
+                              <UI.Select placeholder="请选择锚定公司..." showSearch={true} onSearch={ keywords => {
+
+                              }} style={{height:"auto"}}>
+                                  {this.state.companys.map((item,index)=>{
+                                      return (
+                                        <Option key={index} value={item.id} data-value={item}>
+                                            <UI.Card size={'small'}>
+                                                <UI.Card.Meta
+                                                    title={item.name}
+                                                    description={item.remark}
+                                                />
+                                            </UI.Card>
+                                        </Option>
+                                      )
+                                  })}
+                              </UI.Select>
+                          </UI.Form.Item>
+                        }
                         {that.state.grantFields.map((fields,index)=>{
                             if (fields.formType === "select") {
                                 return (
@@ -341,7 +399,7 @@ export default class GrantList extends React.Component{
                                       </UI.Radio.Group>
                                   </UI.Form.Item>
                                 )
-                            }else if (fields.formType === "boolean"){
+                            }else if (fields.formType === "boolean" || fields.formType === "bool"){
                                 return (
                                   <UI.Form.Item key={index}
                                                 label={fields.name}
