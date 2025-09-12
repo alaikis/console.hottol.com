@@ -266,7 +266,7 @@ export default class GrantList extends React.Component{
                                 })
                                 row.grant = row.grant.id
                                 row.group =row.group.id
-                                if (row.company) {
+                                if (row.company.id) {
                                     row.company = row.company.id
                                 }
                                 that.GetGrantFields(row.grant)
