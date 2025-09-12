@@ -261,6 +261,9 @@ export default class GrantList extends React.Component{
                                     Object.assign(row,JSON.parse(row.property))
                                     delete row.property
                                 }
+                                that.setState({
+                                    selectGrant: row.grant
+                                })
                                 row.grant = row.grant.id
                                 row.group =row.group.id
                                 if (row.company) {
