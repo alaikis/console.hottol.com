@@ -3,7 +3,7 @@ import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
 import "./group.css"
 import HttpPost from "../../../../utils/request";
-import {Loading,HasLoaded} from "../../../../utils/loading";
+import { Loading, HasLoaded, LoadingStart, LoadingEnded } from '../../../../utils/loading'
 import {DateFormat} from "../../../../utils/tools"
 import apis from "../../../../utils/apis";
 
@@ -24,7 +24,8 @@ export default class GrantList extends React.Component{
             property: {},
             selectGrant: {},
             companys: [],
-            companySearching: null
+            companySearching: null,
+            refGrant: []
         }
     }
     componentDidMount() {
@@ -104,21 +105,16 @@ export default class GrantList extends React.Component{
         HttpPost('grant/addgrants',para).then(function (resp) {
             HasLoaded();
             if(resp.data.code===200){
-                if(resp.data.data.code===200){
-                    UI.message.success("授权信息维护完成")
-                    that.setState({
-                        editGrantShow: false,
-                        editGrantCurr: {}
-                    })
-                    that.getTablePage(1)
-                    if (resp.data.data.url) {//oauth2.0授权页面跳转
-                        setTimeout(() => {
-                            window.open(resp.data.data.url)
-                        }, 1000)
-                    }
-
-                } else {
-                    UI.message.warning(resp.data.data.msg)
+                that.setState({
+                    editGrantShow: false,
+                    editGrantCurr: {},
+                    refGrant: []
+                })
+                that.getTablePage(1)
+                if (resp.data.data.url) {//oauth2.0授权页面跳转
+                    setTimeout(() => {
+                        window.open(resp.data.data.url)
+                    }, 1000)
                 }
             }else {
                 UI.message.error(resp.data.msg)
@@ -182,6 +178,27 @@ export default class GrantList extends React.Component{
             })
         })
     }
+
+
+    /**
+     * 关联授权信息
+     * @param refGrantId
+     */
+    getRefAuthorize = (refGrantId) => {
+        let that = this;
+        let para = {};
+        para.pageNumber = 1;
+        para.pageSize = 20000;
+        para.grant_id = refGrantId
+        LoadingStart()
+        HttpPost('grant/getauths',para).then(function (resp) {
+            LoadingEnded()
+            that.setState({
+                refGrant: resp.data.data.data
+            })
+        })
+    }
+
     getStringJson = (targetString) => {
         var target = []
         try {
@@ -264,15 +281,21 @@ export default class GrantList extends React.Component{
                                 that.setState({
                                     selectGrant: row.grant
                                 })
+                                if (row.grant.ref_channel && row.grant.ref_channel.id){
+                                    that.getRefAuthorize(row.grant.ref_channel.id)
+                                }
                                 row.grant = row.grant.id
                                 row.group =row.group.id
                                 if (row.company.id) {
                                     row.company = row.company.id
                                 }
                                 that.GetGrantFields(row.grant)
+                                console.log(row.grant)
+
                                 that.setState({
                                     editGrantCurr:row,
-                                    editGrantShow: true
+                                    editGrantShow: true,
+                                    refGrant: []
                                 })
                             }}>编辑</UI.Button>
                             {row.grant.oauth &&
@@ -302,7 +325,8 @@ export default class GrantList extends React.Component{
                             that.setState({
                                 editGrantShow: true,
                                 editGrantCurr: {},
-                                grantFields: []
+                                grantFields: [],
+                                refGrant: []
                             })
                         }}>新增授权</UI.Button>
                     ]}/>
@@ -334,6 +358,9 @@ export default class GrantList extends React.Component{
                         <UI.Form.Item label="授权通道" name="grant" rules={[{required:true,message:"请选择授权渠道"}]}  initialValue={that.state.editGrantCurr.grant}>
                             <UI.Select placeholder="请选择授权通道..." showSearch={true} onChange={e => {
                                 var current = that.state.grant.filter(item => item.id === e)[0]
+                                if (current.ref_channel && current.ref_channel.id) {
+                                    that.getRefAuthorize(current.ref_channel.id)
+                                }
                                 that.setState({
                                     selectGrant: current
                                 })
@@ -371,6 +398,17 @@ export default class GrantList extends React.Component{
                               </UI.Select>
                           </UI.Form.Item>
                         }
+                        {that.state.selectGrant.ref_channel && that.state.selectGrant.ref_channel.id &&
+                        <UI.Form.Item label="关联渠道" name="ref_primary_key" rules={[{required:true,message:"请选择关联渠道"}]}  initialValue={that.state.editGrantCurr.ref_primary_key}>
+                            <UI.Select placeholder="请选择关联渠道..." showSearch={true}
+                                       disabled={that.state.editGrantCurr.id && that.state.editGrantCurr.ref_primary_key && that.state.refGrant.map(item => item.id.toString()).includes(that.state.editGrantCurr.ref_primary_key)}>
+                                {that.state.refGrant.map((item,index)=>{
+                                    return (
+                                        <Option key={index} value={item.id.toString()} data-value={item}>{item.name}</Option>
+                                    )
+                                })}
+                            </UI.Select>
+                        </UI.Form.Item>}
                         {that.state.grantFields.map((fields,index)=>{
                             if (fields.formType === "select") {
                                 return (
