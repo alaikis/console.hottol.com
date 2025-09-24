@@ -145,7 +145,7 @@ export default class Record extends Component {
         key: 'id',
         render: function(value, row, index) {
           return (
-            <ui.Button shape={'circle'} type={'primary'}>{row.effected ? '是' : '否'}</ui.Button>
+            <ui.Button shape={'circle'} type={'dashed'} size={'small'}>{row.effected ? '是' : '否'}</ui.Button>
           )
         }
       },

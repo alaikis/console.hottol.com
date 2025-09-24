@@ -116,7 +116,7 @@ export default class SesRecords extends Component {
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <UI.Button shape={"circle"} type={"dashed"} style={{color:"#fff",backgroundColor: row.has_sent ? "deepskyblue" : "tomato"}} size={'small'}>{row.has_sended ? '是' : '否'}</UI.Button>
+                        <UI.Button shape={"circle"} type={"dashed"} style={{color:"#fff",backgroundColor: row.has_sent ? "deepskyblue" : "tomato"}} size={'small'}>{row.has_sent ? '是' : '否'}</UI.Button>
                     )
                 }
             },
