@@ -93,7 +93,7 @@ export default class Record extends Component {
         key: 'id',
         render: function(value, row, index) {
           return (
-            <ui.Button shape={'round'} type={'dashed'} danger={true}>{row.state_text}</ui.Button>
+            <ui.Button size={'small'} shape={'round'} type={'dashed'} danger={true}>{row.state_text}</ui.Button>
           )
         }
       },
