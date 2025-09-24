@@ -89,6 +89,15 @@ export default class Record extends Component {
         dataIndex: 'id'
       },
       {
+        title: '进度',
+        key: 'id',
+        render: function(value, row, index) {
+          return (
+            <ui.Button shape={'dashed'} type={'round'} danger={true}>{row.state_text}</ui.Button>
+          )
+        }
+      },
+      {
         title: "发信时间",
         key: "id",
         render: function (value, row, index) {
@@ -132,11 +141,11 @@ export default class Record extends Component {
         }
       },
       {
-        title: '已发送',
+        title: '已生效',
         key: 'id',
         render: function(value, row, index) {
           return (
-            <ui.Button shape={'round'} type={'circle'}>{row.effected ? '是' : '否'}</ui.Button>
+            <ui.Button shape={'round'} type={'dashed'}>{row.effected ? '是' : '否'}</ui.Button>
           )
         }
       },
