@@ -336,6 +336,7 @@ export default class Consumer extends Component {
                 <ui.Radio value={'video'}>视频连接</ui.Radio>
                 <ui.Radio value={'image'}>图片连接</ui.Radio>
                 <ui.Radio value={'file'}>文件连接</ui.Radio>
+                <ui.Radio value={'html'}>HTML</ui.Radio>
               </ui.Radio.Group>
             </ui.Form.Item>
             <ui.Form.Item label={'消息内容'} name={'arguments'}

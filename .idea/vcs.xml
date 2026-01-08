@@ -2,7 +2,5 @@
 <project version="4">
   <component name="VcsDirectoryMappings">
     <mapping directory="" vcs="Git" />
-    <mapping directory="$PROJECT_DIR$/../4plwxa" vcs="Git" />
-    <mapping directory="$PROJECT_DIR$/../ezdesk" vcs="Git" />
   </component>
 </project>
