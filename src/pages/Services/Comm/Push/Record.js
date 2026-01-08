@@ -147,7 +147,8 @@ export default class Record extends Component {
               })
             }}>
               点击查询
-            </ui.Button> : row.arguments
+            </ui.Button> : <b>{row.arguments}</b>
+            }
           </div>
         }
       },
