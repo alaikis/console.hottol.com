@@ -26,6 +26,8 @@ export default class Record extends Component {
       editShow: false,
       editCurr: {},
       submitting: false,
+      htmlContent: "",
+      htmlShow: false
     }
   }
 
@@ -137,7 +139,16 @@ export default class Record extends Component {
         title: '内容',
         key: 'id',
         render: function(value, row, index) {
-          return row.arguments
+          return <div>
+            {row.msg_type === "html" ? <ui.Button type={"link"} onClick={() => {
+              that.setState({
+                htmlContent: row.arguments,
+                htmlShow: true
+              })
+            }}>
+              点击查询
+            </ui.Button> : row.arguments
+          </div>
         }
       },
       {
@@ -238,6 +249,16 @@ export default class Record extends Component {
               onChange: this.tableDataSync
             }} />
         </div>
+        <ui.Modal open={that.state.htmlShow} title={'消息内容'} onCancel={() => {
+          that.setState({
+            htmlShow: false,
+            htmlContent: ''
+          })
+        }}>
+          <div style={{ padding: '12px' }}>
+            <div dangerouslySetInnerHTML={{ __html: that.state.htmlContent }} />
+          </div>
+        </ui.Modal>
       </div>
     )
   }
