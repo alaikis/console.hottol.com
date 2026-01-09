@@ -99,6 +99,66 @@ export default class Channels extends Component {
   }
 
 
+
+  const subChanenls = {
+    Pushplus: [
+      [
+        {
+          "key": "wechat",
+          "name": "微信公众号渠道",
+          "desc": "免费"
+        },
+        {
+          "key": "webhook",
+          "name": "第三方webhook渠道",
+          "desc": "免费；支持企业微信、钉钉、飞书、bark、Gotify、腾讯轻联、集简云、server酱、IFITT、WxPusher、自定义"
+        },
+        {
+          "key": "cp",
+          "name": "企业微信应用渠道",
+          "desc": "免费"
+        },
+        {
+          "key": "mail",
+          "name": "邮箱渠道",
+          "desc": "免费"
+        },
+        {
+          "key": "sms",
+          "name": "短信渠道",
+          "desc": "收费；成功发送1条短信需要10积分（0.1元）"
+        },
+        {
+          "key": "voice",
+          "name": "语音渠道",
+          "desc": "收费；接通1次语音呼叫需要30积分（0.3元）"
+        },
+        {
+          "key": "extension",
+          "name": "插件渠道",
+          "desc": "免费；支持浏览器扩展插件和桌面应用程序"
+        },
+        {
+          "key": "app",
+          "name": "App渠道",
+          "desc": "免费；支持安卓、鸿蒙、iOS系统"
+        }
+      ]
+    ]
+  }
+
+  function getSubChannel() {
+    var that = this
+    if (!that.state.editCurr.authorize_channel_id) {
+      return null
+    }
+    var channels = that.state.availableAuthorize.filter(item => item.id == that.state.editCurr.authorize_channel_id)
+    if (channels.length == 0) {
+      return null
+    }
+    return subchannels[channels[0].code]
+  }
+
   render() {
     var that = this
 
@@ -157,6 +217,9 @@ export default class Channels extends Component {
         }
       }
     ]
+
+
+
 
     return (
       <div>
@@ -250,6 +313,13 @@ export default class Channels extends Component {
                 <ui.Radio value={false}>禁用</ui.Radio>
               </ui.Radio.Group>
             </ui.Form.Item>
+            {getSubChannel() &&
+              <ui.Form.Item label={'推送通道'} name={'sub_channel'}
+                            rules={[{ required: true, message: '推送通道' }]}>
+                <ui.Input placeholder={'推送通道'} disabled={that.state.editCurr.sub_channel} />
+              </ui.Form.Item>
+            }
+
             <ui.Form.Item label={'通道说明'} name={'brief'}
                           rules={[{ required: true, message: '通道说明' }]}>
               <TextArea rows={8} placeholder={'执行器'} />
