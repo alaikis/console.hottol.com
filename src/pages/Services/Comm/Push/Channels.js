@@ -329,6 +329,12 @@ export default class Channels extends Component {
             </ui.Form.Item>
             }
 
+
+            <ui.Form.Item label={'默认推送帐户'} name={'primary_sender_account'}
+                          rules={[{ required: true, message: '默认推送帐户' }]}>
+              <ui.Input placeholder={'默认推送帐户'} disabled={that.state.editCurr.primary_sender_account} />
+            </ui.Form.Item>
+
             <ui.Form.Item label={'通道说明'} name={'brief'}
                           rules={[{ required: true, message: '通道说明' }]}>
               <TextArea rows={8} placeholder={'执行器'} />
