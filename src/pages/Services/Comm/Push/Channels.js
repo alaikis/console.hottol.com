@@ -335,6 +335,12 @@ export default class Channels extends Component {
               <ui.Input placeholder={'默认推送帐户'} disabled={that.state.editCurr.primary_sender_account} />
             </ui.Form.Item>
 
+
+            <ui.Form.Item label={'加友二维码'} name={'qrcode'}
+                          rules={[{ required: false, message: '加友二维码' }]}>
+              <ui.Input placeholder={'加友二维码'} disabled={that.state.editCurr.qrcode} />
+            </ui.Form.Item>
+
             <ui.Form.Item label={'通道说明'} name={'brief'}
                           rules={[{ required: true, message: '通道说明' }]}>
               <TextArea rows={8} placeholder={'执行器'} />
