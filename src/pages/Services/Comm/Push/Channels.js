@@ -295,10 +295,10 @@ export default class Channels extends Component {
           })} labelCol={{ span: 24 }} labelAlign={'left'} initialValues={that.state.editCurr}>
             <ui.Form.Item label={'推送通道名称'} name={'name'}
                           rules={[{ required: true, message: '推送通道名称' }]}>
-              <ui.Input placeholder={'推送通道名称'} disabled={that.state.editCurr.id} />
+              <ui.Input placeholder={'推送通道名称'} />
             </ui.Form.Item>
             <ui.Form.Item label={'授权终端'} name={'authorize_channel_id'} rules={[{ required: true, message: '授权终端' }]}>
-              <ui.Select placeholder={'授权终端'} style={{ width: '100%' }}>
+              <ui.Select  disabled={that.state.editCurr.id && !that.state.editCurr.authorize_channel_id} placeholder={'授权终端'} style={{ width: '100%' }}>
                 {that.state.availableAuthorize.map(item => {
                   return (
                     <Option value={item.id} key={item.id}>{item.name}</Option>
@@ -332,13 +332,13 @@ export default class Channels extends Component {
 
             <ui.Form.Item label={'默认推送帐户'} name={'primary_sender_account'}
                           rules={[{ required: false, message: '默认推送帐户' }]}>
-              <ui.Input placeholder={'默认推送帐户'} disabled={that.state.editCurr.primary_sender_account} />
+              <ui.Input placeholder={'默认推送帐户'} />
             </ui.Form.Item>
 
 
             <ui.Form.Item label={'加友二维码'} name={'qrcode'}
                           rules={[{ required: false, message: '加友二维码' }]}>
-              <ui.Input placeholder={'加友二维码'} disabled={that.state.editCurr.qrcode} />
+              <ui.Input placeholder={'加友二维码'} />
             </ui.Form.Item>
 
             <ui.Form.Item label={'通道说明'} name={'brief'}
