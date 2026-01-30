@@ -528,8 +528,9 @@ export default class Job extends Component{
                                                           title: '详细执行日志',
                                                           style: {width: "70vw"},
                                                           message: <div
-                                                            style={{height:"90vh",overflowY: "auto"}}
-                                                            dangerouslySetInnerHTML={{ __html: that.state.jobLogDetailData.logContent.replace(/\n/g,'<br/>') }}></div>,
+                                                            style={{height:"90vh",overflowY: "auto"}}>
+                                                              {that.state.jobLogDetailData.logContent}
+                                                          </div>,
                                                           theme: {
                                                                 width: "80vw"
                                                           },
