@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # HOTTOL Build Script (macOS / Linux / Jenkins)
 # Usage: ./cmd/build.sh  (run from any directory)
+# Changes to project root before building so CRA resolves paths correctly.
 
 set -euo pipefail
 
@@ -13,7 +14,7 @@ info()  { echo -e "${GREEN}[INFO]${NC} $*"; }
 warn()  { echo -e "${YELLOW}[WARN]${NC} $*"; }
 error() { echo -e "${RED}[ERROR]${NC} $*"; exit 1; }
 
-# Force working directory to project root (script location's parent)
+# Resolve project root from script location (works in Jenkins and local)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR/.."
 
@@ -65,7 +66,7 @@ else
     info "Dependencies ready"
 fi
 
-# 4. Build (explicit env for CRA)
+# 4. Build (CRA reads NODE_ENV from env; no BUILD_PATH needed since we cd'd)
 echo
 echo "[4/4] Building ..."
 export NODE_ENV=production
@@ -76,10 +77,10 @@ bun run build
 echo
 echo "Verifying build output ..."
 if [ ! -f "build/index.html" ]; then
-    error "build/index.html not found at $(pwd)/build/index.html"
+    error "build/index.html not found at: $(pwd)/build/index.html"
 fi
 if [ ! -d "build/static/js" ]; then
-    error "build/static/js not found"
+    error "build/static/js not found at: $(pwd)/build/static/js"
 fi
 JS_FILE=$(ls build/static/js/*.js 2>/dev/null | head -1 | xargs basename)
 if [ -z "$JS_FILE" ]; then

@@ -3,9 +3,11 @@ setlocal enabledelayedexpansion
 
 :: HOTTOL Build Script (Windows / Jenkins safe)
 :: Usage: cmd\build.cmd  (run from any directory)
+:: Changes to project root before building so CRA resolves paths correctly.
 
-:: Force working directory to project root
-cd /d "%~dp0.."
+:: Resolve project root from this script's location
+set "SCRIPT_DIR=%~dp0"
+cd /d "%SCRIPT_DIR%.."
 
 echo ========================================
 echo   HOTTOL Build (bun)
@@ -62,7 +64,7 @@ if !DEPS_OK! == 0 (
     echo   Dependencies ready
 )
 
-:: 4. Build (explicit NODE_ENV for CRA)
+:: 4. Build
 echo.
 echo [4/4] Building ...
 set NODE_ENV=production
@@ -78,12 +80,11 @@ if %errorlevel% neq 0 (
 echo.
 echo Verifying build output ...
 if not exist "build\index.html" (
-    echo [ERROR] build\index.html not found!
-    echo   Expected: %CD%\build\index.html
+    echo [ERROR] build\index.html not found at: %CD%\build\index.html
     exit /b 1
 )
 if not exist "build\static\js" (
-    echo [ERROR] build\static\js not found!
+    echo [ERROR] build\static\js not found at: %CD%\build\static\js
     exit /b 1
 )
 for /f "tokens=*" %%f in ('dir /b build\static\js\*.js 2^>nul') do set JS_FILE=%%f
