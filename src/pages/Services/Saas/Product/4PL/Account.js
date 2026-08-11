@@ -146,13 +146,7 @@ export default class LogisticsSystemAccount extends React.Component{
             return (
                 <span>
                     <UI.Form.Item label="所属应用" name="app" rules={[{required:true,message:"请设置所属应用"}]} help="请慎重选择，选择后即不可修改">
-                        <UI.Select placeholder="请设置所属应用..." showSearch={true}>
-                            {this.state.apps.map((item,index)=>{
-                                return (
-                                    <Option key={index} value={item.id}>{item.name}</Option>
-                                )
-                            })}
-                        </UI.Select>
+                        <UI.Select placeholder="请设置所属应用..." showSearch={true} options={this.state.apps.map(item => ({value: item.id, label: item.name}))} />
                     </UI.Form.Item>
                     <UI.Form.Item label="终端LOGO" required>
                             <UI.Upload
@@ -258,7 +252,7 @@ export default class LogisticsSystemAccount extends React.Component{
                         )
                     } else {
                         return (
-                            <UI.Button.Group>
+                            <UI.Space.Compact>
                                 <UI.Button type={"link"} onClick={(()=>{
                                     var config = {}
                                     config.name = row.name
@@ -279,7 +273,7 @@ export default class LogisticsSystemAccount extends React.Component{
                                 })}>配置</UI.Button>
                                 {/*<UI.Button type={"link"}>域名</UI.Button>*/}
                                 {/*<UI.Button type={"link"}>应用</UI.Button>*/}
-                            </UI.Button.Group>
+                            </UI.Space.Compact>
                         )
                     }
                 }
@@ -304,37 +298,25 @@ export default class LogisticsSystemAccount extends React.Component{
                         loading={this.state.tableLoad}
                         pagination={{onChange:this.GetTable,total:this.state.tablePage.total,pageSize:10,current:this.state.tablePage.currPage}}/>
                 </div>
-                <UI.Modal title="第四方物流系统在线配置管理" footer={null} visible={that.state.editShow} onCancel={()=>{
+                <UI.Modal title="第四方物流系统在线配置管理" footer={null} open={that.state.editShow} onCancel={()=>{
                     that.setState({
                         editShow:false
                     })
-                }} destroyOnClose>
+                }} destroyOnHidden>
                     <UI.Form onFinish={this.Handle} labelCol={{span:24}} labelAlign={"left"}>
                         <UI.Form.Item
                             label="系统名称"
                             rules={[{required:true,message:"请输入系统名称"}]}
-                            initialValue={that.state.editCurr.name}
+                            
                             name="name">
                             <UI.Input placeholder="请输入系统名称..."/>
                         </UI.Form.Item>
                         <that.AppBlock/>
-                        <UI.Form.Item label="配送授权分组" name="logistics" rules={[{required:true,message:"请选择快递授权分组"}]}  initialValue={that.state.editCurr.logistics}>
-                            <UI.Select placeholder="请选择快递授权分组..." showSearch={true}>
-                                {this.state.group.map((item,index)=>{
-                                    return (
-                                        <Option key={index} value={item.id}>{item.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                        <UI.Form.Item label="配送授权分组" name="logistics" rules={[{required:true,message:"请选择快递授权分组"}]}  >
+                            <UI.Select placeholder="请选择快递授权分组..." showSearch={true} options={this.state.group.map(item => ({value: item.id, label: item.name}))} />
                         </UI.Form.Item>
-                        <UI.Form.Item label="支付授权分组" name="pay" rules={[{required:true,message:"请支付授权分组"}]}  initialValue={that.state.editCurr.pay}>
-                            <UI.Select placeholder="请选择支付授权分组..." showSearch={true}>
-                                {this.state.group.map((item,index)=>{
-                                    return (
-                                        <Option key={index} value={item.id}>{item.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                        <UI.Form.Item label="支付授权分组" name="pay" rules={[{required:true,message:"请支付授权分组"}]}  >
+                            <UI.Select placeholder="请选择支付授权分组..." showSearch={true} options={this.state.group.map(item => ({value: item.id, label: item.name}))} />
                         </UI.Form.Item>
                         <UI.Form.Item style={{textAlign:'right'}}>
                             <UI.Button type="primary" shape="round" htmlType="submit">提交第四方物流系统基础配置</UI.Button>

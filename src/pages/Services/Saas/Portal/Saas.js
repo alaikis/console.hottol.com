@@ -82,11 +82,11 @@ export default class Saas extends Component{
                                 <UI.Card hoverable cover={<img alt={item.title} style={{width:"100%"}} src={"//os.alipayobjects.com/rmsportal/QBnOOoLaAfKPirc.png"}/>}>
                                    <Meta title={item.title} description={item.content}/>
                                    <div style={{textAlign:"right",marginTop:"28px"}}>
-                                       <UI.Button.Group>
+                                       <UI.Space.Compact>
                                            <UI.Button shape={"round"} type={"primary"}>
                                                <a href={`/purchase/item/${item.mpn}`}>采购</a>
                                            </UI.Button>
-                                       </UI.Button.Group>
+                                       </UI.Space.Compact>
                                    </div>
                                 </UI.Card>
                             </UI.Col>

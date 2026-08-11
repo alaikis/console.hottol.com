@@ -139,13 +139,13 @@ export default class WorkflowNodes extends React.Component{
                         loading={this.state.tableLoad}
                         pagination={{total:this.state.tablePage.total,defaultPageSize:20,defaultCurrent:this.state.tablePage.currPage,onChange:this.getTablePage}}/>
                 </div>
-                <UI.Modal visible={that.state.editShow} title={'工作节点管理'} onCancel={()=>{
+                <UI.Modal open={that.state.editShow} title={'工作节点管理'} onCancel={()=>{
                     that.setState({
                         editCurr: {},
                         editShow: false,
                         hanldeLoading: false
                     })
-                }} footer={null} destroyOnClose>
+                }} footer={null} destroyOnHidden>
                     <UI.Form onFinish={(params => {
                         that.setState({
                             hanldeLoading: true
@@ -170,10 +170,10 @@ export default class WorkflowNodes extends React.Component{
                             }
                         })
                     })} labelCol={{span:24}} labelAlign={"left"}>
-                        <UI.Form.Item label={"工作节点流名称"} name={"name"} rules={[{required:true,message:'请输入工作流节点名称名称'}]} initialValue={this.state.editCurr.name}>
+                        <UI.Form.Item label={"工作节点流名称"} name={"name"} rules={[{required:true,message:'请输入工作流节点名称名称'}]} >
                             <UI.Input placeholder={"请输入工作流节点名称"}/>
                         </UI.Form.Item>
-                        <UI.Form.Item label={"工作流节点介绍"} name={"explain"} help="用途，应用场景说明" rules={[{required:true,message:'请输入工作流工作流介绍'}]} initialValue={this.state.editCurr.explain}>
+                        <UI.Form.Item label={"工作流节点介绍"} name={"explain"} help="用途，应用场景说明" rules={[{required:true,message:'请输入工作流工作流介绍'}]} >
                             <TextArea rows={8} placeholder={"请输入工作流工作流节点介绍"}/>
                         </UI.Form.Item>
                         <UI.Form.Item>

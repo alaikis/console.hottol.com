@@ -5,8 +5,7 @@ import HttpPost,{UploadProps} from "../../../../utils/request";
 import { Image } from 'antd';
 import * as load from "../../../../utils/loading"
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome'
-import * as fa from '@fortawesome/fontawesome-free-solid'
-import {Loading} from "../../../../utils/loading";
+
 import {HasLoaded} from "../../../../utils/loading";
 import FormUtils from "../../../../utils/FormUtils";
 
@@ -323,7 +322,7 @@ export default class Wxa extends React.Component{
                             <UI.Col className="gutter-row" key={wxa.id} span={6} style={{backgroundColor:"#ffffff",textAlign:"center",paddingBottom:"14px"}}>
                                 <Wxa values={wxa}/>
                                 <div style={{padding:"22px"}}>
-                                    <UI.Button.Group>
+                                    <UI.Space.Compact>
                                         <UI.Button type={"primary"} size={"small"} shape={"round"} onClick={()=>{
                                             var data = JSON.parse(JSON.stringify(wxa))
                                             if (data.ext && data.ext !== ''){
@@ -391,7 +390,7 @@ export default class Wxa extends React.Component{
                                                 }
                                             })
                                         }}>发布</UI.Button>
-                                    </UI.Button.Group>
+                                    </UI.Space.Compact>
                                 </div>
                             </UI.Col>
                         )
@@ -400,11 +399,11 @@ export default class Wxa extends React.Component{
                 <div style={{display:"block",marginTop:"28px"}}>
                      <UI.Pagination defaultCurrent={this.state.tablePage.currPage} total={this.state.tablePage.total} defaultPageSize={20}/>
                 </div>
-                <UI.Modal title="小程序代码部署" footer={null} visible={that.state.tplChooseShow} onCancel={()=>{
+                <UI.Modal title="小程序代码部署" footer={null} open={that.state.tplChooseShow} onCancel={()=>{
                     that.setState({
                         tplChooseShow:false
                     })
-                }} destroyOnClose>
+                }} destroyOnHidden>
                     <UI.Form onFinish={that.CodeCommit} labelCol={{span:24}} labelAlign={"left"}>
                         <UI.Form.Item label={"可用模板"} name="tplId" rules={[{required:true,message:"请选择你要部署的版本"}]}>
                             <UI.Radio.Group id="pannelradio">
@@ -424,15 +423,15 @@ export default class Wxa extends React.Component{
                         </UI.Form.Item>
                     </UI.Form>
                 </UI.Modal>
-                <UI.Modal title="小程序编辑" footer={null} visible={that.state.editShow} onCancel={()=>{
+                <UI.Modal title="小程序编辑" footer={null} open={that.state.editShow} onCancel={()=>{
                     that.setState({
                         editShow:false
                     })
-                }} destroyOnClose>
+                }} destroyOnHidden>
                     <UI.Form onFinish={that.Handle} labelCol={{span:24}} labelAlign={"left"}>
                         <UI.Form.Item label={"小程序名称"}
                                       name={"name"}
-                                      initialValue={that.state.ext.name}
+                                      
                                       rules={[{required:true,message:"请输入小程序名称"},{validator: that.CheckWxaName}]} >
                             <UI.Input placeholder={"请输入小程序名称"} onMouseLeave={that.CheckWxaName}/>
                         </UI.Form.Item>
@@ -453,7 +452,7 @@ export default class Wxa extends React.Component{
                             </UI.Upload>
                         </UI.Form.Item>
                         <UI.Form.Item label={"组织类型"}
-                                      initialValue={that.state.ext.licenseType}
+                                      
                                       rules={[{required:true,message:"请选择组织类型"}]}
                                       name="licenseType">
                             <UI.Radio.Group>
@@ -479,13 +478,13 @@ export default class Wxa extends React.Component{
                         </UI.Form.Item>
                         <UI.Form.Item label={"小程序介绍"}
                                       name={"explain"}
-                                      initialValue={that.state.ext.explain}
+                                      
                                       rules={[{required:true,message:"请输入小程序介绍"}]} >
                             <TextArea placeholder={"请输入小程序介绍"} rows={8}/>
                         </UI.Form.Item>
                         <UI.Form.Item label={"小程序标签"}
                                       name={"tags"}
-                                      initialValue={that.state.ext.name}
+                                      
                                       rules={[{required:true,message:"小程序标签"}]} >
                             <UI.Input placeholder={"请输入小程序标签，多个标签间使用英文逗号相隔"}/>
                         </UI.Form.Item>
@@ -494,11 +493,11 @@ export default class Wxa extends React.Component{
                         </UI.Form.Item>
                     </UI.Form>
                 </UI.Modal>
-                <UI.Modal title="小程序体验" footer={null} visible={that.state.testerShow} onCancel={()=>{
+                <UI.Modal title="小程序体验" footer={null} open={that.state.testerShow} onCancel={()=>{
                     that.setState({
                         testerShow:false
                     })
-                }} destroyOnClose>
+                }} destroyOnHidden>
                     <UI.Row gutter={16}>
                         <UI.Col span={12} style={{textAlign:'center'}}>
                             <img src={that.state.tester.test_qrcode.url} style={{width:'90%',objectFit:'cover'}} />

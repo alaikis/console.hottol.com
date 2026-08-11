@@ -184,7 +184,7 @@ export default class CrawlerSnapshot extends Component {
             editShow: false,
             submitting: false
           })
-        }} footer={null} destroyOnClose>
+        }} footer={null} destroyOnHidden>
          <pre style={{maxHeight:"80vh",overflowY:"auto",padding:"16px",backgroundColor: "rgba(0,0,0,0.07)"}}>
            {JSON.stringify(that.state.editCurr.data,null,2)}
          </pre>

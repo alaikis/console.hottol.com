@@ -201,13 +201,13 @@ export default class ExecuteGroup extends Component{
                         pagination={{total:this.state.paging.total,defaultPageSize:20,defaultCurrent:this.state.paging.currPage,onChange:this.tableDataSync}}/>
                 </div>
 
-                <UI.Modal visible={that.state.editShow} title={'定时任务执行组管理'} onCancel={()=>{
+                <UI.Modal open={that.state.editShow} title={'定时任务执行组管理'} onCancel={()=>{
                     that.setState({
                         editCurr: {},
                         editShow: false,
                         submitting: false
                     })
-                }} footer={null} destroyOnClose>
+                }} footer={null} destroyOnHidden>
                     <UI.Form onFinish={(params => {
                         that.setState({
                             submitting: true

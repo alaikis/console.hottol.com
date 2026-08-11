@@ -193,13 +193,13 @@ export default class Applications extends React.Component{
                         loading={this.state.tableLoad}
                         pagination={<UI.Pagination total={this.state.tablePage.total} defaultCurrent={this.state.tablePage.currPage}/>}/>
                 </div>
-                <UI.Modal title="新增应用" visible={this.state.editShow} footer={null} onCancel={()=>{
+                <UI.Modal title="新增应用" open={this.state.editShow} footer={null} onCancel={()=>{
                     this.setState({
                         editShow: false
                     })
-                }} destroyOnClose>
+                }} destroyOnHidden>
                     <UI.Form labelCol={{span:24}} labelAlign="left" onFinish={this.handle}>
-                        <UI.Form.Item name="name" label="应用名称" rules={[{required:true,message:'请输入应用名称'}]} initialValue={this.state.editCurr.name}>
+                        <UI.Form.Item name="name" label="应用名称" rules={[{required:true,message:'请输入应用名称'}]} >
                             <UI.Input placeholder="请输入应用名称..."/>
                         </UI.Form.Item>
                         <UI.Form.Item label="应用图标" required>
@@ -213,7 +213,7 @@ export default class Applications extends React.Component{
                                 {that.state.imageUrl ? <img src={that.state.imageUrl} alt="avatar" style={{ width: '100%' }} /> : "UPLOAD"}
                             </UI.Upload>
                         </UI.Form.Item>
-                        <UI.Form.Item name="intro" label="应用介绍"  rules={[{required:true,message:'请输入应用介绍'}]} initialValue={this.state.editCurr.intro}>
+                        <UI.Form.Item name="intro" label="应用介绍"  rules={[{required:true,message:'请输入应用介绍'}]} >
                             <TextArea placeholder="请输入应用介绍..." rows={6}/>
                         </UI.Form.Item>
                         <UI.Form.Item style={{textAlign:'right'}}>

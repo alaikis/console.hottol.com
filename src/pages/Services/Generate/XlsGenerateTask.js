@@ -242,7 +242,7 @@ export default class XlsGenerateTask extends Component {
             editShow: false,
             submitting: false
           })
-        }} footer={null} destroyOnClose>
+        }} footer={null} destroyOnHidden>
           <ui.Form onFinish={(params => {
             that.setState({
               submitting: true

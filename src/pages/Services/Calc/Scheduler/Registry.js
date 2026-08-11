@@ -196,13 +196,13 @@ export default class Registry extends Component{
                         pagination={{total:this.state.paging.total,defaultPageSize:20,defaultCurrent:this.state.paging.pageNumber,onChange:this.tableDataSync}}/>
                 </div>
 
-                <UI.Modal visible={that.state.editShow} title={'定时任务执行客户端名称'} onCancel={()=>{
+                <UI.Modal open={that.state.editShow} title={'定时任务执行客户端名称'} onCancel={()=>{
                     that.setState({
                         editCurr: {},
                         editShow: false,
                         submitting: false
                     })
-                }} footer={null} destroyOnClose>
+                }} footer={null} destroyOnHidden>
                     <UI.Form onFinish={(params => {
                         that.setState({
                             submitting: true
@@ -231,13 +231,7 @@ export default class Registry extends Component{
                             <UI.Input placeholder={"执行客户端名称"} disabled={that.state.editCurr.id}/>
                         </UI.Form.Item>
                         <UI.Form.Item label={"执行组"} name={"group"} rules={[{required:true,message:'执行组'}]}>
-                            <UI.Select placeholder={"先选择你要配置的执行组"}  style={{width:"100%"}}>
-                                {that.state.executeGroup.map(item => {
-                                    return (
-                                        <Option value={item.id} key={item.id}>{item.app_name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                            <UI.Select placeholder={"先选择你要配置的执行组"}  style={{width:"100%"}} options={that.state.executeGroup.map(item => ({value: item.id, label: item.app_name}))} />
                         </UI.Form.Item>
                         <UI.Form.Item label={"执行客户端名称"} name={"state"} rules={[{required:true,message:'执行客户端名称'}]}>
                             <UI.Radio.Group>

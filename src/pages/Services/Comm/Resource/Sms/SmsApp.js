@@ -231,13 +231,7 @@ export  default  class SmsApp extends React.Component{
                             <UI.Input placeholder={"请输入应用名称"}/>
                         </UI.Form.Item>
                         <UI.Form.Item label={"应用通道"} name={"Graph__Id"}>
-                            <UI.Select placeholder={"请选择合理的应用通道"}>
-                                {that.state.graphs.map(gp=>{
-                                    return (
-                                        <Option key={gp.id} value={gp.id}>{gp.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                            <UI.Select placeholder={"请选择合理的应用通道"} options={that.state.graphs.map(gp=>{ return {value: gp.id, label: gp.name} })} />
                         </UI.Form.Item>
                         <UI.Form.Item>
                             <UI.Button type={"primary"} htmlType={"submit"}>应用搜索</UI.Button>
@@ -252,29 +246,23 @@ export  default  class SmsApp extends React.Component{
                         loading={this.state.tableLoad}
                         pagination={{total:this.state.tablePage.total,defaultPageSize:20,defaultCurrent:this.state.tablePage.currPage,onChange:this.getTablePage}}/>
                 </div>
-                <UI.Modal footer={null} visible={that.state.editShow} title={'短信应用管理'} onCancel={()=>{
+                <UI.Modal footer={null} open={that.state.editShow} title={'短信应用管理'} onCancel={()=>{
                     that.setState({
                         editCurr: {},
                         editShow: false,
                         choosedChannel: null
                     })
-                }} destroyOnClose>
+                }} destroyOnHidden>
                     <UI.Form onFinish={that.Handle} labelAlign={"left"} labelCol={{span:24}}>
-                        <UI.Form.Item label={"应用名称"} name={"name"} rules={[{required:true,message:'请输入应用名称'}]} initialValue={this.state.editCurr.name}>
+                        <UI.Form.Item label={"应用名称"} name={"name"} rules={[{required:true,message:'请输入应用名称'}]} >
                             <UI.Input placeholder={"请输入应用名称"}/>
                         </UI.Form.Item>
-                        <UI.Form.Item label={"应用通道"} name={"graph"} rules={[{required:true,message:'请选择合理的应用通道'}]} initialValue={this.state.editCurr.graph}>
+                        <UI.Form.Item label={"应用通道"} name={"graph"} rules={[{required:true,message:'请选择合理的应用通道'}]} >
                             <UI.Select placeholder={"请选择合理的应用通道"} onChange={(value,option)=>{
                                 that.setState({
                                     choosedChannel: that.state.grantMappping[value].id
                                 })
-                            }} defaultValue={that.state.editCurr.graph}>
-                                {that.state.graphs.map(gp=>{
-                                    return (
-                                        <Option key={gp.id} value={gp.id}>{gp.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                            }} defaultValue={that.state.editCurr.graph} options={that.state.graphs.map(gp=>{ return {value: gp.id, label: gp.name} })} />
                         </UI.Form.Item>
                         {that.state.choosedChannel &&
                         <fieldset>

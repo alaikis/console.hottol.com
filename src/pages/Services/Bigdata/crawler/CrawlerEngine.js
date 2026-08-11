@@ -229,7 +229,7 @@ export default class CrawlerEngine extends Component {
             editShow: false,
             submitting: false
           })
-        }} footer={null} destroyOnClose>
+        }} footer={null} destroyOnHidden>
           <ui.Form onFinish={(params => {
             that.setState({
               submitting: true
@@ -310,13 +310,7 @@ export default class CrawlerEngine extends Component {
                 that.setState({
                   editCurr: tmp
                 })
-              }}>
-                {that.state.gatherType.map(item => {
-                  return (
-                    <Option value={item.id} key={item.id}>{item.name}</Option>
-                  )
-                })}
-              </ui.Select>
+              }} options={that.state.gatherType.map(item => { return {value: item.id, label: item.name} })} />
             </ui.Form.Item>
             {that.state.editCurr.gather_type === 1 &&
               <ui.Card title={'json请求参数'} style={{ backgroundColor: '#F0F8FF' }} styles={{

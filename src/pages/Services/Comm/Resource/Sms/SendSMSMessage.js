@@ -69,13 +69,7 @@ export default class SendSMSMessage extends Component{
                         })
                     }} labelAlign="left" labelCol={{span:24}}>
                         <UI.Form.Item label={"手机归属地"} name={"itac"} rules={[{required:true,message:'手机归属地'}]}>
-                            <UI.Select placeholder={"手机归属地"}>
-                                {that.state.countrys.map(item=>{
-                                    return (
-                                        <Option key={item.id} value={item.itac}>{item.ShowName} (+{item.itac})</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                            <UI.Select placeholder={"手机归属地"} options={that.state.countrys.map(item=>{ return {value: item.itac, label: item.ShowName + ' (+' + item.itac + ')'} })} />
                         </UI.Form.Item>
                         <UI.Form.Item label={"签名ID"} name={"sign_id"} rules={[{required:true,message:'请输入签名ID'}]}>
                             <UI.Input placeholder={"请输入签名ID"}/>

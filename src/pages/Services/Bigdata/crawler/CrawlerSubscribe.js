@@ -226,7 +226,7 @@ export default class CrawlerSubscribe extends Component {
             editShow: false,
             submitting: false
           })
-        }} footer={null} destroyOnClose>
+        }} footer={null} destroyOnHidden>
           <ui.Form onFinish={(params => {
             that.setState({
               submitting: true
@@ -261,13 +261,7 @@ export default class CrawlerSubscribe extends Component {
             <ui.Form.Item label={'所属场景'} name={'sense'} rules={[{ required: true, message: '所属场景' }]}>
               <ui.Select showSearch={true} onSearch={kw => {
                 that.subscribeGroupSync(kw)
-              }} placeholder={'所属场景'} style={{ width: '100%' }}>
-                {that.state.subscribeGroups.map(item => {
-                  return (
-                    <Option value={item.id} key={item.id}>{item.name}</Option>
-                  )
-                })}
-              </ui.Select>
+              }} placeholder={'所属场景'} style={{ width: '100%' }} options={that.state.subscribeGroups.map(item => { return {value: item.id, label: item.name} })} />
             </ui.Form.Item>
 
             {!that.state.editCurr.id &&

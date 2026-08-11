@@ -4,9 +4,7 @@ import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost from "../../../utils/request";
 import * as load from "../../../utils/loading"
 import FontAwesomeIcon from '@fortawesome/react-fontawesome'
-import * as fa from '@fortawesome/fontawesome-free-solid'
 
-const {Search,TextArea}=UI.Input;
 const { Meta } = UI.Card;
 
 
@@ -93,13 +91,13 @@ export default class Marketplace extends React.Component{
                                 <UI.Card bordered={false} hoverable title={false}>
                                     <Meta title={service.name} description={service.explain}/>
                                     <div style={{marginTop:"2.2rem",textAlign:"right"}}>
-                                        <UI.Button.Group>
+                                        <UI.Space.Compact>
                                             <a href={`/purchase/item/${service.code}`}>
                                                 <UI.Button type={'danger'} size={"small"} shape={"circle"}>
                                                     采
                                                 </UI.Button>
                                             </a>
-                                        </UI.Button.Group>
+                                        </UI.Space.Compact>
                                     </div>
                                 </UI.Card>
                             </UI.Col>

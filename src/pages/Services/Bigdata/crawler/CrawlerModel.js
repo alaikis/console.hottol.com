@@ -227,7 +227,7 @@ export default class CrawlerModel extends Component {
             editShow: false,
             submitting: false
           })
-        }} footer={null} destroyOnClose>
+        }} footer={null} destroyOnHidden>
           <ui.Form onFinish={(params => {
             that.setState({
               submitting: true
@@ -365,7 +365,7 @@ export default class CrawlerModel extends Component {
             fieldsModifyLoading: false,
             fieldsModifyVisible: false
           })
-        }} footer={null} destroyOnClose>
+        }} footer={null} destroyOnHidden>
           <ui.Form onFinish={(params => {
             if (!that.state.editCurr.id) {
               ui.message.error('请先创建数据模型')
@@ -408,13 +408,7 @@ export default class CrawlerModel extends Component {
               <ui.Input placeholder={'字段'} />
             </ui.Form.Item>
             <ui.Form.Item label={'字段类型'} name={'field_type'} rules={[{ required: true, message: '字段类型' }]}>
-              <ui.Select placeholder={'字段类型'} style={{ width: '100%' }}>
-                {that.state.stdFieldType.map(item => {
-                  return (
-                    <Option value={item.id} key={item.id}>{item.field_type}</Option>
-                  )
-                })}
-              </ui.Select>
+              <ui.Select placeholder={'字段类型'} style={{ width: '100%' }} options={that.state.stdFieldType.map(item => { return {value: item.id, label: item.field_type} })} />
             </ui.Form.Item>
             <ui.Form.Item>
               <ui.Button htmlType={'submit'} type={'primary'} block>立即提交</ui.Button>

@@ -189,14 +189,7 @@ export default class ItemDetail extends React.Component{
             if (that.state.item.item_type.need_ref_client) {
                 return (
                     <UI.Form.Item label="关联终端" name='property[client]' rules={[{required:true,message:"请选择关联终端"}]}>
-                        <UI.Select placeholder="请选择关联终端">
-                            { that.state.clients.map(cl=>{
-                                return (
-                                    <Option value={cl.id} key={cl.id}>{cl.name}</Option>
-                                )
-                            })
-                            }
-                        </UI.Select>
+                        <UI.Select placeholder="请选择关联终端" options={that.state.clients.map(cl=>{ return {value: cl.id, label: cl.name} })} />
                     </UI.Form.Item>
                 )
             } else {
@@ -254,7 +247,7 @@ export default class ItemDetail extends React.Component{
                         <UI.Form onFinish={this.Handle} labelCol={{span:24}} labelAlign={"left"}>
                             <Choose/>
                             <Domain/>
-                            <UI.Form.Item label="采购数量" name="qty" rules={[{required:true,message:"请输入采购数量"}]} initialValue={this.state.defaultQty}>
+                            <UI.Form.Item label="采购数量" name="qty" rules={[{required:true,message:"请输入采购数量"}]} >
                                 <UI.InputNumber min={1} max={99999}/>
                             </UI.Form.Item>
                             <Client/>

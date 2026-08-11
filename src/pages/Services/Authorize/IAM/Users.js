@@ -168,12 +168,12 @@ export default class Users extends React.Component {
                         loading={this.state.tableLoad}
                         pagination={{total:this.state.tablePage.total,defaultPageSize:20,defaultCurrent:this.state.tablePage.currPage,onChange:this.getTablePage}}/>
                 </div>
-                <UI.Modal visible={that.state.passShow} title={'发件人管理'} onCancel={()=>{
+                <UI.Modal open={that.state.passShow} title={'发件人管理'} onCancel={()=>{
                     that.setState({
                         currPassed: "",
                         passShow: false
                     })
-                }} footer={null} destroyOnClose>
+                }} footer={null} destroyOnHidden>
                     密码重置成功，请妥善保存以下密码，系统将不会再次显示此信息：<br/>
                     <span style={{color:"red"}}>{that.state.currPassed}</span>
                 </UI.Modal>

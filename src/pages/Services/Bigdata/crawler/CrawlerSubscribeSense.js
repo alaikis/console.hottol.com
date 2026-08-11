@@ -245,7 +245,7 @@ export default class CrawlerSubscribeSense extends Component {
             editShow: false,
             submitting: false
           })
-        }} footer={null} destroyOnClose>
+        }} footer={null} destroyOnHidden>
           <ui.Form onFinish={(params => {
             that.setState({
               submitting: true
@@ -277,13 +277,7 @@ export default class CrawlerSubscribeSense extends Component {
             <ui.Form.Item label={'数据模型'} name={'model'} rules={[{ required: true, message: '所属场景' }]}>
               <ui.Select showSearch={true} onSearch={kw => {
                 that.subscribeModelSync(kw)
-              }} disabled={that.state.editCurr.id} placeholder={'所属场景'} style={{ width: '100%' }}>
-                {that.state.subscribeModels.map(item => {
-                  return (
-                    <Option value={item.id} key={item.id}>{item.name}</Option>
-                  )
-                })}
-              </ui.Select>
+              }} disabled={that.state.editCurr.id} placeholder={'所属场景'} style={{ width: '100%' }} options={that.state.subscribeModels.map(item => { return {value: item.id, label: item.name} })} />
             </ui.Form.Item>
             <ui.Form.Item label={'应用场景状态'} name={'state'}
                           rules={[{ required: true, message: '应用场景状态' }]}>

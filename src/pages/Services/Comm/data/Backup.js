@@ -244,7 +244,7 @@ export default class DatabaseBackup extends Component {
                         editShow: false,
                         submitting: false
                     })
-                }} footer={null} destroyOnClose>
+                }} footer={null} destroyOnHidden>
                     <h2>数据库备份任务管理</h2>
                     <small>配置备份的数据库存列表以及选择需备份的数据库</small>
                     <ui.Divider/>
@@ -293,13 +293,7 @@ export default class DatabaseBackup extends Component {
                                     availableDatabases: []
                                 })
                                 that.getDatabaseList(v)
-                            }}>
-                                {that.state.availableAuthorize.map(item => {
-                                    return (
-                                        <Option value={item.id} key={item.id}>{item.name}</Option>
-                                    )
-                                })}
-                            </ui.Select>
+                            }} options={that.state.availableAuthorize.map(item => { return {value: item.id, label: item.name} })} />
                         </ui.Form.Item>
                         {that.state.availableDatabases.length > 0 &&
                             <ui.Form.Item label={'备份数据库存列表'} name={'db_list'}
@@ -316,13 +310,7 @@ export default class DatabaseBackup extends Component {
 
                         <ui.Form.Item label={'适用规则分组'} name={'scheduler_group_id'}
                                       rules={[{required: true, message: '适用规则分组'}]}>
-                            <ui.Select disabled={that.state.editCurr.id} placeholder={'授权终端'} style={{width: '100%'}}>
-                                {that.state.schedulerGroupList.map(item => {
-                                    return (
-                                        <Option value={item.id} key={item.id}>{item.title}</Option>
-                                    )
-                                })}
-                            </ui.Select>
+                            <ui.Select disabled={that.state.editCurr.id} placeholder={'授权终端'} style={{width: '100%'}} options={that.state.schedulerGroupList.map(item => { return {value: item.id, label: item.title} })} />
                         </ui.Form.Item>
                         <ui.Form.Item label={'计划规则'} name={'scheduler_formula'}
                                       help={"如每3小时:25 32 */3 * *,默认每日3点备份"}

@@ -137,16 +137,16 @@ export default class GrantGroup extends React.Component{
                         loading={this.state.tableLoad}
                         pagination={{total:this.state.tablePage.total,defaultPageSize:20,defaultCurrent:this.state.tablePage.currPage,onChange:this.getTablePage}}/>
                 </div>
-                <UI.Modal title="新增授权分组" visible={this.state.editShow} footer={null} onCancel={()=>{
+                <UI.Modal title="新增授权分组" open={this.state.editShow} footer={null} onCancel={()=>{
                     this.setState({
                         editShow: false
                     })
-                }} destroyOnClose>
+                }} destroyOnHidden>
                     <UI.Form labelCol={{span:24}} labelAlign="left" onFinish={this.handle}>
-                        <UI.Form.Item name="name" label="分组名称" rules={[{required:true,message:'请输入分组名称'}]} initialValue={this.state.editCurr.name}>
+                        <UI.Form.Item name="name" label="分组名称" rules={[{required:true,message:'请输入分组名称'}]} >
                             <UI.Input placeholder="请输入授权分组名称..."/>
                         </UI.Form.Item>
-                        <UI.Form.Item name="explain" label="分组说明"  rules={[{required:true,message:'请输入分组说胆'}]} initialValue={this.state.editCurr.explain}>
+                        <UI.Form.Item name="explain" label="分组说明"  rules={[{required:true,message:'请输入分组说胆'}]} >
                             <TextArea placeholder="请输入授权分组介绍..." rows={6}/>
                         </UI.Form.Item>
                         <UI.Form.Item style={{textAlign:'right'}}>

@@ -296,13 +296,7 @@ export default class SesDomains extends Component{
                             <UI.Input placeholder={"请输入备注名称"}/>
                         </UI.Form.Item>
                         <UI.Form.Item label={"应用通道"} name={"Graph__Id"}>
-                            <UI.Select placeholder={"请选择合理的应用通道"}>
-                                {that.state.graphs.map(gp=>{
-                                    return (
-                                        <Option key={gp.id} value={gp.id}>{gp.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                            <UI.Select placeholder={"请选择合理的应用通道"} options={that.state.graphs.map(gp=>{ return {value: gp.id, label: gp.name} })} />
                         </UI.Form.Item>
                         <UI.Form.Item label={"邮件域名"} name={"domain__contains"}>
                             <UI.Input placeholder={"邮件域名"}/>
@@ -320,27 +314,21 @@ export default class SesDomains extends Component{
                         loading={this.state.tableLoad}
                         pagination={{total:this.state.tablePage.total,defaultPageSize:20,defaultCurrent:this.state.tablePage.currPage,onChange:this.getTablePage}}/>
                 </div>
-                <UI.Modal footer={null} visible={that.state.editShow} title={'短信应用管理'} onCancel={()=>{
+                <UI.Modal footer={null} open={that.state.editShow} title={'短信应用管理'} onCancel={()=>{
                     that.setState({
                         editCurr: {},
                         editShow: false,
                         choosedChannel: null
                     })
-                }} destroyOnClose>
+                }} destroyOnHidden>
                     <UI.Form onFinish={that.Handle} labelAlign={"left"} labelCol={{span:24}}>
-                        <UI.Form.Item label={"显示名称"} name={"name"} rules={[{required:true,message:'请输入显示名称'}]} initialValue={this.state.editCurr.name}>
+                        <UI.Form.Item label={"显示名称"} name={"name"} rules={[{required:true,message:'请输入显示名称'}]} >
                             <UI.Input placeholder={"请输入显示名称"}/>
                         </UI.Form.Item>
-                        <UI.Form.Item label={"邮件平台"} name={"graph"} rules={[{required:true,message:'请选择合理的邮件平台'}]} initialValue={this.state.editCurr.graph}>
-                            <UI.Select placeholder={"请选择合理的邮件平台"} defaultValue={that.state.editCurr.graph}>
-                                {that.state.graphs.map(gp=>{
-                                    return (
-                                        <Option key={gp.id} value={gp.id}>{gp.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                        <UI.Form.Item label={"邮件平台"} name={"graph"} rules={[{required:true,message:'请选择合理的邮件平台'}]} >
+                            <UI.Select placeholder={"请选择合理的邮件平台"} defaultValue={that.state.editCurr.graph} options={that.state.graphs.map(gp=>{ return {value: gp.id, label: gp.name} })} />
                         </UI.Form.Item>
-                        <UI.Form.Item label={"域名"} name={"domain"} rules={[{required:true,message:'请输入你的邮件域名'}]} initialValue={this.state.editCurr.domain}>
+                        <UI.Form.Item label={"域名"} name={"domain"} rules={[{required:true,message:'请输入你的邮件域名'}]} >
                             <UI.Input placeholder={"请输入你的邮件域名"}/>
                         </UI.Form.Item>
                         {that.state.choosedChannel &&
@@ -362,12 +350,12 @@ export default class SesDomains extends Component{
                         </UI.Form.Item>
                     </UI.Form>
                 </UI.Modal>
-                <UI.Modal visible={that.state.attrShow} width={'600px'} footer={null} onCancel={()=>{
+                <UI.Modal open={that.state.attrShow} width={'600px'} footer={null} onCancel={()=>{
                     that.setState({
                         attributes: [],
                         attrShow: false
                     })
-                }} destroyOnClose>
+                }} destroyOnHidden>
                     <UI.Table
                         rowKey="ExpectedValue"
                         dataSource={this.state.attributes}

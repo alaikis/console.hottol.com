@@ -1,8 +1,8 @@
 import React,{Component} from "react";
 import RouterView,{SSORouter} from "../routes/router";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-import {faBell} from "@fortawesome/fontawesome-free-solid"
-import * as fa from "@fortawesome/fontawesome-free-solid"
+import {faBell} from "@fortawesome/free-solid-svg-icons"
+import * as fa from "@fortawesome/free-solid-svg-icons"
 import {Select,Dropdown,Badge,Spin,Menu,Button,Divider} from "antd";
 import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
@@ -171,72 +171,42 @@ export default class Layout extends Component{
                                 </a>
                             </li>
                             <li>
-                                <Select defaultValue="中文简体" style={{ width: '160PX',borderRadius:'16px' }} size={"small"}>
-                                    <Option value="zh_CN">中文简体</Option>
-                                    <Option value="zh_Tw">中文繁体</Option>
-                                    <Option value="en">ENGLISH</Option>
-                                </Select>
+                                <Select defaultValue="中文简体" style={{ width: '160PX',borderRadius:'16px' }} size={"small"} options={[{value: "zh_CN", label: "中文简体"}, {value: "zh_Tw", label: "中文繁体"}, {value: "en", label: "ENGLISH"}]} />
                             </li>
                         </ul>
                         <div id={"top-center"} style={{flex: 1}}></div>
                         <div id={"top-right"}>
-                            <Menu mode="horizontal" style={{backgroundColor:'rgba(250,250,250, 0)',borderBottom:'none',color:'#FFFFFF'}}>
-                                <SubMenu title="费用与成本">
-                                    <Menu.Item key="iamfinanceinvoice">
-                                        <a href="/user/finance/bills" rel="noopener noreferrer">支付记录</a>
-                                    </Menu.Item>
-                                    <Menu.Item key="iamorderlist">
-                                        <a href="/user/finance/invoice" rel="noopener noreferrer">消费流水</a>
-                                    </Menu.Item>
-                                    <Menu.Item key="iamfinancerecharge">
-                                        <a href="/user/finance/recharge" rel="noopener noreferrer">在线充值</a>
-                                    </Menu.Item>
-                                </SubMenu>
-                                <SubMenu title="企业与组织">
-                                    <Menu.Item key="iamcorpinfo">
-                                        <a href="/Self/corp/info" rel="noopener noreferrer">企业管理</a>
-                                    </Menu.Item>
-                                    <Menu.Item key="iamcorpstaf">
-                                        <a href="/Self/corp/staf" rel="noopener noreferrer">员工管理</a>
-                                    </Menu.Item>
-                                    <Menu.Item key="corpbu">
-                                        <a href="/Self/corp/bu" rel="noopener noreferrer">组织管理</a>
-                                    </Menu.Item>
-                                </SubMenu>
-                                <SubMenu title="帮助">
-                                    <Menu.Item key="iamhelp">
-                                        <a href="https://support.alaikis.com" target="_blank" rel="noopener noreferrer">帮助中心</a>
-                                    </Menu.Item>
-                                    <Menu.Item key="iamworkorder">
-                                        <a href="/case/workorder" rel="noopener noreferrer">创建工单</a>
-                                    </Menu.Item>
-                                    <Menu.Item key="iamadvance">
-                                        <a href="/case/advance" rel="noopener noreferrer">专家服务</a>
-                                    </Menu.Item>
-                                </SubMenu>
-                                <SubMenu title={'您好! ' + this.state.staf.nickName}>
-                                    <Menu.Item key="iaminfo">
-                                        <a href="/Services/Authorize/IAM/info" rel="noopener noreferrer">基本信息</a>
-                                    </Menu.Item>
-                                    <Menu.Item key="iamsecurity">
-                                        <a href="/Services/Authorize/IAM/security" rel="noopener noreferrer">安全管理</a>
-                                    </Menu.Item>
-                                    <Menu.Item>
-                                        <Button style={{color:'black',padding:'0'}} type="link" onClick={()=>{
-                                            localStorage.removeItem("appToken");
-                                            Loading()
-                                            setTimeout(function () {
-                                                window.location.reload()
-                                            }, 5000)
-                                        }}>退出登陆</Button>
-                                    </Menu.Item>
-                                </SubMenu>
-                                <Menu.Item>
-                                    <Badge count={this.state.NotifyCount} overflowCount={9} dot={true} size="mini" showZero>
-                                        <FontAwesomeIcon icon={faBell} style={{fontSize:'16px'}}/>
-                                    </Badge>
-                                </Menu.Item>
-                            </Menu>
+                            <Menu mode="horizontal" style={{backgroundColor:'rgba(250,250,250, 0)',borderBottom:'none',color:'#FFFFFF'}} items={[
+                                {key: "finance", label: "费用与成本", children: [
+                                    {key: "iamfinanceinvoice", label: <a href="/user/finance/bills" rel="noopener noreferrer">支付记录</a>},
+                                    {key: "iamorderlist", label: <a href="/user/finance/invoice" rel="noopener noreferrer">消费流水</a>},
+                                    {key: "iamfinancerecharge", label: <a href="/user/finance/recharge" rel="noopener noreferrer">在线充值</a>},
+                                ]},
+                                {key: "corp", label: "企业与组织", children: [
+                                    {key: "iamcorpinfo", label: <a href="/Self/corp/info" rel="noopener noreferrer">企业管理</a>},
+                                    {key: "iamcorpstaf", label: <a href="/Self/corp/staf" rel="noopener noreferrer">员工管理</a>},
+                                    {key: "corpbu", label: <a href="/Self/corp/bu" rel="noopener noreferrer">组织管理</a>},
+                                ]},
+                                {key: "help", label: "帮助", children: [
+                                    {key: "iamhelp", label: <a href="https://support.alaikis.com" target="_blank" rel="noopener noreferrer">帮助中心</a>},
+                                    {key: "iamworkorder", label: <a href="/case/workorder" rel="noopener noreferrer">创建工单</a>},
+                                    {key: "iamadvance", label: <a href="/case/advance" rel="noopener noreferrer">专家服务</a>},
+                                ]},
+                                {key: "user", label: '您好! ' + this.state.staf.nickName, children: [
+                                    {key: "iaminfo", label: <a href="/Services/Authorize/IAM/info" rel="noopener noreferrer">基本信息</a>},
+                                    {key: "iamsecurity", label: <a href="/Services/Authorize/IAM/security" rel="noopener noreferrer">安全管理</a>},
+                                    {key: "logout", label: <Button style={{color:'black',padding:'0'}} type="link" onClick={()=>{
+                                        localStorage.removeItem("appToken");
+                                        Loading()
+                                        setTimeout(function () {
+                                            window.location.reload()
+                                        }, 5000)
+                                    }}>退出登陆</Button>},
+                                ]},
+                                {key: "notify", label: <Badge count={this.state.NotifyCount} overflowCount={9} dot={true} size="small" showZero>
+                                    <FontAwesomeIcon icon={faBell} style={{fontSize:'16px'}}/>
+                                </Badge>},
+                            ]} />
                         </div>
                     </div>
 
@@ -244,44 +214,28 @@ export default class Layout extends Component{
                         <UI.Menu inlineCollapsed={this.state.collapsed}
                                  defaultOpenKeys={['8']}
                                  defaultSelectedKeys={['1']}
-                                 mode="inline">
-                            <SubMenu id="full-menu" key={'all-full-menu'} icon={<FontAwesomeIcon icon={fa.faGem}/>} title={that.state.collapsed ? '' : '服务导航'}  popupClassName="sidepopup">
-                                {this.state.menuList.map(mn => {
-                                    if (mn.top === 0 ) {
-                                        return (
-                                            <UI.Menu.ItemGroup className="full_menu_item" title={mn.name} key={mn.id}>
-                                                {this.state.menuList.map(mnn => {
-                                                    if(mnn.top === mn.id) {
-                                                        return (
-                                                            <UI.Menu.Item key={`${mn.id}-${mnn.id}`}>
-                                                                <a href={mnn.redirect_url ? mnn.redirect_url : mnn.router}>{mnn.name}</a>
-                                                            </UI.Menu.Item>
-                                                        )
-                                                    }
-                                                })}
-                                            </UI.Menu.ItemGroup>
-                                        )
-                                    }
-                                })}
-                            </SubMenu>
-                            {this.state.menuList.map(item => {
-                                if (item.top ===0) {
-                                    return (
-                                        <SubMenu key={item.id} icon={<FontAwesomeIcon icon={fa[item.icon]}/>} title={that.state.collapsed ?  '' :  item.name}>
-                                            {that.state.menuList.map(sub=>{
-                                                if(sub.top === item.id) {
-                                                    return (
-                                                        <UI.Menu.Item key={sub.id}>
-                                                            <a href={sub.redirect_url ? sub.redirect_url : sub.router}>{sub.name}</a>
-                                                        </UI.Menu.Item>
-                                                    )
-                                                }
-                                            })}
-                                        </SubMenu>
-                                    )
-                                }
-                            })}
-                        </UI.Menu>
+                                 mode="inline"
+                                 items={[
+                            {key: 'all-full-menu', id: "full-menu", icon: <FontAwesomeIcon icon={fa.faGem}/>, label: that.state.collapsed ? '' : '服务导航', popupClassName: "sidepopup", children: this.state.menuList.filter(mn => mn.top === 0).map(mn => ({
+                                type: "group",
+                                className: "full_menu_item",
+                                label: mn.name,
+                                key: mn.id,
+                                children: this.state.menuList.filter(mnn => mnn.top === mn.id).map(mnn => ({
+                                    key: `${mn.id}-${mnn.id}`,
+                                    label: <a href={mnn.redirect_url ? mnn.redirect_url : mnn.router}>{mnn.name}</a>
+                                }))
+                            }))},
+                            ...this.state.menuList.filter(item => item.top === 0).map(item => ({
+                                key: item.id,
+                                icon: <FontAwesomeIcon icon={fa[item.icon]}/>,
+                                label: that.state.collapsed ? '' : item.name,
+                                children: that.state.menuList.filter(sub => sub.top === item.id).map(sub => ({
+                                    key: sub.id,
+                                    label: <a href={sub.redirect_url ? sub.redirect_url : sub.router}>{sub.name}</a>
+                                }))
+                            }))
+                        ]} />
                     </div>
                     {that.state.parentNode &&
                       <div id={"sub-service"} style={{
@@ -294,11 +248,10 @@ export default class Layout extends Component{
                               <i className={"fa fa-sitemap"} style={{marginRight: "8px"}}></i> {that.state.parentNode.parentNode.name}
                           </h2>
                           <UI.Divider />
-                          <UI.Menu mode={"inline"} style={{ borderRight: "none" }}>
-                              {that.state.parentNode.children.map((item, index) => {
-                                  return <UI.Menu.Item key={index}><a href={item.router}>{item.name}</a></UI.Menu.Item>
-                              })}
-                          </UI.Menu>
+                          <UI.Menu mode={"inline"} style={{ borderRight: "none" }} items={that.state.parentNode.children.map((item, index) => ({
+                              key: index,
+                              label: <a href={item.router}>{item.name}</a>
+                          }))} />
                       </div>
                     }
                     <div id={"webapp-body"} style={that.state.parentNode ?

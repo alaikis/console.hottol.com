@@ -269,13 +269,13 @@ export default class Job extends Component{
                     }} />
               </div>
 
-              <UI.Modal visible={that.state.editShow} title={'定时任务执行客户端名称'} onCancel={() => {
+              <UI.Modal open={that.state.editShow} title={'定时任务执行客户端名称'} onCancel={() => {
                   that.setState({
                       editCurr: {},
                       editShow: false,
                       submitting: false
                   })
-              }} footer={null} destroyOnClose>
+              }} footer={null} destroyOnHidden>
                   <UI.Form onFinish={(params => {
                       that.setState({
                           submitting: true
@@ -307,13 +307,7 @@ export default class Job extends Component{
                           <UI.Input placeholder={"执行任务名称"} />
                       </UI.Form.Item>
                       <UI.Form.Item label={"执行组"} name={"group"} rules={[{ required: true, message: '执行组' }]}>
-                          <UI.Select placeholder={"先选择你要配置的执行组"} style={{ width: "100%" }}>
-                              {that.state.executeGroup.map(item => {
-                                  return (
-                                    <Option value={item.id} key={item.id}>{item.app_name}</Option>
-                                  )
-                              })}
-                          </UI.Select>
+                          <UI.Select placeholder={"先选择你要配置的执行组"} style={{ width: "100%" }} options={that.state.executeGroup.map(item => ({value: item.id, label: item.app_name}))} />
                       </UI.Form.Item>
                       <UI.Form.Item label={"执行任务状态"} name={"trigger_status"}
                                     rules={[{ required: true, message: '执行客户端名称' }]}>
@@ -416,13 +410,13 @@ export default class Job extends Component{
                       </UI.Form.Item>
                   </UI.Form>
               </UI.Modal>
-              <UI.Modal visible={that.state.glueShow} title={'定时任务执行客户端名称'} onCancel={() => {
+              <UI.Modal open={that.state.glueShow} title={'定时任务执行客户端名称'} onCancel={() => {
                   that.setState({
                       glueCurr: {},
                       glueShow: false,
                       glueHandling: false
                   })
-              }} footer={null} destroyOnClose>
+              }} footer={null} destroyOnHidden>
                   <UI.Form onFinish={(params => {
                       that.setState({
                           glueHandling: true
@@ -466,7 +460,7 @@ export default class Job extends Component{
                       jobLogLoading: false,
                       jobLogShow: false
                   })
-              }} footer={null} destroyOnClose>
+              }} footer={null} destroyOnHidden>
                   <div style={{ marginTop: '22px' }}>
                       <UI.Table
                         rowKey="id"

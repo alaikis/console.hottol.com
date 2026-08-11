@@ -144,7 +144,7 @@ export default class Home extends Component{
                         </UI.Card>
                     </UI.Col>
                 </UI.Row>
-                <UI.Modal width={700} footer={null} visible={that.state.newsShow} onCancel={()=>{
+                <UI.Modal width={700} footer={null} open={that.state.newsShow} onCancel={()=>{
                     that.setState({
                         newsShow: false
                     })

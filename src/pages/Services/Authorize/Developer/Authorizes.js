@@ -224,14 +224,14 @@ export default class Authorizes extends React.Component {
                         loading={this.state.tableLoad}
                         pagination={<UI.Pagination total={this.state.tablePage.total} defaultCurrent={this.state.tablePage.currPage}/>}/>
                 </div>
-                <UI.Modal title="授权管理" visible={this.state.editShow} footer={null} onCancel={()=>{
+                <UI.Modal title="授权管理" open={this.state.editShow} footer={null} onCancel={()=>{
                     this.setState({
                         editShow: false,
                         editCurr: {}
                     })
-                }} destroyOnClose>
+                }} destroyOnHidden>
                     <UI.Form labelCol={{span:24}} labelAlign="left" onFinish={this.handle}>
-                        <UI.Form.Item name="clientId" label="终端ID" rules={[{required:true,message:'终端ID'}]} initialValue={this.state.editCurr.name}>
+                        <UI.Form.Item name="clientId" label="终端ID" rules={[{required:true,message:'终端ID'}]} >
                             <UI.Input placeholder="终端ID..."/>
                         </UI.Form.Item>
                         <UI.Form.Item style={{textAlign:'right'}}>

@@ -178,13 +178,13 @@ export default class EIamProduct extends Component {
                         }}/>
                 </div>
 
-                <UI.Modal visible={that.state.editShow} title={'产品管理'} onCancel={() => {
+                <UI.Modal open={that.state.editShow} title={'产品管理'} onCancel={() => {
                     that.setState({
                         editCurr: {},
                         editShow: false,
                         submitting: false
                     })
-                }} footer={null} destroyOnClose>
+                }} footer={null} destroyOnHidden>
                     <UI.Form onFinish={(params => {
                         that.setState({
                             submitting: true

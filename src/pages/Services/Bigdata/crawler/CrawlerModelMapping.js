@@ -280,7 +280,7 @@ export default class CrawlerModelMapping extends Component {
             editShow: false,
             submitting: false
           })
-        }} footer={null} destroyOnClose>
+        }} footer={null} destroyOnHidden>
           <ui.Form onFinish={(params => {
             params = FormatUtils.FormDataJsonDecoder(params)
             params.mapping = JSON.stringify(params.mapping)
@@ -312,13 +312,7 @@ export default class CrawlerModelMapping extends Component {
                 that.sourceSync(kw)
               }} disabled={that.state.editCurr.id}  placeholder={'数据源'} style={{ width: '100%' }} onChange={v => {
                 that.engineFieldsSync(v)
-              }}>
-                {that.state.engine.map(item => {
-                  return (
-                    <Option value={item.id} key={item.id}>{item.name}</Option>
-                  )
-                })}
-              </ui.Select>
+              }} options={that.state.engine.map(item => { return {value: item.id, label: item.name} })} />
             </ui.Form.Item>
             <ui.Form.Item label={'数据模型'} name={'crawler_model'} rules={[{ required: true, message: '数据模型' }]}>
               <ui.Select disabled={that.state.editCurr.id} showSearch={true} onSearch={kw => {
@@ -330,13 +324,7 @@ export default class CrawlerModelMapping extends Component {
                   editCurr: tmp
                 })
                 that.modelFieldsSync(v)
-              }}>
-                {that.state.model.map(item => {
-                  return (
-                    <Option value={item.id} key={item.id}>{item.name}</Option>
-                  )
-                })}
-              </ui.Select>
+              }} options={that.state.model.map(item => { return {value: item.id, label: item.name} })} />
             </ui.Form.Item>
             {that.state.modelFields.length > 0 &&
               <fieldset>
@@ -344,13 +332,7 @@ export default class CrawlerModelMapping extends Component {
                 {that.state.modelFields.map(item => {
                   return (
                     <ui.Form.Item key={item.id} label={item.label} name={`mapping__${item.field}`} rules={[{ required: true, message: item.name }]}>
-                      <ui.Select placeholder={item.name} style={{ width: '100%' }}>
-                        {that.state.engineFields.map(item => {
-                          return (
-                            <Option value={item.field} key={item.id}>{item.name}{item.target_type ? <span style={{color: "indianred",marginLeft: "8px",fontWeight: "bold"}}>[{item.target_type.name}]</span> : ""}</Option>
-                          )
-                        })}
-                      </ui.Select>
+                      <ui.Select placeholder={item.name} style={{ width: '100%' }} options={that.state.engineFields.map(item => { return {value: item.field, label: <>{item.name}{item.target_type ? <span style={{color: "indianred",marginLeft: "8px",fontWeight: "bold"}}>[{item.target_type.name}]</span> : ""}</>} })} />
                     </ui.Form.Item>
                   )
                 })}

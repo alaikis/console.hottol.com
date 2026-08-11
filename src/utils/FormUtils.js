@@ -32,13 +32,7 @@ export default class FormUtils extends React.Component {
             )
         } else if (fields.formType==='select') {
             return (
-                <UI.Select  placeholder={fields.placeholder ? fields.placeholder : `请输入${fields.name}`}>
-                    {fields.fixValue.map(curr=>{
-                        return (
-                            <Option value={curr.value}>{curr.name}</Option>
-                        )
-                    })}
-                </UI.Select>
+                <UI.Select  placeholder={fields.placeholder ? fields.placeholder : `请输入${fields.name}`} options={fields.fixValue.map(curr => ({value: curr.value, label: curr.name}))} />
             )
         } else if (fields.formType==='number') {
             return (

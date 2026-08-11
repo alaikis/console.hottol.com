@@ -61,14 +61,14 @@ export default class Merchant extends React.Component{
                         <UI.Form.Item 
                         label="公司名称" 
                         rules={[{required:true,message:"请填写公司名称"}]}
-                        initialValue={this.state.merchant.name}
+                        
                         name="name">
                             <UI.Input placeholder="请输入公司名..."/>
                         </UI.Form.Item>
                         <UI.Form.Item 
                         label="联系人" 
                         rules={[{required:true,message:"请填写联系人姓名"}]}
-                        initialValue={this.state.merchant.contract}
+                        
                         name="contract">
                             <UI.Input placeholder="请输入公司名..."/>
                         </UI.Form.Item>

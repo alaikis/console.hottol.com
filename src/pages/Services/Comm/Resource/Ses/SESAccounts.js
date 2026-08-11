@@ -200,13 +200,7 @@ export default class SesAccounts extends Component{
                             <UI.Input placeholder={"请输入帐户名称"}/>
                         </UI.Form.Item>
                         <UI.Form.Item label={"域名"} name={"domain"}>
-                            <UI.Select placeholder={"请选择帐户域名"}>
-                                {that.state.graphs.map(gp=>{
-                                    return (
-                                        <Option key={gp.id} value={gp.id}>{gp.domain}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                            <UI.Select placeholder={"请选择帐户域名"} options={that.state.graphs.map(gp=>{ return {value: gp.id, label: gp.domain} })} />
                         </UI.Form.Item>
                         <UI.Form.Item>
                             <UI.Button type={"primary"} htmlType={"submit"}>帐户搜索</UI.Button>
@@ -221,29 +215,23 @@ export default class SesAccounts extends Component{
                         loading={this.state.tableLoad}
                         pagination={{total:this.state.tablePage.total,defaultPageSize:20,defaultCurrent:this.state.tablePage.currPage,onChange:this.getTablePage}}/>
                 </div>
-                <UI.Modal visible={that.state.editShow} title={'发件人管理'} onCancel={()=>{
+                <UI.Modal open={that.state.editShow} title={'发件人管理'} onCancel={()=>{
                     that.setState({
                         editCurr: {},
                         editShow: false
                     })
-                }} footer={null} destroyOnClose>
+                }} footer={null} destroyOnHidden>
                     <UI.Form onFinish={that.handle} labelCol={{span:24}} labelAlign={"left"}>
-                        <UI.Form.Item label={"发件人名称"} name={"name"} rules={[{required:true,message:'请输入发件人名称'}]} initialValue={this.state.editCurr.name}>
+                        <UI.Form.Item label={"发件人名称"} name={"name"} rules={[{required:true,message:'请输入发件人名称'}]} >
                             <UI.Input placeholder={"请输入发件人名称"}/>
                         </UI.Form.Item>
-                        <UI.Form.Item label={"邮件域名"} name={"domain"} rules={[{required:true,message:'请选择邮件域名'}]} initialValue={this.state.editCurr.domain}>
-                            <UI.Select placeholder={"请选择邮件域名"} defaultValue={that.state.editCurr.sms_app}>
-                                {that.state.graphs.map(gp=>{
-                                    return (
-                                        <Option key={gp.id} value={gp.id}>{gp.domain} - {gp.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                        <UI.Form.Item label={"邮件域名"} name={"domain"} rules={[{required:true,message:'请选择邮件域名'}]} >
+                            <UI.Select placeholder={"请选择邮件域名"} defaultValue={that.state.editCurr.sms_app} options={that.state.graphs.map(gp=>{ return {value: gp.id, label: gp.domain + ' - ' + gp.name} })} />
                         </UI.Form.Item>
-                        <UI.Form.Item label={"发件帐户"} help={"不包含@domain.com"} name={"email_address"} rules={[{required:true,message:'请输入发件帐户'}]} initialValue={this.state.editCurr.email_address}>
+                        <UI.Form.Item label={"发件帐户"} help={"不包含@domain.com"} name={"email_address"} rules={[{required:true,message:'请输入发件帐户'}]} >
                             <UI.Input placeholder={"请输入发件帐户"}/>
                         </UI.Form.Item>
-                        <UI.Form.Item label={"发件人"} help={"如：洛河集团"} name={"sender"} rules={[{required:true,message:'请输入发件人'}]} initialValue={this.state.editCurr.sender}>
+                        <UI.Form.Item label={"发件人"} help={"如：洛河集团"} name={"sender"} rules={[{required:true,message:'请输入发件人'}]} >
                             <UI.Input placeholder={"请输入发件人"}/>
                         </UI.Form.Item>
                         <UI.Form.Item>
@@ -251,12 +239,12 @@ export default class SesAccounts extends Component{
                         </UI.Form.Item>
                     </UI.Form>
                 </UI.Modal>
-                <UI.Modal footer={null} visible={that.state.sendShow} onCancel={()=>{
+                <UI.Modal footer={null} open={that.state.sendShow} onCancel={()=>{
                     that.setState({
                         sendCurr: {},
                         sendShow: false
                     })
-                }} destroyOnClose>
+                }} destroyOnHidden>
                     <UI.Form onFinish={(params)=>{
                         params.account = that.state.sendCurr.id
                         load.Loading()

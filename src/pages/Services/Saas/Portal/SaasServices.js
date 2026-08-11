@@ -233,12 +233,12 @@ export default class SaasServices extends Component{
                         loading={this.state.tableLoad}
                         pagination={{total:this.state.tablePage.total,defaultPageSize:20,defaultCurrent:this.state.tablePage.currPage,onChange:this.getTablePage}}/>
                 </div>
-                <UI.Modal visible={that.state.editShow} title={"应用部署管理"} footer={null} onCancel={()=>{
+                <UI.Modal open={that.state.editShow} title={"应用部署管理"} footer={null} onCancel={()=>{
                     that.setState({
                         editCurr: {},
                         editShow: false
                     })
-                }} destroyOnClose>
+                }} destroyOnHidden>
                     <UI.Form onFinish={that.handle} labelCol={{span:24}} labelAlign={"left"}>
                         <UI.Form.Item label={"商户端系统名称"}
                                       rules={[{required:true,message:'请输入商户端系统名称'}]} initialValue={this.state.editCurr.deploy_property ? this.state.editCurr.deploy_property.appname : null}
@@ -248,13 +248,7 @@ export default class SaasServices extends Component{
                         <UI.Form.Item label={"应用客户端"}
                                       rules={[{required:true,message:'请选择应用客户端'}]} initialValue={this.state.editCurr.client ? this.state.editCurr.client.id : null}
                                       name={"client"}>
-                            <UI.Select placeholder={"请选择应用客户端"}>
-                                {that.state.clients.map(option=>{
-                                    return (
-                                        <Option value={option.id} key={option.id}>{option.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                            <UI.Select placeholder={"请选择应用客户端"} options={that.state.clients.map(option => ({value: option.id, label: option.name}))} />
                         </UI.Form.Item>
                         <UI.Form.Item>
                             <UI.Button type="primary" shape="round" block htmlType="submit">提交第四方物流系统基础配置</UI.Button>

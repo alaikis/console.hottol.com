@@ -182,7 +182,7 @@ export default class SendTemplate extends Component{
                 fixed: "right",
                 render: function (value, row, index) {
                     return (
-                        <UI.Button.Group>
+                        <UI.Space.Compact>
                             <UI.Button onClick={()=>{
                                 var data = JSON.parse(JSON.stringify(row))
                                 delete data.metadata
@@ -210,7 +210,7 @@ export default class SendTemplate extends Component{
                                     }
                                 })
                             }}>状态验证</UI.Button>
-                        </UI.Button.Group>
+                        </UI.Space.Compact>
                     )
                 }
             }
@@ -231,13 +231,7 @@ export default class SendTemplate extends Component{
                             <UI.Input placeholder={"请输入模板名称"}/>
                         </UI.Form.Item>
                         <UI.Form.Item label={"短信应用"} name={"Sms_Apps__Id"}>
-                            <UI.Select placeholder={"请选择短信应用"}>
-                                {that.state.graphs.map(gp=>{
-                                    return (
-                                        <Option key={gp.id} value={gp.id}>{gp.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                            <UI.Select placeholder={"请选择短信应用"} options={that.state.graphs.map(gp=>{ return {value: gp.id, label: gp.name} })} />
                         </UI.Form.Item>
                         <UI.Form.Item>
                             <UI.Button type={"primary"} htmlType={"submit"}>模板搜索</UI.Button>
@@ -252,26 +246,20 @@ export default class SendTemplate extends Component{
                         loading={this.state.tableLoad}
                         pagination={{total:this.state.tablePage.total,defaultPageSize:20,defaultCurrent:this.state.tablePage.currPage,onChange:this.getTablePage}}/>
                 </div>
-                <UI.Modal visible={that.state.editShow} title={'短信模板管理'} onCancel={()=>{
+                <UI.Modal open={that.state.editShow} title={'短信模板管理'} onCancel={()=>{
                     that.setState({
                         editCurr: {},
                         editShow: false
                     })
-                }} footer={null} destroyOnClose>
+                }} footer={null} destroyOnHidden>
                     <UI.Form onFinish={that.handle} labelCol={{span:24}} labelAlign={"left"}>
-                        <UI.Form.Item label={"模板名称"} name={"name"} rules={[{required:true,message:'请输入签名名称'}]} initialValue={this.state.editCurr.name}>
+                        <UI.Form.Item label={"模板名称"} name={"name"} rules={[{required:true,message:'请输入签名名称'}]} >
                             <UI.Input placeholder={"请输入短信模板名称"}/>
                         </UI.Form.Item>
-                        <UI.Form.Item label={"短信应用"} name={"sms_apps"} rules={[{required:true,message:'请选择短信应用'}]} initialValue={this.state.editCurr.sms_apps}>
-                            <UI.Select placeholder={"请选择短信应用"} defaultValue={that.state.editCurr.sms_app}>
-                                {that.state.graphs.map(gp=>{
-                                    return (
-                                        <Option key={gp.id} value={gp.id}>{gp.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                        <UI.Form.Item label={"短信应用"} name={"sms_apps"} rules={[{required:true,message:'请选择短信应用'}]} >
+                            <UI.Select placeholder={"请选择短信应用"} defaultValue={that.state.editCurr.sms_app} options={that.state.graphs.map(gp=>{ return {value: gp.id, label: gp.name} })} />
                         </UI.Form.Item>
-                        <UI.Form.Item label={"短信类型"} name={"sms_type"} rules={[{required:true,message:'请选择短信类型'}]} initialValue={this.state.editCurr.sms_type}>
+                        <UI.Form.Item label={"短信类型"} name={"sms_type"} rules={[{required:true,message:'请选择短信类型'}]} >
                             <UI.Radio.Group value={this.state.editCurr.sms_typ}>
                                 <UI.Radio value={0}>普通短信</UI.Radio>
                                 <UI.Radio value={1}>营销短信</UI.Radio>
@@ -279,10 +267,10 @@ export default class SendTemplate extends Component{
                                 <UI.Radio value={4}>国际短信(阿里专用)</UI.Radio>
                             </UI.Radio.Group>
                         </UI.Form.Item>
-                        <UI.Form.Item label={"短信模板"} help={"示例:{1}为您的登陆验证码，请于{2}分钟内填写，如非本人操作，请忽略本短信."} name={"template"} rules={[{required:true,message:'请输入短信模板'}]} initialValue={this.state.editCurr.template}>
+                        <UI.Form.Item label={"短信模板"} help={"示例:{1}为您的登陆验证码，请于{2}分钟内填写，如非本人操作，请忽略本短信."} name={"template"} rules={[{required:true,message:'请输入短信模板'}]} >
                             <TextArea rows={8} placeholder={"请输入短信模板"}/>
                         </UI.Form.Item>
-                        <UI.Form.Item label={"模板备注"} name={"remark"} rules={[{required:true,message:'请输入模板备注'}]} initialValue={this.state.editCurr.remark}>
+                        <UI.Form.Item label={"模板备注"} name={"remark"} rules={[{required:true,message:'请输入模板备注'}]} >
                             <TextArea rows={3} placeholder={"请输入模板备注"}/>
                         </UI.Form.Item>
                         <UI.Form.Item>

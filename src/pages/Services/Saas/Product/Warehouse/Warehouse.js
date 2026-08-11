@@ -113,18 +113,12 @@ export default class Warehouse extends React.Component{
             return (
                 <div>
                     <UI.Form.Item label={"所属应用"} name={"app"} rules={[{required:true,message:"请选择系统所属应用"}]}>
-                        <UI.Select placeholder="请设置所属应用..." showSearch={true}>
-                            {this.state.apps.map((item,index)=>{
-                                return (
-                                    <Option key={index} value={item.id}>{item.name}</Option>
-                                )
-                            })}
-                        </UI.Select>
+                        <UI.Select placeholder="请设置所属应用..." showSearch={true} options={this.state.apps.map(item => ({value: item.id, label: item.name}))} />
                     </UI.Form.Item>
                     <UI.Form.Item
                         label="系统域名"
                         rules={[{required:true,message:"系统域名"}]}
-                        initialValue={that.state.editCurr.domain}
+                        
                         name="domain">
                         <UI.Input placeholder="请输入系统域名..."/>
                     </UI.Form.Item>
@@ -203,7 +197,7 @@ export default class Warehouse extends React.Component{
                         )
                     } else {
                         return (
-                            <UI.Button.Group>
+                            <UI.Space.Compact>
                                 <UI.Button type={"link"} onClick={(()=>{
                                     var config = {}
                                     config.name = row.name
@@ -219,7 +213,7 @@ export default class Warehouse extends React.Component{
                                 })}>配置</UI.Button>
                                 {/*<UI.Button type={"link"}>域名</UI.Button>*/}
                                 {/*<UI.Button type={"link"}>应用</UI.Button>*/}
-                            </UI.Button.Group>
+                            </UI.Space.Compact>
                         )
                     }
                 }
@@ -243,16 +237,16 @@ export default class Warehouse extends React.Component{
                         loading={this.state.tableLoad}
                         pagination={{onChange:this.GetTable,total:this.state.tablePage.total,pageSize:10,current:this.state.tablePage.currPage}}/>
                 </div>
-                <UI.Modal title="云仓库系统配置管理" footer={null} visible={that.state.editShow} onCancel={()=>{
+                <UI.Modal title="云仓库系统配置管理" footer={null} open={that.state.editShow} onCancel={()=>{
                     that.setState({
                         editShow:false
                     })
-                }} destroyOnClose>
+                }} destroyOnHidden>
                     <UI.Form onFinish={this.Handle} labelCol={{span:24}} labelAlign={"left"}>
                         <UI.Form.Item
                             label="系统名称"
                             rules={[{required:true,message:"请输入系统名称"}]}
-                            initialValue={that.state.editCurr.name}
+                            
                             name="name">
                             <UI.Input placeholder="请输入系统名称..."/>
                         </UI.Form.Item>

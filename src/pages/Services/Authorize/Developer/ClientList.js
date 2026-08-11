@@ -219,7 +219,7 @@ export default class ClientList extends React.Component{
                 fixed: 'right',
                 render: function (v,row,index) {
                    return (
-                       <UI.Button.Group>
+                       <UI.Space.Compact>
                            <UI.Button type="link" onClick={() => {
                                LoadingStart()
                                Apis.developerGenerator({
@@ -274,7 +274,7 @@ export default class ClientList extends React.Component{
                                    editShow: true
                                })
                            }}>编辑</UI.Button>
-                       </UI.Button.Group>
+                       </UI.Space.Compact>
                    )
                 }
             }
@@ -312,14 +312,14 @@ export default class ClientList extends React.Component{
                         loading={this.state.tableLoad}
                         pagination={<UI.Pagination total={this.state.tablePage.total} defaultCurrent={this.state.tablePage.currPage}/>}/>
                 </div>
-                <UI.Modal title="客户端管理" visible={this.state.editShow} footer={null} onCancel={()=>{
+                <UI.Modal title="客户端管理" open={this.state.editShow} footer={null} onCancel={()=>{
                     this.setState({
                         editShow: false,
                         editCurr: {}
                     })
-                }} destroyOnClose>
+                }} destroyOnHidden>
                     <UI.Form labelCol={{span:24}} labelAlign="left" onFinish={this.handle}>
-                        <UI.Form.Item name="name" label="客户端名称" rules={[{required:true,message:'请输入客户端名称'}]} initialValue={this.state.editCurr.name}>
+                        <UI.Form.Item name="name" label="客户端名称" rules={[{required:true,message:'请输入客户端名称'}]} >
                             <UI.Input placeholder="请输入客户端名称..."/>
                         </UI.Form.Item>
                         <UI.Form.Item label="客户端LOGO" required>
@@ -333,34 +333,22 @@ export default class ClientList extends React.Component{
                                 {that.state.imageUrl ? <img src={that.state.imageUrl} alt="avatar" style={{ width: '100%' }} /> : "UPLOAD"}
                             </UI.Upload>
                         </UI.Form.Item>
-                        <UI.Form.Item name="open_id_group_id" label="开放登陆授权组" rules={[{required:false,message:'开放登陆授权组'}]} initialValue={this.state.editCurr.open_id_group}>
-                            <UI.Select placeholder="请选择开放登陆授权组..." showSearch={true}>
-                                {this.state.group.map((item,index)=>{
-                                    return (
-                                        <Option key={index} value={item.id}>{item.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                        <UI.Form.Item name="open_id_group_id" label="开放登陆授权组" rules={[{required:false,message:'开放登陆授权组'}]} >
+                            <UI.Select placeholder="请选择开放登陆授权组..." showSearch={true} options={this.state.group.map((item,index)=>{ return {value: item.id, label: item.name} })} />
                         </UI.Form.Item>
-                        <UI.Form.Item name="app" label="所属应用" rules={[{required:true,message:'所属应用'}]} initialValue={this.state.editCurr.app}>
-                            <UI.Select placeholder="请选择所属应用..." showSearch={true}>
-                                {this.state.apps.map((item,index)=>{
-                                    return (
-                                        <Option key={index} value={item.id}>{item.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                        <UI.Form.Item name="app" label="所属应用" rules={[{required:true,message:'所属应用'}]} >
+                            <UI.Select placeholder="请选择所属应用..." showSearch={true} options={this.state.apps.map((item,index)=>{ return {value: item.id, label: item.name} })} />
                         </UI.Form.Item>
-                        <UI.Form.Item name="ssoUrl" label="登陆校检页" rules={[{required:true,message:'请输入登陆校检页'}]} initialValue={this.state.editCurr.ssoUrl}>
+                        <UI.Form.Item name="ssoUrl" label="登陆校检页" rules={[{required:true,message:'请输入登陆校检页'}]} >
                             <UI.Input placeholder="请输入登陆校检页..."/>
                         </UI.Form.Item>
-                        <UI.Form.Item name="homeUrl" label="应用着陆页" rules={[{required:true,message:'请输入应用着陆页'}]} initialValue={this.state.editCurr.homeUrl}>
+                        <UI.Form.Item name="homeUrl" label="应用着陆页" rules={[{required:true,message:'请输入应用着陆页'}]} >
                             <UI.Input placeholder="请输入应用着陆页..."/>
                         </UI.Form.Item>
-                        <UI.Form.Item name="host" label="客户端域名" rules={[{required:true,message:'客户端域名'}]} initialValue={this.state.editCurr.host}>
+                        <UI.Form.Item name="host" label="客户端域名" rules={[{required:true,message:'客户端域名'}]} >
                             <UI.Input placeholder="客户端域名..."/>
                         </UI.Form.Item>
-                        <UI.Form.Item name="intro" label="客户端介绍" rules={[{required:true,message:'客户端介绍'}]} initialValue={this.state.editCurr.intro}>
+                        <UI.Form.Item name="intro" label="客户端介绍" rules={[{required:true,message:'客户端介绍'}]} >
                             <TextArea rows={5} placeholder="客户端介绍..."/>
                         </UI.Form.Item>
                         <UI.Form.Item style={{textAlign:'right'}}>

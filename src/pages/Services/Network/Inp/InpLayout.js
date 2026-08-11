@@ -24,17 +24,11 @@ export default class InpLayout extends React.Component{
                 <div id={"sub-service"} style={{width: "var(--sub-service-width)", position: "fixed", left: React.sidewidth, top: "var(--primary-head-height)"}}>
                     <h2 style={{fontWeight:'bold',margin:"0 auto"}}>内网穿透</h2>
                     <UI.Divider/>
-                    <UI.Menu mode={"inline"} style={{borderRight:"none"}}>
-                        <UI.Menu.Item key={"t1"}>
-                            <a href={"/network/inp/domain"}>域名管理</a>
-                        </UI.Menu.Item>
-                        <UI.Menu.Item key={"t2"}>
-                            <a href={"/network/inp/port"}>端口转化</a>
-                        </UI.Menu.Item>
-                        <UI.Menu.Item key={"t3"}>
-                            <a href={"/network/inp/client"}>客户端列表</a>
-                        </UI.Menu.Item>
-                    </UI.Menu>
+                    <UI.Menu mode={"inline"} style={{borderRight:"none"}} items={[
+                        {key: "t1", label: <a href={"/network/inp/domain"}>域名管理</a>},
+                        {key: "t2", label: <a href={"/network/inp/port"}>端口转化</a>},
+                        {key: "t3", label: <a href={"/network/inp/client"}>客户端列表</a>},
+                    ]} />
                 </div>
                 <div id={"sub-app-view"} style={{width: `calc(100vw - var(--sub-service-width) - ${React.sidewidth})`, position: "fixed", left: `calc(${React.sidewidth} + var(--sub-service-width))`, top: "var(--primary-head-height)"}}>
                     <Routes>

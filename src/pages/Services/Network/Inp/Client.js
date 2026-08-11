@@ -231,13 +231,13 @@ export default class Client extends Component
                         }}/>
                 </div>
 
-                <UI.Modal visible={that.state.editShow} title={'客户端管理'} onCancel={() => {
+                <UI.Modal open={that.state.editShow} title={'客户端管理'} onCancel={() => {
                     that.setState({
                         editCurr: {},
                         editShow: false,
                         submitting: false
                     })
-                }} footer={null} destroyOnClose>
+                }} footer={null} destroyOnHidden>
                     <UI.Form onFinish={(params => {
                         that.setState({
                             submitting: true
@@ -273,13 +273,7 @@ export default class Client extends Component
                             </UI.Radio.Group>
                         </UI.Form.Item>
                         <UI.Form.Item label={"执行组"} name={"endpoint"} rules={[{required: true, message: '执行组'}]}>
-                            <UI.Select placeholder={"先选择你要配置的执行组"} style={{width: "100%"}}>
-                                {that.state.settings.map(item => {
-                                    return (
-                                        <Option value={item.id} key={item.id}>{item.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                            <UI.Select placeholder={"先选择你要配置的执行组"} style={{width: "100%"}} options={that.state.settings.map(item => ({value: item.id, label: item.name}))} />
                         </UI.Form.Item>
                         <UI.Form.Item label={"认证用户名"} name={"u"}
                                       rules={[{required: false, message: '认证用户名'}]} help={"留空则表示不受限制,仅限Socks5、Web、HTTP转发代理"}>

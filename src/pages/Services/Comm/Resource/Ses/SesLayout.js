@@ -16,17 +16,11 @@ export default class SesLayout extends React.Component{
                 <div id={"sub-service"} style={{width: "var(--sub-service-width)", position: "fixed", left: React.sidewidth, top: "var(--primary-head-height)"}}>
                     <h2 style={{fontWeight:'bold',margin:"0 auto"}}>邮件服务</h2>
                     <UI.Divider/>
-                    <UI.Menu mode={"inline"} style={{borderRight:"none",paddingLeft:"none"}}>
-                        <UI.Menu.Item key={"1"}>
-                            <a href={"/devops/ses/records"}>发件记录</a>
-                        </UI.Menu.Item>
-                        <UI.Menu.Item key={"7"}>
-                            <a href={"/devops/ses/domain"}>域名管理</a>
-                        </UI.Menu.Item>
-                        <UI.Menu.Item key={"2"}>
-                            <a href={"/devops/ses/account"}>帐户管理</a>
-                        </UI.Menu.Item>
-                    </UI.Menu>
+                    <UI.Menu mode={"inline"} style={{borderRight:"none",paddingLeft:"none"}} items={[
+                        {key: "1", label: <a href={"/devops/ses/records"}>发件记录</a>},
+                        {key: "7", label: <a href={"/devops/ses/domain"}>域名管理</a>},
+                        {key: "2", label: <a href={"/devops/ses/account"}>帐户管理</a>},
+                    ]} />
                 </div>
                 <div id={"sub-app-view"} style={{width: `calc(100vw - var(--sub-service-width) - ${React.sidewidth})`, position: "fixed", left: `calc(${React.sidewidth} + var(--sub-service-width))`, top: "var(--primary-head-height)"}}>
                     <Routes>

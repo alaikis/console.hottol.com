@@ -273,7 +273,7 @@ export default class CrawlerRule extends Component {
             editShow: false,
             submitting: false
           })
-        }} footer={null} destroyOnClose>
+        }} footer={null} destroyOnHidden>
           <ui.Form onFinish={(params => {
             that.setState({
               submitting: true
@@ -340,26 +340,14 @@ export default class CrawlerRule extends Component {
             <ui.Form.Item label={'采集源'} name={'engine'} rules={[{ required: true, message: '采集源' }]}>
               <ui.Select showSearch={true} onSearch={keyword => {
                 that.gatherEngineSync(keyword)
-              }} placeholder={'采集源'} style={{ width: '100%' }}>
-                {that.state.engines.map(item => {
-                  return (
-                    <Option value={item.id} key={item.id}>{item.name} / {item.domain}</Option>
-                  )
-                })}
-              </ui.Select>
+              }} placeholder={'采集源'} style={{ width: '100%' }} options={that.state.engines.map(item => { return {value: item.id, label: `${item.name} / ${item.domain}`} })} />
             </ui.Form.Item>
             <ui.Form.Item label={'字段类型'} name={'field_type'} rules={[{ required: true, message: '字段类型' }]}>
               <ui.Select placeholder={'字段类型'} onChange={v => {
                 that.editRef.current.setFieldsValue({
                   field_type: v
                 })
-              }} style={{ width: '100%' }}>
-                {that.state.stdFieldType.map(item => {
-                  return (
-                    <Option value={item.id} key={item.id}>{item.field_type}</Option>
-                  )
-                })}
-              </ui.Select>
+              }} style={{ width: '100%' }} options={that.state.stdFieldType.map(item => { return {value: item.id, label: item.field_type} })} />
             </ui.Form.Item>
             {that.state.editCurr.analyzing_engine === "classics" &&
               <div>

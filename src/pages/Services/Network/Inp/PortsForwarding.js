@@ -218,13 +218,13 @@ export default class PortsForwarding extends Component
                         }}/>
                 </div>
 
-                <UI.Modal visible={that.state.editShow} title={'定时任务执行客户端名称'} onCancel={() => {
+                <UI.Modal open={that.state.editShow} title={'定时任务执行客户端名称'} onCancel={() => {
                     that.setState({
                         editCurr: {},
                         editShow: false,
                         submitting: false
                     })
-                }} footer={null} destroyOnClose>
+                }} footer={null} destroyOnHidden>
                     <UI.Form onFinish={(params => {
                         that.setState({
                             submitting: true
@@ -265,13 +265,7 @@ export default class PortsForwarding extends Component
                             </UI.Radio.Group>
                         </UI.Form.Item>
                         <UI.Form.Item label={"绑定客户端"} name={"client"} rules={[{required: true, message: '绑定客户端'}]}>
-                            <UI.Select placeholder={"绑定客户端"} style={{width: "100%"}}>
-                                {that.state.clients.map(item => {
-                                    return (
-                                        <Option value={item.id} key={item.id}>{item.remark}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                            <UI.Select placeholder={"绑定客户端"} style={{width: "100%"}} options={that.state.clients.map(item => ({value: item.id, label: item.remark}))} />
                         </UI.Form.Item>
                         <UI.Form.Item label={"规则可用"} name={"state"}
                                       rules={[{required: true, message: '规则可用'}]}>

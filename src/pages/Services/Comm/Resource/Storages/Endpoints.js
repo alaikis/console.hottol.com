@@ -223,13 +223,7 @@ export default class Endpoints extends Component{
                             <UI.Input placeholder={"请输入帐户名称"}/>
                         </UI.Form.Item>
                         <UI.Form.Item label={"域名"} name={"domain"}>
-                            <UI.Select placeholder={"请选择帐户域名"}>
-                                {that.state.graphs.map(gp=>{
-                                    return (
-                                        <Option key={gp.id} value={gp.id}>{gp.domain}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                            <UI.Select placeholder={"请选择帐户域名"} options={that.state.graphs.map(gp=>{ return {value: gp.id, label: gp.domain} })} />
                         </UI.Form.Item>
                         <UI.Form.Item>
                             <UI.Button type={"primary"} htmlType={"submit"}>节点搜索</UI.Button>
@@ -244,15 +238,15 @@ export default class Endpoints extends Component{
                         loading={this.state.tableLoad}
                         pagination={{total:this.state.tablePage.total,defaultPageSize:20,defaultCurrent:this.state.tablePage.currPage,onChange:this.getTablePage}}/>
                 </div>
-                <UI.Modal visible={that.state.editShow} title={'存储节点管理'} onCancel={()=>{
+                <UI.Modal open={that.state.editShow} title={'存储节点管理'} onCancel={()=>{
                     that.setState({
                         editCurr: {},
                         editShow: false,
                         currEndpointKey: null
                     })
-                }} footer={null} destroyOnClose>
+                }} footer={null} destroyOnHidden>
                     <UI.Form onFinish={that.handle} labelCol={{span:24}} labelAlign={"left"}>
-                        <UI.Form.Item label={"节点名称"} name={"name"} rules={[{required:true,message:'请输入节点名称'}]} initialValue={this.state.editCurr.name}>
+                        <UI.Form.Item label={"节点名称"} name={"name"} rules={[{required:true,message:'请输入节点名称'}]} >
                             <UI.Input placeholder={"请输入节点名称"}/>
                         </UI.Form.Item>
 
@@ -263,25 +257,11 @@ export default class Endpoints extends Component{
                                 that.setState({
                                     currEndpointKey: auth.code
                                 })
-                            }}>
-                                {that.state.graphs.map(gp=>{
-                                    return (
-                                        <Option key={gp.id} value={gp.id}>{gp.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                            }} options={that.state.graphs.map(gp=>{ return {value: gp.id, label: gp.name} })} />
                         </UI.Form.Item>
                         {that.state.currEndpointKey &&
                         <UI.Form.Item label={"存储节点"} name={"end_point"} rules={[{required:true,message:'请选择存储节点'}]} initialValue={that.state.editCurr.end_point ? that.state.editCurr.end_point.id : null}>
-                            <UI.Select disabled={!that.state.editCurr.id ? false: true}  placeholder={"请选择合适的节点"}>
-                                {that.state.endpoints.map(end => {
-                                    if (end.privider_code === that.state.currEndpointKey) {
-                                        return (
-                                            <Option value={end.id} key={end.id}>{end.name} - {end.code}</Option>
-                                        )
-                                    }
-                                })}
-                            </UI.Select>
+                            <UI.Select disabled={!that.state.editCurr.id ? false: true}  placeholder={"请选择合适的节点"} options={that.state.endpoints.filter(end => end.privider_code === that.state.currEndpointKey).map(end => { return {value: end.id, label: end.name + ' - ' + end.code} })} />
                         </UI.Form.Item>
                         }
 

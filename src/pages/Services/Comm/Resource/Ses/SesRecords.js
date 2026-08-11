@@ -185,7 +185,7 @@ export default class SesRecords extends Component {
                       editCurr: {},
                       editShow: false
                   })
-              }} destroyOnClose>
+              }} destroyOnHidden>
                  <h2 style={{fontSize: "2.2em"}}>{that.state.editCurr.subject}</h2>
                   <small>{dayjs(new Date(that.state.editCurr.create_at)).format('YYYY-MM-DD HH:mm:ss')}</small>
                   {that.state.editCurr.attachment && that.state.editCurr.attachment!=="" &&

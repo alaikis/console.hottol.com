@@ -187,23 +187,23 @@ export default class Buckets extends Component{
                         loading={this.state.tableLoad}
                         pagination={{total:this.state.tablePage.total,defaultPageSize:20,defaultCurrent:this.state.tablePage.currPage,onChange:this.getTablePage}}/>
                 </div>
-                <UI.Modal visible={that.state.editShow} title={'存储桶管理'} onCancel={()=>{
+                <UI.Modal open={that.state.editShow} title={'存储桶管理'} onCancel={()=>{
                     that.setState({
                         editCurr: {},
                         editShow: false,
                         currEndpointKey: null
                     })
-                }} footer={null} destroyOnClose>
+                }} footer={null} destroyOnHidden>
                     <UI.Form onFinish={that.handle} labelCol={{span:24}} labelAlign={"left"}>
                         <UI.Form.Item label={"节点名称"} name={"name"}
                                       help={"必须使用英文,若亚马逊需绑定域名 ,则使用相应绑定域名"}
                                       rules={[{required:true,message:'请输入节点名称'}]}
-                                      initialValue={this.state.editCurr.name}>
+                                      >
                             <UI.Input placeholder={"请输入节点名称..."}/>
                         </UI.Form.Item>
                         <UI.Form.Item label={"访问权限"} name={"authority"}
                                       rules={[{required:true,message:'请选择合适的权限'}]}
-                                      initialValue={this.state.editCurr.authority}>
+                                      >
                             <UI.Radio.Group defaultValue={this.state.editCurr.authority}>
                                 <UI.Radio value={"private"}>私有读写</UI.Radio>
                                 <UI.Radio value={"public-read"}>公有读私有写</UI.Radio>
@@ -211,13 +211,7 @@ export default class Buckets extends Component{
                             </UI.Radio.Group>
                         </UI.Form.Item>
                         <UI.Form.Item label={"节点"} name={"provider"} rules={[{required:true,message:'请选择相应的节点'}]} initialValue={that.state.editCurr.provider ? that.state.editCurr.provider.id : null}>
-                            <UI.Select placeholder={"请选择相应的节点"}>
-                                {that.state.endpoints.map(gp=>{
-                                    return (
-                                        <Option key={gp.id} value={gp.id}>{gp.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                            <UI.Select placeholder={"请选择相应的节点"} options={that.state.endpoints.map(gp=>{ return {value: gp.id, label: gp.name} })} />
                         </UI.Form.Item>
                         <UI.Form.Item>
                             <UI.Button htmlType={"submit"} type={"primary"} block>提交存储桶信息</UI.Button>

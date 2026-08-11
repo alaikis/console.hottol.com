@@ -19,17 +19,11 @@ export default class EIamLayout extends React.Component{
                 <div id={"sub-service"} style={{width: "var(--sub-service-width)", position: "fixed", left: React.sidewidth, top: "var(--primary-head-height)"}}>
                     <h2 style={{fontWeight:'bold',margin:"0 auto"}}>权限管理</h2>
                     <UI.Divider/>
-                    <UI.Menu mode={"inline"} style={{borderRight:"none"}}>
-                        <UI.Menu.Item key={"5"}>
-                            <a href={"/user/eiam/product"}>授权产品</a>
-                        </UI.Menu.Item>
-                        <UI.Menu.Item key={"6"}>
-                            <a href={"/user/eiam/endpoint"}>授权节点</a>
-                        </UI.Menu.Item>
-                        <UI.Menu.Item key={"7"}>
-                            <a href={"/user/eiam/group"}>授权组</a>
-                        </UI.Menu.Item>
-                    </UI.Menu>
+                    <UI.Menu mode={"inline"} style={{borderRight:"none"}} items={[
+                        {key: "5", label: <a href={"/user/eiam/product"}>授权产品</a>},
+                        {key: "6", label: <a href={"/user/eiam/endpoint"}>授权节点</a>},
+                        {key: "7", label: <a href={"/user/eiam/group"}>授权组</a>},
+                    ]} />
                 </div>
                 <div id={"sub-app-view"} style={{width: `calc(100vw - var(--sub-service-width) - ${React.sidewidth})`, position: "fixed", left: `calc(${React.sidewidth} + var(--sub-service-width))`, top: "var(--primary-head-height)"}}>
                     <Routes>

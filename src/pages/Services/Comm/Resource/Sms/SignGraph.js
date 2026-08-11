@@ -193,7 +193,7 @@ export default class SignGraph extends React.Component{
                 fixed: "right",
                 render: function (value, row, index) {
                     return (
-                        <UI.Button.Group>
+                        <UI.Space.Compact>
                             <UI.Button onClick={()=>{
                                 var data = JSON.parse(JSON.stringify(row))
                                 delete data.metadata
@@ -221,7 +221,7 @@ export default class SignGraph extends React.Component{
                                     }
                                 })
                             }}>状态验证</UI.Button>
-                        </UI.Button.Group>
+                        </UI.Space.Compact>
                     )
                 }
             }
@@ -242,13 +242,7 @@ export default class SignGraph extends React.Component{
                             <UI.Input placeholder={"请输入签名名称"}/>
                         </UI.Form.Item>
                         <UI.Form.Item label={"短信应用"} name={"Sms_Apps__Id"}>
-                            <UI.Select placeholder={"请选择短信应用"}>
-                                {that.state.graphs.map(gp=>{
-                                    return (
-                                        <Option key={gp.id} value={gp.id}>{gp.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                            <UI.Select placeholder={"请选择短信应用"} options={that.state.graphs.map(gp=>{ return {value: gp.id, label: gp.name} })} />
                         </UI.Form.Item>
                         <UI.Form.Item>
                             <UI.Button type={"primary"} htmlType={"submit"}>签名搜索</UI.Button>
@@ -263,54 +257,32 @@ export default class SignGraph extends React.Component{
                         loading={this.state.tableLoad}
                         pagination={{total:this.state.tablePage.total,defaultPageSize:20,defaultCurrent:this.state.tablePage.currPage,onChange:that.GetTable}}/>
                 </div>
-                <UI.Modal footer={null} visible={that.state.editShow} title={'短信签名管理'} onCancel={()=>{
+                <UI.Modal footer={null} open={that.state.editShow} title={'短信签名管理'} onCancel={()=>{
                     that.setState({
                         editCurr: {},
                         editShow: false
                     })
-                }} destroyOnClose>
+                }} destroyOnHidden>
                     <UI.Form onFinish={that.handle} ref={that.formRef} labelAlign={"left"} labelCol={{span:24}}>
-                        <UI.Form.Item label={"签名名称"} name={"name"} rules={[{required:true,message:'请输入签名名称'}]} initialValue={this.state.editCurr.name}>
+                        <UI.Form.Item label={"签名名称"} name={"name"} rules={[{required:true,message:'请输入签名名称'}]} >
                             <UI.Input placeholder={"请输入签名名称"}/>
                         </UI.Form.Item>
-                        <UI.Form.Item label={"签名使用区域"} name={"domestic"} rules={[{required:true,message:'签名使用区域'}]} initialValue={this.state.editCurr.is_self_method}>
+                        <UI.Form.Item label={"签名使用区域"} name={"domestic"} rules={[{required:true,message:'签名使用区域'}]} >
                             <UI.Radio.Group style={{width:'100%'}} value={that.state.editCurr.is_self_method}>
                                 <UI.Radio value={true}>中国大陆</UI.Radio>
                                 <UI.Radio value={false}>海外（中国大陆之外）</UI.Radio>
                             </UI.Radio.Group>
                         </UI.Form.Item>
-                        <UI.Form.Item label={"短信应用"} name={"sms_app"} rules={[{required:true,message:'请选择短信应用'}]} initialValue={this.state.editCurr.sms_app}>
-                            <UI.Select placeholder={"请选择短信应用"} defaultValue={that.state.editCurr.sms_app}>
-                                {that.state.graphs.map(gp=>{
-                                    return (
-                                        <Option key={gp.id} value={gp.id}>{gp.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                        <UI.Form.Item label={"短信应用"} name={"sms_app"} rules={[{required:true,message:'请选择短信应用'}]} >
+                            <UI.Select placeholder={"请选择短信应用"} defaultValue={that.state.editCurr.sms_app} options={that.state.graphs.map(gp=>{ return {value: gp.id, label: gp.name} })} />
                         </UI.Form.Item>
-                        <UI.Form.Item  label={"签名类型"} name={"sign_type"} rules={[{required:true,message:'请选择合适的签名类型'}]} initialValue={this.state.editCurr.sign_type}>
-                            <UI.Select defaultValue={that.state.editCurr.sign_type} placeholder={"请选择合适的签名类型"} style={{width:"100%"}}>
-                                <Option value={0}>公司</Option>
-                                <Option value={1}>APP</Option>
-                                <Option value={2}>网站</Option>
-                                <Option value={3}>公众号或则小程序</Option>
-                                <Option value={4}>商标</Option>
-                                <Option value={5}>政府 / 机关  / 其他机构</Option>
-                            </UI.Select>
+                        <UI.Form.Item  label={"签名类型"} name={"sign_type"} rules={[{required:true,message:'请选择合适的签名类型'}]} >
+                            <UI.Select defaultValue={that.state.editCurr.sign_type} placeholder={"请选择合适的签名类型"} style={{width:"100%"}} options={[{value:0, label:'公司'},{value:1, label:'APP'},{value:2, label:'网站'},{value:3, label:'公众号或则小程序'},{value:4, label:'商标'},{value:5, label:'政府 / 机关  / 其他机构'}]} />
                         </UI.Form.Item>
-                        <UI.Form.Item  label={"文档类型"} name={"document_type"} rules={[{required:true,message:'请选择合适的文档类型'}]} initialValue={this.state.editCurr.document_type}>
-                            <UI.Select defaultValue={that.state.editCurr.document_type} placeholder={"请选择合适的文档类型"} style={{width:"100%"}}>
-                                <Option value={0}>三证合一</Option>
-                                <Option value={1}>企业营业执照</Option>
-                                <Option value={2}>组织机构代码证</Option>
-                                <Option value={3}>社会信用代码证</Option>
-                                <Option value={4}>应用后台管理截图</Option>
-                                <Option value={5}>小程序设置页面截图</Option>
-                                <Option value={6}>商标注册证</Option>
-                                <Option value={7}>电商平台店铺名全称或简称（阿里云专用）</Option>
-                            </UI.Select>
+                        <UI.Form.Item  label={"文档类型"} name={"document_type"} rules={[{required:true,message:'请选择合适的文档类型'}]} >
+                            <UI.Select defaultValue={that.state.editCurr.document_type} placeholder={"请选择合适的文档类型"} style={{width:"100%"}} options={[{value:0, label:'三证合一'},{value:1, label:'企业营业执照'},{value:2, label:'组织机构代码证'},{value:3, label:'社会信用代码证'},{value:4, label:'应用后台管理截图'},{value:5, label:'小程序设置页面截图'},{value:6, label:'商标注册证'},{value:7, label:'电商平台店铺名全称或简称（阿里云专用）'}]} />
                         </UI.Form.Item>
-                        <UI.Form.Item label="证件图片" name={"proof_image"} help={"请使用jpeg格式"} rules={[{required:true,message:'请按你所选择的证件类型上传证件'}]} initialValue={this.state.editCurr.proof_image}>
+                        <UI.Form.Item label="证件图片" name={"proof_image"} help={"请使用jpeg格式"} rules={[{required:true,message:'请按你所选择的证件类型上传证件'}]} >
                             <UI.Upload
                                 {...UploadProps}
                                 beforeUpload={()=>{
@@ -327,16 +299,16 @@ export default class SignGraph extends React.Component{
                             </UI.Upload>
                             <UI.Input hidden/>
                         </UI.Form.Item>
-                        <UI.Form.Item label={"签名"} name={"sign_content"} rules={[{required:true,message:'请输入签名'}]} initialValue={this.state.editCurr.sign_content}>
+                        <UI.Form.Item label={"签名"} name={"sign_content"} rules={[{required:true,message:'请输入签名'}]} >
                             <UI.Input placeholder={"请输入签名"} disable={that.state.editCurr.id}/>
                         </UI.Form.Item>
-                        <UI.Form.Item label={"签名用途"} name={"is_self_method"} rules={[{required:true,message:'请选择签名用途'}]} initialValue={this.state.editCurr.is_self_method}>
+                        <UI.Form.Item label={"签名用途"} name={"is_self_method"} rules={[{required:true,message:'请选择签名用途'}]} >
                             <UI.Radio.Group style={{width:'100%'}} value={that.state.editCurr.is_self_method}>
                                 <UI.Radio value={true}>自用</UI.Radio>
                                 <UI.Radio value={false}>他用</UI.Radio>
                             </UI.Radio.Group>
                         </UI.Form.Item>
-                        <UI.Form.Item label="委托书" name={"commission_image"} help={"请使用jpeg格式,选填"} rules={[{required:false,message:'请上传委托书'}]} initialValue={this.state.editCurr.commission_image}>
+                        <UI.Form.Item label="委托书" name={"commission_image"} help={"请使用jpeg格式,选填"} rules={[{required:false,message:'请上传委托书'}]} >
                             <UI.Upload
                                 {...UploadProps}
                                 beforeUpload={()=>{
@@ -352,7 +324,7 @@ export default class SignGraph extends React.Component{
                                 {that.state.editCurr.commission_image ? <img src={that.state.editCurr.commission_image} alt="avatar" style={{ width: '100%' }} /> : "UPLOAD"}
                             </UI.Upload>
                         </UI.Form.Item>
-                        <UI.Form.Item label={"备注"} name={"remark"} rules={[{required:false,message:'请输入备注'}]} initialValue={this.state.editCurr.remark}>
+                        <UI.Form.Item label={"备注"} name={"remark"} rules={[{required:false,message:'请输入备注'}]} >
                             <TextArea rows={5} showCount placeholder={"请输入备注（选填）"}/>
                         </UI.Form.Item>
                         <UI.Form.Item>

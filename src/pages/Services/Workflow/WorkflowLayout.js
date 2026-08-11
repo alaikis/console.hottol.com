@@ -23,23 +23,13 @@ export default class WorkflowLayout extends React.Component{
                 <div id={"sub-service"} style={{width: "var(--sub-service-width)", position: "fixed", left: React.sidewidth, top: "var(--primary-head-height)"}}>
                     <h2 style={{fontWeight:'bold',margin:"0 auto"}}>云工作流引擎</h2>
                     <UI.Divider/>
-                    <UI.Menu mode={"inline"} style={{borderRight:"none"}}>
-                        <UI.Menu.Item key={"bizflowadmin"}>
-                            <a href={"/biz/flow/admin"}>工作流管理</a>
-                        </UI.Menu.Item>
-                        <UI.Menu.Item key={"bizflownodes"}>
-                            <a href={"/biz/flow/nodes"}>工作流节点</a>
-                        </UI.Menu.Item>
-                        <UI.Menu.Item key={"bizflowforms"}>
-                            <a href={"/biz/flow/forms"}>表单管理</a>
-                        </UI.Menu.Item>
-                        <UI.Menu.Item key={"bizflowtask"}>
-                            <a href={"/biz/flow/task"}>任务管理</a>
-                        </UI.Menu.Item>
-                        <UI.Menu.Item key={"bizflowlog"}>
-                            <a href={"/biz/flow/logs"}>操作日志</a>
-                        </UI.Menu.Item>
-                    </UI.Menu>
+                    <UI.Menu mode={"inline"} style={{borderRight:"none"}} items={[
+                        {key: "bizflowadmin", label: <a href={"/biz/flow/admin"}>工作流管理</a>},
+                        {key: "bizflownodes", label: <a href={"/biz/flow/nodes"}>工作流节点</a>},
+                        {key: "bizflowforms", label: <a href={"/biz/flow/forms"}>表单管理</a>},
+                        {key: "bizflowtask", label: <a href={"/biz/flow/task"}>任务管理</a>},
+                        {key: "bizflowlog", label: <a href={"/biz/flow/logs"}>操作日志</a>},
+                    ]} />
                 </div>
                 <div id={"sub-app-view"} style={{width: `calc(100vw - var(--sub-service-width) - ${React.sidewidth})`, position: "fixed", left: `calc(${React.sidewidth} + var(--sub-service-width))`, top: "var(--primary-head-height)"}}>
                     <Routes>

@@ -11,14 +11,10 @@ export default class SaasLayout extends React.Component{ v
                 <div id={"sub-service"} style={{width: "var(--sub-service-width)", position: "fixed", left: React.sidewidth, top: "var(--primary-head-height)"}}>
                     <h2 style={{fontWeight:'bold',margin:"0 auto"}}>软件即服务</h2>
                     <UI.Divider/>
-                    <UI.Menu mode={"inline"} style={{borderRight:"none"}}>
-                        <UI.Menu.Item key={"7"}>
-                            <a href={"/services/saas/home"}>产品采购</a>
-                        </UI.Menu.Item>
-                        <UI.Menu.Item key={"2"}>
-                            <a href={"/services/saas/list"}>服务列表</a>
-                        </UI.Menu.Item>
-                    </UI.Menu>
+                    <UI.Menu mode={"inline"} style={{borderRight:"none"}} items={[
+                        {key: "7", label: <a href={"/services/saas/home"}>产品采购</a>},
+                        {key: "2", label: <a href={"/services/saas/list"}>服务列表</a>},
+                    ]} />
                 </div>
                 <div id={"sub-app-view"} style={{width: `calc(100vw - var(--sub-service-width) - ${React.sidewidth})`, position: "fixed", left: `calc(${React.sidewidth} + var(--sub-service-width))`, top: "var(--primary-head-height)"}}>
                     <Routes>

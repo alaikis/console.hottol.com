@@ -223,13 +223,13 @@ export default class EIamEndpoint extends Component {
                         }}/>
                 </div>
 
-                <UI.Modal visible={that.state.editShow} title={'权限节点管理'} onCancel={() => {
+                <UI.Modal open={that.state.editShow} title={'权限节点管理'} onCancel={() => {
                     that.setState({
                         editCurr: {},
                         editShow: false,
                         submitting: false
                     })
-                }} footer={null} destroyOnClose>
+                }} footer={null} destroyOnHidden>
                     <UI.Form onFinish={(params => {
                         that.setState({
                             submitting: true
@@ -275,13 +275,7 @@ export default class EIamEndpoint extends Component {
                             <UI.Input placeholder={"终端代码"}/>
                         </UI.Form.Item>
                         <UI.Form.Item label={"授权组"} name={"group_id"} rules={[{required: true, message: '授权组'}]}>
-                            <UI.Select placeholder={"授权组"} style={{width: "100%"}}>
-                                {that.state.group.map(item => {
-                                    return (
-                                        <Option value={item.id} key={item.id}>{item.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                            <UI.Select placeholder={"授权组"} style={{width: "100%"}} options={that.state.group.map(item => { return {value: item.id, label: item.name} })} />
                         </UI.Form.Item>
                         <UI.Form.Item label={"节点状态"} name={"state"}
                                       rules={[{required: true, message: '节点状态'}]}>

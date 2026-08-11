@@ -172,29 +172,25 @@ export default class CorpusGroup extends React.Component{
                         loading={this.state.tableLoad}
                         pagination={{total:this.state.tablePage.total,defaultPageSize:20,defaultCurrent:this.state.tablePage.currPage,onChange:this.GetTable}}/>
                 </div>
-                <UI.Modal title="新增授权分组" visible={this.state.editShow} footer={null} onCancel={()=>{
+                <UI.Modal title="新增授权分组" open={this.state.editShow} footer={null} onCancel={()=>{
                     this.setState({
                         editShow: false
                     })
-                }} destroyOnClose>
+                }} destroyOnHidden>
                     <UI.Form labelCol={{span:24}} labelAlign="left" onFinish={this.handle}>
-                        <UI.Form.Item name="name" label="翻译领域名称" rules={[{required:true,message:'请输入翻译领域名称'}]} initialValue={this.state.editCurr.name}>
+                        <UI.Form.Item name="name" label="翻译领域名称" rules={[{required:true,message:'请输入翻译领域名称'}]} >
                             <UI.Input placeholder="请输入翻译领域名称..."/>
                         </UI.Form.Item>
-                        <UI.Form.Item name="model" label="大模型" rules={[{required:false,message:'请输入大模型名称'}]} initialValue={this.state.editCurr.model}>
+                        <UI.Form.Item name="model" label="大模型" rules={[{required:false,message:'请输入大模型名称'}]} >
                             <UI.Input placeholder="请输入大模型名称..."/>
                         </UI.Form.Item>
-                        <UI.Form.Item name="model_version" label="大模型版本" rules={[{required:false,message:'请输入大模型版本'}]} initialValue={this.state.editCurr.model_version}>
+                        <UI.Form.Item name="model_version" label="大模型版本" rules={[{required:false,message:'请输入大模型版本'}]} >
                             <UI.Input placeholder="请输入大模型版本..."/>
                         </UI.Form.Item>
-                        <UI.Form.Item name="work_engine_id" label="智能翻译引擎" rules={[{required:true,message:'智能翻译引擎'}]} initialValue={this.state.editCurr.name}>
-                            <UI.Select placeholder={"请选择自动翻译引擎"}>
-                                {that.state.engine.map(elem => {
-                                    return <Option value={elem.id} key={elem.id}>{elem.name}</Option>
-                                })}
-                            </UI.Select>
+                        <UI.Form.Item name="work_engine_id" label="智能翻译引擎" rules={[{required:true,message:'智能翻译引擎'}]} >
+                            <UI.Select placeholder={"请选择自动翻译引擎"} options={that.state.engine.map(elem => { return {value: elem.id, label: elem.name} })} />
                         </UI.Form.Item>
-                        <UI.Form.Item name="explain" label="翻译领域说明"  rules={[{required:true,message:'请输入翻译领域说明'}]} initialValue={this.state.editCurr.explain}>
+                        <UI.Form.Item name="explain" label="翻译领域说明"  rules={[{required:true,message:'请输入翻译领域说明'}]} >
                             <TextArea placeholder="请输入翻译领域说明..." rows={6}/>
                         </UI.Form.Item>
                         <UI.Form.Item style={{textAlign:'right'}}>

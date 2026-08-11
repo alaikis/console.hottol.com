@@ -237,7 +237,7 @@ export default class CrawlerTarget extends Component {
             editShow: false,
             submitting: false
           })
-        }} footer={null} destroyOnClose>
+        }} footer={null} destroyOnHidden>
           <ui.Form onFinish={(params => {
             that.setState({
               submitting: true
@@ -280,13 +280,7 @@ export default class CrawlerTarget extends Component {
                   </ui.Form.Item>
                   <ui.Form.Item label={'采集类型'} name={'gather_type'}
                                 rules={[{ required: true, message: '采集类型' }]}>
-                    <ui.Select placeholder={'选择使用的采集类型'} style={{ width: '100%' }}>
-                      {that.state.gatherType.map(item => {
-                        return (
-                          <Option value={item.id} key={item.id}>{item.name}</Option>
-                        )
-                      })}
-                    </ui.Select>
+                    <ui.Select placeholder={'选择使用的采集类型'} style={{ width: '100%' }} options={that.state.gatherType.map(item => { return {value: item.id, label: item.name} })} />
                   </ui.Form.Item>
                   <ui.Form.Item label={'采集目标可用'} name={'state'}
                                 rules={[{ required: true, message: '采集目标可用' }]}>
@@ -322,13 +316,7 @@ export default class CrawlerTarget extends Component {
                                      }, 1000)
                                    })
                                  }
-                               }}>
-                      {that.state.engine.map(item => {
-                        return (
-                          <Option value={item.id} key={item.id}>{item.name}</Option>
-                        )
-                      })}
-                    </ui.Select>
+                               }} options={that.state.engine.map(item => { return {value: item.id, label: item.name} })} />
                   </ui.Form.Item>
 
                   <ui.Form.Item label={'访问器'} name={'visit'}

@@ -268,7 +268,7 @@ export default class Channels extends Component {
             editShow: false,
             submitting: false
           })
-        }} footer={null} destroyOnClose>
+        }} footer={null} destroyOnHidden>
           <ui.Form onFinish={(params => {
             that.setState({
               submitting: true
@@ -298,13 +298,7 @@ export default class Channels extends Component {
               <ui.Input placeholder={'推送通道名称'} />
             </ui.Form.Item>
             <ui.Form.Item label={'授权终端'} name={'authorize_channel_id'} rules={[{ required: true, message: '授权终端' }]}>
-              <ui.Select  disabled={that.state.editCurr.id && !that.state.editCurr.authorize_channel_id} placeholder={'授权终端'} style={{ width: '100%' }}>
-                {that.state.availableAuthorize.map(item => {
-                  return (
-                    <Option value={item.id} key={item.id}>{item.name}</Option>
-                  )
-                })}
-              </ui.Select>
+              <ui.Select  disabled={that.state.editCurr.id && !that.state.editCurr.authorize_channel_id} placeholder={'授权终端'} style={{ width: '100%' }} options={that.state.availableAuthorize.map(item => { return {value: item.id, label: item.name} })} />
             </ui.Form.Item>
             <ui.Form.Item label={'推送通道状态'} name={'state'}
                           rules={[{ required: true, message: '推送通道状态' }]}>
@@ -316,16 +310,7 @@ export default class Channels extends Component {
             {that.getSubChannel() &&
             <ui.Form.Item label={'推送通道'} name={'sub_channel'}
                           rules={[{ required: true, message: '推送通道' }]}>
-              <ui.Select placeholder={'推送通道'} style={{ width: '100%' }}>
-                {that.getSubChannel().map(item => {
-                  return (
-                      <Option value={item.value} key={item.value}>
-                        <h3><b>>{item.name}</b></h3>
-                        <small>{item.desc}</small>
-                      </Option>
-                    )
-                })}
-              </ui.Select>
+              <ui.Select placeholder={'推送通道'} style={{ width: '100%' }} options={that.getSubChannel().map(item => { return {value: item.value, label: <span><h3><b>{'>'}{item.name}</b></h3><small>{item.desc}</small></span>} })} />
             </ui.Form.Item>
             }
 

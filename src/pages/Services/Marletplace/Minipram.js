@@ -4,8 +4,7 @@ import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost from "../../../utils/request";
 import * as load from "../../../utils/loading"
 import FontAwesomeIcon from '@fortawesome/react-fontawesome'
-import * as fa from '@fortawesome/fontawesome-free-solid'
-import {Loading} from "../../../utils/loading";
+
 import {HasLoaded} from "../../../utils/loading";
 import FormUtils from "../../../utils/FormUtils";
 
@@ -172,13 +171,7 @@ export default class MiniPram extends  React.Component{
             )
         } else if (fields.formType==='select') {
             return (
-                <UI.Select  placeholder={fields.placeholder ? fields.placeholder : `请输入${fields.name}`}>
-                    {fields.fixValue.map(curr=>{
-                        return (
-                            <Option value={curr.value}>{curr.name}</Option>
-                        )
-                    })}
-                </UI.Select>
+                <UI.Select  placeholder={fields.placeholder ? fields.placeholder : `请输入${fields.name}`} options={fields.fixValue.map(curr=>{ return {value: curr.value, label: curr.name} })} />
             )
         } else if (fields.formType==='number') {
             return (
@@ -264,7 +257,7 @@ export default class MiniPram extends  React.Component{
                 key: 'id',
                 render: function (value, row, index) {
                     return (
-                        <UI.Button.Group>
+                        <UI.Space.Compact>
                             <UI.Button type={"link"} onClick={()=>{
                                 var para = JSON.parse(JSON.stringify(row))
                                 if (para.authorization) {
@@ -275,7 +268,7 @@ export default class MiniPram extends  React.Component{
                                     editShow: true
                                 })
                             }}>编辑</UI.Button>
-                        </UI.Button.Group>
+                        </UI.Space.Compact>
                     )
                 }
             }
@@ -301,19 +294,9 @@ export default class MiniPram extends  React.Component{
             if (that.state.editCurr.service.need_authorization) {
                 return (
                     <UI.Form.Item label="第三方登陆授权"
-                                  rules={[{required:true,message:"请选择应用第三方授权"}]} initialValue={that.state.editCurr.authorization}
+                                  rules={[{required:true,message:"请选择应用第三方授权"}]} 
                                   name='authorization'>
-                        <UI.Select placeholder='请选择你所需要用到的授权认证信息'>
-                            {that.state.auths.map(auth=>{
-                                if (auth.grant.systemGroup.id ===that.state.editCurr.service.default_system_grant_group.id){
-                                    return (
-                                        <Option value={auth.id} key={auth.id}>{auth.name}</Option>
-                                    )
-                                } else {
-                                    return null
-                                }
-                            })}
-                        </UI.Select>
+                        <UI.Select placeholder='请选择你所需要用到的授权认证信息' options={that.state.auths.filter(auth=>auth.grant.systemGroup.id ===that.state.editCurr.service.default_system_grant_group.id).map(auth=>{ return {value: auth.id, label: auth.name} })} />
                     </UI.Form.Item>
                 )
             }else {
@@ -372,13 +355,7 @@ export default class MiniPram extends  React.Component{
                                             name={`property[${property[pp].field}]`}
                                             rules={[{required:property[pp].required,message:`请填写${property[pp].name}的信息`}]}
                                             label={property[pp].name}>
-                                            <UI.Select  placeholder={fields.placeholder ? fields.placeholder : `请输入${fields.name}`}>
-                                                {fields.fixValue.map(curr=>{
-                                                    return (
-                                                        <Option value={curr.value}>{curr.name}</Option>
-                                                    )
-                                                })}
-                                            </UI.Select>
+                                            <UI.Select  placeholder={fields.placeholder ? fields.placeholder : `请输入${fields.name}`} options={fields.fixValue.map(curr=>{ return {value: curr.value, label: curr.name} })} />
                                         </UI.Form.Item>
                                     )
                                 case 'number':
@@ -428,13 +405,7 @@ export default class MiniPram extends  React.Component{
                 <div style={{padding:'22px',backgroundColor:'#ffffff'}}>
                     <UI.Form layout={"inline"}>
                         <UI.Form.Item label='应用分类' name='Service__Id'>
-                            <UI.Select placeholder={'请选择你要搜索的应用分类'}>
-                                {this.state.taxonomy.map(curr=>{
-                                    return (
-                                        <Option key={curr.id} value={curr.id}>{curr.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                            <UI.Select placeholder={'请选择你要搜索的应用分类'} options={this.state.taxonomy.map(curr=>{ return {value: curr.id, label: curr.name} })} />
                         </UI.Form.Item>
                         <UI.Form.Item label={'应用名称'} name="name__icontains">
                             <UI.Input placeholder='请输入应用名称...'/>
@@ -452,14 +423,14 @@ export default class MiniPram extends  React.Component{
                         loading={this.state.tableLoad}
                         pagination={{onChange:this.GetTable,total:this.state.tablePage.total,pageSize:15,current:this.state.tablePage.currPage}}/>
                 </div>
-                <UI.Modal title="微服务配置" footer={null} visible={that.state.editShow} onCancel={()=>{
+                <UI.Modal title="微服务配置" footer={null} open={that.state.editShow} onCancel={()=>{
                     that.setState({
                         editShow:false
                     })
-                }} destroyOnClose>
+                }} destroyOnHidden>
                     <UI.Form onFinish={that.Handle} labelCol={{span:24}} labelAlign={"left"}>
                         <UI.Form.Item label="应用名称" name="name"
-                                      rules={[{required:true,message:"请输入应用名称"}]} initialValue={that.state.editCurr.name}>
+                                      rules={[{required:true,message:"请输入应用名称"}]} >
                             <UI.Input/>
                         </UI.Form.Item>
                         <Domain/>

@@ -193,13 +193,13 @@ export default class EIamGroup extends Component {
                         }}/>
                 </div>
 
-                <UI.Modal visible={that.state.editShow} title={'定时任务执行客户端名称'} onCancel={() => {
+                <UI.Modal open={that.state.editShow} title={'定时任务执行客户端名称'} onCancel={() => {
                     that.setState({
                         editCurr: {},
                         editShow: false,
                         submitting: false
                     })
-                }} footer={null} destroyOnClose>
+                }} footer={null} destroyOnHidden>
                     <UI.Form onFinish={(params => {
                         that.setState({
                             submitting: true
@@ -233,13 +233,7 @@ export default class EIamGroup extends Component {
                             <UI.Input placeholder={"分组代码"} disabled={that.state.editCurr.id}/>
                         </UI.Form.Item>
                         <UI.Form.Item label={"所属产品"} name={"product_id"} rules={[{required: true, message: '所属产品'}]}>
-                            <UI.Select placeholder={"所属产品"} style={{width: "100%"}}>
-                                {that.state.products.map(item => {
-                                    return (
-                                        <Option value={item.id} key={item.id}>{item.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                            <UI.Select placeholder={"所属产品"} style={{width: "100%"}} options={that.state.products.map(item => { return {value: item.id, label: item.name} })} />
                         </UI.Form.Item>
                         <UI.Form.Item label={"分组可用"} name={"state"}
                                       rules={[{required: true, message: '分组可用'}]}>

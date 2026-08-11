@@ -231,7 +231,7 @@ export default class Consumer extends Component {
             editShow: false,
             submitting: false
           })
-        }} footer={null} destroyOnClose>
+        }} footer={null} destroyOnHidden>
           <ui.Form onFinish={(params => {
             that.setState({
               submitting: true
@@ -276,13 +276,7 @@ export default class Consumer extends Component {
               <ui.Input placeholder={'目标受众唯一id'} />
             </ui.Form.Item>
             <ui.Form.Item label={'受众渠道'} name={'push_channel'} rules={[{ required: true, message: '受众渠道' }]}>
-              <ui.Select placeholder={'受众渠道'} style={{ width: '100%' }}>
-                {that.state.audienceChannels.map(item => {
-                  return (
-                    <Option value={item.id} key={item.id}>{item.name}</Option>
-                  )
-                })}
-              </ui.Select>
+              <ui.Select placeholder={'受众渠道'} style={{ width: '100%' }} options={that.state.audienceChannels.map(item => { return {value: item.id, label: item.name} })} />
             </ui.Form.Item>
             <ui.Form.Item label={'目标受众状态'} name={'state'}
                           rules={[{ required: true, message: '目标受众状态' }]}>
@@ -302,7 +296,7 @@ export default class Consumer extends Component {
             msgShow: false,
             msgHandling: false
           })
-        }} footer={null} destroyOnClose>
+        }} footer={null} destroyOnHidden>
           <h2>受众消息发送测试</h2>
           <small>使用当前通道实时推送信息到用户</small>
           <ui.Divider />

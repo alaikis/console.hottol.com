@@ -343,19 +343,19 @@ export default class GrantList extends React.Component{
                         loading={this.state.tableLoad}
                         pagination={{total:this.state.tablePage.total,defaultPageSize:20,defaultCurrent:this.state.tablePage.currPage,onChange:this.getTablePage}}/>
                 </div>
-                <UI.Modal title="授权管理" footer={null} visible={that.state.editGrantShow} onCancel={()=>{
+                <UI.Modal title="授权管理" footer={null} open={that.state.editGrantShow} onCancel={()=>{
                     that.setState({
                         editGrantShow:false,
                         selectGrant: {},
                         grantFields: [],
                         editGrantCurr: {}
                     })
-                }} destroyOnClose>
+                }} destroyOnHidden>
                     <UI.Form onFinish={this.Handle} labelCol={{span:24}} labelAlign={"left"}>
-                        <UI.Form.Item label="授权名称" name="name" rules={[{required:true,message:"请输入授权名称"}]} initialValue={that.state.editGrantCurr.name}>
+                        <UI.Form.Item label="授权名称" name="name" rules={[{required:true,message:"请输入授权名称"}]} >
                             <UI.Input placeholder="请输入授权名称..."/>
                         </UI.Form.Item>
-                        <UI.Form.Item label="授权通道" name="grant" rules={[{required:true,message:"请选择授权渠道"}]}  initialValue={that.state.editGrantCurr.grant}>
+                        <UI.Form.Item label="授权通道" name="grant" rules={[{required:true,message:"请选择授权渠道"}]}  >
                             <UI.Select placeholder="请选择授权通道..." showSearch={true} onChange={e => {
                                 var current = that.state.grant.filter(item => item.id === e)[0]
                                 if (current.ref_channel && current.ref_channel.id) {
@@ -365,16 +365,10 @@ export default class GrantList extends React.Component{
                                     selectGrant: current
                                 })
                                 that.GetGrantFields(e)
-                            }} disabled={that.state.editGrantCurr.id}>
-                                {this.state.grant.map((item,index)=>{
-                                    return (
-                                        <Option key={index} value={item.id} data-value={item}>{item.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                            }} disabled={that.state.editGrantCurr.id} options={this.state.grant.map((item,index)=>{ return {value: item.id, label: item.name} })} />
                         </UI.Form.Item>
                         {that.state.selectGrant.company_required &&
-                          <UI.Form.Item label="锚定公司" name="company" rules={[{required:true,message:"请选择锚定公司"}]}  initialValue={that.state.editGrantCurr.company}>
+                          <UI.Form.Item label="锚定公司" name="company" rules={[{required:true,message:"请选择锚定公司"}]}  >
                               <UI.Select placeholder="请选择锚定公司..." showSearch={true} onSearch={ keywords => {
                                   clearTimeout(that.state.companySearching)
                                   that.setState({
@@ -382,32 +376,13 @@ export default class GrantList extends React.Component{
                                           that.companySync(keywords)
                                       }, 500)
                                   })
-                              }} style={{height:"auto"}}>
-                                  {this.state.companys.map((item,index)=>{
-                                      return (
-                                        <Option key={index} value={item.id} data-value={item}>
-                                            <UI.Card size={'small'}>
-                                                <UI.Card.Meta
-                                                    title={item.name}
-                                                    description={item.remark}
-                                                />
-                                            </UI.Card>
-                                        </Option>
-                                      )
-                                  })}
-                              </UI.Select>
+                              }} style={{height:"auto"}} options={this.state.companys.map((item,index)=>{ return {value: item.id, label: <UI.Card size={'small'}><UI.Card.Meta title={item.name} description={item.remark} /></UI.Card>} })} />
                           </UI.Form.Item>
                         }
                         {that.state.selectGrant.ref_channel && that.state.selectGrant.ref_channel.id &&
-                        <UI.Form.Item label="关联渠道" name="ref_primary_key" rules={[{required:true,message:"请选择关联渠道"}]}  initialValue={that.state.editGrantCurr.ref_primary_key}>
+                        <UI.Form.Item label="关联渠道" name="ref_primary_key" rules={[{required:true,message:"请选择关联渠道"}]}  >
                             <UI.Select placeholder="请选择关联渠道..." showSearch={true}
-                                       disabled={that.state.editGrantCurr.id && that.state.editGrantCurr.ref_primary_key && that.state.refGrant.map(item => item.id.toString()).includes(that.state.editGrantCurr.ref_primary_key)}>
-                                {that.state.refGrant.map((item,index)=>{
-                                    return (
-                                        <Option key={index} value={item.id.toString()} data-value={item}>{item.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                                       disabled={that.state.editGrantCurr.id && that.state.editGrantCurr.ref_primary_key && that.state.refGrant.map(item => item.id.toString()).includes(that.state.editGrantCurr.ref_primary_key)} options={that.state.refGrant.map((item,index)=>{ return {value: item.id.toString(), label: item.name} })} />
                         </UI.Form.Item>}
                         {that.state.grantFields.map((fields,index)=>{
                             if (fields.formType === "select") {
@@ -418,13 +393,7 @@ export default class GrantList extends React.Component{
                                                   help={fields.help ? fields.help : ""}
                                                   rules={[{required:fields.required,message:fields.placeHolder}]}
                                                   initialValue={this.state.editGrantCurr[fields.field]}>
-                                        <UI.Select placeholder={fields.placeHolder}>
-                                            {JSON.parse(fields.fixValue).map((vls,index)=>{
-                                                return (
-                                                  <Option key={index} value={vls.value}>{vls.key}</Option>
-                                                )
-                                            })}
-                                        </UI.Select>
+                                        <UI.Select placeholder={fields.placeHolder} options={JSON.parse(fields.fixValue).map((vls,index)=>{ return {value: vls.value, label: vls.key} })} />
                                     </UI.Form.Item>
                                 )
                             }else if (fields.formType === "radio"){
@@ -482,14 +451,8 @@ export default class GrantList extends React.Component{
                                 )
                             }
                         })}
-                        <UI.Form.Item label="授权分组" name="group" rules={[{required:true,message:"请选择授权组"}]}  initialValue={that.state.editGrantCurr.group}>
-                            <UI.Select placeholder="请选择授权分组..." showSearch={true}>
-                                {this.state.group.map((item,index)=>{
-                                    return (
-                                        <Option key={index} value={item.id}>{item.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                        <UI.Form.Item label="授权分组" name="group" rules={[{required:true,message:"请选择授权组"}]}  >
+                            <UI.Select placeholder="请选择授权分组..." showSearch={true} options={this.state.group.map((item,index)=>{ return {value: item.id, label: item.name} })} />
                         </UI.Form.Item>
                         <UI.Form.Item style={{textAlign:'right'}}>
                             <UI.Button type="primary" shape="round" htmlType="submit">提交授权信息</UI.Button>

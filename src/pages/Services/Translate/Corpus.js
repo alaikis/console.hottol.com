@@ -4,9 +4,8 @@ import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost from "../../../utils/request";
 import * as load from "../../../utils/loading"
 import FontAwesomeIcon from '@fortawesome/react-fontawesome'
-import * as fa from '@fortawesome/fontawesome-free-solid'
 
-const {Search,TextArea}=UI.Input;
+const { Search, TextArea } = UI.Input;
 const { Meta } = UI.Card;
 const { Option } = UI.Select;
 
@@ -189,31 +188,13 @@ export default class Corpus extends React.Component{
                 <div style={{marginTop:'22px'}} id="hot-top-toolbar">
                     <UI.Form onFinish={that.MakeSearch} layout={"inline"}>
                         <UI.Form.Item name="from" label="原始语言">
-                            <UI.Select placeholder="请选择原始语言" showSearch>
-                                {that.state.lans.map(lan=>{
-                                    return (
-                                        <Option key={lan.id} value={lan.Code}>{lan.Name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                            <UI.Select placeholder="请选择原始语言" showSearch options={that.state.lans.map(lan=>{ return {value: lan.Code, label: lan.Name} })} />
                         </UI.Form.Item>
                         <UI.Form.Item name="to">
-                            <UI.Select placeholder="请选择目标语言" showSearch>
-                                {that.state.lans.map(lan=>{
-                                    return (
-                                        <Option key={lan.id} value={lan.Code}>{lan.Name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                            <UI.Select placeholder="请选择目标语言" showSearch options={that.state.lans.map(lan=>{ return {value: lan.Code, label: lan.Name} })} />
                         </UI.Form.Item>
                         <UI.Form.Item name="group" label="所属场景">
-                            <UI.Select placeholder="请选择所属场景" showSearch>
-                                {that.state.groups.map(gp=>{
-                                    return (
-                                        <Option key={gp.id} value={gp.id}>{gp.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                            <UI.Select placeholder="请选择所属场景" showSearch options={that.state.groups.map(gp=>{ return {value: gp.id, label: gp.name} })} />
                         </UI.Form.Item>
                         <UI.Form.Item name="corpus__icontains" label="原始文本">
                             <UI.Input placeholder="请输入原始文本..."/>
@@ -231,51 +212,33 @@ export default class Corpus extends React.Component{
                         loading={this.state.tableLoad}
                         pagination={{total:this.state.tablePage.total,defaultPageSize:20,defaultCurrent:this.state.tablePage.currPage,onChange:this.GetTable}}/>
                 </div>
-                <UI.Modal title="新增授权分组" visible={this.state.editShow} footer={null} onCancel={()=>{
+                <UI.Modal title="新增授权分组" open={this.state.editShow} footer={null} onCancel={()=>{
                     this.setState({
                         editShow: false
                     })
-                }} destroyOnClose>
+                }} destroyOnHidden>
                     <UI.Form labelCol={{span:24}} labelAlign="left" onFinish={this.handle}>
-                        <UI.Form.Item name="from" label="原始语言" rules={[{required:true,message:'请选择原始语言'}]} initialValue={this.state.editCurr.from}>
+                        <UI.Form.Item name="from" label="原始语言" rules={[{required:true,message:'请选择原始语言'}]} >
                             <UI.Select placeholder="请选择原始语言"
                                        filterOption={(input, option) =>
-                                           option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
+                                           option.label.toLowerCase().indexOf(input.toLowerCase()) >= 0
                                        }
-                                       showSearch>
-                                {that.state.lans.map(lan=>{
-                                    return (
-                                        <Option key={lan.id} value={lan.Code}>{lan.Name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                                       showSearch options={that.state.lans.map(lan=>{ return {value: lan.Code, label: lan.Name} })} />
                         </UI.Form.Item>
-                        <UI.Form.Item name="to" label="目标语言" rules={[{required:true,message:'请选择目标语言'}]} initialValue={this.state.editCurr.to}>
+                        <UI.Form.Item name="to" label="目标语言" rules={[{required:true,message:'请选择目标语言'}]} >
                             <UI.Select placeholder="请选择目标语言"
                                        filterOption={(input, option) =>
-                                           option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
+                                           option.label.toLowerCase().indexOf(input.toLowerCase()) >= 0
                                        }
-                                       showSearch>
-                                {that.state.lans.map(lan=>{
-                                    return (
-                                        <Option key={lan.id} value={lan.Code}>{lan.Name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                                       showSearch options={that.state.lans.map(lan=>{ return {value: lan.Code, label: lan.Name} })} />
                         </UI.Form.Item>
-                        <UI.Form.Item name="group" label="所属场景" rules={[{required:false,message:'请选择所属场景'}]} initialValue={this.state.editCurr.group}>
-                            <UI.Select placeholder="请选择所属场景" showSearch>
-                                {that.state.groups.map(gp=>{
-                                    return (
-                                        <Option key={gp.id} value={gp.id}>{gp.name}</Option>
-                                    )
-                                })}
-                            </UI.Select>
+                        <UI.Form.Item name="group" label="所属场景" rules={[{required:false,message:'请选择所属场景'}]} >
+                            <UI.Select placeholder="请选择所属场景" showSearch options={that.state.groups.map(gp=>{ return {value: gp.id, label: gp.name} })} />
                         </UI.Form.Item>
-                        <UI.Form.Item name="corpus" label="原始文本" rules={[{required:true,message:'请输原始文本'}]} initialValue={this.state.editCurr.corpus}>
+                        <UI.Form.Item name="corpus" label="原始文本" rules={[{required:true,message:'请输原始文本'}]} >
                             <TextArea rows={6} placeholder="请输入原始文本..."/>
                         </UI.Form.Item>
-                        <UI.Form.Item name="text" label="翻译文本" rules={[{required:true,message:'请输翻译文本'}]} initialValue={this.state.editCurr.text}>
+                        <UI.Form.Item name="text" label="翻译文本" rules={[{required:true,message:'请输翻译文本'}]} >
                             <TextArea rows={6} placeholder="请输入翻译文本..."/>
                         </UI.Form.Item>
                         <UI.Form.Item style={{textAlign:'right'}}>
