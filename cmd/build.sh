@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# HOTTOL Build Script (macOS / Linux)
-# Usage: ./cmd/build.sh
+# HOTTOL Build Script (macOS / Linux / Jenkins)
+# Usage: ./cmd/build.sh  (run from any directory)
 
-set -e
+set -euo pipefail
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -13,8 +13,13 @@ info()  { echo -e "${GREEN}[INFO]${NC} $*"; }
 warn()  { echo -e "${YELLOW}[WARN]${NC} $*"; }
 error() { echo -e "${RED}[ERROR]${NC} $*"; exit 1; }
 
+# Force working directory to project root (script location's parent)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR/.."
+
 echo "========================================"
 echo "  HOTTOL Build (bun)"
+echo "  Project: $(pwd)"
 echo "========================================"
 echo
 
@@ -48,23 +53,43 @@ esac
 # 3. Check deps
 echo
 echo "[3/4] Checking dependencies ..."
-DEPS_OK=1
-[ ! -d "node_modules/react" ]    && DEPS_OK=0
-[ ! -d "node_modules/antd" ]     && DEPS_OK=0
-[ ! -d "node_modules/webpack" ]  && DEPS_OK=0
+DEPS_OK=true
+[ ! -d "node_modules/react" ]    && DEPS_OK=false
+[ ! -d "node_modules/antd" ]     && DEPS_OK=false
+[ ! -d "node_modules/webpack" ]  && DEPS_OK=false
 
-if [ "$DEPS_OK" -eq 0 ]; then
+if [ "$DEPS_OK" = false ]; then
     warn "Missing dependencies, installing ..."
     bun install
 else
     info "Dependencies ready"
 fi
 
-# 4. Build
+# 4. Build (explicit env for CRA)
 echo
 echo "[4/4] Building ..."
+export NODE_ENV=production
+export BABEL_ENV=production
 bun run build
+
+# 5. Verify build output
+echo
+echo "Verifying build output ..."
+if [ ! -f "build/index.html" ]; then
+    error "build/index.html not found at $(pwd)/build/index.html"
+fi
+if [ ! -d "build/static/js" ]; then
+    error "build/static/js not found"
+fi
+JS_FILE=$(ls build/static/js/*.js 2>/dev/null | head -1 | xargs basename)
+if [ -z "$JS_FILE" ]; then
+    error "No JS bundle found in build/static/js/"
+fi
+info "build/index.html       OK"
+info "build/static/js/$JS_FILE  OK"
+
 echo
 echo "========================================"
-echo "  Build complete -> build/"
+echo "  Build complete"
+echo "  Output: $(pwd)/build/"
 echo "========================================"

@@ -1,11 +1,15 @@
 @echo off
 setlocal enabledelayedexpansion
 
-:: HOTTOL Build Script (Windows / cmd)
-:: Usage: cmd\build.cmd
+:: HOTTOL Build Script (Windows / Jenkins safe)
+:: Usage: cmd\build.cmd  (run from any directory)
+
+:: Force working directory to project root
+cd /d "%~dp0.."
 
 echo ========================================
 echo   HOTTOL Build (bun)
+echo   Project: %CD%
 echo ========================================
 echo.
 
@@ -17,7 +21,6 @@ if %errorlevel% neq 0 (
     powershell -Command "iwr -useb get.bun.sh | iex"
     if %errorlevel% neq 0 (
         echo [ERROR] bun install failed. Visit https://bun.sh
-        pause
         exit /b 1
     )
     echo   bun installed OK
@@ -53,25 +56,47 @@ if !DEPS_OK! == 0 (
     bun install
     if %errorlevel% neq 0 (
         echo [ERROR] bun install failed
-        pause
         exit /b 1
     )
 ) else (
     echo   Dependencies ready
 )
 
-:: 4. Build
+:: 4. Build (explicit NODE_ENV for CRA)
 echo.
 echo [4/4] Building ...
+set NODE_ENV=production
+set BABEL_ENV=production
 bun run build
 if %errorlevel% neq 0 (
     echo.
-    echo [ERROR] Build failed
-    pause
+    echo [ERROR] Build failed (exit code %errorlevel%)
     exit /b 1
 )
+
+:: 5. Verify build output
+echo.
+echo Verifying build output ...
+if not exist "build\index.html" (
+    echo [ERROR] build\index.html not found!
+    echo   Expected: %CD%\build\index.html
+    exit /b 1
+)
+if not exist "build\static\js" (
+    echo [ERROR] build\static\js not found!
+    exit /b 1
+)
+for /f "tokens=*" %%f in ('dir /b build\static\js\*.js 2^>nul') do set JS_FILE=%%f
+if not defined JS_FILE (
+    echo [ERROR] No JS bundle found in build\static\js\
+    exit /b 1
+)
+echo   build\index.html       OK
+echo   build\static\js\!JS_FILE!  OK
+
 echo.
 echo ========================================
-echo   Build complete -> build\
+echo   Build complete
+echo   Output: %CD%\build\
 echo ========================================
-pause
+exit /b 0
