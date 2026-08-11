@@ -1,17 +1,6 @@
 #!/usr/bin/env bash
 # HOTTOL Build Script (macOS / Linux / Jenkins)
 # Usage: ./cmd/build.sh  (run from any directory)
-#
-# This script:
-# 1. Resolves project root from its own location
-# 2. Checks and installs bun if needed
-# 3. Checks and configures China registry
-# 4. Checks and installs dependencies
-# 5. Runs the build with explicit environment
-# 6. Verifies build output exists
-#
-# Key fix for Jenkins: always cd to project root BEFORE building,
-# because CRA's paths.js uses process.cwd() to resolve output path.
 
 set -u
 
@@ -27,23 +16,20 @@ error() { echo -e "${RED}[ERROR]${NC} $*"; }
 step()  { echo -e "${CYAN}[$*]${NC}"; }
 
 # ── 0. Resolve project root from script location ───────────────────────────
-# This is critical: Jenkins may run the script from any directory.
-# We must cd to the project root so CRA's paths.js resolves correctly.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$PROJECT_ROOT"
 
 echo "========================================"
 echo "  HOTTOL Build (bun)"
-echo "  Script dir: $SCRIPT_DIR"
-echo "  Project:    $PROJECT_ROOT"
+echo "  Project: $(pwd)"
 echo "========================================"
 echo
 
 # ── 1. Check bun ───────────────────────────────────────────────────────────
 step "Checking bun"
 BUN_CMD=""
-for candidate in bun bunx bun-build; do
+for candidate in bun bunx; do
     if command -v "$candidate" &>/dev/null; then
         BUN_CMD="$candidate"
         break
@@ -51,18 +37,14 @@ for candidate in bun bunx bun-build; do
 done
 
 if [ -z "$BUN_CMD" ]; then
-    warn "bun not found in PATH, installing ..."
+    warn "bun not found, installing ..."
     if curl -fsSL https://bun.sh/install | bash 2>&1; then
-        # Add bun to PATH for current session and future sessions
         export PATH="$HOME/.bun/bin:$PATH"
-        export PATH="/usr/local/bin:$PATH"
-        # Verify installation
         if command -v bun &>/dev/null; then
             BUN_CMD="bun"
             info "bun installed OK"
         else
-            error "bun installed but not found in PATH"
-            error "Please install bun manually: https://bun.sh"
+            error "bun installed but not in PATH"
             exit 1
         fi
     else
@@ -71,7 +53,7 @@ if [ -z "$BUN_CMD" ]; then
     fi
 else
     BUN_VER=$("$BUN_CMD" --version 2>&1) || { error "bun --version failed"; exit 1; }
-    info "bun $BUN_VER ($BUN_CMD)"
+    info "bun $BUN_VER"
 fi
 
 # ── 2. Check registry ──────────────────────────────────────────────────────
@@ -84,11 +66,7 @@ case "$CUR_REG" in
         ;;
     *)
         warn "Switching to npmmirror ..."
-        if npm config set registry https://registry.npmmirror.com/; then
-            info "Registry updated"
-        else
-            warn "Failed to update registry, continuing anyway"
-        fi
+        npm config set registry https://registry.npmmirror.com/ 2>/dev/null || true
         ;;
 esac
 
@@ -113,33 +91,43 @@ fi
 # ── 4. Build ───────────────────────────────────────────────────────────────
 step "Building"
 
-# Set explicit environment variables for CRA
 export NODE_ENV=production
 export BABEL_ENV=production
 export NODE_OPTIONS="${NODE_OPTIONS:-} --max-old-space-size=4096"
 
 echo "  Current dir: $(pwd)"
-echo "  NODE_ENV=$NODE_ENV  BABEL_ENV=$BABEL_ENV"
-echo "  NODE_OPTIONS=$NODE_OPTIONS"
-echo "  bun command: $BUN_CMD"
-echo "  package.json build script: $(node -e "console.log(require('./package.json').scripts.build)" 2>/dev/null || echo 'not found')"
+echo "  NODE_ENV=$NODE_ENV"
+echo "  Command: $BUN_CMD run build"
 echo
 
-# Try bun run build first
+# Create build dir before build (so emptyDirSync has something to work with)
+mkdir -p build
+echo "  Build dir created: $(ls -la build/ | head -5)"
+
+# Build with timeout (CRA can hang)
 BUILD_LOG=$(mktemp /tmp/hottol-build-XXXXXX.log)
-"$BUN_CMD" run build >"$BUILD_LOG" 2>&1
+"$BUN_CMD" run build >"$BUILD_LOG" 2>&1 &
+BUILD_PID=$!
+
+# Wait for build with timeout (30 minutes)
+TIMEOUT=1800
+ELAPSED=0
+while kill -0 $BUILD_PID 2>/dev/null; do
+    sleep 10
+    ELAPSED=$((ELAPSED + 10))
+    if [ $ELAPSED -ge $TIMEOUT ]; then
+        echo ""
+        error "Build timed out after ${TIMEOUT}s"
+        kill $BUILD_PID 2>/dev/null || true
+        rm -f "$BUILD_LOG"
+        exit 1
+    fi
+done
+wait $BUILD_PID
 BUILD_RC=$?
 
-# If bun run build fails, try direct node execution
-if [ $BUILD_RC -ne 0 ]; then
-    warn "bun run build failed (exit code $BUILD_RC), trying node directly ..."
-    rm -f "$BUILD_LOG"
-    BUILD_LOG=$(mktemp /tmp/hottol-build-XXXXXX.log)
-    node scripts/build.js >"$BUILD_LOG" 2>&1
-    BUILD_RC=$?
-fi
-
 # Show build output
+echo ""
 if [ $BUILD_RC -ne 0 ]; then
     error "Build failed (exit code $BUILD_RC)"
     echo ""
@@ -150,9 +138,9 @@ if [ $BUILD_RC -ne 0 ]; then
     exit $BUILD_RC
 fi
 
-# Show build summary
+# Show summary
 echo "  Build output:"
-grep -E "Compiled|error|Error|failed|Failed|compiled|webpack compiled" "$BUILD_LOG" | head -20 || true
+grep -E "Compiled|compiled|webpack" "$BUILD_LOG" | head -10 || true
 echo ""
 
 rm -f "$BUILD_LOG"
@@ -162,40 +150,42 @@ step "Verifying build output"
 BUILD_DIR="$(pwd)/build"
 
 echo "  Checking: $BUILD_DIR"
-echo "  Build dir exists: $([ -d "$BUILD_DIR" ] && echo YES || echo NO)"
-echo "  index.html exists: $([ -f "$BUILD_DIR/index.html" ] && echo YES || echo NO)"
-echo "  static/js exists: $([ -d "$BUILD_DIR/static/js" ] && echo YES || echo NO)"
-
-if [ ! -d "$BUILD_DIR" ]; then
-    error "build directory not found at: $BUILD_DIR"
-    echo "  Contents of $(pwd):"
-    ls -la "$PWD" | head -20
-    exit 1
-fi
+echo "  Directory exists: $([ -d "$BUILD_DIR" ] && echo YES || echo NO)"
+echo "  File count: $(find "$BUILD_DIR" -type f 2>/dev/null | wc -l)"
+echo ""
 
 if [ ! -f "$BUILD_DIR/index.html" ]; then
-    error "build/index.html not found at: $BUILD_DIR/index.html"
-    echo "  Contents of build/:"
-    ls -la "$BUILD_DIR/" 2>/dev/null
+    error "build/index.html NOT FOUND"
+    echo ""
+    echo "  Build directory contents:"
+    find "$BUILD_DIR" -maxdepth 3 2>/dev/null | head -30
+    echo ""
+    echo "  This usually means:"
+    echo "    1. Build script failed silently"
+    echo "    2. Output path was wrong (cwd mismatch)"
+    echo "    3. Webpack crashed before writing output"
     exit 1
 fi
 
 if [ ! -d "$BUILD_DIR/static/js" ]; then
-    error "build/static/js not found at: $BUILD_DIR/static/js"
+    error "build/static/js NOT FOUND"
     exit 1
 fi
 
 JS_FILE=$(ls "$BUILD_DIR/static/js"/*.js 2>/dev/null | head -1 | xargs basename 2>/dev/null || echo "unknown")
 CSS_FILE=$(ls "$BUILD_DIR/static/css"/*.css 2>/dev/null | head -1 | xargs basename 2>/dev/null || echo "unknown")
+HTML_SIZE=$(du -h "$BUILD_DIR/index.html" 2>/dev/null | cut -f1)
+JS_SIZE=$(du -h "$BUILD_DIR/static/js/$JS_FILE" 2>/dev/null | cut -f1)
 
-info "build/index.html       OK"
-info "build/static/js/$JS_FILE  OK"
+info "build/index.html     $HTML_SIZE OK"
+info "build/static/js/$JS_FILE  $JS_SIZE OK"
 info "build/static/css/$CSS_FILE  OK"
 
 echo ""
 echo "========================================"
 echo "  Build complete"
 echo "  Output: $BUILD_DIR"
+echo "  Files: $(find "$BUILD_DIR" -type f | wc -l)"
 echo "========================================"
 echo ""
 echo "  Next step (rsync):"
