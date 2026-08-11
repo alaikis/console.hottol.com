@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # HOTTOL Build Script (macOS / Linux / Jenkins)
 # Usage: ./cmd/build.sh  (run from any directory)
-# Resolves project root, checks bun/registry/deps, builds with bun.
 
-set -euo pipefail
+set -u  # don't use set -e: we want to see ALL errors, not abort silently
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -13,10 +12,10 @@ NC='\033[0m'
 
 info()  { echo -e "${GREEN}[INFO]${NC} $*"; }
 warn()  { echo -e "${YELLOW}[WARN]${NC} $*"; }
-error() { echo -e "${RED}[ERROR]${NC} $*"; exit 1; }
+error() { echo -e "${RED}[ERROR]${NC} $*"; }
 step()  { echo -e "${CYAN}[$*]${NC}"; }
 
-# ── 0. Resolve project root from script location ──────────────────────────
+# ── Resolve project root from script location ──────────────────────────────
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$SCRIPT_DIR/.."
 cd "$PROJECT_ROOT"
@@ -31,13 +30,15 @@ echo
 step "Checking bun"
 if ! command -v bun &>/dev/null; then
     warn "bun not found, installing ..."
-    curl -fsSL https://bun.sh/install | bash
-    export PATH="$HOME/.bun/bin:$PATH"
-    if ! command -v bun &>/dev/null; then
+    if curl -fsSL https://bun.sh/install | bash; then
+        export PATH="$HOME/.bun/bin:$PATH"
+        info "bun installed OK"
+    else
         error "bun installation failed. Visit https://bun.sh"
+        exit 1
     fi
 fi
-BUN_VER=$(bun --version)
+BUN_VER=$(bun --version 2>&1) || { error "bun --version failed"; exit 1; }
 info "bun $BUN_VER"
 
 # ── 2. Check registry ──────────────────────────────────────────────────────
@@ -50,7 +51,11 @@ case "$CUR_REG" in
         ;;
     *)
         warn "Switching to npmmirror ..."
-        npm config set registry https://registry.npmmirror.com/
+        if npm config set registry https://registry.npmmirror.com/; then
+            info "Registry updated"
+        else
+            warn "Failed to update registry, continuing anyway"
+        fi
         ;;
 esac
 
@@ -63,9 +68,9 @@ DEPS_OK=true
 
 if [ "$DEPS_OK" = false ]; then
     warn "Missing dependencies, running bun install ..."
-    bun install
-    if [ $? -ne 0 ]; then
+    if ! bun install 2>&1; then
         error "bun install failed"
+        exit 1
     fi
     info "Dependencies installed"
 else
@@ -77,17 +82,33 @@ step "Building"
 export NODE_ENV=production
 export BABEL_ENV=production
 
-# Show what command we're actually running (for debugging)
 echo "  Command: bun run build"
 echo "  NODE_ENV=$NODE_ENV  BABEL_ENV=$BABEL_ENV"
 echo "  CWD=$(pwd)"
 echo
 
-bun run build
-if [ $? -ne 0 ]; then
-    echo
-    error "bun run build exited with code $?"
+# Capture build output for debugging
+BUILD_LOG=$(mktemp /tmp/hottol-build-XXXXXX.log)
+bun run build >"$BUILD_LOG" 2>&1
+BUILD_RC=$?
+
+# Always show build output (first 100 lines of error, last 50 of normal)
+if [ $BUILD_RC -ne 0 ]; then
+    error "bun run build failed (exit code $BUILD_RC)"
+    echo ""
+    echo "--- Build log (last 80 lines) ---"
+    tail -80 "$BUILD_LOG"
+    echo "--- End build log ---"
+    rm -f "$BUILD_LOG"
+    exit $BUILD_RC
 fi
+
+# Show summary of build output
+echo "  Build output:"
+grep -E "Compiled|error|Error|failed|Failed|compiled" "$BUILD_LOG" | head -20 || true
+echo ""
+
+rm -f "$BUILD_LOG"
 
 # ── 5. Verify build output ─────────────────────────────────────────────────
 step "Verifying build output"
@@ -95,9 +116,13 @@ BUILD_DIR="$(pwd)/build"
 
 if [ ! -f "$BUILD_DIR/index.html" ]; then
     error "build/index.html not found at: $BUILD_DIR/index.html"
+    echo "  Contents of build/:"
+    ls -la "$BUILD_DIR/" 2>/dev/null || echo "  (build directory does not exist)"
+    exit 1
 fi
 if [ ! -d "$BUILD_DIR/static/js" ]; then
     error "build/static/js not found at: $BUILD_DIR/static/js"
+    exit 1
 fi
 
 JS_FILE=$(ls "$BUILD_DIR/static/js"/*.js 2>/dev/null | head -1 | xargs basename 2>/dev/null || echo "unknown")
@@ -107,7 +132,7 @@ info "build/index.html       OK"
 info "build/static/js/$JS_FILE  OK"
 info "build/static/css/$CSS_FILE  OK"
 
-echo
+echo ""
 echo "========================================"
 echo "  Build complete"
 echo "  Output: $BUILD_DIR"
