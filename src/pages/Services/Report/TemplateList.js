@@ -1,191 +1,194 @@
-报/报*报*报
-报 报*报 报a报u报t报h报o报r报:报 报A报l报e报x报 报L报a报i报
-报 报*报 报S报u报p报p报o报r报t报 报W报e报b报s报i报t报e报:报 报h报t报t报p报s报:报/报/报l报a报i报a报l报e报x报.报c报o报m报
-报 报*报 报E报m报a报i报l报:报 报a报l报e报x报@报l报a报i报a报l报e报x报.报c报o报m报
-报 报*报 报C报r报e报a报t报e报 报T报i报m报e报:报 报2报0报2报6报/报0报8报/报1报1报
-报 报*报/报
-报i报m报p报o报r报t报 报R报e报a报c报t报,报 报{报 报C报o报m报p报o报n报e报n报t报 报}报 报f报r报o报m报 报'报r报e报a报c报t报'报
-报i报m报p报o报r报t报 报*报 报a报s报 报U报I报 报f报r报o报m报 报'报a报n报t报d报'报
-报i报m报p报o报r报t报 报{报 报P报a报g报e报H报e报a报d报e报r报 报}报 报f报r报o报m报 报'报@报a报n报t报-报d报e报s报i报g报n报/报p报r报o报-报l报a报y报o报u报t报'报
-报i报m报p报o报r报t报 报a报p报i报s报 报f报r报o报m报 报'报.报.报/报.报.报/报.报.报/报u报t报i报l报s报/报a报p报i报s报'报
-报i报m报p报o报r报t报 报d报a报y报j报s报 报f报r报o报m报 报'报d报a报y报j报s报'报
-报
-报e报x报p报o报r报t报 报d报e报f报a报u报l报t报 报c报l报a报s报s报 报T报e报m报p报l报a报t报e报L报i报s报t报 报e报x报t报e报n报d报s报 报C报o报m报p报o报n报e报n报t报 报{报
-报 报 报c报o报n报s报t报r报u报c报t报o报r报(报)报 报{报
-报 报 报 报 报s报u报p报e报r报(报)报
-报 报 报 报 报t报h报i报s报.报s报t报a报t报e报 报=报 报{报
-报 报 报 报 报 报 报t报a报b报l报e报D报a报t报a报:报 报[报]报,报
-报 报 报 报 报 报 报p报a报g报i报n报g报:报 报{报 报t报o报t报a报l报:报 报0报,报 报p报a报g报e报N报u报m报b报e报r报:报 报1报,报 报p报a报g报e报S报i报z报e报:报 报2报0报 报}报,报
-报 报 报 报 报 报 报t报a报b报l报e报L报o报a报d报:报 报f报a报l报s报e报,报
-报 报 报 报 报 报 报s报e报a报r报c报h报K报e报y报:报 报{报}报,报
-报 报 报 报 报 报 报e报d报i报t报S报h报o报w报:报 报f报a报l报s报e报,报
-报 报 报 报 报 报 报e报d报i报t报C报u报r报r报:报 报{报}报,报
-报 报 报 报 报 报 报s报u报b报m报i报t报t报i报n报g报:报 报f报a报l报s报e报,报
-报 报 报 报 报}报
-报 报 报}报
-报
-报 报 报c报o报m报p报o报n报e报n报t报D报i报d报M报o报u报n报t报(报)报 报{报
-报 报 报 报 报t报h报i报s报.报t报a报b报l报e报D报a报t报a报S报y报n报c报(报1报)报
-报 报 报}报
-报
-报 报 报t报a报b报l报e报D报a报t报a报S报y报n报c报(报p报a报g报e报N报u报m报b报e报r报)报 报{报
-报 报 报 报 报v报a报r报 报t报h报a报t报 报=报 报t报h报i报s报
-报 报 报 报 报v报a报r报 报p报a报r报a报 报=报 报{报}报
-报 报 报 报 报p报a报r报a报.报p报a报g报e报N报u报m报b报e报r报 报=报 报p报a报g报e报N报u报m报b报e报r报 报|报|报 报1报
-报 报 报 报 报p报a报r报a报.报p报a报g报e报S报i报z报e报 报=报 报2报0报
-报 报 报 报 报t报h报a报t报.报s报e报t报S报t报a报t报e报(报{报 报t报a报b报l报e报L报o报a报d报:报 报t报r报u报e报 报}报)报
-报 报 报 报 报O报b报j报e报c报t报.报a报s报s报i报g报n报(报p报a报r报a报,报 报t报h报a报t报.报s报t报a报t报e报.报s报e报a报r报c报h报K报e报y报)报
-报 报 报 报 报a报p报i报s报.报r报e报p报o报r报t报T报e报m报p报l报a报t报e报L报i报s报t报(报p报a报r报a报)报.报t报h报e报n报(报f报u报n报c报t报i报o报n报(报r报e报s报p报)报 报{报
-报 报 报 报 报 报 报t报h报a报t报.报s报e报t报S报t报a报t报e报(报{报 报t报a报b报l报e报L报o报a报d报:报 报f报a报l报s报e报 报}报)报
-报 报 报 报 报 报 报t报h报a报t报.报s报e报t报S报t报a报t报e报(报{报
-报 报 报 报 报 报 报 报 报t报a报b报l报e报D报a报t报a报:报 报r报e报s报p报.报d报a报t报a报.报d报a报t报a报.报d报a报t报a报 报|报|报 报[报]报,报
-报 报 报 报 报 报 报 报 报p报a报g报i报n报g报:报 报{报 报t报o报t报a报l报:报 报r报e报s报p报.报d报a报t报a报.报d报a报t报a报.报t报o报t报a报l报,报 报p报a报g报e报N报u报m报b报e报r报:报 报p报a报g报e报N报u报m报b报e报r报 报|报|报 报1报,报 报p报a报g报e报S报i报z报e报:报 报2报0报 报}报
-报 报 报 报 报 报 报}报)报
-报 报 报 报 报}报)报
-报 报 报}报
-报
-报 报 报m报a报k报e报S报e报a报r报c报h报(报p报a报r报a报m报s报)报 报{报
-报 报 报 报 报t报h报i报s报.报s报e报t报S报t报a报t报e报(报{报 报s报e报a报r报c报h报K报e报y报:报 报p报a报r报a报m报s报 报}报)报
-报 报 报 报 报v报a报r报 报t报h报a报t报 报=报 报t报h报i报s报
-报 报 报 报 报s报e报t报T报i报m报e报o报u报t报(报f报u报n报c报t报i报o报n报(报)报 报{报 报t报h报a报t报.报t报a报b报l报e报D报a报t报a报S报y报n报c报(报1报)报 报}报,报 报2报0报0报)报
-报 报 报}报
-报
-报 报 报h报a报n报d报l报e报E报d报i报t报(报r报o报w报)报 报{报
-报 报 报 报 报t报h报i报s报.报s报e报t报S报t报a报t报e报(报{报 报e报d报i报t报C报u报r报r报:报 报r报o报w报 报|报|报 报{报}报,报 报e报d报i报t报S报h报o报w报:报 报t报r报u报e报 报}报)报
-报 报 报}报
-报
-报 报 报h报a报n报d报l报e报D报e报l报e报t报e报(报i报d报)报 报{报
-报 报 报 报 报v报a报r报 报t报h报a报t报 报=报 报t报h报i报s报
-报 报 报 报 报U报I报.报M报o报d报a报l报.报c报o报n报f报i报r报m报(报{报
-报 报 报 报 报 报 报t报i报t报l报e报:报 报'报确报认报删报除报'报,报
-报 报 报 报 报 报 报c报o报n报t报e报n报t报:报 报'报删报除报后报不报可报恢报复报，报确报定报要报删报除报此报模报板报吗报？报'报,报
-报 报 报 报 报 报 报o报n报O报k报:报 报f报u报n报c报t报i报o报n报(报)报 报{报
-报 报 报 报 报 报 报 报 报a报p报i报s报.报r报e报p报o报r报t报T报e报m报p报l报a报t报e报D报e报l报e报t报e报(报{报 报i报d报:报 报i报d报 报}报)报.报t报h报e报n报(报f报u报n报c报t报i报o报n报(报r报e报s报p报)报 报{报
-报 报 报 报 报 报 报 报 报 报 报i报f报 报(报r报e报s报p报.报d报a报t报a报.报c报o报d报e报 报=报=报=报 报2报0报0报)报 报{报
-报 报 报 报 报 报 报 报 报 报 报 报 报U报I报.报m报e报s报s报a报g报e报.报s报u报c报c报e报s报s报(报'报删报除报成报功报'报)报
-报 报 报 报 报 报 报 报 报 报 报 报 报t报h报a报t报.报t报a报b报l报e报D报a报t报a报S报y报n报c报(报t报h报a报t报.报s报t报a报t报e报.报p报a报g报i报n报g报.报p报a报g报e报N报u报m报b报e报r报)报
-报 报 报 报 报 报 报 报 报 报 报}报 报e报l报s报e报 报{报
-报 报 报 报 报 报 报 报 报 报 报 报 报U报I报.报m报e报s报s报a报g报e报.报e报r报r报o报r报(报r报e报s报p报.报d报a报t报a报.报m报s报g报 报|报|报 报'报删报除报失报败报'报)报
-报 报 报 报 报 报 报 报 报 报 报}报
-报 报 报 报 报 报 报 报 报}报)报
-报 报 报 报 报 报 报}报
-报 报 报 报 报}报)报
-报 报 报}报
-报
-报 报 报h报a报n报d报l报e报S报u报b报m报i报t报(报p报a报r报a报m报s报)报 报{报
-报 报 报 报 报v报a报r报 报t报h报a报t报 报=报 报t报h报i报s报
-报 报 报 报 报v报a报r报 报j报s报o报n报F报i报e报l报d报s报 报=报 报[报'报h报e报a报d报e报r报_报j报s报o报n报'报,报 报'报b报o报d报y报_报j报s报o报n报'报,报 报'报f报o报o报t报e报r报_报j报s报o报n报'报]报
-报 报 报 报 报f报o报r报 报(报v报a报r报 报i报 报=报 报0报;报 报i报 报<报 报j报s报o报n报F报i报e报l报d报s报.报l报e报n报g报t报h报;报 报i报+报+报)报 报{报
-报 报 报 报 报 报 报v报a报r报 报k报e报y报 报=报 报j报s报o报n报F报i报e报l报d报s报[报i报]报
-报 报 报 报 报 报 报i报f报 报(报p报a报r报a报m报s报[报k报e报y报]报)报 报{报
-报 报 报 报 报 报 报 报 报t报r报y报 报{报
-报 报 报 报 报 报 报 报 报 报 报J报S报O报N报.报p报a报r报s报e报(报p报a报r报a报m报s报[报k报e报y报]报)报
-报 报 报 报 报 报 报 报 报}报 报c报a报t报c报h报 报(报e报)报 报{报
-报 报 报 报 报 报 报 报 报 报 报U报I报.报m报e报s报s报a报g报e报.报e报r报r报o报r报(报k报e报y报 报+报 报'报 报J报S报O报N报 报鏍报煎报紡报閿报欒报报锛报岃报报妫报€报鏌报?报)报
-报 报 报 报 报 报 报 报 报 报 报r报e报t报u报r报n报
-报 报 报 报 报 报 报 报 报}报
-报 报 报 报 报 报 报}报
-报 报 报 报 报}报
-报 报 报 报 报t报h报a报t报.报s报e报t报S报t报a报t报e报(报{报 报s报u报b报m报i报t报t报i报n报g报:报 报t报r报u报e报 报}报)报
-报 报 报 报 报i报f报 报(报t报h报a报t报.报s报t报a报t报e报.报e报d报i报t报C报u报r报r报.报i报d报)报 报{报
-报 报 报 报 报 报 报p报a报r报a报m报s报.报i报d报 报=报 报t报h报a报t报.报s报t报a报t报e报.报e报d报i报t报C报u报r报r报.报i报d报
-报 报 报 报 报}报
-报 报 报 报 报a报p报i报s报.报r报e报p报o报r报t报T报e报m报p报l报a报t报e报C报r报e报a报t报e报(报p报a报r报a报m报s报)报.报t报h报e报n报(报f报u报n报c报t报i报o报n报(报r报e报s报p报)报 报{报
-报 报 报 报 报 报 报t报h报a报t报.报s报e报t报S报t报a报t报e报(报{报 报s报u报b报m报i报t报t报i报n报g报:报 报f报a报l报s报e报 报}报)报
-报 报 报 报 报 报 报i报f报 报(报r报e报s报p报.报d报a报t报a报.报c报o报d报e报 报=报=报=报 报2报0报0报)报 报{报
-报 报 报 报 报 报 报 报 报U报I报.报m报e报s报s报a报g报e报.报s报u报c报c报e报s报s报(报t报h报a报t报.报s报t报a报t报e报.报e报d报i报t报C报u报r报r报.报i报d报 报?报 报'报更报新报成报功报'报 报:报 报'报创报建报成报功报'报)报
-报 报 报 报 报 报 报 报 报t报h报a报t报.报s报e报t报S报t报a报t报e报(报{报 报e报d报i报t报S报h报o报w报:报 报f报a报l报s报e报,报 报e报d报i报t报C报u报r报r报:报 报{报}报 报}报)报
-报 报 报 报 报 报 报 报 报t报h报a报t报.报t报a报b报l报e报D报a报t报a报S报y报n报c报(报t报h报a报t报.报s报t报a报t报e报.报p报a报g报i报n报g报.报p报a报g报e报N报u报m报b报e报r报)报
-报 报 报 报 报 报 报}报 报e报l报s报e报 报{报
-报 报 报 报 报 报 报 报 报U报I报.报m报e报s报s报a报g报e报.报e报r报r报o报r报(报r报e报s报p报.报d报a报t报a报.报m报s报g报 报|报|报 报'报操报作报失报败报'报)报
-报 报 报 报 报 报 报}报
-报 报 报 报 报}报)报
-报 报 报}报
-报
-报 报 报r报e报n报d报e报r报(报)报 报{报
-报 报 报 报 报v报a报r报 报t报h报a报t报 报=报 报t报h报i报s报
-报 报 报 报 报v报a报r报 报c报o报l报u报m报n报s报 报=报 报[报
-报 报 报 报 报 报 报{报 报t报i报t报l报e报:报 报'报I报D报'报,报 报d报a报t报a报I报n报d报e报x报:报 报'报i报d报'报,报 报w报i报d报t报h报:报 报6报0报 报}报,报
-报 报 报 报 报 报 报{报 报t报i报t报l报e报:报 报'报名报称报'报,报 报d报a报t报a报I报n报d报e报x报:报 报'报n报a报m报e报'报 报}报,报
-报 报 报 报 报 报 报{报 报t报i报t报l报e报:报 报'报编报码报'报,报 报d报a报t报a报I报n报d报e报x报:报 报'报c报o报d报e报'报 报}报,报
-报 报 报 报 报 报 报{报
-报 报 报 报 报 报 报 报 报t报i报t报l报e报:报 报'报创报建报时报间报'报,报 报d报a报t报a报I报n报d报e报x报:报 报'报c报r报e报a报t报e报d报_报a报t报'报,报
-报 报 报 报 报 报 报 报 报r报e报n报d报e报r报:报 报f报u报n报c报t报i报o报n报(报v报)报 报{报 报r报e报t报u报r报n报 报d报a报y报j报s报(报v报)报.报f报o报r报m报a报t报(报'报Y报Y报Y报Y报-报M报M报-报D报D报 报H报H报:报m报m报'报)报 报}报
-报 报 报 报 报 报 报}报,报
-报 报 报 报 报 报 报{报
-报 报 报 报 报 报 报 报 报t报i报t报l报e报:报 报'报操报作报'报,报 报k报e报y报:报 报'报i报d报'报,报 报f报i报x报e报d报:报 报'报r报i报g报h报t报'报,报
-报 报 报 报 报 报 报 报 报r报e报n报d报e报r报:报 报f报u报n报c报t报i报o报n报(报v报a报l报u报e报,报 报r报o报w报)报 报{报
-报 报 报 报 报 报 报 报 报 报 报r报e报t报u报r报n报 报(报
-报 报 报 报 报 报 报 报 报 报 报 报 报<报s报p报a报n报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报 报 报<报U报I报.报B报u报t报t报o报n报 报t报y报p报e报=报"报l报i报n报k报"报 报o报n报C报l报i报c报k报=报{报(报)报 报=报>报 报t报h报a报t报.报h报a报n报d报l报e报E报d报i报t报(报r报o报w报)报}报>报编报辑报<报/报U报I报.报B报u报t报t报o报n报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报 报 报<报U报I报.报B报u报t报t报o报n报 报t报y报p报e报=报"报l报i报n报k报"报 报d报a报n报g报e报r报 报o报n报C报l报i报c报k报=报{报(报)报 报=报>报 报t报h报a报t报.报h报a报n报d报l报e报D报e报l报e报t报e报(报r报o报w报.报i报d报)报}报>报鍒报犻报櫎报<报/报U报I报.报B报u报t报t报o报n报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报 报 报<报U报I报.报B报u报t报t报o报n报 报t报y报p报e报=报"报l报i报n报k报"报 报o报n报C报l报i报c报k报=报{报(报)报 报=报>报 报{报
-报 报 报 报 报 报 报 报 报 报 报 报 报 报 报 报 报w报i报n报d报o报w报.报l报o报c报a报t报i报o报n报.报h报r报e报f报 报=报 报'报/报r报e报p报o报r报t报/报r报e报c报o报r报d报/报l报i报s报t报?报t报e报m报p报l报a报t报e报_报i报d报=报'报 报+报 报r报o报w报.报i报d报
-报 报 报 报 报 报 报 报 报 报 报 报 报 报 报}报}报>报鏁报版报嵁报褰报曞报叆报<报/报U报I报.报B报u报t报t报o报n报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报<报/报s报p报a报n报>报
-报 报 报 报 报 报 报 报 报 报 报)报
-报 报 报 报 报 报 报 报 报}报
-报 报 报 报 报 报 报}报
-报 报 报 报 报]报
-报 报 报 报 报r报e报t报u报r报n报 报(报
-报 报 报 报 报 报 报<报d报i报v报>报
-报 报 报 报 报 报 报 报 报<报P报a报g报e报H报e报a报d报e报r报 报t报i报t报l报e报=报"报模报板报设报计报报"报 报s报u报b报T报i报t报l报e报=报"报璁报捐报报报ヨ报〃报模报板报鐨报?报H报e报a报d报e报r报/报B报o报d报y报/报F报o报o报t报e报r报 报閰报嶇报疆报"报 报/报>报
-报 报 报 报 报 报 报 报 报<报U报I报.报C报a报r报d报>报
-报 报 报 报 报 报 报 报 报 报 报<报d报i报v报 报s报t报y报l报e报=报{报{报 报m报a报r报g报i报n报T报o报p报:报 报'报2报2报p报x报'报 报}报}报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报<报U报I报.报F报o报r报m报 报o报n报F报i报n报i报s报h报=报{报t报h报a报t报.报m报a报k报e报S报e报a报r报c报h报}报 报l报a报y报o报u报t报=报"报i报n报l报i报n报e报"报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报 报 报<报U报I报.报F报o报r报m报.报I报t报e报m报 报l报a报b报e报l报=报"报名报称报"报 报n报a报m报e报=报"报n报a报m报e报_报_报c报o报n报t报a报i报n报s报"报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报 报 报 报 报<报U报I报.报I报n报p报u报t报 报p报l报a报c报e报h报o报l报d报e报r报=报"报模报板报名报称报"报 报/报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报 报 报<报/报U报I报.报F报o报r报m报.报I报t报e报m报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报 报 报<报U报I报.报F报o报r报m报.报I报t报e报m报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报 报 报 报 报<报U报I报.报B报u报t报t报o报n报 报t报y报p报e报=报"报p报r报i报m报a报r报y报"报 报h报t报m报l报T报y报p报e报=报"报s报u报b报m报i报t报"报>报蹇报报€报熸报悳报绱报?报/报U报I报.报B报u报t报t报o报n报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报 报 报 报 报<报U报I报.报B报u报t报t报o报n报 报s报t报y报l报e报=报{报{报 报m报a报r报g报i报n报L报e报f报t报:报 报8报 报}报}报 报o报n报C报l报i报c报k报=报{报(报)报 报=报>报 报t报h报a报t报.报h报a报n报d报l报e报E报d报i报t报(报n报u报l报l报)报}报>报新报建报模报板报<报/报U报I报.报B报u报t报t报o报n报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报 报 报<报/报U报I报.报F报o报r报m报.报I报t报e报m报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报<报/报U报I报.报F报o报r报m报>报
-报 报 报 报 报 报 报 报 报 报 报<报/报d报i报v报>报
-报 报 报 报 报 报 报 报 报<报/报U报I报.报C报a报r报d报>报
-报 报 报 报 报 报 报 报 报<报d报i报v报 报s报t报y报l报e报=报{报{报 报m报a报r报g报i报n报T报o报p报:报 报'报2报2报p报x报'报 报}报}报>报
-报 报 报 报 报 报 报 报 报 报 报<报U报I报.报T报a报b报l报e报
-报 报 报 报 报 报 报 报 报 报 报 报 报r报o报w报K报e报y报=报"报i报d报"报
-报 报 报 报 报 报 报 报 报 报 报 报 报d报a报t报a报S报o报u报r报c报e报=报{报t报h报a报t报.报s报t报a报t报e报.报t报a报b报l报e报D报a报t报a报}报
-报 报 报 报 报 报 报 报 报 报 报 报 报c报o报l报u报m报n报s报=报{报c报o报l报u报m报n报s报}报
-报 报 报 报 报 报 报 报 报 报 报 报 报l报o报a报d报i报n报g报=报{报t报h报a报t报.报s报t报a报t报e报.报t报a报b报l报e报L报o报a报d报}报
-报 报 报 报 报 报 报 报 报 报 报 报 报p报a报g报i报n报a报t报i报o报n报=报{报{报
-报 报 报 报 报 报 报 报 报 报 报 报 报 报 报t报o报t报a报l报:报 报t报h报a报t报.报s报t报a报t报e报.报p报a报g报i报n报g报.报t报o报t报a报l报,报
-报 报 报 报 报 报 报 报 报 报 报 报 报 报 报d报e报f报a报u报l报t报P报a报g报e报S报i报z报e报:报 报2报0报,报
-报 报 报 报 报 报 报 报 报 报 报 报 报 报 报d报e报f报a报u报l报t报C报u报r报r报e报n报t报:报 报t报h报a报t报.报s报t报a报t报e报.报p报a报g报i报n报g报.报p报a报g报e报N报u报m报b报e报r报,报
-报 报 报 报 报 报 报 报 报 报 报 报 报 报 报o报n报C报h报a报n报g报e报:报 报f报u报n报c报t报i报o报n报(报p报a报g报e报)报 报{报 报t报h报a报t报.报t报a报b报l报e报D报a报t报a报S报y报n报c报(报p报a报g报e报)报 报}报
-报 报 报 报 报 报 报 报 报 报 报 报 报}报}报
-报 报 报 报 报 报 报 报 报 报 报/报>报
-报 报 报 报 报 报 报 报 报<报/报d报i报v报>报
-报 报 报 报 报 报 报 报 报<报U报I报.报M报o报d报a报l报
-报 报 报 报 报 报 报 报 报 报 报o报p报e报n报=报{报t报h报a报t报.报s报t报a报t报e报.报e报d报i报t报S报h报o报w报}报
-报 报 报 报 报 报 报 报 报 报 报t报i报t报l报e报=报{报t报h报a报t报.报s报t报a报t报e报.报e报d报i报t报C报u报r报r报.报i报d报 报?报 报'报编报辑报模报板报'报 报:报 报'报新报建报模报板报'报}报
-报 报 报 报 报 报 报 报 报 报 报o报n报C报a报n报c报e报l报=报{报(报)报 报=报>报 报t报h报a报t报.报s报e报t报S报t报a报t报e报(报{报 报e报d报i报t报S报h报o报w报:报 报f报a报l报s报e报,报 报e报d报i报t报C报u报r报r报:报 报{报}报 报}报)报}报
-报 报 报 报 报 报 报 报 报 报 报f报o报o报t报e报r报=报{报n报u报l报l报}报 报d报e报s报t报r报o报y报O报n报H报i报d报d报e报n报
-报 报 报 报 报 报 报 报 报>报
-报 报 报 报 报 报 报 报 报 报 报<报U报I报.报F报o报r报m报 报o报n报F报i报n报i报s报h报=报{报t报h报a报t报.报h报a报n报d报l报e报S报u报b报m报i报t报}报 报l报a报b报e报l报C报o报l报=报{报{报 报s报p报a报n报:报 报2报4报 报}报}报 报l报a报b报e报l报A报l报i报g报n报=报"报l报e报f报t报"报
-报 报 报 报 报 报 报 报 报 报 报 报 报i报n报i报t报i报a报l报V报a报l报u报e报s报=报{报t报h报a报t报.报s报t报a报t报e报.报e报d报i报t报C报u报r报r报}报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报<报U报I报.报F报o报r报m报.报I报t报e报m报 报l报a报b报e报l报=报"报名报称报"报 报n报a报m报e报=报"报n报a报m报e报"报 报r报u报l报e报s报=报{报[报{报 报r报e报q报u报i报r报e报d报:报 报t报r报u报e报,报 报m报e报s报s报a报g报e报:报 报'报璇报疯报緭报鍏报ユ报ā报鏉报垮报悕报绉报?报 报}报]报}报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报 报 报<报U报I报.报I报n报p报u报t报 报p报l报a报c报e报h报o报l报d报e报r报=报"报模报板报名报称报"报 报/报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报<报/报U报I报.报F报o报r报m报.报I报t报e报m报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报<报U报I报.报F报o报r报m报.报I报t报e报m报 报l报a报b报e报l报=报"报编报码报"报 报n报a报m报e报=报"报c报o报d报e报"报 报r报u报l报e报s报=报{报[报{报 报r报e报q报u报i报r报e报d报:报 报t报r报u报e报,报 报m报e报s报s报a报g报e报:报 报'报璇报疯报緭报鍏报ユ报ā报鏉报跨报紪报鐮报?报 报}报]报}报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报 报 报<报U报I报.报I报n报p报u报t报 报p报l报a报c报e报h报o报l报d报e报r报=报"报鍞报报竴报编报码报锛报屽报报 报i报n报v报o报i报c报e报_报r报e报p报o报r报t报"报 报/报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报<报/报U报I报.报F报o报r报m报.报I报t报e报m报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报<报U报I报.报F报o报r报m报.报I报t报e报m报 报l报a报b报e报l报=报"报H报e报a报d报e报r报 报J报S报O报N报"报 报n报a报m报e报=报"报h报e报a报d报e报r报_报j报s报o报n报"报 报h报e报l报p报=报'报{报"报r报o报w报s报"报:报[报{报"报c报e报l报l报s报"报:报[报{报"报v报a报l报u报e报"报:报"报标报题报"报,报"报s报t报y报l报e报"报:报"报t报i报t报l报e报"报,报"报c报o报l报s报p报a报n报"报:报3报}报]报}报]报}报'报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报 报 报<报U报I报.报I报n报p报u报t报.报T报e报x报t报A报r报e报a报 报r报o报w报s报=报{报6报}报 报p报l报a报c报e报h报o报l报d报e报r报=报'报{报"报r报o报w报s报"报:报[报{报"报c报e报l报l报s报"报:报[报{报"报v报a报l报u报e报"报:报"报标报题报"报,报"报s报t报y报l报e报"报:报"报t报i报t报l报e报"报,报"报c报o报l报s报p报a报n报"报:报3报}报]报}报]报}报'报 报/报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报<报/报U报I报.报F报o报r报m报.报I报t报e报m报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报<报U报I报.报F报o报r报m报.报I报t报e报m报 报l报a报b报e报l报=报"报B报o报d报y报 报J报S报O报N报"报 报n报a报m报e报=报"报b报o报d报y报_报j报s报o报n报"报 报h报e报l报p报=报'报{报"报c报o报l报u报m报n报s报"报:报[报{报"报k报e报y报"报:报"报n报a报m报e报"报,报"报l报a报b报e报l报"报:报"报名报称报"报,报"报w报i报d报t报h报"报:报2报0报,报"报a报l报i报g报n报"报:报"报l报e报f报t报"报}报]报}报'报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报 报 报<报U报I报.报I报n报p报u报t报.报T报e报x报t报A报r报e报a报 报r报o报w报s报=报{报6报}报 报p报l报a报c报e报h报o报l报d报e报r报=报'报{报"报c报o报l报u报m报n报s报"报:报[报{报"报k报e报y报"报:报"报n报a报m报e报"报,报"报l报a报b报e报l报"报:报"报名报称报"报,报"报w报i报d报t报h报"报:报2报0报,报"报a报l报i报g报n报"报:报"报l报e报f报t报"报}报]报}报'报 报/报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报<报/报U报I报.报F报o报r报m报.报I报t报e报m报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报<报U报I报.报F报o报r报m报.报I报t报e报m报 报l报a报b报e报l报=报"报F报o报o报t报e报r报 报J报S报O报N报"报 报n报a报m报e报=报"报f报o报o报t报e报r报_报j报s报o报n报"报 报h报e报l报p报=报'报{报"报r报o报w报s报"报:报[报{报"报c报e报l报l报s报"报:报[报{报"报v报a报l报u报e报"报:报"报制报单报人报：报{报{报u报s报e报r报}报}报"报,报"报s报t报y报l报e报"报:报"报f报o报o报t报e报r报-报l报a报b报e报l报"报}报]报}报]报}报'报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报 报 报<报U报I报.报I报n报p报u报t报.报T报e报x报t报A报r报e报a报 报r报o报w报s报=报{报6报}报 报p报l报a报c报e报h报o报l报d报e报r报=报'报{报"报r报o报w报s报"报:报[报{报"报c报e报l报l报s报"报:报[报{报"报v报a报l报u报e报"报:报"报制报单报人报：报{报{报u报s报e报r报}报}报"报,报"报s报t报y报l报e报"报:报"报f报o报o报t报e报r报-报l报a报b报e报l报"报}报]报}报]报}报'报 报/报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报<报/报U报I报.报F报o报r报m报.报I报t报e报m报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报<报U报I报.报F报o报r报m报.报I报t报e报m报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报 报 报<报U报I报.报B报u报t报t报o报n报 报h报t报m报l报T报y报p报e报=报"报s报u报b报m报i报t报"报 报l报o报a报d报i报n报g报=报{报t报h报a报t报.报s报t报a报t报e报.报s报u报b报m报i报t报t报i报n报g报}报 报t报y报p报e报=报"报p报r报i报m报a报r报y报"报 报b报l报o报c报k报>报绔报嬪报嵆报鎻报愪报氦报<报/报U报I报.报B报u报t报t报o报n报>报
-报 报 报 报 报 报 报 报 报 报 报 报 报<报/报U报I报.报F报o报r报m报.报I报t报e报m报>报
-报 报 报 报 报 报 报 报 报 报 报<报/报U报I报.报F报o报r报m报>报
-报 报 报 报 报 报 报 报 报<报/报U报I报.报M报o报d报a报l报>报
-报 报 报 报 报 报 报<报/报d报i报v报>报
-报 报 报 报 报)报
-报 报 报}报
-报}报
+/**
+ * author: Alex Lai
+ * Support Website: https://laialex.com
+ * Email: alex@laialex.com
+ * Create Time: 2026/08/11
+ */
+import React, { Component } from 'react'
+import * as UI from 'antd'
+import { PageHeader } from '@ant-design/pro-layout'
+import apis from '../../../utils/apis'
+import dayjs from 'dayjs'
+
+export default class TemplateList extends Component {
+  constructor() {
+    super()
+    this.state = {
+      tableData: [],
+      paging: { total: 0, pageNumber: 1, pageSize: 20 },
+      tableLoad: false,
+      editShow: false,
+      editCurr: {},
+      submitting: false,
+    }
+  }
+
+  componentDidMount() {
+    this.tableDataSync(1)
+  }
+
+  tableDataSync(pageNumber) {
+    var that = this
+    var para = {}
+    para.pageNumber = pageNumber || 1
+    para.pageSize = 20
+    that.setState({ tableLoad: true })
+    apis.reportTemplateList(para).then(function(resp) {
+      that.setState({ tableLoad: false })
+      that.setState({
+        tableData: resp.data.data.data || [],
+        paging: { total: resp.data.data.total, pageNumber: pageNumber || 1, pageSize: 20 }
+      })
+    })
+  }
+
+  makeSearch(params) {
+    this.setState({ searchKey: params })
+    var that = this
+    setTimeout(function() { that.tableDataSync(1) }, 200)
+  }
+
+  handleEdit(row) {
+    this.setState({ editCurr: row || {}, editShow: true })
+  }
+
+  handleDelete(id) {
+    var that = this
+    UI.Modal.confirm({
+      title: '确认删除',
+      content: '删除后不可恢复，确定要删除此模板吗？',
+      onOk: function() {
+        apis.reportTemplateDelete({ id: id }).then(function(resp) {
+          if (resp.data.code === 200) {
+            UI.message.success('删除成功')
+            that.tableDataSync(that.state.paging.pageNumber)
+          } else {
+            UI.message.error(resp.data.msg || '删除失败')
+          }
+        })
+      }
+    })
+  }
+
+  handleSubmit(params) {
+    var that = this
+    var jsonFields = ['header_json', 'body_json', 'footer_json']
+    for (var i = 0; i < jsonFields.length; i++) {
+      var key = jsonFields[i]
+      if (params[key]) {
+        try {
+          JSON.parse(params[key])
+        } catch (e) {
+          UI.message.error(key + ' JSON 格式错误，请检查')
+          return
+        }
+      }
+    }
+    that.setState({ submitting: true })
+    if (that.state.editCurr.id) {
+      params.id = that.state.editCurr.id
+    }
+    apis.reportTemplateCreate(params).then(function(resp) {
+      that.setState({ submitting: false })
+      if (resp.data.code === 200) {
+        UI.message.success(that.state.editCurr.id ? '更新成功' : '创建成功')
+        that.setState({ editShow: false, editCurr: {} })
+        that.tableDataSync(that.state.paging.pageNumber)
+      } else {
+        UI.message.error(resp.data.msg || '操作失败')
+      }
+    })
+  }
+
+  render() {
+    var that = this
+    var columns = [
+      { title: 'ID', dataIndex: 'id', width: 60 },
+      { title: '名称', dataIndex: 'name' },
+      { title: '编码', dataIndex: 'code' },
+      {
+        title: '创建时间', dataIndex: 'created_at',
+        render: function(v) { return dayjs(v).format('YYYY-MM-DD HH:mm') }
+      },
+      {
+        title: '操作', key: 'id', fixed: 'right',
+        render: function(value, row) {
+          return (
+            <span>
+              <UI.Button type="link" onClick={() => that.handleEdit(row)}>编辑</UI.Button>
+              <UI.Button type="link" danger onClick={() => that.handleDelete(row.id)}>删除</UI.Button>
+              <UI.Button type="link" onClick={() => {
+                window.location.href = '/report/record/list?template_id=' + row.id
+              }}>数据生成</UI.Button>
+            </span>
+          )
+        }
+      }
+    ]
+    return (
+      <div>
+        <PageHeader title="模板设计" subTitle="创建和管理报表模板，定义 Header/Body/Footer 结构" />
+        <UI.Card>
+          <div style={{ marginTop: '22px' }}>
+            <UI.Form onFinish={that.makeSearch} layout="inline">
+              <UI.Form.Item label="名称" name="name__contains">
+                <UI.Input placeholder="模板名称" />
+              </UI.Form.Item>
+              <UI.Form.Item>
+                <UI.Button type="primary" htmlType="submit">查询</UI.Button>
+                <UI.Button style={{ marginLeft: 8 }} onClick={() => that.handleEdit(null)}>新建模板</UI.Button>
+              </UI.Form.Item>
+            </UI.Form>
+          </div>
+        </UI.Card>
+        <div style={{ marginTop: '22px' }}>
+          <UI.Table
+            rowKey="id"
+            dataSource={that.state.tableData}
+            columns={columns}
+            loading={that.state.tableLoad}
+            pagination={{
+              total: that.state.paging.total,
+              defaultPageSize: 20,
+              defaultCurrent: that.state.paging.pageNumber,
+              onChange: function(page) { that.tableDataSync(page) }
+            }}
+          />
+        </div>
+        <UI.Modal
+          open={that.state.editShow}
+          title={that.state.editCurr.id ? '编辑模板' : '新建模板'}
+          onCancel={() => that.setState({ editShow: false, editCurr: {} })}
+          footer={null} destroyOnHidden
+        >
+          <UI.Form onFinish={that.handleSubmit} labelCol={{ span: 24 }} labelAlign="left"
+            initialValues={that.state.editCurr}>
+            <UI.Form.Item label="名称" name="name"
+              rules={[{ required: true, message: '请输入模板名称' }]}>
+              <UI.Input placeholder="模板名称" />
+            </UI.Form.Item>
+            <UI.Form.Item label="编码" name="code"
+              rules={[{ required: true, message: '请输入唯一编码' }]}>
+              <UI.Input placeholder="如 invoice_report" />
+            </UI.Form.Item>
+            <UI.Form.Item label="Header JSON" name="header_json"
+              help='{"rows":[{"cells":[{"value":"标题","style":"title","colspan":3}]}]}'>
+              <UI.Input.TextArea rows={6} placeholder='{"rows":[{"cells":[{"value":"标题","style":"title","colspan":3}]}]}' />
+            </UI.Form.Item>
+            <UI.Form.Item label="Body JSON" name="body_json"
+              help='{"columns":[{"key":"name","label":"名称","width":20,"align":"left"}]}'>
+              <UI.Input.TextArea rows={6} placeholder='{"columns":[{"key":"name","label":"名称","width":20,"align":"left"}]}' />
+            </UI.Form.Item>
+            <UI.Form.Item label="Footer JSON" name="footer_json"
+              help='{"rows":[{"cells":[{"value":"制单人：{{user}}","style":"footer-label"}]}]}'>
+              <UI.Input.TextArea rows={6} placeholder='{"rows":[{"cells":[{"value":"制单人：{{user}}","style":"footer-label"}]}]}' />
+            </UI.Form.Item>
+            <UI.Form.Item>
+              <UI.Button htmlType="submit" loading={that.state.submitting} type="primary" block>提交保存</UI.Button>
+            </UI.Form.Item>
+          </UI.Form>
+        </UI.Modal>
+      </div>
+    )
+  }
+}

@@ -86,7 +86,7 @@ export default class RecordList extends Component {
       try {
         JSON.parse(params.record)
       } catch (e) {
-        UI.message.error('数据 JSON 格式错误，请检查?)
+        UI.message.error('数据 JSON 格式错误，请检查')
         return
       }
     }
@@ -112,10 +112,10 @@ export default class RecordList extends Component {
     apis.reportGenerate({ record_id: recordId }).then(function(resp) {
       LoadingEnded()
       if (resp.data.code === 200) {
-        UI.message.success('生成鎴愬姛')
+        UI.message.success('生成成功')
         that.tableDataSync(that.state.paging.pageNumber)
       } else {
-        UI.message.error(resp.data.msg || '生成澶辫触')
+        UI.message.error(resp.data.msg || '生成失败')
       }
     })
   }
@@ -129,11 +129,11 @@ export default class RecordList extends Component {
       apis.reportGenerate({ record_id: row.id }).then(function(resp) {
         LoadingEnded()
         if (resp.data.code === 200) {
-          UI.message.success('生成鎴愬姛锛屾鍦ㄦ墦寮€...')
+          UI.message.success('生成成功，正在打开...')
           window.open(resp.data.data.file_url, '_blank')
           that.tableDataSync(that.state.paging.pageNumber)
         } else {
-          UI.message.error(resp.data.msg || '生成澶辫触')
+          UI.message.error(resp.data.msg || '生成失败')
         }
       })
     }
@@ -144,7 +144,7 @@ export default class RecordList extends Component {
     var columns = [
       { title: 'ID', dataIndex: 'id', width: 60 },
       {
-        title: '妯℃澘鍚嶇О', key: 'id',
+        title: '模板名称', key: 'id',
         render: function(value, row) { return row.template ? row.template.name : '-' }
       },
       {
@@ -159,26 +159,26 @@ export default class RecordList extends Component {
         }
       },
       {
-        title: '鏂囦欢', key: 'id',
+        title: '状态', key: 'id',
         render: function(value, row) {
           if (row.file_url) {
-            return <UI.Tag color="green">宸茬敓鎴?/UI.Tag>
+            return <UI.Tag color="green">已生成</UI.Tag>
           }
-          return <UI.Tag>鏈敓鎴?/UI.Tag>
+          return <UI.Tag>未生成</UI.Tag>
         }
       },
       {
-        title: '鍒涘缓鏃堕棿', dataIndex: 'created_at',
+        title: '创建时间', dataIndex: 'created_at',
         render: function(v) { return dayjs(v).format('YYYY-MM-DD HH:mm') }
       },
       {
-        title: '鎿嶄綔', key: 'id', fixed: 'right',
+        title: '操作', key: 'id', fixed: 'right',
         render: function(value, row) {
           return (
             <span>
               <UI.Button type="link" onClick={() => that.handleEdit(row)}>编辑</UI.Button>
               <UI.Button type="link" onClick={() => that.handleGenerate(row.id)}>生成</UI.Button>
-              <UI.Button type="link" onClick={() => that.handleDownload(row)}>涓嬭浇</UI.Button>
+              <UI.Button type="link" onClick={() => that.handleDownload(row)}>下载</UI.Button>
             </span>
           )
         }
@@ -186,16 +186,16 @@ export default class RecordList extends Component {
     ]
     return (
       <div>
-        <PageHeader title="数据生成" subTitle="录入涓氬姟数据锛岀敓鎴?Excel 鎶ヨ〃" />
+        <PageHeader title="数据生成" subTitle="录入业务数据，根据模板生成 Excel 报表" />
         <UI.Card>
           <div style={{ marginTop: '22px' }}>
             <UI.Form onFinish={that.makeSearch} layout="inline">
-              <UI.Form.Item label="妯℃澘" name="template_id">
-                <UI.Select style={{ width: 200 }} placeholder="閫夋嫨妯℃澘" allowClear options={that.state.templateList.map((t) => ({key: t.id, value: t.id, label: t.name}))} />
+              <UI.Form.Item label="模板" name="template_id">
+                <UI.Select style={{ width: 200 }} placeholder="请选择模板" allowClear options={that.state.templateList.map((t) => ({key: t.id, value: t.id, label: t.name}))} />
               </UI.Form.Item>
               <UI.Form.Item>
-                <UI.Button type="primary" htmlType="submit">蹇€熸悳绱?/UI.Button>
-                <UI.Button style={{ marginLeft: 8 }} onClick={() => that.handleEdit(null)}>鏂板数据</UI.Button>
+                <UI.Button type="primary" htmlType="submit">查询</UI.Button>
+                <UI.Button style={{ marginLeft: 8 }} onClick={() => that.handleEdit(null)}>新增数据</UI.Button>
               </UI.Form.Item>
             </UI.Form>
           </div>
@@ -216,23 +216,23 @@ export default class RecordList extends Component {
         </div>
         <UI.Modal
           open={that.state.editShow}
-          title={that.state.editCurr.id ? '编辑数据' : '鏂板数据'}
+          title={that.state.editCurr.id ? '编辑数据' : '新增数据'}
           onCancel={() => that.setState({ editShow: false, editCurr: {} })}
           footer={null} destroyOnHidden
         >
           <UI.Form onFinish={that.handleSubmit} labelCol={{ span: 24 }} labelAlign="left"
             initialValues={that.state.editCurr}>
-            <UI.Form.Item label="妯℃澘" name="template_id"
-              rules={[{ required: true, message: '璇烽€夋嫨妯℃澘' }]}>
-              <UI.Select placeholder="閫夋嫨妯℃澘" disabled={that.state.editCurr.id} options={that.state.templateList.map((t) => ({key: t.id, value: t.id, label: t.name}))} />
+            <UI.Form.Item label="模板" name="template_id"
+              rules={[{ required: true, message: '请选择模板' }]}>
+              <UI.Select placeholder="请选择模板" disabled={that.state.editCurr.id} options={that.state.templateList.map((t) => ({key: t.id, value: t.id, label: t.name}))} />
             </UI.Form.Item>
             <UI.Form.Item label="数据 JSON" name="record"
-              rules={[{ required: true, message: '璇疯緭鍏ヤ笟鍔℃暟鎹?JSON' }]}
-              help='{"name":"鐗╂枡A","qty":100,"price":99.50} 鎴?[{"name":"A"},{"name":"B"}]'>
-              <UI.Input.TextArea rows={8} placeholder='{"name":"鐗╂枡A","qty":100,"price":99.50}' />
+              rules={[{ required: true, message: '请输入业务数据 JSON' }]}
+              help='{"name":"商品A","qty":100,"price":99.50} 或 [{"name":"A"},{"name":"B"}]'>
+              <UI.Input.TextArea rows={8} placeholder='{"name":"商品A","qty":100,"price":99.50}' />
             </UI.Form.Item>
             <UI.Form.Item>
-              <UI.Button htmlType="submit" loading={that.state.submitting} type="primary" block>绔嬪嵆鎻愪氦</UI.Button>
+              <UI.Button htmlType="submit" loading={that.state.submitting} type="primary" block>提交保存</UI.Button>
             </UI.Form.Item>
           </UI.Form>
         </UI.Modal>
