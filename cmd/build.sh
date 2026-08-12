@@ -2,14 +2,8 @@
 # HOTTOL Build Script (macOS / Linux / Jenkins)
 # Usage: ./cmd/build.sh  (run from any directory)
 #
-# This script resolves the project root, ensures bun is available,
+# This script resolves the project root, detects and installs required tools (bun/npm/node),
 # runs the CRA build, and verifies the output before exiting.
-#
-# Key design decisions:
-#   - NO "set -e": we want to see ALL errors, not abort silently
-#   - NO background build: run synchronously for reliable exit codes
-#   - NO pre-created build dir: let CRA create it (avoids empty dir on failure)
-#   - Explicit error handling at every step
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -28,20 +22,35 @@ PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$PROJECT_ROOT" || { error "Cannot cd to $PROJECT_ROOT"; exit 1; }
 
 echo "========================================"
-echo "  HOTTOL Build (bun)"
+echo "  HOTTOL Build"
 echo "  Project: $(pwd)"
 echo "========================================"
 echo
 
-# ── 1. Check bun ───────────────────────────────────────────────────────────
+# ── 1. Check and install Node.js ────────────────────────────────────────────
+step "Checking Node.js"
+if ! command -v node &>/dev/null; then
+    error "node not found"
+    echo ""
+    echo "Node.js is required but not installed."
+    echo "Please install Node.js first:"
+    echo "  macOS:   brew install node"
+    echo "  Ubuntu:  curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash - && sudo apt-get install -y nodejs"
+    echo "  Windows: https://nodejs.org/"
+    echo ""
+    exit 1
+fi
+NODE_VER=$(node --version 2>&1)
+info "node $NODE_VER"
+
+# ── 2. Check and install bun ────────────────────────────────────────────────
 step "Checking bun"
 BUN_CMD=""
-for candidate in bun bunx; do
-    if command -v "$candidate" &>/dev/null; then
-        BUN_CMD="$candidate"
-        break
-    fi
-done
+if command -v bun &>/dev/null; then
+    BUN_VER=$(bun --version 2>&1)
+    info "bun $BUN_VER (primary)"
+    BUN_CMD="bun"
+fi
 
 if [ -z "$BUN_CMD" ]; then
     warn "bun not found, installing ..."
@@ -50,27 +59,36 @@ if [ -z "$BUN_CMD" ]; then
         export PATH="$HOME/.bun/bin:$PATH"
         if command -v bun &>/dev/null; then
             BUN_CMD="bun"
-            info "bun installed OK"
+            BUN_VER=$(bun --version 2>&1)
+            info "bun $BUN_VER installed"
         else
             error "bun installed but not in PATH"
-            error "PATH=$PATH"
-            rm -f "$INSTALL_LOG"
-            exit 1
+            warn "Falling back to npm ..."
         fi
     else
         error "bun installation failed"
-        echo "--- Install log ---"
-        cat "$INSTALL_LOG"
+        echo "--- Install log (last 20 lines) ---"
+        tail -20 "$INSTALL_LOG"
         echo "--- End install log ---"
         rm -f "$INSTALL_LOG"
-        exit 1
+        warn "Falling back to npm ..."
     fi
-else
-    BUN_VER=$("$BUN_CMD" --version 2>&1) || { error "bun --version failed"; exit 1; }
-    info "bun $BUN_VER"
+    rm -f "$INSTALL_LOG"
 fi
 
-# ── 2. Check registry ──────────────────────────────────────────────────────
+# ── 3. Check npm ────────────────────────────────────────────────────────────
+step "Checking npm"
+if ! command -v npm &>/dev/null; then
+    error "npm not found (required as fallback)"
+    echo ""
+    echo "npm is required. Please install Node.js which includes npm."
+    echo "Download from: https://nodejs.org/"
+    exit 1
+fi
+NPM_VER=$(npm --version 2>&1)
+info "npm $NPM_VER"
+
+# ── 4. Check registry ──────────────────────────────────────────────────────
 step "Checking registry"
 CUR_REG=$(npm config get registry 2>/dev/null || echo "unknown")
 echo "  Current: $CUR_REG"
@@ -84,7 +102,7 @@ case "$CUR_REG" in
         ;;
 esac
 
-# ── 3. Check dependencies ──────────────────────────────────────────────────
+# ── 5. Check dependencies ──────────────────────────────────────────────────
 step "Checking dependencies"
 DEPS_OK=true
 [ ! -d "node_modules/react" ]    && DEPS_OK=false
@@ -92,24 +110,44 @@ DEPS_OK=true
 [ ! -d "node_modules/webpack" ]  && DEPS_OK=false
 
 if [ "$DEPS_OK" = false ]; then
-    warn "Missing dependencies, running $BUN_CMD install ..."
-    INSTALL_LOG=$(mktemp /tmp/bun-install-XXXXXX.log)
-    if "$BUN_CMD" install >"$INSTALL_LOG" 2>&1; then
-        info "Dependencies installed"
+    warn "Missing dependencies, installing ..."
+    INSTALL_LOG=$(mktemp /tmp/deps-install-XXXXXX.log)
+    if [ -n "$BUN_CMD" ]; then
+        info "Using bun to install ..."
+        if "$BUN_CMD" install >"$INSTALL_LOG" 2>&1; then
+            info "Dependencies installed"
+        else
+            warn "bun install failed, trying npm ..."
+            if npm install >"$INSTALL_LOG" 2>&1; then
+                info "Dependencies installed (via npm)"
+            else
+                error "Dependency installation failed"
+                echo "--- Install log (last 50 lines) ---"
+                tail -50 "$INSTALL_LOG"
+                echo "--- End install log ---"
+                rm -f "$INSTALL_LOG"
+                exit 1
+            fi
+        fi
     else
-        error "$BUN_CMD install failed"
-        echo "--- Install log (last 50 lines) ---"
-        tail -50 "$INSTALL_LOG"
-        echo "--- End install log ---"
-        rm -f "$INSTALL_LOG"
-        exit 1
+        info "Using npm to install ..."
+        if npm install >"$INSTALL_LOG" 2>&1; then
+            info "Dependencies installed"
+        else
+            error "npm install failed"
+            echo "--- Install log (last 50 lines) ---"
+            tail -50 "$INSTALL_LOG"
+            echo "--- End install log ---"
+            rm -f "$INSTALL_LOG"
+            exit 1
+        fi
     fi
     rm -f "$INSTALL_LOG"
 else
     info "Dependencies ready"
 fi
 
-# ── 4. Build ───────────────────────────────────────────────────────────────
+# ── 6. Build ───────────────────────────────────────────────────────────────
 step "Building"
 
 # Set environment for CRA
@@ -118,14 +156,32 @@ export BABEL_ENV=production
 export NODE_OPTIONS="${NODE_OPTIONS:-} --max-old-space-size=4096"
 
 echo "  Current dir: $(pwd)"
+echo "  node: $NODE_VER"
+echo "  npm:  $NPM_VER"
+echo "  bun:  ${BUN_VER:-not installed}"
 echo "  NODE_ENV=$NODE_ENV  BABEL_ENV=$BABEL_ENV"
-echo "  Command: $BUN_CMD run build"
-echo
 
-# Run build SYNCHRONOUSLY (not background) so exit code is reliable
+# Try bun first, fallback to npm
 BUILD_LOG=$(mktemp /tmp/hottol-build-XXXXXX.log)
-"$BUN_CMD" run build >"$BUILD_LOG" 2>&1
-BUILD_RC=$?
+BUILD_FAILED=false
+
+if [ -n "$BUN_CMD" ]; then
+    echo "  Trying: $BUN_CMD run build ..."
+    "$BUN_CMD" run build >"$BUILD_LOG" 2>&1
+    BUILD_RC=$?
+    if [ $BUILD_RC -ne 0 ]; then
+        warn "$BUN_CMD build failed (exit $BUILD_RC), trying npm ..."
+        BUILD_FAILED=true
+    fi
+fi
+
+if [ "$BUILD_FAILED" = true ] || [ -z "$BUN_CMD" ]; then
+    echo "  Trying: npm run build ..."
+    if [ -f "$BUILD_LOG" ]; then rm -f "$BUILD_LOG"; fi
+    BUILD_LOG=$(mktemp /tmp/hottol-build-XXXXXX.log)
+    npm run build >"$BUILD_LOG" 2>&1
+    BUILD_RC=$?
+fi
 
 # Show build output
 echo ""
@@ -141,12 +197,12 @@ fi
 
 # Show summary
 echo "  Build output:"
-grep -E "Compiled|compiled|webpack|error|Error" "$BUILD_LOG" | head -20 || true
+grep -E "Compiled|compiled|webpack|error|Error|success" "$BUILD_LOG" | head -20 || true
 echo ""
 
 rm -f "$BUILD_LOG"
 
-# ── 5. Verify build output ─────────────────────────────────────────────────
+# ── 7. Verify build output ─────────────────────────────────────────────────
 step "Verifying build output"
 BUILD_DIR="$(pwd)/build"
 

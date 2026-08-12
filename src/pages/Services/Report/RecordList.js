@@ -1,4 +1,4 @@
-﻿/**
+/**
  * author: Alex Lai
  * Support Website: https://laialex.com
  * Email: alex@laialex.com
@@ -86,7 +86,7 @@ export default class RecordList extends Component {
       try {
         JSON.parse(params.record)
       } catch (e) {
-        UI.message.error('鏁版嵁 JSON 鏍煎紡閿欒锛岃妫€鏌?)
+        UI.message.error('数据 JSON 格式错误，请检查?)
         return
       }
     }
@@ -97,11 +97,11 @@ export default class RecordList extends Component {
     apis.reportRecordCreate(params).then(function(resp) {
       that.setState({ submitting: false })
       if (resp.data.code === 200) {
-        UI.message.success(that.state.editCurr.id ? '鏇存柊鎴愬姛' : '鍒涘缓鎴愬姛')
+        UI.message.success(that.state.editCurr.id ? '更新成功' : '创建成功')
         that.setState({ editShow: false, editCurr: {} })
         that.tableDataSync(that.state.paging.pageNumber)
       } else {
-        UI.message.error(resp.data.msg || '鎿嶄綔澶辫触')
+        UI.message.error(resp.data.msg || '操作失败')
       }
     })
   }
@@ -112,10 +112,10 @@ export default class RecordList extends Component {
     apis.reportGenerate({ record_id: recordId }).then(function(resp) {
       LoadingEnded()
       if (resp.data.code === 200) {
-        UI.message.success('鐢熸垚鎴愬姛')
+        UI.message.success('生成鎴愬姛')
         that.tableDataSync(that.state.paging.pageNumber)
       } else {
-        UI.message.error(resp.data.msg || '鐢熸垚澶辫触')
+        UI.message.error(resp.data.msg || '生成澶辫触')
       }
     })
   }
@@ -129,11 +129,11 @@ export default class RecordList extends Component {
       apis.reportGenerate({ record_id: row.id }).then(function(resp) {
         LoadingEnded()
         if (resp.data.code === 200) {
-          UI.message.success('鐢熸垚鎴愬姛锛屾鍦ㄦ墦寮€...')
+          UI.message.success('生成鎴愬姛锛屾鍦ㄦ墦寮€...')
           window.open(resp.data.data.file_url, '_blank')
           that.tableDataSync(that.state.paging.pageNumber)
         } else {
-          UI.message.error(resp.data.msg || '鐢熸垚澶辫触')
+          UI.message.error(resp.data.msg || '生成澶辫触')
         }
       })
     }
@@ -148,7 +148,7 @@ export default class RecordList extends Component {
         render: function(value, row) { return row.template ? row.template.name : '-' }
       },
       {
-        title: '鏁版嵁', key: 'id',
+        title: '数据', key: 'id',
         render: function(value, row) {
           try {
             var data = JSON.parse(row.record)
@@ -176,8 +176,8 @@ export default class RecordList extends Component {
         render: function(value, row) {
           return (
             <span>
-              <UI.Button type="link" onClick={() => that.handleEdit(row)}>缂栬緫</UI.Button>
-              <UI.Button type="link" onClick={() => that.handleGenerate(row.id)}>鐢熸垚</UI.Button>
+              <UI.Button type="link" onClick={() => that.handleEdit(row)}>编辑</UI.Button>
+              <UI.Button type="link" onClick={() => that.handleGenerate(row.id)}>生成</UI.Button>
               <UI.Button type="link" onClick={() => that.handleDownload(row)}>涓嬭浇</UI.Button>
             </span>
           )
@@ -186,7 +186,7 @@ export default class RecordList extends Component {
     ]
     return (
       <div>
-        <PageHeader title="鏁版嵁鐢熸垚" subTitle="褰曞叆涓氬姟鏁版嵁锛岀敓鎴?Excel 鎶ヨ〃" />
+        <PageHeader title="数据生成" subTitle="录入涓氬姟数据锛岀敓鎴?Excel 鎶ヨ〃" />
         <UI.Card>
           <div style={{ marginTop: '22px' }}>
             <UI.Form onFinish={that.makeSearch} layout="inline">
@@ -195,7 +195,7 @@ export default class RecordList extends Component {
               </UI.Form.Item>
               <UI.Form.Item>
                 <UI.Button type="primary" htmlType="submit">蹇€熸悳绱?/UI.Button>
-                <UI.Button style={{ marginLeft: 8 }} onClick={() => that.handleEdit(null)}>鏂板鏁版嵁</UI.Button>
+                <UI.Button style={{ marginLeft: 8 }} onClick={() => that.handleEdit(null)}>鏂板数据</UI.Button>
               </UI.Form.Item>
             </UI.Form>
           </div>
@@ -216,7 +216,7 @@ export default class RecordList extends Component {
         </div>
         <UI.Modal
           open={that.state.editShow}
-          title={that.state.editCurr.id ? '缂栬緫鏁版嵁' : '鏂板鏁版嵁'}
+          title={that.state.editCurr.id ? '编辑数据' : '鏂板数据'}
           onCancel={() => that.setState({ editShow: false, editCurr: {} })}
           footer={null} destroyOnHidden
         >
@@ -226,7 +226,7 @@ export default class RecordList extends Component {
               rules={[{ required: true, message: '璇烽€夋嫨妯℃澘' }]}>
               <UI.Select placeholder="閫夋嫨妯℃澘" disabled={that.state.editCurr.id} options={that.state.templateList.map((t) => ({key: t.id, value: t.id, label: t.name}))} />
             </UI.Form.Item>
-            <UI.Form.Item label="鏁版嵁 JSON" name="record"
+            <UI.Form.Item label="数据 JSON" name="record"
               rules={[{ required: true, message: '璇疯緭鍏ヤ笟鍔℃暟鎹?JSON' }]}
               help='{"name":"鐗╂枡A","qty":100,"price":99.50} 鎴?[{"name":"A"},{"name":"B"}]'>
               <UI.Input.TextArea rows={8} placeholder='{"name":"鐗╂枡A","qty":100,"price":99.50}' />
