@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
 # HOTTOL Build Script (macOS / Linux / Jenkins)
 # Usage: ./cmd/build.sh  (run from any directory)
-
-set -u
+#
+# This script resolves the project root, ensures bun is available,
+# runs the CRA build, and verifies the output before exiting.
+#
+# Key design decisions:
+#   - NO "set -e": we want to see ALL errors, not abort silently
+#   - NO background build: run synchronously for reliable exit codes
+#   - NO pre-created build dir: let CRA create it (avoids empty dir on failure)
+#   - Explicit error handling at every step
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -18,7 +25,7 @@ step()  { echo -e "${CYAN}[$*]${NC}"; }
 # ── 0. Resolve project root from script location ───────────────────────────
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-cd "$PROJECT_ROOT"
+cd "$PROJECT_ROOT" || { error "Cannot cd to $PROJECT_ROOT"; exit 1; }
 
 echo "========================================"
 echo "  HOTTOL Build (bun)"
@@ -38,17 +45,24 @@ done
 
 if [ -z "$BUN_CMD" ]; then
     warn "bun not found, installing ..."
-    if curl -fsSL https://bun.sh/install | bash 2>&1; then
+    INSTALL_LOG=$(mktemp /tmp/bun-install-XXXXXX.log)
+    if curl -fsSL https://bun.sh/install | bash >"$INSTALL_LOG" 2>&1; then
         export PATH="$HOME/.bun/bin:$PATH"
         if command -v bun &>/dev/null; then
             BUN_CMD="bun"
             info "bun installed OK"
         else
             error "bun installed but not in PATH"
+            error "PATH=$PATH"
+            rm -f "$INSTALL_LOG"
             exit 1
         fi
     else
         error "bun installation failed"
+        echo "--- Install log ---"
+        cat "$INSTALL_LOG"
+        echo "--- End install log ---"
+        rm -f "$INSTALL_LOG"
         exit 1
     fi
 else
@@ -79,11 +93,18 @@ DEPS_OK=true
 
 if [ "$DEPS_OK" = false ]; then
     warn "Missing dependencies, running $BUN_CMD install ..."
-    if ! "$BUN_CMD" install 2>&1; then
+    INSTALL_LOG=$(mktemp /tmp/bun-install-XXXXXX.log)
+    if "$BUN_CMD" install >"$INSTALL_LOG" 2>&1; then
+        info "Dependencies installed"
+    else
         error "$BUN_CMD install failed"
+        echo "--- Install log (last 50 lines) ---"
+        tail -50 "$INSTALL_LOG"
+        echo "--- End install log ---"
+        rm -f "$INSTALL_LOG"
         exit 1
     fi
-    info "Dependencies installed"
+    rm -f "$INSTALL_LOG"
 else
     info "Dependencies ready"
 fi
@@ -91,39 +112,19 @@ fi
 # ── 4. Build ───────────────────────────────────────────────────────────────
 step "Building"
 
+# Set environment for CRA
 export NODE_ENV=production
 export BABEL_ENV=production
 export NODE_OPTIONS="${NODE_OPTIONS:-} --max-old-space-size=4096"
 
 echo "  Current dir: $(pwd)"
-echo "  NODE_ENV=$NODE_ENV"
+echo "  NODE_ENV=$NODE_ENV  BABEL_ENV=$BABEL_ENV"
 echo "  Command: $BUN_CMD run build"
 echo
 
-# Create build dir before build (so emptyDirSync has something to work with)
-mkdir -p build
-echo "  Build dir created: $(ls -la build/ | head -5)"
-
-# Build with timeout (CRA can hang)
+# Run build SYNCHRONOUSLY (not background) so exit code is reliable
 BUILD_LOG=$(mktemp /tmp/hottol-build-XXXXXX.log)
-"$BUN_CMD" run build >"$BUILD_LOG" 2>&1 &
-BUILD_PID=$!
-
-# Wait for build with timeout (30 minutes)
-TIMEOUT=1800
-ELAPSED=0
-while kill -0 $BUILD_PID 2>/dev/null; do
-    sleep 10
-    ELAPSED=$((ELAPSED + 10))
-    if [ $ELAPSED -ge $TIMEOUT ]; then
-        echo ""
-        error "Build timed out after ${TIMEOUT}s"
-        kill $BUILD_PID 2>/dev/null || true
-        rm -f "$BUILD_LOG"
-        exit 1
-    fi
-done
-wait $BUILD_PID
+"$BUN_CMD" run build >"$BUILD_LOG" 2>&1
 BUILD_RC=$?
 
 # Show build output
@@ -140,7 +141,7 @@ fi
 
 # Show summary
 echo "  Build output:"
-grep -E "Compiled|compiled|webpack" "$BUILD_LOG" | head -10 || true
+grep -E "Compiled|compiled|webpack|error|Error" "$BUILD_LOG" | head -20 || true
 echo ""
 
 rm -f "$BUILD_LOG"
@@ -150,20 +151,34 @@ step "Verifying build output"
 BUILD_DIR="$(pwd)/build"
 
 echo "  Checking: $BUILD_DIR"
-echo "  Directory exists: $([ -d "$BUILD_DIR" ] && echo YES || echo NO)"
-echo "  File count: $(find "$BUILD_DIR" -type f 2>/dev/null | wc -l)"
-echo ""
+
+# Check directory exists
+if [ ! -d "$BUILD_DIR" ]; then
+    error "build directory not found at: $BUILD_DIR"
+    exit 1
+fi
+
+# Check file count
+FILE_COUNT=$(find "$BUILD_DIR" -type f 2>/dev/null | wc -l)
+echo "  File count: $FILE_COUNT"
+
+if [ "$FILE_COUNT" -eq 0 ]; then
+    error "build directory is EMPTY (0 files)"
+    echo "  Contents of build/:"
+    find "$BUILD_DIR" -maxdepth 3 2>/dev/null | head -30
+    echo ""
+    echo "  Possible causes:"
+    echo "    1. Build script failed but exit code was not caught"
+    echo "    2. Output path was wrong (cwd mismatch)"
+    echo "    3. Webpack crashed before writing output"
+    echo "    4. Disk space full: $(df -h . | tail -1)"
+    exit 1
+fi
 
 if [ ! -f "$BUILD_DIR/index.html" ]; then
     error "build/index.html NOT FOUND"
-    echo ""
     echo "  Build directory contents:"
     find "$BUILD_DIR" -maxdepth 3 2>/dev/null | head -30
-    echo ""
-    echo "  This usually means:"
-    echo "    1. Build script failed silently"
-    echo "    2. Output path was wrong (cwd mismatch)"
-    echo "    3. Webpack crashed before writing output"
     exit 1
 fi
 
@@ -177,7 +192,7 @@ CSS_FILE=$(ls "$BUILD_DIR/static/css"/*.css 2>/dev/null | head -1 | xargs basena
 HTML_SIZE=$(du -h "$BUILD_DIR/index.html" 2>/dev/null | cut -f1)
 JS_SIZE=$(du -h "$BUILD_DIR/static/js/$JS_FILE" 2>/dev/null | cut -f1)
 
-info "build/index.html     $HTML_SIZE OK"
+info "build/index.html       $HTML_SIZE OK ($FILE_COUNT files total)"
 info "build/static/js/$JS_FILE  $JS_SIZE OK"
 info "build/static/css/$CSS_FILE  OK"
 
@@ -185,7 +200,7 @@ echo ""
 echo "========================================"
 echo "  Build complete"
 echo "  Output: $BUILD_DIR"
-echo "  Files: $(find "$BUILD_DIR" -type f | wc -l)"
+echo "  Files: $FILE_COUNT"
 echo "========================================"
 echo ""
 echo "  Next step (rsync):"
