@@ -58,6 +58,8 @@ import CrawlerSnapshot from '../pages/Services/Bigdata/crawler/CrawlerSnapshot'
 import CrawlerSubscribeSense from '../pages/Services/Bigdata/crawler/CrawlerSubscribeSense'
 import CrawlerSubscribe from '../pages/Services/Bigdata/crawler/CrawlerSubscribe'
 import CrawlerModelMapping from '../pages/Services/Bigdata/crawler/CrawlerModelMapping'
+import TemplateList from '../pages/Services/Report/TemplateList'
+import RecordList from '../pages/Services/Report/RecordList'
 import EIamProduct from '../pages/Services/Authorize/IAM/eiam/EIamProduct'
 import EIamGroup from '../pages/Services/Authorize/IAM/eiam/EIamGroup'
 import EIamEndpoint from '../pages/Services/Authorize/IAM/eiam/EIamEndpoint'
@@ -173,7 +175,7 @@ const routers = [
             }
         ]
     },
-    {
+      {
         path: '/files',
         exact: false,
         children: [
@@ -186,9 +188,23 @@ const routers = [
                         element: <XlsGenerateTask />,
                     }
                 ]
+            },
+            {
+                path: '/report',
+                exact: false,
+                children: [
+                    {
+                        path: '/report/template/list',
+                        element: <TemplateList />,
+                    },
+                    {
+                        path: '/report/record/list',
+                        element: <RecordList />,
+                    }
+                ]
             }
         ]
-    },
+      },
     {
         path: '/calc',
         

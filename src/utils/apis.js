@@ -619,6 +619,43 @@ var apis = {
      */
     companyFiletr: function(filter){
         return HttpPost("/enterprise/company/list", filter)
+    },
+
+    /**
+     * 报表模板列表
+     */
+    reportTemplateList: function(filter){
+        return HttpPost("/report/template/list", filter)
+    },
+    /**
+     * 创建/更新报表模板
+     */
+    reportTemplateCreate: function(param){
+        return HttpPost("/report/template/create", param)
+    },
+    /**
+     * 删除报表模板
+     */
+    reportTemplateDelete: function(param){
+        return HttpPost("/report/template/delete", param)
+    },
+    /**
+     * 报表数据列表
+     */
+    reportRecordList: function(filter){
+        return HttpPost("/report/record/list", filter)
+    },
+    /**
+     * 创建/更新报表数据
+     */
+    reportRecordCreate: function(param){
+        return HttpPost("/report/record/create", param)
+    },
+    /**
+     * 生成报表Excel
+     */
+    reportGenerate: function(param){
+        return HttpPost("/report/generate", param)
     }
 
 }
