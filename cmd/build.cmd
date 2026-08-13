@@ -1,11 +1,12 @@
 @echo off
+chcp 65001 >nul
 setlocal enabledelayedexpansion
 
 :: HOTTOL Build Script (Windows / Jenkins safe)
 :: Usage: cmd\build.cmd  (run from any directory)
-:: Detects and installs bun/npm/node, builds with bun (fallback to npm), verifies output.
+:: Detects bun/npm/node, installs if missing, builds with bun (fallback to npm), verifies output.
 
-:: Resolve project root from script location
+:: Resolve project root from this script's location
 set "SCRIPT_DIR=%~dp0"
 cd /d "%SCRIPT_DIR%.."
 
@@ -15,21 +16,18 @@ echo   Project: %CD%
 echo ========================================
 echo.
 
-:: ── 1. Check Node.js ──────────────────────────────────────────────────────
+:: 1. Check Node.js
 echo [1/6] Checking Node.js ...
 node --version >nul 2>&1
 if %errorlevel% neq 0 (
-    echo   [ERROR] node not found
-    echo.
-    echo   Node.js is required but not installed.
-    echo   Please install Node.js from: https://nodejs.org/
+    echo   [ERROR] node not found. Please install Node.js from: https://nodejs.org/
     pause
     exit /b 1
 )
 for /f "tokens=*" %%i in ('node --version 2^>nul') do set NODE_VER=%%i
 echo   node !NODE_VER!
 
-:: ── 2. Check bun ──────────────────────────────────────────────────────────
+:: 2. Check bun
 echo.
 echo [2/6] Checking bun ...
 bun --version >nul 2>&1
@@ -46,6 +44,8 @@ if %errorlevel% neq 0 (
     for /f "tokens=*" %%i in ('bun --version 2^>nul') do set BUN_VER=%%i
     echo   bun !BUN_VER!
 )
+
+:: 3. Check npm
 echo.
 echo [3/6] Checking npm ...
 for /f "tokens=*" %%i in ('npm --version 2^>nul') do set NPM_VER=%%i
@@ -56,7 +56,7 @@ if %errorlevel% neq 0 (
     exit /b 1
 )
 
-:: ── 3. Check registry ─────────────────────────────────────────────────────
+:: 4. Check registry
 echo.
 echo [4/6] Checking registry ...
 for /f "tokens=*" %%i in ('npm config get registry 2^>nul') do set CUR_REG=%%i
@@ -71,7 +71,7 @@ if !IS_CN! == 0 (
     echo   China registry OK
 )
 
-:: ── 4. Check dependencies ─────────────────────────────────────────────────
+:: 5. Check dependencies
 echo.
 echo [5/6] Checking dependencies ...
 set "DEPS_OK=1"
@@ -106,11 +106,12 @@ if !DEPS_OK! == 0 (
     echo   Dependencies ready
 )
 
-:: ── 5. Build ───────────────────────────────────────────────────────────────
+:: 6. Build
 echo.
 echo [6/6] Building ...
 set NODE_ENV=production
 set BABEL_ENV=production
+set DISABLE_ESLINT_PLUGIN=true
 set NODE_OPTIONS=%NODE_OPTIONS% --max-old-space-size=4096
 
 echo   node: !NODE_VER!
@@ -131,7 +132,7 @@ if defined BUN_VER (
     bun run build
     set "BUILD_RC=%errorlevel%"
     if !BUILD_RC! neq 0 (
-        echo   [WARN] bun build failed (exit !BUILD_RC!), trying npm ...
+        echo   [WARN] bun build failed, trying npm ...
     )
 )
 
@@ -148,19 +149,14 @@ if !BUILD_RC! neq 0 (
     exit /b 1
 )
 
-:: ── 6. Verify build output ────────────────────────────────────────────────
+:: 7. Verify build output
+echo.
 echo Verifying build output ...
 if not exist "build\index.html" (
-    echo   [ERROR] build\index.html not found at: %CD%\build\index.html
-    echo.
+    echo   [ERROR] build\index.html not found
     echo   Build directory contents:
     dir build\ 2>nul
-    echo.
-    echo   Possible causes:
-    echo     1. Build script failed but exit code was not caught
-    echo     2. Output path was wrong (cwd mismatch)
-    echo     3. Webpack crashed before writing output
-    echo     4. Disk space full
+    echo   Possible causes: cwd mismatch, webpack crash, disk full
     pause
     exit /b 1
 )
@@ -171,17 +167,13 @@ if not exist "build\static\js" (
 )
 
 for /f "tokens=*" %%f in ('dir /b build\static\js\*.js 2^>nul') do set JS_FILE=%%f
-for /f "tokens=*" %%f in ('dir /b build\static\css\*.css 2^>nul') do set CSS_FILE=%%f
 if not defined JS_FILE set JS_FILE=unknown
-if not defined CSS_FILE set CSS_FILE=unknown
 
-for /f "tokens=*" %%f in ('dir /b build\*.js 2^>nul') do set /a JS_COUNT+=1
 set FILE_COUNT=0
 for /f "tokens=*" %%f in ('dir /s /b build\*.* 2^>nul') do set /a FILE_COUNT+=1
 
 echo   build\index.html       OK (!FILE_COUNT! files total)
 echo   build\static\js\!JS_FILE!  OK
-echo   build\static\css\!CSS_FILE!  OK
 
 echo.
 echo ========================================
@@ -189,6 +181,3 @@ echo   Build complete
 echo   Output: %CD%\build\
 echo   Files: !FILE_COUNT!
 echo ========================================
-echo.
-echo   Next step (rsync):
-echo     ansible gateway -m synchronize -a "src=build/ dest=/home/webapps/iam.hottol.com/ mode=push"

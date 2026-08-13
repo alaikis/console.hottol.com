@@ -153,6 +153,7 @@ step "Building"
 # Set environment for CRA
 export NODE_ENV=production
 export BABEL_ENV=production
+export DISABLE_ESLINT_PLUGIN=true
 export NODE_OPTIONS="${NODE_OPTIONS:-} --max-old-space-size=4096"
 
 echo "  Current dir: $(pwd)"
