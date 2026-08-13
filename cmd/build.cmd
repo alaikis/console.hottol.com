@@ -119,44 +119,34 @@ echo   bun:  !BUN_VER!
 echo   NODE_ENV=!NODE_ENV!  BABEL_ENV=!BABEL_ENV!
 echo.
 
+:: Verify CRA build path
+echo   CRA build path check:
+node -e "process.env.NODE_ENV='production';process.env.BABEL_ENV='production';console.log('  appBuild:',require('./config/paths').appBuild)"
+echo.
+
 :: Try bun first, fallback to npm
 set "BUILD_RC=1"
 if defined BUN_VER (
     echo   Trying: bun run build ...
-    set "BUILD_LOG=%TEMP%\hottol-build-!.tmp"
-    bun run build >"!BUILD_LOG!" 2>&1
+    bun run build
     set "BUILD_RC=%errorlevel%"
     if !BUILD_RC! neq 0 (
         echo   [WARN] bun build failed (exit !BUILD_RC!), trying npm ...
-        del "!BUILD_LOG!" 2>nul
-        set "BUILD_LOG=%TEMP%\hottol-build-!.tmp"
     )
 )
 
 if !BUILD_RC! neq 0 (
     echo   Trying: npm run build ...
-    set "BUILD_LOG=%TEMP%\hottol-build-!.tmp"
-    npm run build >"!BUILD_LOG!" 2>&1
+    npm run build
     set "BUILD_RC=%errorlevel%"
 )
 
-:: Show build output
 echo.
 if !BUILD_RC! neq 0 (
     echo   [ERROR] Build failed (exit code !BUILD_RC!)
-    echo.
-    echo   --- Build log (last 50 lines) ---
-    powershell -Command "Get-Content '!BUILD_LOG!' -Tail 50" 2>nul || type "!BUILD_LOG!" | findstr /n "." | findstr /v "^[0-9]*:" | more +50
-    echo   --- End build log ---
-    del "!BUILD_LOG!" 2>nul
     pause
     exit /b 1
 )
-
-echo   Build output:
-findstr /i "Compiled error Error failed success" "!BUILD_LOG!" | findstr /n "." | more +0
-echo.
-del "!BUILD_LOG!" 2>nul
 
 :: ── 6. Verify build output ────────────────────────────────────────────────
 echo Verifying build output ...

@@ -161,14 +161,20 @@ echo "  npm:  $NPM_VER"
 echo "  bun:  ${BUN_VER:-not installed}"
 echo "  NODE_ENV=$NODE_ENV  BABEL_ENV=$BABEL_ENV"
 
+# Verify CRA paths before building
+echo ""
+echo "  CRA build path check:"
+node -e "process.env.NODE_ENV='production';process.env.BABEL_ENV='production';console.log('  appBuild:',require('./config/paths').appBuild)" 2>&1
+
 # Try bun first, fallback to npm
 BUILD_LOG=$(mktemp /tmp/hottol-build-XXXXXX.log)
 BUILD_FAILED=false
 
 if [ -n "$BUN_CMD" ]; then
     echo "  Trying: $BUN_CMD run build ..."
-    "$BUN_CMD" run build >"$BUILD_LOG" 2>&1
-    BUILD_RC=$?
+    # Use tee to show output in real-time AND capture to log
+    "$BUN_CMD" run build 2>&1 | tee "$BUILD_LOG"
+    BUILD_RC=${PIPESTATUS[0]}
     if [ $BUILD_RC -ne 0 ]; then
         warn "$BUN_CMD build failed (exit $BUILD_RC), trying npm ..."
         BUILD_FAILED=true
@@ -177,29 +183,20 @@ fi
 
 if [ "$BUILD_FAILED" = true ] || [ -z "$BUN_CMD" ]; then
     echo "  Trying: npm run build ..."
-    if [ -f "$BUILD_LOG" ]; then rm -f "$BUILD_LOG"; fi
+    rm -f "$BUILD_LOG"
     BUILD_LOG=$(mktemp /tmp/hottol-build-XXXXXX.log)
-    npm run build >"$BUILD_LOG" 2>&1
-    BUILD_RC=$?
+    npm run build 2>&1 | tee "$BUILD_LOG"
+    BUILD_RC=${PIPESTATUS[0]}
 fi
 
-# Show build output
 echo ""
 if [ $BUILD_RC -ne 0 ]; then
     error "Build failed (exit code $BUILD_RC)"
-    echo ""
-    echo "--- Build log (last 100 lines) ---"
-    tail -100 "$BUILD_LOG"
-    echo "--- End build log ---"
     rm -f "$BUILD_LOG"
     exit $BUILD_RC
 fi
 
-# Show summary
-echo "  Build output:"
-grep -E "Compiled|compiled|webpack|error|Error|success" "$BUILD_LOG" | head -20 || true
-echo ""
-
+echo "  Build completed successfully"
 rm -f "$BUILD_LOG"
 
 # ── 7. Verify build output ─────────────────────────────────────────────────
