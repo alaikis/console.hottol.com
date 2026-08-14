@@ -2,7 +2,28 @@ import React,{Component} from "react";
 import RouterView,{SSORouter} from "../routes/router";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faBell} from "@fortawesome/free-solid-svg-icons"
-import * as fa from "@fortawesome/free-solid-svg-icons"
+import * as fas from "@fortawesome/free-solid-svg-icons"
+
+// FontAwesome icon name mapping (dash-case in DB -> camelCase in package)
+const iconMap = {
+  'fa-file-excel-o': fas.faFileExcel,
+  'fa-cubes': fas.faCubes,
+  'fa-database': fas.faDatabase,
+  'fa-cogs': fas.faCogs,
+  'fa-paint-brush': fas.faPaintBrush,
+  'fa-cloud': fas.faCloud,
+  'fa-user': fas.faUser,
+  'fa-file': fas.faFile,
+  'fa-envelope': fas.faEnvelope,
+  'fa-sms': fas.faSms,
+  'fa-bell': fas.faBell,
+  'fa-gem': fas.faGem,
+  'fa-bars': fas.faBars,
+  'fa-sitemap': fas.faSitemap,
+  'fa-cog': fas.faCog,
+  'fa-home': fas.faHome,
+}
+const getIcon = (name) => iconMap[name] || fas.faCube
 import {Select,Dropdown,Badge,Spin,Menu,Button,Divider} from "antd";
 import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
@@ -163,7 +184,7 @@ export default class Layout extends Component{
                     <div id="pc-web-header">
                         <ul id={"pc-web-header-left"}>
                             <li>
-                                <FontAwesomeIcon icon={fa.faBars} onClick={this.exchangeCollapsed}/>
+                                <FontAwesomeIcon icon={fas.faBars} onClick={this.exchangeCollapsed}/>
                             </li>
                             <li>
                                 <a href="/" style={{textDecoration:'none'}}>
@@ -216,7 +237,7 @@ export default class Layout extends Component{
                                  defaultSelectedKeys={['1']}
                                  mode="inline"
                                  items={[
-                            {key: 'all-full-menu', id: "full-menu", icon: <FontAwesomeIcon icon={fa.faGem}/>, label: that.state.collapsed ? '' : '服务导航', popupClassName: "sidepopup", children: this.state.menuList.filter(mn => mn.top === 0).map(mn => ({
+                            {key: 'all-full-menu', id: "full-menu", icon: <FontAwesomeIcon icon={fas.faGem}/>, label: that.state.collapsed ? '' : '服务导航', popupClassName: "sidepopup", children: this.state.menuList.filter(mn => mn.top === 0).map(mn => ({
                                 type: "group",
                                 className: "full_menu_item",
                                 label: mn.name,
@@ -228,7 +249,7 @@ export default class Layout extends Component{
                             }))},
                             ...this.state.menuList.filter(item => item.top === 0).map(item => ({
                                 key: item.id,
-                                icon: <FontAwesomeIcon icon={fa[item.icon]}/>,
+                                icon: <FontAwesomeIcon icon={getIcon(item.icon)}/>,
                                 label: that.state.collapsed ? '' : item.name,
                                 children: that.state.menuList.filter(sub => sub.top === item.id).map(sub => ({
                                     key: sub.id,
