@@ -1,7 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { transform } from 'esbuild'
-import { resolve } from 'path'
 
 export default defineConfig({
   plugins: [
@@ -52,12 +51,26 @@ export default defineConfig({
     outDir: 'build',
     sourcemap: false,
     target: 'es2020',
+    chunkSizeWarningLimit: 2000,
     rollupOptions: {
       output: {
         manualChunks: {
+          // Core React libraries
           vendor: ['react', 'react-dom'],
+          // Ant Design (large UI library)
           antd: ['antd'],
-        }
+          // Font Awesome icons
+          icons: ['@fortawesome/react-fontawesome', '@fortawesome/free-solid-svg-icons'],
+          // Router
+          router: ['react-router-dom'],
+          // HTTP client
+          http: ['axios'],
+          // Date utilities
+          dayjs: ['dayjs'],
+        },
+        assetFileNames: 'assets/[name]-[hash].[ext]',
+        chunkFileNames: 'assets/[name]-[hash].js',
+        entryFileNames: 'assets/[name]-[hash].js',
       }
     }
   },
