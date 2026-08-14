@@ -1,5 +1,6 @@
 import React,{Component} from "react";
 import HttpPost from "../utils/request";
+import apis from '../utils/apis'
 import './home.css';
 import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
@@ -39,13 +40,30 @@ export default class Home extends Component{
             news: [],
             newsCurr: {},
             newsShow: false,
-            notifys: []
+            notifys: [],
+            reportCounts: { template: 0, record: 0 }
         }
     }
     componentDidMount() {
         this.getUserMenu()
         this.getNews()
         this.getNotify()
+        this.getReportCounts()
+    }
+
+    getReportCounts() {
+        var that = this
+        apis.reportTemplateList({ pageNumber: 1, pageSize: 1 }).then(function(resp) {
+            var templateTotal = (resp.data.data || {}).total || 0
+            apis.reportRecordList({ pageNumber: 1, pageSize: 1 }).then(function(resp2) {
+                that.setState({
+                    reportCounts: {
+                        template: templateTotal,
+                        record: (resp2.data.data || {}).total || 0
+                    }
+                })
+            })
+        })
     }
 
     getNews(){
@@ -134,6 +152,87 @@ export default class Home extends Component{
                     <h1 style={{color:'#fff', margin:0, fontSize:'24px'}}>欢迎回来</h1>
                     <p style={{opacity:0.85, margin:'8px 0 0', fontSize:'14px'}}>河图洛书云平台 - 一站式云服务管理控制台</p>
                 </div>
+
+                {/* Statistics Cards */}
+                <UI.Row gutter={[16, 16]} style={{marginBottom:'24px'}}>
+                    <UI.Col xs={12} sm={6} md={3}>
+                        <div className="stat-card" style={{background:'linear-gradient(135deg,#667eea,#764ba2)',borderRadius:'10px',padding:'20px',color:'#fff'}}>
+                            <div style={{fontSize:'28px',fontWeight:700}}>{that.state.menuList.filter(m=>m.level===2).length}</div>
+                            <div style={{opacity:0.85,fontSize:'13px',marginTop:'4px'}}>可用服务</div>
+                            <FontAwesomeIcon icon={fas.faCubes} style={{position:'absolute',right:'16px',bottom:'16px',fontSize:'36px',opacity:0.2}}/>
+                        </div>
+                    </UI.Col>
+                    <UI.Col xs={12} sm={6} md={3}>
+                        <div className="stat-card" style={{background:'linear-gradient(135deg,#f093fb,#f5576c)',borderRadius:'10px',padding:'20px',color:'#fff',position:'relative',overflow:'hidden'}}>
+                            <div style={{fontSize:'28px',fontWeight:700}}>{that.state.menuList.filter(m=>m.level===1).length}</div>
+                            <div style={{opacity:0.85,fontSize:'13px',marginTop:'4px'}}>服务分类</div>
+                            <FontAwesomeIcon icon={fas.faSitemap} style={{position:'absolute',right:'16px',bottom:'16px',fontSize:'36px',opacity:0.2}}/>
+                        </div>
+                    </UI.Col>
+                    <UI.Col xs={12} sm={6} md={3}>
+                        <div className="stat-card" style={{background:'linear-gradient(135deg,#4facfe,#00f2fe)',borderRadius:'10px',padding:'20px',color:'#fff',position:'relative',overflow:'hidden'}}>
+                            <div style={{fontSize:'28px',fontWeight:700}}>{that.state.reportCounts.template}</div>
+                            <div style={{opacity:0.85,fontSize:'13px',marginTop:'4px'}}>报表模板</div>
+                            <FontAwesomeIcon icon={fas.faFileExcel} style={{position:'absolute',right:'16px',bottom:'16px',fontSize:'36px',opacity:0.2}}/>
+                        </div>
+                    </UI.Col>
+                    <UI.Col xs={12} sm={6} md={3}>
+                        <div className="stat-card" style={{background:'linear-gradient(135deg,#43e97b,#38f9d7)',borderRadius:'10px',padding:'20px',color:'#fff',position:'relative',overflow:'hidden'}}>
+                            <div style={{fontSize:'28px',fontWeight:700}}>{that.state.reportCounts.record}</div>
+                            <div style={{opacity:0.85,fontSize:'13px',marginTop:'4px'}}>数据记录</div>
+                            <FontAwesomeIcon icon={fas.faDatabase} style={{position:'absolute',right:'16px',bottom:'16px',fontSize:'36px',opacity:0.2}}/>
+                        </div>
+                    </UI.Col>
+                </UI.Row>
+
+                {/* Quick Actions */}
+                <UI.Card
+                    title={<span style={{fontSize:'16px', fontWeight:600}}><FontAwesomeIcon icon={fas.faBolt} style={{marginRight:8}}/>快捷操作</span>}
+                    style={{marginBottom:'24px', borderRadius:'10px'}}
+                >
+                    <UI.Row gutter={[16, 16]}>
+                        <UI.Col xs={12} sm={8} md={4}>
+                            <a href="/report/template/list" style={{textDecoration:'none',display:'block'}}>
+                                <div className="quick-action-card" style={{border:'1px solid #f0f0f0',borderRadius:'10px',padding:'16px',textAlign:'center',cursor:'pointer',transition:'all 0.3s'}}
+                                    onMouseEnter={function(e){e.currentTarget.style.borderColor='#1677ff';e.currentTarget.style.background='#f0f5ff'}}
+                                    onMouseLeave={function(e){e.currentTarget.style.borderColor='#f0f0f0';e.currentTarget.style.background='#fff'}}>
+                                    <FontAwesomeIcon icon={fas.faFileExcel} style={{fontSize:'24px',color:'#52c41a'}}/>
+                                    <div style={{fontSize:'13px',color:'#333',marginTop:'8px'}}>新建报表模板</div>
+                                </div>
+                            </a>
+                        </UI.Col>
+                        <UI.Col xs={12} sm={8} md={4}>
+                            <a href="/report/record/list" style={{textDecoration:'none',display:'block'}}>
+                                <div className="quick-action-card" style={{border:'1px solid #f0f0f0',borderRadius:'10px',padding:'16px',textAlign:'center',cursor:'pointer',transition:'all 0.3s'}}
+                                    onMouseEnter={function(e){e.currentTarget.style.borderColor='#1677ff';e.currentTarget.style.background='#f0f5ff'}}
+                                    onMouseLeave={function(e){e.currentTarget.style.borderColor='#f0f0f0';e.currentTarget.style.background='#fff'}}>
+                                    <FontAwesomeIcon icon={fas.faCogs} style={{fontSize:'24px',color:'#1677ff'}}/>
+                                    <div style={{fontSize:'13px',color:'#333',marginTop:'8px'}}>生成报表数据</div>
+                                </div>
+                            </a>
+                        </UI.Col>
+                        <UI.Col xs={12} sm={8} md={4}>
+                            <a href="/user/finance/bills" style={{textDecoration:'none',display:'block'}}>
+                                <div className="quick-action-card" style={{border:'1px solid #f0f0f0',borderRadius:'10px',padding:'16px',textAlign:'center',cursor:'pointer',transition:'all 0.3s'}}
+                                    onMouseEnter={function(e){e.currentTarget.style.borderColor='#1677ff';e.currentTarget.style.background='#f0f5ff'}}
+                                    onMouseLeave={function(e){e.currentTarget.style.borderColor='#f0f0f0';e.currentTarget.style.background='#fff'}}>
+                                    <FontAwesomeIcon icon={fas.faWallet} style={{fontSize:'24px',color:'#fa8c16'}}/>
+                                    <div style={{fontSize:'13px',color:'#333',marginTop:'8px'}}>费用查询</div>
+                                </div>
+                            </a>
+                        </UI.Col>
+                        <UI.Col xs={12} sm={8} md={4}>
+                            <a href="/Self/corp/info" style={{textDecoration:'none',display:'block'}}>
+                                <div className="quick-action-card" style={{border:'1px solid #f0f0f0',borderRadius:'10px',padding:'16px',textAlign:'center',cursor:'pointer',transition:'all 0.3s'}}
+                                    onMouseEnter={function(e){e.currentTarget.style.borderColor='#1677ff';e.currentTarget.style.background='#f0f5ff'}}
+                                    onMouseLeave={function(e){e.currentTarget.style.borderColor='#f0f0f0';e.currentTarget.style.background='#fff'}}>
+                                    <FontAwesomeIcon icon={fas.faBuilding} style={{fontSize:'24px',color:'#722ed1'}}/>
+                                    <div style={{fontSize:'13px',color:'#333',marginTop:'8px'}}>企业管理</div>
+                                </div>
+                            </a>
+                        </UI.Col>
+                    </UI.Row>
+                </UI.Card>
 
                 {/* Service Navigation */}
                 <UI.Card
