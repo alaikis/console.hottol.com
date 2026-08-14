@@ -1,12 +1,8 @@
 import React from "react";
 import * as UI from "antd";
 import { PageHeader } from '@ant-design/pro-layout';
-import HttpPost,{UploadProps} from "../../../utils/request";
+import HttpPost from "../../../utils/request";
 import * as load from "../../../utils/loading"
-
-
-const {Search, TextArea}=UI.Input
-const { Option } = UI.Select
 
 export class FormRadio extends React.Component{
     constructor(props) {
@@ -47,7 +43,7 @@ export default class ItemDetail extends React.Component{
         para.pageNumber = 1;
         para.pageSize = 99999;
         var that = this;
-        HttpPost('grant/clientlist',para).then(function (resp) {
+        HttpPost('grant/application/client/list',para).then(function (resp) {
             that.setState({
                 clients: resp.data.data.data
             })
@@ -58,7 +54,7 @@ export default class ItemDetail extends React.Component{
         var mpn = "4pl";
         var para = {};
         para.mpn = mpn;
-        HttpPost("system/getvariants", para).then(function (res) {
+        HttpPost("system/item/variant", para).then(function (res) {
             load.HasLoaded();
             let dd = res.data.data;
             that.setState({
@@ -91,7 +87,7 @@ export default class ItemDetail extends React.Component{
         var that = this;
         var para = {};
         para.mpn = window.location.pathname.split('/').pop();
-        HttpPost("system/getserviceinformation", para).then(function (res) {
+        HttpPost("system/service/detail", para).then(function (res) {
             let dd = res.data.data;
             dd.standard_mapping = JSON.parse(dd.standard_mapping);
             that.setState({
@@ -136,7 +132,7 @@ export default class ItemDetail extends React.Component{
         if (varaiant) {
             params.sku = varaiant.id;
             load.Loading();
-            HttpPost("system/onekeypurchase", params).then(function (res) {
+            HttpPost("system/order/submit", params).then(function (res) {
                 load.HasLoaded();
                 if (res.data.code === 200) {
                     if (res.data.data.code === 200) {
@@ -171,7 +167,7 @@ export default class ItemDetail extends React.Component{
         var para = {}
         para.domain = domain
         para.subdomain = value
-        HttpPost("system/checkdomainexites",para).then(function (resp) {
+        HttpPost("system/servcice/application/doamin/exist",para).then(function (resp) {
             if (resp.data.code === 200) {
                 if (resp.data.data.code === 200) {
                     callback()

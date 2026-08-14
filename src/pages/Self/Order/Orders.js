@@ -10,6 +10,7 @@ export default class Orders extends React.Component{
         super(props);
         this.state={
             orders:[],
+            tableData: [],
             tablePage: {total: 0,currPage:1,pageSize:15},
             tableLoad: false,
             searchKey: {}
@@ -35,7 +36,7 @@ export default class Orders extends React.Component{
         that.setState({
             tableLoad: true
         })
-        HttpPost('system/orderlist',para).then(function (resp) {
+        HttpPost('system/order/list',para).then(function (resp) {
             that.setState({
                 tableLoad: false
             })
@@ -128,7 +129,7 @@ export default class Orders extends React.Component{
                             var pata= {}
                             pata.orderId = row.orderId
                             load.Loading()
-                            HttpPost("system/manualdeploy",pata).then(function (resp) {
+                            HttpPost("system/workerorder/urage",pata).then(function (resp) {
                                 load.HasLoaded()
                                 if (resp.data.code===200){
                                     if (resp.data.data.code===200){

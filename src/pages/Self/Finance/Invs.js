@@ -36,7 +36,7 @@ export default class Invoice extends React.Component{
         that.setState({
             tableLoad: true
         })
-        HttpPost('system/systeminvoice',para).then(function (resp) {
+        HttpPost('system/transaction/list',para).then(function (resp) {
             that.setState({
                 tableLoad: false
             })
@@ -144,7 +144,7 @@ export default class Invoice extends React.Component{
                 </div>
                 <div id="table">
                     <UI.Table
-                        rowKey="orderId"
+                        rowKey="id"
                         dataSource={this.state.tableData}
                         columns={tableConfig}
                         loading={this.state.tableLoad}

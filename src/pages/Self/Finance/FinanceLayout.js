@@ -1,12 +1,9 @@
-import React,{Component,Fragment} from "react"
+import React,{Component} from "react"
 import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
-import  {Route,Link,Routes} from "react-router-dom"
+import  {Route,Routes} from "react-router-dom"
 import Invoice from "./Invs"
 import Orders from "../Order/Orders"
-import WorkflowManage from "../../Services/Workflow/Workflow";
-import WorkflowNodes from "../../Services/Workflow/Nodes";
-import WorkflowForms from "../../Services/Workflow/Forms";
 
 
 
@@ -25,8 +22,8 @@ export default class FinanceLayout extends React.Component{
                 </div>
                 <div id={"sub-app-view"} style={{width: `calc(100vw - var(--sub-service-width) - ${React.sidewidth})`, position: "fixed", left: `calc(${React.sidewidth} + var(--sub-service-width))`, top: "var(--primary-head-height)"}}>
                     <Routes>
-                        <Route exact path={`/user/finance/bills`} component={Invoice}></Route>
-                        <Route exact path={`/user/finance/invoice`} component={Orders}></Route>
+                        <Route path={`/user/finance/bills`} element={<Invoice/>}></Route>
+                        <Route path={`/user/finance/invoice`} element={<Orders/>}></Route>
                     </Routes>
                 </div>
             </div>

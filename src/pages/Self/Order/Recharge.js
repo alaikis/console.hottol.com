@@ -23,7 +23,7 @@ export default class Recharge extends React.Component{
     }
     GetPayment = ()=>{
         var that = this;
-        HttpPost('system/gethottolpayment').then(function (res) {
+        HttpPost('system/payment/method').then(function (res) {
             that.setState({
                 payment:res.data.data
             })
@@ -34,7 +34,7 @@ export default class Recharge extends React.Component{
         var orderId = window.location.pathname.split('/').pop();
         var para = {};
         para.orderId = orderId;
-        HttpPost("system/getorderitems",para).then(function (res) {
+        HttpPost("system/order/item/list",para).then(function (res) {
             that.setState({
                 orderItems: res.data.data
             })
@@ -50,7 +50,7 @@ export default class Recharge extends React.Component{
         var orderId = window.location.pathname.split('/').pop();
         var para = {};
         para.orderId = orderId;
-        HttpPost("system/getorderinformation",para).then(function (res) {
+        HttpPost("system/order/detail",para).then(function (res) {
             that.setState({
                 order: res.data.data
             })
@@ -61,7 +61,7 @@ export default class Recharge extends React.Component{
         var that = this
         values.orderId = window.location.pathname.split('/').pop();
         load.Loading()
-        HttpPost("system/hottolrecharge",values).then(function (res) {
+        HttpPost("system/order/cart/recharge",values).then(function (res) {
             load.HasLoaded()
             if (res.data.code===200){
                 if (res.data.data.code ===200) {
