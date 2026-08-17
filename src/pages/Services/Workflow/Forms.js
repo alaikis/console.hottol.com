@@ -66,7 +66,7 @@ export default class WorkflowForms extends React.Component{
             tableLoad: true
         })
         Object.assign(para,that.state.searchKey)
-        HttpPost('flow/formslist',para).then(function (resp) {
+        HttpPost('biz/workflow/forms/admin',para).then(function (resp) {
             that.setState({
                 tableLoad: false
             })

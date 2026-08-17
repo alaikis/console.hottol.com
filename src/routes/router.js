@@ -3,7 +3,7 @@ import Home from "../pages/Home"
 import {
     BrowserRouter,
     Routes,
-    Route, createBrowserRouter
+    Route, createBrowserRouter, Navigate
 } from 'react-router-dom'
 import GrantList from "../pages/Services/Authorize/Grant/list";
 import GrantGroup from "../pages/Services/Authorize/Grant/group";
@@ -65,6 +65,7 @@ import EIamGroup from '../pages/Services/Authorize/IAM/eiam/EIamGroup'
 import EIamEndpoint from '../pages/Services/Authorize/IAM/eiam/EIamEndpoint'
 import XlsGenerateTask from '../pages/Services/Generate/XlsGenerateTask'
 import CrawlerTarget from '../pages/Services/Bigdata/crawler/CrawlerTarget'
+import NotFound from '../pages/NotFound'
 
 const routers = [
     {
@@ -103,6 +104,10 @@ const routers = [
                 path: '/user/eiam',
                 exact:false,
                 children: [
+                    {
+                        index: true,
+                        element: <Navigate to="/user/eiam/product" replace />,
+                    },
                     {
                         path: '/user/eiam/product',
                         element: <EIamProduct />,
@@ -188,23 +193,23 @@ const routers = [
                         element: <XlsGenerateTask />,
                     }
                 ]
-            },
-            {
-                path: '/report',
-                exact: false,
-                children: [
-                    {
-                        path: '/report/template/list',
-                        element: <TemplateList />,
-                    },
-                    {
-                        path: '/report/record/list',
-                        element: <RecordList />,
-                    }
-                ]
             }
         ]
       },
+    {
+        path: '/report',
+        exact: false,
+        children: [
+            {
+                path: '/report/template/list',
+                element: <TemplateList />,
+            },
+            {
+                path: '/report/record/list',
+                element: <RecordList />,
+            }
+        ]
+    },
     {
         path: '/calc',
         
@@ -528,6 +533,10 @@ const routers = [
                 ]
             }
         ]
+    },
+    {
+        path: '*',
+        element: <NotFound />
     }
 ]
 

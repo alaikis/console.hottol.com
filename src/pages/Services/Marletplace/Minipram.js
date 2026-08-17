@@ -71,7 +71,7 @@ export default class MiniPram extends  React.Component{
         that.setState({
             tableLoad: true
         })
-        HttpPost('system/miniprams',para).then(function (resp) {
+        HttpPost('system/meshservcie/list',para).then(function (resp) {
             var curr = {
                 total: resp.data.data.total,
                 currPage: pageNumber
@@ -136,7 +136,7 @@ export default class MiniPram extends  React.Component{
         var para = {}
         para.domain = domain
         para.subdomain = value
-        HttpPost("system/checkdomainexites",para).then(function (resp) {
+        HttpPost("system/servcice/application/doamin/exist",para).then(function (resp) {
             if (resp.data.code === 200) {
                 if (resp.data.data.code === 200) {
                     callback()

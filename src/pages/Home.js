@@ -86,7 +86,7 @@ export default class Home extends Component{
     }
     getUserMenu = () =>{
         var that = this
-        HttpPost("system/usermenu").then(function (res) {
+        HttpPost("system/user/menu/list").then(function (res) {
             var menus = res.data.data || []
             that.setState({
                 menuList: menus,

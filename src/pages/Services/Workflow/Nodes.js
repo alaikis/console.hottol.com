@@ -56,7 +56,7 @@ export default class WorkflowNodes extends React.Component{
             tableLoad: true
         })
         Object.assign(para,that.state.searchKey)
-        HttpPost('flow/nodeslist',para).then(function (resp) {
+        HttpPost('biz/workflow/nodes/list',para).then(function (resp) {
             that.setState({
                 tableLoad: false
             })

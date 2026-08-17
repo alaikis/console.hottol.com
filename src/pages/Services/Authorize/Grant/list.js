@@ -65,7 +65,7 @@ export default class GrantList extends React.Component{
         let para = {};
         para.pageNumber = 1;
         para.pageSize = 20000;
-        HttpPost('grant/grantgrouplist',para).then(function (resp) {
+        HttpPost('grant/group/list',para).then(function (resp) {
             that.setState({
                 group: resp.data.data.data,
             })
@@ -77,7 +77,7 @@ export default class GrantList extends React.Component{
      */
     GetGrants=()=>{
         let that = this;
-        HttpPost("grant/getgrants").then(function (resp) {
+        HttpPost("grant/endpoint/list").then(function (resp) {
             that.setState({
                 grant:resp.data.data
             })
@@ -102,7 +102,7 @@ export default class GrantList extends React.Component{
             }
         })
         Loading();
-        HttpPost('grant/addgrants',para).then(function (resp) {
+        HttpPost('grant/authorize/admin',para).then(function (resp) {
             HasLoaded();
             if(resp.data.code===200){
                 that.setState({
@@ -130,7 +130,7 @@ export default class GrantList extends React.Component{
         var para = {};
         para.Grants = gid;
         Loading()
-        HttpPost("grant/getgrantfields",para).then(function (resp) {
+        HttpPost("grant/endpoint/field",para).then(function (resp) {
             HasLoaded();
             that.setState({
                 grantFields: resp.data.data

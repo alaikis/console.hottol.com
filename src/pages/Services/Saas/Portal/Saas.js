@@ -37,7 +37,7 @@ export default class Saas extends Component{
             tableLoad: true
         })
         para.is_saas_service = true
-        HttpPost('system/systemproduct',para).then(function (resp) {
+        HttpPost('system/product',para).then(function (resp) {
             that.setState({
                 tableLoad: false
             })

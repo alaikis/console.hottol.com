@@ -36,7 +36,7 @@ export default class GrantGroup extends React.Component{
             values.id = that.state.editCurr.id;
         }
         load.Loading();
-        HttpPost("grant/addgroup",values).then(resp=>{
+        HttpPost("grant/group/admin",values).then(resp=>{
             load.HasLoaded();
             if (resp.data.code===200){
                 if(resp.data.data.code===200){
@@ -63,7 +63,7 @@ export default class GrantGroup extends React.Component{
         that.setState({
             tableLoad: true
         })
-        HttpPost('grant/grantgrouplist',para).then(function (resp) {
+        HttpPost('grant/group/list',para).then(function (resp) {
             that.setState({
                 tableLoad: false
             })

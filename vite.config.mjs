@@ -22,7 +22,7 @@ export default defineConfig({
       },
     },
   ],
-  base: './',
+  base: '/',
   esbuild: {
     jsx: 'automatic',
     jsxImportSource: 'react',

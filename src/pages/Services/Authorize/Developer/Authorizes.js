@@ -55,7 +55,7 @@ export default class Authorizes extends React.Component {
         that.setState({
             tableLoad: true
         })
-        HttpPost('grant/developers',para).then(function (resp) {
+        HttpPost('grant/developer/list',para).then(function (resp) {
             that.setState({
                 tableLoad: false
             })
@@ -76,7 +76,7 @@ export default class Authorizes extends React.Component {
     handle = (values) => {
         let that = this;
         load.Loading();
-        HttpPost("grant/developergenerator",values).then(resp=>{
+        HttpPost("/admin/merchant/grant/authorize/developer/generator",values).then(resp=>{
             load.HasLoaded();
             if (resp.data.code===200){
                 if(resp.data.data.code===200){

@@ -39,7 +39,7 @@ export default class Endpoints extends Component{
      */
     getSystemEndpoints(){
         var that = this
-        HttpPost("system/storageendpoints").then(resp => {
+        HttpPost("system/storage/endpoints").then(resp => {
             that.setState({
                 endpoints: resp.data.data
             })

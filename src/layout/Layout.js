@@ -79,7 +79,7 @@ export default class Layout extends Component{
      */
     getCurrStaff=()=>{
         var that = this
-        HttpPost('system/getuser').then(function (resp) {
+        HttpPost('system/user/current').then(function (resp) {
             that.setState({
                 staf:resp.data.data
             })
@@ -90,7 +90,7 @@ export default class Layout extends Component{
      */
     getUserMenu = () =>{
         var that = this
-        HttpPost("system/usermenu").then(function (res) {
+        HttpPost("system/user/menu/list").then(function (res) {
             that.setState({
                 menuList: res.data.data
             })

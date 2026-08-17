@@ -39,7 +39,7 @@ export default class LogisticsSystemAccount extends React.Component{
         let para = {};
         para.pageNumber = 1;
         para.pageSize = 99999;
-        HttpPost('grant/applist',para).then(function (resp) {
+        HttpPost('grant/application/list',para).then(function (resp) {
             that.setState({
                 apps: resp.data.data.data
             })
@@ -54,7 +54,7 @@ export default class LogisticsSystemAccount extends React.Component{
         let para = {};
         para.pageNumber = 1;
         para.pageSize = 20000;
-        HttpPost('grant/grantgrouplist',para).then(function (resp) {
+        HttpPost('grant/group/list',para).then(function (resp) {
             that.setState({
                 group: resp.data.data.data,
             })
@@ -81,7 +81,7 @@ export default class LogisticsSystemAccount extends React.Component{
         that.setState({
             tableLoad: true
         })
-        HttpPost('system/getlslist',para).then(function (resp) {
+        HttpPost('system/service/4pl/list',para).then(function (resp) {
             that.setState({
                 tableLoad: false
             })
@@ -105,7 +105,7 @@ export default class LogisticsSystemAccount extends React.Component{
         values.imgUrl = that.state.imageUrl
         values.id = that.state.editCurr.id
         load.Loading()
-        HttpPost("system/logisticsinit",values).then(function (res) {
+        HttpPost("system/service/4pl/fulfillment",values).then(function (res) {
             load.HasLoaded()
             if (res.data.code === 200) {
                 UI.message.success("客户端信息修改成功")

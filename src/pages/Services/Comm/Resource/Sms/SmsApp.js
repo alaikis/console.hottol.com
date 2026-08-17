@@ -53,7 +53,7 @@ export  default  class SmsApp extends React.Component{
         var that = this
         var para = {}
         para.name = 'SmsChannel'
-        HttpPost("system/formfields", para).then(resp => {
+        HttpPost("system/form/fields", para).then(resp => {
             that.setState({
                 fields: resp.data.data
             })

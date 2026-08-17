@@ -65,7 +65,7 @@ export default class Applications extends React.Component{
         that.setState({
             tableLoad: true
         })
-        HttpPost('grant/applist',para).then(function (resp) {
+        HttpPost('grant/application/list',para).then(function (resp) {
             that.setState({
                 tableLoad: false
             })
@@ -82,7 +82,7 @@ export default class Applications extends React.Component{
     modify = (para) =>{
         let that = this;
         load.Loading();
-        HttpPost("grant/appmodify",para).then(resp=>{
+        HttpPost("grant/application/modify",para).then(resp=>{
             load.HasLoaded();
             if (resp.data.code===200){
                 if(resp.data.data.code===200){
@@ -108,7 +108,7 @@ export default class Applications extends React.Component{
         if (that.state.imageUrl) {
             load.Loading();
             values.icon = that.state.imageUrl;
-            HttpPost("grant/appmodify",values).then(resp=>{
+            HttpPost("grant/application/modify",values).then(resp=>{
                 load.HasLoaded();
                 if (resp.data.code===200){
                     if(resp.data.data.code===200){

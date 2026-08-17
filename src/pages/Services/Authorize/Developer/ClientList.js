@@ -39,7 +39,7 @@ export default class ClientList extends React.Component{
         let para = {};
         para.pageNumber = 1;
         para.pageSize = 99999;
-        HttpPost('grant/applist',para).then(function (resp) {
+        HttpPost('grant/application/list',para).then(function (resp) {
             that.setState({
                 apps: resp.data.data.data
             })
@@ -54,7 +54,7 @@ export default class ClientList extends React.Component{
         let para = {};
         para.pageNumber = 1;
         para.pageSize = 20000;
-        HttpPost('grant/grantgrouplist',para).then(function (resp) {
+        HttpPost('grant/group/list',para).then(function (resp) {
             that.setState({
                 group: resp.data.data.data,
             })
@@ -137,7 +137,7 @@ export default class ClientList extends React.Component{
             values.icon = that.state.imageUrl
         }
         load.Loading();
-        HttpPost("grant/clientmanage",values).then(resp=>{
+        HttpPost("grant/application/client/modify",values).then(resp=>{
             load.HasLoaded();
             if (resp.data.code===200){
                 if(resp.data.data.code===200){

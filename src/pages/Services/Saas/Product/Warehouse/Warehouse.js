@@ -37,7 +37,7 @@ export default class Warehouse extends React.Component{
         let para = {};
         para.pageNumber = 1;
         para.pageSize = 99999;
-        HttpPost('grant/applist',para).then(function (resp) {
+        HttpPost('grant/application/list',para).then(function (resp) {
             that.setState({
                 apps: resp.data.data.data
             })
@@ -70,7 +70,7 @@ export default class Warehouse extends React.Component{
         that.setState({
             tableLoad: true
         })
-        HttpPost('system/wmslist',para).then(function (resp) {
+        HttpPost('system/service/warehouse/list',para).then(function (resp) {
             that.setState({
                 tableLoad: false
             })
@@ -94,7 +94,7 @@ export default class Warehouse extends React.Component{
         values.imgUrl = that.state.imageUrl
         values.id = that.state.editCurr.id
         load.Loading()
-        HttpPost("system/wmsadmin",values).then(function (res) {
+        HttpPost("system/service/warehouse/fulfillment",values).then(function (res) {
             load.HasLoaded()
             if (res.data.code === 200) {
                 UI.message.success("客户端信息修改成功")

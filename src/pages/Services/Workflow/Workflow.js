@@ -49,7 +49,7 @@ export default class WorkflowManage extends Component{
         let para = {};
         para.pageNumber = 1;
         para.pageSize = 20000;
-        HttpPost('flow/formslist',para).then(function (resp) {
+        HttpPost('biz/workflow/forms/admin',para).then(function (resp) {
             that.setState({
                 forms: resp.data.data.data ? resp.data.data.data : []
             })
@@ -64,7 +64,7 @@ export default class WorkflowManage extends Component{
         let para = {};
         para.pageNumber = 1;
         para.pageSize = 20000;
-        HttpPost('flow/nodeslist',para).then(function (resp) {
+        HttpPost('biz/workflow/nodes/list',para).then(function (resp) {
             that.setState({
                 nodes: resp.data.data.data
             })
@@ -169,7 +169,7 @@ export default class WorkflowManage extends Component{
             tableLoad: true
         })
         Object.assign(para,that.state.lineSearchKeys)
-        HttpPost('flow/workflowlist',para).then(function (resp) {
+        HttpPost('biz/workflow/page',para).then(function (resp) {
             that.setState({
                 tableLoad: false
             })
@@ -196,7 +196,7 @@ export default class WorkflowManage extends Component{
             lineLoading: true
         })
         para.workflow__id = workflowId ? workflowId : that.state.designCurr.id
-        HttpPost('flow/transitionlines',para).then(resp => {
+        HttpPost('biz/workflow/line/page',para).then(resp => {
             that.setState({
                 lineLoading: false
             })
