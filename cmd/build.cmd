@@ -77,7 +77,7 @@ echo [5/6] Checking dependencies ...
 set "DEPS_OK=1"
 if not exist "node_modules\react" set "DEPS_OK=0"
 if not exist "node_modules\antd" set "DEPS_OK=0"
-if not exist "node_modules\webpack" set "DEPS_OK=0"
+if not exist "node_modules\vite" set "DEPS_OK=0"
 if !DEPS_OK! == 0 (
     echo   Missing dependencies, installing ...
     if defined BUN_VER (
@@ -156,24 +156,24 @@ if not exist "build\index.html" (
     echo   [ERROR] build\index.html not found
     echo   Build directory contents:
     dir build\ 2>nul
-    echo   Possible causes: cwd mismatch, webpack crash, disk full
+    echo   Possible causes: cwd mismatch, vite crash, disk full
     pause
     exit /b 1
 )
-if not exist "build\static\js" (
-    echo   [ERROR] build\static\js not found
+if not exist "build\assets" (
+    echo   [ERROR] build\assets not found
     pause
     exit /b 1
 )
 
-for /f "tokens=*" %%f in ('dir /b build\static\js\*.js 2^>nul') do set JS_FILE=%%f
+for /f "tokens=*" %%f in ('dir /b build\assets\*.js 2^>nul') do set JS_FILE=%%f
 if not defined JS_FILE set JS_FILE=unknown
 
 set FILE_COUNT=0
 for /f "tokens=*" %%f in ('dir /s /b build\*.* 2^>nul') do set /a FILE_COUNT+=1
 
 echo   build\index.html       OK (!FILE_COUNT! files total)
-echo   build\static\js\!JS_FILE!  OK
+echo   build\assets\!JS_FILE!  OK
 
 echo.
 echo ========================================

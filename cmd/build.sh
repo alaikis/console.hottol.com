@@ -107,7 +107,7 @@ step "Checking dependencies"
 DEPS_OK=true
 [ ! -d "node_modules/react" ]    && DEPS_OK=false
 [ ! -d "node_modules/antd" ]     && DEPS_OK=false
-[ ! -d "node_modules/webpack" ]  && DEPS_OK=false
+[ ! -d "node_modules/vite" ]     && DEPS_OK=false
 
 if [ "$DEPS_OK" = false ]; then
     warn "Missing dependencies, installing ..."
@@ -236,19 +236,22 @@ if [ ! -f "$BUILD_DIR/index.html" ]; then
     exit 1
 fi
 
-if [ ! -d "$BUILD_DIR/static/js" ]; then
-    error "build/static/js NOT FOUND"
+# Vite build structure: assets/ directory with hash-named files
+if [ ! -d "$BUILD_DIR/assets" ]; then
+    error "build/assets NOT FOUND"
+    echo "  Build directory contents:"
+    find "$BUILD_DIR" -maxdepth 3 2>/dev/null | head -30
     exit 1
 fi
 
-JS_FILE=$(ls "$BUILD_DIR/static/js"/*.js 2>/dev/null | head -1 | xargs basename 2>/dev/null || echo "unknown")
-CSS_FILE=$(ls "$BUILD_DIR/static/css"/*.css 2>/dev/null | head -1 | xargs basename 2>/dev/null || echo "unknown")
+JS_FILE=$(ls "$BUILD_DIR/assets"/*.js 2>/dev/null | head -1 | xargs basename 2>/dev/null || echo "unknown")
+CSS_FILE=$(ls "$BUILD_DIR/assets"/*.css 2>/dev/null | head -1 | xargs basename 2>/dev/null || echo "unknown")
 HTML_SIZE=$(du -h "$BUILD_DIR/index.html" 2>/dev/null | cut -f1)
-JS_SIZE=$(du -h "$BUILD_DIR/static/js/$JS_FILE" 2>/dev/null | cut -f1)
+JS_SIZE=$(du -h "$BUILD_DIR/assets/$JS_FILE" 2>/dev/null | cut -f1)
 
 info "build/index.html       $HTML_SIZE OK ($FILE_COUNT files total)"
-info "build/static/js/$JS_FILE  $JS_SIZE OK"
-info "build/static/css/$CSS_FILE  OK"
+info "build/assets/$JS_FILE  $JS_SIZE OK"
+info "build/assets/$CSS_FILE OK"
 
 echo ""
 echo "========================================"
