@@ -1,7 +1,7 @@
 import React,{Component,Fragment} from "react";
 import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
-import  {Switch,Route,Link} from "react-router-dom"
+import { Link } from "react-router-dom"
 import * as load from "../../../../utils/loading";
 import HttpPost from "../../../../utils/request";
 import moment from "moment";

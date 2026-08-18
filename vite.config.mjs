@@ -2,6 +2,8 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { transform } from 'esbuild'
 
+const JSX_RE = /<[A-Za-z]/
+
 export default defineConfig({
   plugins: [
     react(),
@@ -9,16 +11,14 @@ export default defineConfig({
       name: 'jsx-transform',
       enforce: 'pre',
       async transform(code, id) {
-        // Only transform .js files that contain JSX
-        if (id.endsWith('.js') && code.includes('<')) {
-          const result = await transform(code, {
-            loader: 'jsx',
-            jsx: 'automatic',
-            jsxImportSource: 'react',
-          })
-          return { code: result.code }
-        }
-        return null
+        if (!id.endsWith('.js')) return null
+        if (!JSX_RE.test(code)) return null
+        const result = await transform(code, {
+          loader: 'jsx',
+          jsx: 'automatic',
+          jsxImportSource: 'react',
+        })
+        return { code: result.code }
       },
     },
   ],
