@@ -8,6 +8,7 @@ export const asyncComponent = loadComponent => (
 
             this.state = {
                 Component: null,
+                error: null,
             };
 
             this.hasLoadedComponent = this.hasLoadedComponent.bind(this);
@@ -28,7 +29,7 @@ export const asyncComponent = loadComponent => (
                     /*eslint-disable*/
                     console.error('cannot load Component in <AsyncComponent>');
                     /*eslint-enable*/
-                    throw error;
+                    this.setState({ error });
                 })
         }
         hasLoadedComponent() {
@@ -36,9 +37,12 @@ export const asyncComponent = loadComponent => (
         }
         render(){
             const {
-                Component
+                Component, error
             } = this.state;
 
+            if (error) {
+                return <div style={{ padding: 40, textAlign: 'center' }}>页面加载失败，请刷新重试</div>;
+            }
             return (Component) ? <Component {...this.props} /> : null;
         }
     }

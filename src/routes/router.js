@@ -1,71 +1,75 @@
 import React from 'react';
-import Home from "../pages/Home"
 import {
     BrowserRouter,
     Routes,
     Route, createBrowserRouter, Navigate
 } from 'react-router-dom'
-import GrantList from "../pages/Services/Authorize/Grant/list";
-import GrantGroup from "../pages/Services/Authorize/Grant/group";
-import SSO from "../pages/SSO";
-import Applications from "../pages/Services/Authorize/Developer/AppsList"
-import LogisticsSystemAccount from "../pages/Services/Saas/Product/4PL/Account";
-import ItemDetail from "../pages/Self/Order/ItemDetail";
-import Recharge from "../pages/Self/Order/Recharge";
-import Warehouse from "../pages/Services/Saas/Product/Warehouse/Warehouse";
-import Marketplace from "../pages/Services/Marletplace/Marketplace";
-import ClientList from "../pages/Services/Authorize/Developer/ClientList";
-import MiniPram from "../pages/Services/Marletplace/Minipram";
-import Merchant from "../pages/Self/corp/Merchant";
-import Wxa from "../pages/Services/Saas/Deposit/Miniprogram";
-import Authorizes from '../pages/Services/Authorize/Developer/Authorizes';
-import Users from '../pages/Services/Authorize/IAM/Users';
-import Domains from '../pages/Services/Network/Inp/Domains'
-import Corpus from '../pages/Services/Translate/Corpus'
-import WorkflowManage from '../pages/Services/Workflow/Workflow'
-import Job from '../pages/Services/Calc/Scheduler/Job'
-import Registry from '../pages/Services/Calc/Scheduler/Registry'
-import ExecuteGroup from '../pages/Services/Calc/Scheduler/ExecuteGroup'
-import CorpusGroup from '../pages/Services/Translate/CorpusGroup'
-import PortsForwarding from '../pages/Services/Network/Inp/PortsForwarding'
-import Client from '../pages/Services/Network/Inp/Client'
-import Saas from '../pages/Services/Saas/Portal/Saas'
-import SaasServices from '../pages/Services/Saas/Portal/SaasServices'
-import WorkflowNodes from '../pages/Services/Workflow/Nodes'
-import WorkflowForms from '../pages/Services/Workflow/Forms'
-import SmsHome from '../pages/Services/Comm/Resource/Sms/SmsHome'
-import SignGraph from '../pages/Services/Comm/Resource/Sms/SignGraph'
-import SendTemplate from '../pages/Services/Comm/Resource/Sms/SendTemplate'
-import SmsApp from '../pages/Services/Comm/Resource/Sms/SmsApp'
-import SendSMSMessage from '../pages/Services/Comm/Resource/Sms/SendSMSMessage'
-import SmsRecord from '../pages/Services/Comm/Resource/Sms/SmsRecord'
-import SesDomains from '../pages/Services/Comm/Resource/Ses/SesDomains'
-import SesAccounts from '../pages/Services/Comm/Resource/Ses/SESAccounts'
-import SesRecords from '../pages/Services/Comm/Resource/Ses/SesRecords'
-import Endpoints from '../pages/Services/Comm/Resource/Storages/Endpoints'
-import Buckets from '../pages/Services/Comm/Resource/Storages/Buckets'
-import Invoice from '../pages/Self/Finance/Invs'
-import Orders from '../pages/Self/Order/Orders'
-import Channels from '../pages/Services/Comm/Push/Channels'
-import Consumer from '../pages/Services/Comm/Push/Consumer'
-import Record from '../pages/Services/Comm/Push/Record'
-import DatabaseBackup from "../pages/Services/Comm/data/Backup";
-import CrawlerEngine from '../pages/Services/Bigdata/crawler/CrawlerEngine'
-import CrawlerRule from '../pages/Services/Bigdata/crawler/CrawlerRule'
-import CrawlerObjects from '../pages/Services/Bigdata/crawler/CrawlerObjects'
-import CrawlerModel from '../pages/Services/Bigdata/crawler/CrawlerModel'
-import CrawlerSnapshot from '../pages/Services/Bigdata/crawler/CrawlerSnapshot'
-import CrawlerSubscribeSense from '../pages/Services/Bigdata/crawler/CrawlerSubscribeSense'
-import CrawlerSubscribe from '../pages/Services/Bigdata/crawler/CrawlerSubscribe'
-import CrawlerModelMapping from '../pages/Services/Bigdata/crawler/CrawlerModelMapping'
-import TemplateList from '../pages/Services/Report/TemplateList'
-import RecordList from '../pages/Services/Report/RecordList'
-import EIamProduct from '../pages/Services/Authorize/IAM/eiam/EIamProduct'
-import EIamGroup from '../pages/Services/Authorize/IAM/eiam/EIamGroup'
-import EIamEndpoint from '../pages/Services/Authorize/IAM/eiam/EIamEndpoint'
-import XlsGenerateTask from '../pages/Services/Generate/XlsGenerateTask'
-import CrawlerTarget from '../pages/Services/Bigdata/crawler/CrawlerTarget'
+import Home from "../pages/Home"
 import NotFound from '../pages/NotFound'
+import { asyncComponent } from '../components/AsyncComponentLoad'
+
+// Lazy-loaded page components
+const AsyncSSO = asyncComponent(() => import('../pages/SSO'));
+const AsyncUsers = asyncComponent(() => import('../pages/Services/Authorize/IAM/Users'));
+const AsyncGrantList = asyncComponent(() => import('../pages/Services/Authorize/Grant/list'));
+const AsyncGrantGroup = asyncComponent(() => import('../pages/Services/Authorize/Grant/group'));
+const AsyncApplications = asyncComponent(() => import('../pages/Services/Authorize/Developer/AppsList'));
+const AsyncClientList = asyncComponent(() => import('../pages/Services/Authorize/Developer/ClientList'));
+const AsyncAuthorizes = asyncComponent(() => import('../pages/Services/Authorize/Developer/Authorizes'));
+const AsyncEIamProduct = asyncComponent(() => import('../pages/Services/Authorize/IAM/eiam/EIamProduct'));
+const AsyncEIamGroup = asyncComponent(() => import('../pages/Services/Authorize/IAM/eiam/EIamGroup'));
+const AsyncEIamEndpoint = asyncComponent(() => import('../pages/Services/Authorize/IAM/eiam/EIamEndpoint'));
+const AsyncLogisticsSystemAccount = asyncComponent(() => import('../pages/Services/Saas/Product/4PL/Account'));
+const AsyncItemDetail = asyncComponent(() => import('../pages/Self/Order/ItemDetail'));
+const AsyncRecharge = asyncComponent(() => import('../pages/Self/Order/Recharge'));
+const AsyncWarehouse = asyncComponent(() => import('../pages/Services/Saas/Product/Warehouse/Warehouse'));
+const AsyncMarketplace = asyncComponent(() => import('../pages/Services/Marletplace/Marketplace'));
+const AsyncMiniPram = asyncComponent(() => import('../pages/Services/Marletplace/Minipram'));
+const AsyncMerchant = asyncComponent(() => import('../pages/Self/corp/Merchant'));
+const AsyncWxa = asyncComponent(() => import('../pages/Services/Saas/Deposit/Miniprogram'));
+const AsyncDomains = asyncComponent(() => import('../pages/Services/Network/Inp/Domains'));
+const AsyncPortsForwarding = asyncComponent(() => import('../pages/Services/Network/Inp/PortsForwarding'));
+const AsyncClient = asyncComponent(() => import('../pages/Services/Network/Inp/Client'));
+const AsyncCorpus = asyncComponent(() => import('../pages/Services/Translate/Corpus'));
+const AsyncCorpusGroup = asyncComponent(() => import('../pages/Services/Translate/CorpusGroup'));
+const AsyncWorkflowManage = asyncComponent(() => import('../pages/Services/Workflow/Workflow'));
+const AsyncWorkflowNodes = asyncComponent(() => import('../pages/Services/Workflow/Nodes'));
+const AsyncWorkflowForms = asyncComponent(() => import('../pages/Services/Workflow/Forms'));
+const AsyncJob = asyncComponent(() => import('../pages/Services/Calc/Scheduler/Job'));
+const AsyncRegistry = asyncComponent(() => import('../pages/Services/Calc/Scheduler/Registry'));
+const AsyncExecuteGroup = asyncComponent(() => import('../pages/Services/Calc/Scheduler/ExecuteGroup'));
+const AsyncPortsForwarding2 = asyncComponent(() => import('../pages/Services/Network/Inp/PortsForwarding'));
+const AsyncSaas = asyncComponent(() => import('../pages/Services/Saas/Portal/Saas'));
+const AsyncSaasServices = asyncComponent(() => import('../pages/Services/Saas/Portal/SaasServices'));
+const AsyncSmsHome = asyncComponent(() => import('../pages/Services/Comm/Resource/Sms/SmsHome'));
+const AsyncSignGraph = asyncComponent(() => import('../pages/Services/Comm/Resource/Sms/SignGraph'));
+const AsyncSendTemplate = asyncComponent(() => import('../pages/Services/Comm/Resource/Sms/SendTemplate'));
+const AsyncSmsApp = asyncComponent(() => import('../pages/Services/Comm/Resource/Sms/SmsApp'));
+const AsyncSendSMSMessage = asyncComponent(() => import('../pages/Services/Comm/Resource/Sms/SendSMSMessage'));
+const AsyncSmsRecord = asyncComponent(() => import('../pages/Services/Comm/Resource/Sms/SmsRecord'));
+const AsyncSesDomains = asyncComponent(() => import('../pages/Services/Comm/Resource/Ses/SesDomains'));
+const AsyncSesAccounts = asyncComponent(() => import('../pages/Services/Comm/Resource/Ses/SESAccounts'));
+const AsyncSesRecords = asyncComponent(() => import('../pages/Services/Comm/Resource/Ses/SesRecords'));
+const AsyncEndpoints = asyncComponent(() => import('../pages/Services/Comm/Resource/Storages/Endpoints'));
+const AsyncBuckets = asyncComponent(() => import('../pages/Services/Comm/Resource/Storages/Buckets'));
+const AsyncInvoice = asyncComponent(() => import('../pages/Self/Finance/Invs'));
+const AsyncOrders = asyncComponent(() => import('../pages/Self/Order/Orders'));
+const AsyncChannels = asyncComponent(() => import('../pages/Services/Comm/Push/Channels'));
+const AsyncConsumer = asyncComponent(() => import('../pages/Services/Comm/Push/Consumer'));
+const AsyncRecord = asyncComponent(() => import('../pages/Services/Comm/Push/Record'));
+const AsyncDatabaseBackup = asyncComponent(() => import('../pages/Services/Comm/data/Backup'));
+const AsyncCrawlerEngine = asyncComponent(() => import('../pages/Services/Bigdata/crawler/CrawlerEngine'));
+const AsyncCrawlerRule = asyncComponent(() => import('../pages/Services/Bigdata/crawler/CrawlerRule'));
+const AsyncCrawlerObjects = asyncComponent(() => import('../pages/Services/Bigdata/crawler/CrawlerObjects'));
+const AsyncCrawlerModel = asyncComponent(() => import('../pages/Services/Bigdata/crawler/CrawlerModel'));
+const AsyncCrawlerSnapshot = asyncComponent(() => import('../pages/Services/Bigdata/crawler/CrawlerSnapshot'));
+const AsyncCrawlerSubscribeSense = asyncComponent(() => import('../pages/Services/Bigdata/crawler/CrawlerSubscribeSense'));
+const AsyncCrawlerSubscribe = asyncComponent(() => import('../pages/Services/Bigdata/crawler/CrawlerSubscribe'));
+const AsyncCrawlerModelMapping = asyncComponent(() => import('../pages/Services/Bigdata/crawler/CrawlerModelMapping'));
+const AsyncTemplateList = asyncComponent(() => import('../pages/Services/Report/TemplateList'));
+const AsyncRecordList = asyncComponent(() => import('../pages/Services/Report/RecordList'));
+const AsyncXlsGenerateTask = asyncComponent(() => import('../pages/Services/Generate/XlsGenerateTask'));
+const AsyncCrawlerTarget = asyncComponent(() => import('../pages/Services/Bigdata/crawler/CrawlerTarget'));
 
 const routers = [
     {
@@ -79,7 +83,7 @@ const routers = [
         children: [
             {
                 path: '/user/manage',
-                element: <Users />,
+                element: <AsyncUsers />,
                 exact:true
             },
             {
@@ -88,15 +92,15 @@ const routers = [
                 children: [
                     {
                         path: '/user/finance/bills',
-                        element: <Invoice />,
+                        element: <AsyncInvoice />,
                     },
                     {
                         path: '/user/finance/invoice',
-                        element: <Orders />,
+                        element: <AsyncOrders />,
                     },
                     {
                         path: '/user/finance/recharge',
-                        element: <Recharge />,
+                        element: <AsyncRecharge />,
                     }
                 ]
             },
@@ -110,15 +114,15 @@ const routers = [
                     },
                     {
                         path: '/user/eiam/product',
-                        element: <EIamProduct />,
+                        element: <AsyncEIamProduct />,
                     },
                     {
                         path: '/user/eiam/group',
-                        element: <EIamGroup />,
+                        element: <AsyncEIamGroup />,
                     },
                     {
                         path: '/user/eiam/endpoint',
-                        element: <EIamEndpoint />,
+                        element: <AsyncEIamEndpoint />,
                     }
                 ]
             }
@@ -134,11 +138,11 @@ const routers = [
                 children: [
                     {
                         path: '/services/saas/home',
-                        element: <Saas />,
+                        element: <AsyncSaas />,
                     },
                     {
                         path: '/services/saas/list',
-                        element: <SaasServices />,
+                        element: <AsyncSaasServices />,
                     }
                 ]
             }
@@ -150,7 +154,7 @@ const routers = [
         children: [
             {
                 path: '/corp/info',
-                element: <Merchant />,
+                element: <AsyncMerchant />,
                 exact:true
             }
         ]
@@ -165,22 +169,22 @@ const routers = [
                 children: [
                     {
                         path: '/network/inp/domain',
-                        element: <Domains />,
+                        element: <AsyncDomains />,
                         exact:false,
                     },
                     {
                         path: '/network/inp/port',
-                        element: <PortsForwarding />,
+                        element: <AsyncPortsForwarding />,
                     },
                     {
                         path: '/network/inp/client',
-                        element: <Client />,
+                        element: <AsyncClient />,
                     }
                 ]
             }
         ]
     },
-      {
+    {
         path: '/files',
         exact: false,
         children: [
@@ -190,29 +194,28 @@ const routers = [
                 children: [
                     {
                         path: '/files/generate/task',
-                        element: <XlsGenerateTask />,
+                        element: <AsyncXlsGenerateTask />,
                     }
                 ]
             }
         ]
-      },
+    },
     {
         path: '/report',
         exact: false,
         children: [
             {
                 path: '/report/template/list',
-                element: <TemplateList />,
+                element: <AsyncTemplateList />,
             },
             {
                 path: '/report/record/list',
-                element: <RecordList />,
+                element: <AsyncRecordList />,
             }
         ]
     },
     {
         path: '/calc',
-        
         exact: false,
         children: [
             {
@@ -221,15 +224,15 @@ const routers = [
                 children: [
                     {
                         path: '/calc/scheduler/home',
-                        element: <Job />,
+                        element: <AsyncJob />,
                     },
                     {
                         path: '/calc/scheduler/registry',
-                        element: <Registry />,
+                        element: <AsyncRegistry />,
                     },
                     {
                         path: '/calc/scheduler/execute_group',
-                        element: <ExecuteGroup />,
+                        element: <AsyncExecuteGroup />,
                     }
                 ]
             },
@@ -239,7 +242,7 @@ const routers = [
                 children: [
                     {
                         path: '/calc/backup/database',
-                        element: <DatabaseBackup />
+                        element: <AsyncDatabaseBackup />
                     }
                 ]
             }
@@ -255,27 +258,27 @@ const routers = [
                 children: [
                     {
                         path: '/devops/sms/home',
-                        element: <SmsHome />,
+                        element: <AsyncSmsHome />,
                     },
                     {
                         path: '/devops/sms/sign',
-                        element: <SignGraph />,
+                        element: <AsyncSignGraph />,
                     },
                     {
                         path: '/devops/sms/template',
-                        element: <SendTemplate />,
+                        element: <AsyncSendTemplate />,
                     },
                     {
                         path: '/devops/sms/application',
-                        element: <SmsApp />,
+                        element: <AsyncSmsApp />,
                     },
                     {
                         path: '/devops/sms/send',
-                        element: <SendSMSMessage />,
+                        element: <AsyncSendSMSMessage />,
                     },
                     {
                         path: '/devops/sms/record',
-                        element: <SmsRecord />,
+                        element: <AsyncSmsRecord />,
                     }
                 ]
             },
@@ -285,17 +288,16 @@ const routers = [
                 children: [
                     {
                         path: '/devops/ses/domain',
-                        element: <SesDomains />,
+                        element: <AsyncSesDomains />,
                     },
                     {
                         path: '/devops/ses/account',
-                        element: <SesAccounts />,
+                        element: <AsyncSesAccounts />,
                     },
                     {
                         path: '/devops/ses/records',
-                        element: <SesRecords />,
-                    },
-
+                        element: <AsyncSesRecords />,
+                    }
                 ]
             },
             {
@@ -304,11 +306,11 @@ const routers = [
                 children: [
                    {
                         path: '/devops/storage/endpoint',
-                        element: <Endpoints />,
+                        element: <AsyncEndpoints />,
                     },
                    {
                         path: '/devops/storage/buckets',
-                        element: <Buckets />,
+                        element: <AsyncBuckets />,
                     },
                 ]
             }
@@ -324,15 +326,15 @@ const routers = [
                 children: [
                     {
                         path: '/biz/flow/admin',
-                        element: <WorkflowManage />,
+                        element: <AsyncWorkflowManage />,
                     },
                     {
                         path: '/biz/flow/nodes',
-                        element: <WorkflowNodes />,
+                        element: <AsyncWorkflowNodes />,
                     },
                     {
                         path: '/biz/flow/forms',
-                        element: <WorkflowForms />,
+                        element: <AsyncWorkflowForms />,
                     }
                 ]
             }
@@ -344,13 +346,12 @@ const routers = [
         children: [
             {
                 path: '/deposit/wxa',
-                element: <Wxa/>,
+                element: <AsyncWxa/>,
                 exact:true
             }
         ]
     },
     {
-
         path: '/comm',
         exact: false,
         children: [
@@ -360,15 +361,15 @@ const routers = [
                 children: [
                     {
                         path: '/comm/msg-push/channel',
-                        element: <Channels />,
+                        element: <AsyncChannels />,
                     },
                     {
                         path: '/comm/msg-push/consumer',
-                        element: <Consumer />,
+                        element: <AsyncConsumer />,
                     },
                     {
                         path: '/comm/msg-push/record',
-                        element: <Record />,
+                        element: <AsyncRecord />,
                     }
                 ]
             }
@@ -382,12 +383,12 @@ const routers = [
                 children: [
                     {
                         path: '/ai/translate/list',
-                        element: <Corpus />,
+                        element: <AsyncCorpus />,
                         exact: false,
                     },
                     {
                         path: '/ai/translate/group',
-                        element: <CorpusGroup />,
+                        element: <AsyncCorpusGroup />,
                     }
                 ]
             }
@@ -399,34 +400,33 @@ const routers = [
         children: [
             {
                 path: '/grant/list',
-                element: <GrantList/>,
+                element: <AsyncGrantList/>,
                 exact:true
             },
             {
                 path: '/grant/group',
-                element:<GrantGroup />,
+                element:<AsyncGrantGroup />,
                 exact:true
             }
         ]
     },
     {
         path:  "/applications",
-        
         exact: false,
         children: [
             {
                 path: '/applications/list',
-                element: <Applications/>,
+                element: <AsyncApplications/>,
                 exact:true
             },
             {
                 path: '/applications/clients',
-                element: <ClientList/>,
+                element: <AsyncClientList/>,
                 exact:true
             },
             {
                 path: '/applications/authorizes',
-                element: <Authorizes/>,
+                element: <AsyncAuthorizes/>,
                 exact:true
             }
         ]
@@ -442,24 +442,24 @@ const routers = [
                     {
                         path: "/suitcase/4pl/list",
                         exact: false,
-                        element: <LogisticsSystemAccount/>,
+                        element: <AsyncLogisticsSystemAccount/>,
                     }
                 ]
             },
             {
                 path: "/suitcase/wms",
                 exact: false,
-                element: <Warehouse/>,
+                element: <AsyncWarehouse/>,
             },
             {
                 path: "/suitcase/marketplace",
                 exact: false,
-                element: <Marketplace/>,
+                element: <AsyncMarketplace/>,
             },
             {
                 path: "/suitcase/minipram",
                 exact: false,
-                element: <MiniPram/>,
+                element: <AsyncMiniPram/>,
             }
         ]
     },
@@ -473,14 +473,14 @@ const routers = [
                 children: [
                     {
                         path: '/purchase/item/:mpn',
-                        element:<ItemDetail />,
+                        element:<AsyncItemDetail />,
                         exact:false
                     }
                 ]
             },
             {
                 path: '/purchase/recharge/:orderId',
-                element: <Recharge />,
+                element: <AsyncRecharge />,
                 exact:false
             },
         ]
@@ -495,41 +495,40 @@ const routers = [
                 children: [
                     {
                         path: '/Bigdata/crawler/engine',
-                        element:<CrawlerEngine />,
+                        element:<AsyncCrawlerEngine />,
                     },
                     {
                         path: '/Bigdata/crawler/target',
-                        element:<CrawlerTarget />,
+                        element:<AsyncCrawlerTarget />,
                     },
                     {
                         path: '/Bigdata/crawler/ruler',
-                        element:<CrawlerRule />,
+                        element:<AsyncCrawlerRule />,
                     },
                     {
                         path: '/Bigdata/crawler/model',
-                        element:<CrawlerModel />,
+                        element:<AsyncCrawlerModel />,
                     },
                     {
                         path: '/Bigdata/crawler/objects',
-                        element:<CrawlerObjects />,
+                        element:<AsyncCrawlerObjects />,
                     },
                     {
                         path: '/Bigdata/crawler/record',
-                        element:<CrawlerSnapshot />,
+                        element:<AsyncCrawlerSnapshot />,
                     },
                     {
                         path: '/Bigdata/crawler/sense',
-                        element:<CrawlerSubscribeSense />,
+                        element:<AsyncCrawlerSubscribeSense />,
                     },
                     {
                         path: '/Bigdata/crawler/subscribe',
-                        element:<CrawlerSubscribe />,
+                        element:<AsyncCrawlerSubscribe />,
                     },
                     {
                         path: '/Bigdata/crawler/model-mapping',
-                        element:<CrawlerModelMapping />,
+                        element:<AsyncCrawlerModelMapping />,
                     }
-
                 ]
             }
         ]
@@ -551,7 +550,7 @@ export class SSORouter extends React.Component {
                 <BrowserRouter>
                     <Routes>
                         <Route>
-                            <Route path="/sso" element={<SSO />} exact={true}/>
+                            <Route path="/sso" element={<AsyncSSO />} exact={true}/>
                         </Route>
                     </Routes>
                 </BrowserRouter>
@@ -559,4 +558,3 @@ export class SSORouter extends React.Component {
         )
     }
 }
-

@@ -1,6 +1,9 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { transform } from 'esbuild'
+import viteCompression from 'vite-plugin-compression'
+import { visualizer } from 'rollup-plugin-visualizer'
+import { resolve } from 'path'
 
 const JSX_RE = /<[A-Za-z]/
 
@@ -21,6 +24,26 @@ export default defineConfig({
         return { code: result.code }
       },
     },
+    viteCompression({
+      verbose: true,
+      disable: false,
+      threshold: 10240,
+      algorithm: 'gzip',
+      ext: '.gz',
+    }),
+    viteCompression({
+      verbose: true,
+      disable: false,
+      threshold: 10240,
+      algorithm: 'brotliCompress',
+      ext: '.br',
+    }),
+    visualizer({
+      open: false,
+      gzipSize: true,
+      brotliSize: true,
+      filename: 'build/stats.html',
+    }),
   ],
   base: '/',
   esbuild: {
@@ -32,6 +55,14 @@ export default defineConfig({
       jsx: 'automatic',
       jsxImportSource: 'react',
     }
+  },
+  resolve: {
+    alias: {
+      '@': resolve(__dirname, 'src'),
+      '@pages': resolve(__dirname, 'src/pages'),
+      '@components': resolve(__dirname, 'src/components'),
+      '@utils': resolve(__dirname, 'src/utils'),
+    },
   },
   server: {
     port: 3000,
@@ -51,22 +82,25 @@ export default defineConfig({
     outDir: 'build',
     sourcemap: false,
     target: 'es2020',
-    chunkSizeWarningLimit: 2000,
+    chunkSizeWarningLimit: 1000,
     rollupOptions: {
       output: {
         manualChunks: {
-          // Core React libraries
-          vendor: ['react', 'react-dom'],
-          // Ant Design (large UI library)
-          antd: ['antd'],
-          // Font Awesome icons
-          icons: ['@fortawesome/react-fontawesome', '@fortawesome/free-solid-svg-icons'],
-          // Router
-          router: ['react-router-dom'],
+          // Core React runtime
+          'react-runtime': ['react', 'react-dom'],
+          // Ant Design - split for better caching and selective loading
+          'antd': ['antd'],
+          // Font Awesome
+          'fa-icons': ['@fortawesome/react-fontawesome', '@fortawesome/free-solid-svg-icons'],
+          // React Router
+          'react-router': ['react-router-dom'],
           // HTTP client
-          http: ['axios'],
-          // Date utilities
-          dayjs: ['dayjs'],
+          'axios': ['axios'],
+          'dayjs': ['dayjs'],
+          // ECharts (workflow only) - will be lazy-loaded with Workflow component
+          'echarts': ['echarts'],
+          // Pro Layout (heavy)
+          'pro-layout': ['@ant-design/pro-layout'],
         },
         assetFileNames: 'assets/[name]-[hash].[ext]',
         chunkFileNames: 'assets/[name]-[hash].js',
