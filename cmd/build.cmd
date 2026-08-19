@@ -4,7 +4,7 @@ setlocal enabledelayedexpansion
 
 :: HOTTOL Build Script (Windows / Jenkins safe)
 :: Usage: cmd\build.cmd  (run from any directory)
-:: Detects bun/npm/node, installs if missing, builds with bun (fallback to npm), verifies output.
+:: Detects pnpm/npm/node, installs if missing, builds with pnpm (fallback to npm), verifies output.
 
 :: Resolve project root from this script's location
 set "SCRIPT_DIR=%~dp0"
@@ -17,7 +17,7 @@ echo ========================================
 echo.
 
 :: 1. Check Node.js
-echo [1/6] Checking Node.js ...
+echo [1/5] Checking Node.js ...
 node --version >nul 2>&1
 if %errorlevel% neq 0 (
     echo   [ERROR] node not found. Please install Node.js from: https://nodejs.org/
@@ -27,27 +27,34 @@ if %errorlevel% neq 0 (
 for /f "tokens=*" %%i in ('node --version 2^>nul') do set NODE_VER=%%i
 echo   node !NODE_VER!
 
-:: 2. Check bun
+:: 2. Check pnpm
 echo.
-echo [2/6] Checking bun ...
-bun --version >nul 2>&1
+echo [2/5] Checking pnpm ...
+pnpm --version >nul 2>&1
 if %errorlevel% neq 0 (
-    echo   bun not found, installing ...
-    powershell -Command "iwr -useb get.bun.sh | iex"
-    if %errorlevel% neq 0 (
-        echo   [WARN] bun install failed, will fall back to npm
-    ) else (
-        for /f "tokens=*" %%i in ('bun --version 2^>nul') do set BUN_VER=%%i
-        echo   bun !BUN_VER! installed
+    echo   pnpm not found, installing ...
+    for /l %%i in (1,1,3) do (
+        echo   Attempt %%i/3...
+        npm install -g pnpm --registry=https://registry.npmmirror.com >nul 2>&1
+        if %errorlevel% equ 0 (
+            for /f "tokens=*" %%i in ('pnpm --version 2^>nul') do set PNPM_VER=%%i
+            echo   pnpm !PNPM_VER! installed
+            goto pnpm_installed
+        )
+        timeout /t 2 /nobreak >nul
     )
+    echo   [WARN] pnpm install failed, will fall back to npm
+    set PNPM_CMD=npm
 ) else (
-    for /f "tokens=*" %%i in ('bun --version 2^>nul') do set BUN_VER=%%i
-    echo   bun !BUN_VER!
+    for /f "tokens=*" %%i in ('pnpm --version 2^>nul') do set PNPM_VER=%%i
+    echo   pnpm !PNPM_VER!
+    set PNPM_CMD=pnpm
 )
+:pnpm_installed
 
 :: 3. Check npm
 echo.
-echo [3/6] Checking npm ...
+echo [3/5] Checking npm ...
 for /f "tokens=*" %%i in ('npm --version 2^>nul') do set NPM_VER=%%i
 echo   npm !NPM_VER!
 if %errorlevel% neq 0 (
@@ -58,7 +65,7 @@ if %errorlevel% neq 0 (
 
 :: 4. Check registry
 echo.
-echo [4/6] Checking registry ...
+echo [4/5] Checking registry ...
 for /f "tokens=*" %%i in ('npm config get registry 2^>nul') do set CUR_REG=%%i
 echo   Current: !CUR_REG!
 set "IS_CN=0"
@@ -73,18 +80,18 @@ if !IS_CN! == 0 (
 
 :: 5. Check dependencies
 echo.
-echo [5/6] Checking dependencies ...
+echo [5/5] Checking dependencies ...
 set "DEPS_OK=1"
 if not exist "node_modules\react" set "DEPS_OK=0"
 if not exist "node_modules\antd" set "DEPS_OK=0"
 if not exist "node_modules\vite" set "DEPS_OK=0"
 if !DEPS_OK! == 0 (
     echo   Missing dependencies, installing ...
-    if defined BUN_VER (
-        echo   Using bun install ...
-        bun install
+    if "!PNPM_CMD!"=="pnpm" (
+        echo   Using pnpm install ...
+        pnpm install --registry=https://registry.npmmirror.com
         if %errorlevel% neq 0 (
-            echo   [WARN] bun install failed, trying npm ...
+            echo   [WARN] pnpm install failed, trying npm ...
             npm install
             if %errorlevel% neq 0 (
                 echo   [ERROR] npm install also failed
@@ -108,31 +115,25 @@ if !DEPS_OK! == 0 (
 
 :: 6. Build
 echo.
-echo [6/6] Building ...
+echo Building ...
 set NODE_ENV=production
-set BABEL_ENV=production
 set DISABLE_ESLINT_PLUGIN=true
 set NODE_OPTIONS=%NODE_OPTIONS% --max-old-space-size=4096
 
 echo   node: !NODE_VER!
 echo   npm:  !NPM_VER!
-echo   bun:  !BUN_VER!
-echo   NODE_ENV=!NODE_ENV!  BABEL_ENV=!BABEL_ENV!
+echo   pnpm: !PNPM_VER!
+echo   NODE_ENV=!NODE_ENV!
 echo.
 
-:: Verify CRA build path
-echo   CRA build path check:
-node -e "process.env.NODE_ENV='production';process.env.BABEL_ENV='production';console.log('  appBuild:',require('./config/paths').appBuild)"
-echo.
-
-:: Try bun first, fallback to npm
+:: Try pnpm first, fallback to npm
 set "BUILD_RC=1"
-if defined BUN_VER (
-    echo   Trying: bun run build ...
-    bun run build
+if "!PNPM_CMD!"=="pnpm" (
+    echo   Trying: pnpm run build ...
+    pnpm run build
     set "BUILD_RC=%errorlevel%"
     if !BUILD_RC! neq 0 (
-        echo   [WARN] bun build failed, trying npm ...
+        echo   [WARN] pnpm build failed, trying npm ...
     )
 )
 

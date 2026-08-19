@@ -2,8 +2,8 @@
 # HOTTOL Build Script (macOS / Linux / Jenkins)
 # Usage: ./cmd/build.sh  (run from any directory)
 #
-# This script resolves the project root, detects and installs required tools (bun/npm/node),
-# runs the CRA build, and verifies the output before exiting.
+# This script resolves the project root, detects and installs required tools (pnpm/npm/node),
+# runs the Vite build, and verifies the output before exiting.
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -43,37 +43,47 @@ fi
 NODE_VER=$(node --version 2>&1)
 info "node $NODE_VER"
 
-# ── 2. Check and install bun ────────────────────────────────────────────────
-step "Checking bun"
-BUN_CMD=""
-if command -v bun &>/dev/null; then
-    BUN_VER=$(bun --version 2>&1)
-    info "bun $BUN_VER (primary)"
-    BUN_CMD="bun"
+# ── 2. Check and install pnpm ────────────────────────────────────────────────
+step "Checking pnpm"
+PNPM_CMD=""
+if command -v pnpm &>/dev/null; then
+    PNPM_VER=$(pnpm --version 2>&1)
+    info "pnpm $PNPM_VER (primary)"
+    PNPM_CMD="pnpm"
 fi
 
-if [ -z "$BUN_CMD" ]; then
-    warn "bun not found, installing ..."
-    INSTALL_LOG=$(mktemp /tmp/bun-install-XXXXXX.log)
-    if curl -fsSL https://bun.sh/install | bash >"$INSTALL_LOG" 2>&1; then
-        export PATH="$HOME/.bun/bin:$PATH"
-        if command -v bun &>/dev/null; then
-            BUN_CMD="bun"
-            BUN_VER=$(bun --version 2>&1)
-            info "bun $BUN_VER installed"
-        else
-            error "bun installed but not in PATH"
-            warn "Falling back to npm ..."
+if [ -z "$PNPM_CMD" ]; then
+    warn "pnpm not found, installing ..."
+    INSTALL_LOG=$(mktemp /tmp/pnpm-install-XXXXXX.log)
+    PNPM_INSTALL_OK=false
+
+    # Try npm install -g pnpm with retries
+    for attempt in 1 2 3; do
+        warn "Attempt $attempt/3..."
+        if npm install -g pnpm --registry=https://registry.npmmirror.com >"$INSTALL_LOG" 2>&1; then
+            export PATH="$HOME/.local/share/pnpm:$PATH"
+            if command -v pnpm &>/dev/null; then
+                PNPM_CMD="pnpm"
+                PNPM_VER=$(pnpm --version 2>&1)
+                info "pnpm $PNPM_VER installed"
+                PNPM_INSTALL_OK=true
+                break
+            fi
         fi
-    else
-        error "bun installation failed"
+        sleep 2
+    done
+
+    if [ "$PNPM_INSTALL_OK" = false ]; then
+        error "pnpm installation failed after 3 attempts"
         echo "--- Install log (last 20 lines) ---"
-        tail -20 "$INSTALL_LOG"
+        tail -20 "$INSTALL_LOG" 2>/dev/null
         echo "--- End install log ---"
         rm -f "$INSTALL_LOG"
         warn "Falling back to npm ..."
+        PNPM_CMD="npm"
+    else
+        rm -f "$INSTALL_LOG"
     fi
-    rm -f "$INSTALL_LOG"
 fi
 
 # ── 3. Check npm ────────────────────────────────────────────────────────────
@@ -112,12 +122,12 @@ DEPS_OK=true
 if [ "$DEPS_OK" = false ]; then
     warn "Missing dependencies, installing ..."
     INSTALL_LOG=$(mktemp /tmp/deps-install-XXXXXX.log)
-    if [ -n "$BUN_CMD" ]; then
-        info "Using bun to install ..."
-        if "$BUN_CMD" install >"$INSTALL_LOG" 2>&1; then
+    if [ "$PNPM_CMD" = "pnpm" ]; then
+        info "Using pnpm to install ..."
+        if pnpm install --registry=https://registry.npmmirror.com >"$INSTALL_LOG" 2>&1; then
             info "Dependencies installed"
         else
-            warn "bun install failed, trying npm ..."
+            warn "pnpm install failed, trying npm ..."
             if npm install >"$INSTALL_LOG" 2>&1; then
                 info "Dependencies installed (via npm)"
             else
@@ -150,55 +160,51 @@ fi
 # ── 6. Build ───────────────────────────────────────────────────────────────
 step "Building"
 
-# Set environment for CRA
+# Set environment
 export NODE_ENV=production
-export BABEL_ENV=production
 export DISABLE_ESLINT_PLUGIN=true
 export NODE_OPTIONS="${NODE_OPTIONS:-} --max-old-space-size=4096"
 
 echo "  Current dir: $(pwd)"
 echo "  node: $NODE_VER"
 echo "  npm:  $NPM_VER"
-echo "  bun:  ${BUN_VER:-not installed}"
-echo "  NODE_ENV=$NODE_ENV  BABEL_ENV=$BABEL_ENV"
+echo "  pnpm: ${PNPM_VER:-not installed}"
+echo "  NODE_ENV=$NODE_ENV"
 
-# Verify CRA paths before building
-echo ""
-echo "  CRA build path check:"
-node -e "process.env.NODE_ENV='production';process.env.BABEL_ENV='production';console.log('  appBuild:',require('./config/paths').appBuild)" 2>&1
-
-# Try bun first, fallback to npm
+# Build with pnpm or npm
 BUILD_LOG=$(mktemp /tmp/hottol-build-XXXXXX.log)
 BUILD_FAILED=false
 
-if [ -n "$BUN_CMD" ]; then
-    echo "  Trying: $BUN_CMD run build ..."
-    # Use tee to show output in real-time AND capture to log
-    "$BUN_CMD" run build 2>&1 | tee "$BUILD_LOG"
-    BUILD_RC=${PIPESTATUS[0]}
-    if [ $BUILD_RC -ne 0 ]; then
-        warn "$BUN_CMD build failed (exit $BUILD_RC), trying npm ..."
+if [ "$PNPM_CMD" = "pnpm" ]; then
+    echo "  Trying: pnpm run build ..."
+    if pnpm run build >"$BUILD_LOG" 2>&1; then
+        info "Build completed successfully"
+    else
+        warn "pnpm build failed (exit $?), trying npm ..."
         BUILD_FAILED=true
     fi
 fi
 
-if [ "$BUILD_FAILED" = true ] || [ -z "$BUN_CMD" ]; then
+if [ "$BUILD_FAILED" = true ]; then
     echo "  Trying: npm run build ..."
     rm -f "$BUILD_LOG"
     BUILD_LOG=$(mktemp /tmp/hottol-build-XXXXXX.log)
-    npm run build 2>&1 | tee "$BUILD_LOG"
-    BUILD_RC=${PIPESTATUS[0]}
+    if npm run build >"$BUILD_LOG" 2>&1; then
+        info "Build completed successfully (via npm)"
+    else
+        error "Build failed"
+        echo "--- Build log (last 50 lines) ---"
+        tail -50 "$BUILD_LOG"
+        echo "--- End build log ---"
+        rm -f "$BUILD_LOG"
+        exit 1
+    fi
 fi
 
 echo ""
-if [ $BUILD_RC -ne 0 ]; then
-    error "Build failed (exit code $BUILD_RC)"
+if [ -f "$BUILD_LOG" ]; then
     rm -f "$BUILD_LOG"
-    exit $BUILD_RC
 fi
-
-echo "  Build completed successfully"
-rm -f "$BUILD_LOG"
 
 # ── 7. Verify build output ─────────────────────────────────────────────────
 step "Verifying build output"
@@ -224,7 +230,7 @@ if [ "$FILE_COUNT" -eq 0 ]; then
     echo "  Possible causes:"
     echo "    1. Build script failed but exit code was not caught"
     echo "    2. Output path was wrong (cwd mismatch)"
-    echo "    3. Webpack crashed before writing output"
+    echo "    3. Vite crashed before writing output"
     echo "    4. Disk space full: $(df -h . | tail -1)"
     exit 1
 fi
