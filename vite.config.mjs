@@ -25,24 +25,27 @@ export default defineConfig({
       },
     },
     viteCompression({
-      verbose: true,
+      verbose: false,
       disable: false,
       threshold: 10240,
       algorithm: 'gzip',
       ext: '.gz',
     }),
-    viteCompression({
-      verbose: true,
-      disable: false,
-      threshold: 10240,
-      algorithm: 'brotliCompress',
-      ext: '.br',
-    }),
+    // Note: brotli compression can be enabled if server supports it
+    // viteCompression({
+    //   verbose: false,
+    //   disable: false,
+    //   threshold: 10240,
+    //   algorithm: 'brotliCompress',
+    //   ext: '.br',
+    // }),
     visualizer({
       open: false,
       gzipSize: true,
       brotliSize: true,
       filename: 'build/stats.html',
+      // Reduce memory usage by not keeping full bundle in memory
+      keepFile: false,
     }),
   ],
   base: '/',
@@ -83,7 +86,10 @@ export default defineConfig({
     sourcemap: false,
     target: 'es2020',
     chunkSizeWarningLimit: 1000,
+    // Memory optimization
     rollupOptions: {
+      // Limit parallel processing to prevent OOM
+      cache: false,
       output: {
         manualChunks: {
           // Core React runtime
