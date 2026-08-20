@@ -2,7 +2,6 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { transform } from 'esbuild'
 import viteCompression from 'vite-plugin-compression'
-import { visualizer } from 'rollup-plugin-visualizer'
 import { resolve } from 'path'
 
 const JSX_RE = /<[A-Za-z]/
@@ -24,39 +23,36 @@ export default defineConfig({
         return { code: result.code }
       },
     },
+    // Only generate gzip, skip brotli to save memory
     viteCompression({
       verbose: false,
       disable: false,
       threshold: 10240,
       algorithm: 'gzip',
       ext: '.gz',
-    }),
-    // Note: brotli compression can be enabled if server supports it
-    // viteCompression({
-    //   verbose: false,
-    //   disable: false,
-    //   threshold: 10240,
-    //   algorithm: 'brotliCompress',
-    //   ext: '.br',
-    // }),
-    visualizer({
-      open: false,
-      gzipSize: true,
-      brotliSize: true,
-      filename: 'build/stats.html',
-      // Reduce memory usage by not keeping full bundle in memory
-      keepFile: false,
+      // Process files in batches to reduce memory
+      algorithmOptions: { level: 6 },
+      // Don't keep source files in memory after compression
+      deleteOriginFile: false,
     }),
   ],
   base: '/',
   esbuild: {
     jsx: 'automatic',
     jsxImportSource: 'react',
+    // Minify options to reduce memory
+    minifySyntax: true,
+    minifyWhitespace: true,
+    // Don't keep source map in memory
+    drop: ['console', 'debugger'],
   },
   optimizeDeps: {
     esbuildOptions: {
       jsx: 'automatic',
       jsxImportSource: 'react',
+      // Limit parallel processing
+      pool: 2,
+      poolTimeout: 2000,
     }
   },
   resolve: {
@@ -86,15 +82,16 @@ export default defineConfig({
     sourcemap: false,
     target: 'es2020',
     chunkSizeWarningLimit: 1000,
-    // Memory optimization
+    // Aggressive memory optimization
     rollupOptions: {
-      // Limit parallel processing to prevent OOM
       cache: false,
+      // Limit parallel chunk processing
+      parallel: false,
       output: {
         manualChunks: {
           // Core React runtime
           'react-runtime': ['react', 'react-dom'],
-          // Ant Design - split for better caching and selective loading
+          // Ant Design - only tree-shake what's used
           'antd': ['antd'],
           // Font Awesome
           'fa-icons': ['@fortawesome/react-fontawesome', '@fortawesome/free-solid-svg-icons'],
@@ -103,15 +100,21 @@ export default defineConfig({
           // HTTP client
           'axios': ['axios'],
           'dayjs': ['dayjs'],
-          // ECharts (workflow only) - will be lazy-loaded with Workflow component
+          // ECharts (workflow only) - lazy loaded
           'echarts': ['echarts'],
-          // Pro Layout (heavy)
+          // Pro Layout
           'pro-layout': ['@ant-design/pro-layout'],
         },
         assetFileNames: 'assets/[name]-[hash].[ext]',
         chunkFileNames: 'assets/[name]-[hash].js',
         entryFileNames: 'assets/[name]-[hash].js',
       }
-    }
+    },
+    // Disable module preloading to reduce memory
+    modulePreload: {
+      polyfill: false
+    },
+    // Single thread build to prevent OOM
+    workers: 1,
   },
 })

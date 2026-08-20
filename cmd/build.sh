@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 # HOTTOL Build Script (macOS / Linux / Jenkins)
-# Usage: ./cmd/build.sh  (run from any directory)
-#
-# Memory-optimized build script with Chinese mirror support.
+# Memory-optimized for CI/CD with <1GB RAM limit.
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -45,7 +43,7 @@ if command -v pnpm &>/dev/null; then
 fi
 
 if [ -z "$PNPM_CMD" ]; then
-    warn "pnpm not found, installing via npm ..."
+    warn "pnpm not found, installing ..."
     if npm install -g pnpm --registry=https://registry.npmmirror.com > /dev/null 2>&1; then
         export PATH="$HOME/.local/share/pnpm:$PATH"
         if command -v pnpm &>/dev/null; then
@@ -105,22 +103,20 @@ fi
 # ── 6. Build (Memory Optimized) ──────────────────────────────────────────
 step "Building"
 
-# Memory optimization settings
+# Memory optimization - CRITICAL for <1GB limit
 export NODE_ENV=production
 export DISABLE_ESLINT_PLUGIN=true
-# Limit Node.js heap to 2GB (default is ~1.5GB, safe for CI)
-export NODE_OPTIONS="--max-old-space-size=2048 --max-semi-space-size=64"
-# Limit Vite worker threads to prevent OOM
-export VITE_WORKER_THREADS=2
+# Limit to 800MB heap, leave room for OS and other processes
+export NODE_OPTIONS="--max-old-space-size=800 --max-semi-space-size=32"
+# Single worker thread to prevent OOM
+export VITE_WORKER_THREADS=1
+export NODE_V8_OPTIONS="--max-old-space-size=800"
 
 echo "  Current dir: $(pwd)"
 echo "  node: $NODE_VER"
-echo "  npm:  $NPM_VER"
-echo "  pnpm: ${PNPM_VER:-not installed}"
 echo "  NODE_OPTIONS: $NODE_OPTIONS"
-echo "  VITE_WORKER_THREADS: $VITE_WORKER_THREADS"
 
-# Clean previous build to free disk space
+# Clean previous build
 if [ -d "build" ]; then
     info "Cleaning previous build ..."
     rm -rf build
@@ -145,7 +141,7 @@ if [ "$BUILD_FAILED" = true ]; then
         info "Build completed successfully (via npm)"
     else
         error "Build failed"
-        echo "  Last 30 lines of build.log:"
+        echo "  Last 30 lines:"
         tail -30 build.log 2>/dev/null
         rm -f build.log
         exit 1
@@ -176,7 +172,6 @@ if [ ! -f "$BUILD_DIR/index.html" ] || [ ! -d "$BUILD_DIR/assets" ]; then
     exit 1
 fi
 
-# Calculate build size
 BUILD_SIZE=$(du -sh "$BUILD_DIR" 2>/dev/null | cut -f1)
 info "build/index.html OK ($FILE_COUNT files, $BUILD_SIZE total)"
 

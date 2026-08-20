@@ -2,8 +2,7 @@
 chcp 65001 >nul
 setlocal enabledelayedexpansion
 
-:: HOTTOL Build Script (Windows / Jenkins safe, Memory Optimized)
-:: Usage: cmd\build.cmd  (run from any directory)
+:: HOTTOL Build Script (Windows / Jenkins, Memory Optimized for <1GB)
 
 :: Resolve project root
 set "SCRIPT_DIR=%~dp0"
@@ -87,15 +86,13 @@ if !DEPS_OK! == 0 (
 echo.
 echo Building ...
 
-:: Memory optimization
+:: Memory optimization - CRITICAL for <1GB limit
 set NODE_ENV=production
 set DISABLE_ESLINT_PLUGIN=true
-set NODE_OPTIONS=%NODE_OPTIONS% --max-old-space-size=2048 --max-semi-space-size=64
-set VITE_WORKER_THREADS=2
+set NODE_OPTIONS=%NODE_OPTIONS% --max-old-space-size=800 --max-semi-space-size=32
+set VITE_WORKER_THREADS=1
 
 echo   node: !NODE_VER!
-echo   npm:  !NPM_VER!
-echo   pnpm: !PNPM_VER!
 echo.
 
 :: Clean previous build
@@ -153,7 +150,6 @@ if not defined JS_FILE set JS_FILE=unknown
 set FILE_COUNT=0
 for /f "tokens=*" %%f in ('dir /s /b build\*.* 2^>nul') do set /a FILE_COUNT+=1
 
-for /f "tokens=*" %%i in ('dir /s /b build 2^>nul ^| find /c /v ""') do set DIR_COUNT=%%i
 echo   build\index.html       OK (!FILE_COUNT! files)
 echo   build\assets\!JS_FILE! OK
 
