@@ -41,7 +41,16 @@ export default class Home extends Component{
             newsCurr: {},
             newsShow: false,
             notifys: [],
-            reportCounts: { template: 0, record: 0 }
+            reportCounts: { template: 0, record: 0 },
+            // 新增统计
+            stats: {
+                users: 0,
+                eiamProducts: 0,
+                crawlers: 0,
+                jobs: 0,
+                smsRecords: 0,
+                storageBuckets: 0
+            }
         }
     }
     componentDidMount() {
@@ -49,6 +58,7 @@ export default class Home extends Component{
         this.getNews()
         this.getNotify()
         this.getReportCounts()
+        this.getBusinessStats()
     }
 
     getReportCounts() {
@@ -62,6 +72,27 @@ export default class Home extends Component{
                         record: (resp2.data.data || {}).total || 0
                     }
                 })
+            })
+        })
+    }
+
+    getBusinessStats() {
+        var that = this
+        // 并发获取各项统计
+        Promise.all([
+            apis.schedulerRegistryList({ pageNumber: 1, pageSize: 1 }).catch(() => ({ data: { data: { total: 0 } } })),
+            apis.crawlerSourceList({ pageNumber: 1, pageSize: 1 }).catch(() => ({ data: { data: { total: 0 } } })),
+            apis.getSmsRecord({ pageNumber: 1, pageSize: 1 }).catch(() => ({ data: { data: { total: 0 } } })),
+        ]).then(function(results) {
+            var jobs = (results[0].data.data || {}).total || 0
+            var crawlers = (results[1].data.data || {}).total || 0
+            var sms = (results[2].data.data || {}).total || 0
+            that.setState({
+                stats: {
+                    jobs: jobs,
+                    crawlers: crawlers,
+                    smsRecords: sms
+                }
             })
         })
     }
@@ -155,32 +186,46 @@ export default class Home extends Component{
 
                 {/* Statistics Cards */}
                 <UI.Row gutter={[16, 16]} style={{marginBottom:'24px'}}>
-                    <UI.Col xs={12} sm={6} md={3}>
-                        <div className="stat-card" style={{background:'linear-gradient(135deg,#667eea,#764ba2)',borderRadius:'10px',padding:'20px',color:'#fff'}}>
+                    <UI.Col xs={12} sm={6} md={4}>
+                        <div className="stat-card" style={{background:'linear-gradient(135deg,#667eea,#764ba2)',borderRadius:'10px',padding:'20px',color:'#fff',position:'relative',overflow:'hidden'}}>
                             <div style={{fontSize:'28px',fontWeight:700}}>{that.state.menuList.filter(m=>m.level===2).length}</div>
                             <div style={{opacity:0.85,fontSize:'13px',marginTop:'4px'}}>可用服务</div>
                             <FontAwesomeIcon icon={fas.faCubes} style={{position:'absolute',right:'16px',bottom:'16px',fontSize:'36px',opacity:0.2}}/>
                         </div>
                     </UI.Col>
-                    <UI.Col xs={12} sm={6} md={3}>
+                    <UI.Col xs={12} sm={6} md={4}>
                         <div className="stat-card" style={{background:'linear-gradient(135deg,#f093fb,#f5576c)',borderRadius:'10px',padding:'20px',color:'#fff',position:'relative',overflow:'hidden'}}>
                             <div style={{fontSize:'28px',fontWeight:700}}>{that.state.menuList.filter(m=>m.level===1).length}</div>
                             <div style={{opacity:0.85,fontSize:'13px',marginTop:'4px'}}>服务分类</div>
                             <FontAwesomeIcon icon={fas.faSitemap} style={{position:'absolute',right:'16px',bottom:'16px',fontSize:'36px',opacity:0.2}}/>
                         </div>
                     </UI.Col>
-                    <UI.Col xs={12} sm={6} md={3}>
+                    <UI.Col xs={12} sm={6} md={4}>
                         <div className="stat-card" style={{background:'linear-gradient(135deg,#4facfe,#00f2fe)',borderRadius:'10px',padding:'20px',color:'#fff',position:'relative',overflow:'hidden'}}>
                             <div style={{fontSize:'28px',fontWeight:700}}>{that.state.reportCounts.template}</div>
                             <div style={{opacity:0.85,fontSize:'13px',marginTop:'4px'}}>报表模板</div>
                             <FontAwesomeIcon icon={fas.faFileExcel} style={{position:'absolute',right:'16px',bottom:'16px',fontSize:'36px',opacity:0.2}}/>
                         </div>
                     </UI.Col>
-                    <UI.Col xs={12} sm={6} md={3}>
+                    <UI.Col xs={12} sm={6} md={4}>
                         <div className="stat-card" style={{background:'linear-gradient(135deg,#43e97b,#38f9d7)',borderRadius:'10px',padding:'20px',color:'#fff',position:'relative',overflow:'hidden'}}>
                             <div style={{fontSize:'28px',fontWeight:700}}>{that.state.reportCounts.record}</div>
                             <div style={{opacity:0.85,fontSize:'13px',marginTop:'4px'}}>数据记录</div>
                             <FontAwesomeIcon icon={fas.faDatabase} style={{position:'absolute',right:'16px',bottom:'16px',fontSize:'36px',opacity:0.2}}/>
+                        </div>
+                    </UI.Col>
+                    <UI.Col xs={12} sm={6} md={4}>
+                        <div className="stat-card" style={{background:'linear-gradient(135deg,#fa709a,#fee140)',borderRadius:'10px',padding:'20px',color:'#fff',position:'relative',overflow:'hidden'}}>
+                            <div style={{fontSize:'28px',fontWeight:700}}>{that.state.stats.jobs}</div>
+                            <div style={{opacity:0.85,fontSize:'13px',marginTop:'4px'}}>调度任务</div>
+                            <FontAwesomeIcon icon={fas.fa-cog} style={{position:'absolute',right:'16px',bottom:'16px',fontSize:'36px',opacity:0.2}}/>
+                        </div>
+                    </UI.Col>
+                    <UI.Col xs={12} sm={6} md={4}>
+                        <div className="stat-card" style={{background:'linear-gradient(135deg,#a8edea,#fed6e3)',borderRadius:'10px',padding:'20px',color:'#555',position:'relative',overflow:'hidden'}}>
+                            <div style={{fontSize:'28px',fontWeight:700}}>{that.state.stats.crawlers}</div>
+                            <div style={{opacity:0.85,fontSize:'13px',marginTop:'4px'}}>爬虫目标</div>
+                            <FontAwesomeIcon icon={fas.fa-spider} style={{position:'absolute',right:'16px',bottom:'16px',fontSize:'36px',opacity:0.2}}/>
                         </div>
                     </UI.Col>
                 </UI.Row>
