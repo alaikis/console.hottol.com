@@ -49,7 +49,7 @@ export default class ItemDetail extends React.Component{
     GetClients = () => {
         let para = {};
         para.pageNumber = 1;
-        para.pageSize = 99999;
+        para.pageSize = 100;
         var that = this;
         HttpPost('grant/application/client/list',para).then(function (resp) {
             if (resp.data.code === 200 && resp.data.data) {

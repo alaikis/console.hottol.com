@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
 import Layout from './layout/Layout'
+import ErrorBoundary from './components/ErrorBoundary'
 import './style.css';
 
 function App() {
@@ -7,7 +8,9 @@ function App() {
     sideWidth: "46px"
   })
   return (
-      <Layout/>
+    <ErrorBoundary>
+      <Layout globalData={globalData} setGlobalData={setGlobalData} />
+    </ErrorBoundary>
   );
 }
 

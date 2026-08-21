@@ -287,7 +287,19 @@ export default class Home extends Component{
     
     handlePayment = (paymentId) => {
         // 处理支付相关操作
-        console.log('Payment method selected:', paymentId)
+    }
+    
+    // 安全地处理HTML内容（基础XSS防护）
+    sanitizeHtml = (html) => {
+        if (!html) return '';
+        // 移除script标签
+        let sanitized = html.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
+        // 移除on事件处理器
+        sanitized = sanitized.replace(/\s+on\w+\s*=\s*["'][^"']*["']/gi, '');
+        sanitized = sanitized.replace(/\s+on\w+\s*=\s*[^\s]*/gi, '');
+        // 限制图片来源（可选）
+        // 返回 sanitized HTML
+        return sanitized;
     }
 
     render() {
@@ -578,7 +590,9 @@ export default class Home extends Component{
                 }} destroyOnClose>
                     <h2 style={{fontSize:'18px'}}>{that.state.newsCurr.title || that.state.newsCurr.Title}</h2>
                     <UI.Divider/>
-                    <div style={{fontSize:'14px', lineHeight:1.8}} dangerouslySetInnerHTML={{__html: that.state.newsCurr.content || that.state.newsCurr.Content}}></div>
+                    <div style={{fontSize:'14px', lineHeight:1.8}}>
+                        {this.sanitizeHtml(that.state.newsCurr.content || that.state.newsCurr.Content)}
+                    </div>
                 </UI.Modal>
             </div>
         )

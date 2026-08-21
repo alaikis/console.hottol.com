@@ -40,7 +40,7 @@ export default class RecordList extends Component {
 
   loadTemplates() {
     var that = this
-    apis.reportTemplateList({ pageNumber: 1, pageSize: 999 }).then(function(resp) {
+    apis.reportTemplateList({ pageNumber: 1, pageSize: 100 }).then(function(resp) {
       if (resp.data.code === 200) {
         that.setState({ templateList: resp.data.data.data || [] })
       }
@@ -122,7 +122,11 @@ export default class RecordList extends Component {
 
   handleDownload(row) {
     if (row.file_url) {
-      window.open(row.file_url, '_blank')
+      const newWindow = window.open(row.file_url, '_blank');
+      if (newWindow) {
+        newWindow.opener = null;
+        newWindow.blur();
+      }
     } else {
       var that = this
       LoadingStart()
@@ -130,7 +134,11 @@ export default class RecordList extends Component {
         LoadingEnded()
         if (resp.data.code === 200) {
           UI.message.success('生成成功，正在打开...')
-          window.open(resp.data.data.file_url, '_blank')
+          const newWindow = window.open(resp.data.data.file_url, '_blank');
+          if (newWindow) {
+            newWindow.opener = null;
+            newWindow.blur();
+          }
           that.tableDataSync(that.state.paging.pageNumber)
         } else {
           UI.message.error(resp.data.msg || '生成失败')

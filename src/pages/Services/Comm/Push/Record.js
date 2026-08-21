@@ -257,7 +257,7 @@ export default class Record extends Component {
           })
         }}>
           <div style={{ padding: '12px' }}>
-            <div dangerouslySetInnerHTML={{ __html: that.state.htmlContent }} />
+            <div>{that.state.htmlContent || ''}</div>
           </div>
         </ui.Modal>
       </div>

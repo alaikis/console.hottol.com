@@ -80,6 +80,17 @@ export default class SesRecords extends Component {
     }
 
 
+    // 安全处理HTML
+    sanitizeHtml = (html) => {
+        if (!html) return '';
+        // 移除script标签
+        let sanitized = html.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
+        // 移除on事件处理器
+        sanitized = sanitized.replace(/\s+on\w+\s*=\s*["'][^"']*["']/gi, '');
+        sanitized = sanitized.replace(/\s+on\w+\s*=\s*[^\s]*/gi, '');
+        return sanitized;
+    }
+
     render() {
         var that = this
 
@@ -203,7 +214,7 @@ export default class SesRecords extends Component {
                   }
                   <UI.Divider/>
                   {that.state.editCurr.content && that.state.editCurr.content.toString().startsWith('<') ?
-                    <div dangerouslySetInnerHTML={{ __html: this.state.editCurr.content }}></div> :
+                    <div>{this.sanitizeHtml(this.state.editCurr.content)}</div> :
                     <div>{that.state.editCurr.content}</div>
                   }
 

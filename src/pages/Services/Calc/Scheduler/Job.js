@@ -502,14 +502,13 @@ export default class Job extends Component{
                                 key: "id",
                                 render: function (value, row, index) {
                                     return (
-                                      <span>
-                                          <UI.Button onClick={() => {
-                                              UI.notification.open({
-                                                  title: '任务执行结果',
-                                                  message: <span
-                                                    dangerouslySetInnerHTML={{ __html: row.triggerMsg }}></span>
-                                              })
-                                          }} type={'link'}>运行详情</UI.Button>
+                                       <span>
+                                           <UI.Button onClick={() => {
+                                               UI.notification.open({
+                                                   title: '任务执行结果',
+                                                   message: <span>{row.triggerMsg || ''}</span>
+                                               })
+                                           }} type={'link'}>运行详情</UI.Button>
                                           <UI.Button onClick={() => {
                                               LoadingStart()
                                               apis.schedulerExecutorJobLogDetails(that.state.jobLobViewCurr.id, row.id).then(res => {

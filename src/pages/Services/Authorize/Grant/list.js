@@ -43,7 +43,7 @@ export default class GrantList extends React.Component{
     companySync = (name=null) => {
         var params = {
             pageNumber: 1,
-            pageSize: 20000
+            pageSize: 100
         }
         if (name) {
             params.name__icontains = name
@@ -64,7 +64,7 @@ export default class GrantList extends React.Component{
         let that = this;
         let para = {};
         para.pageNumber = 1;
-        para.pageSize = 20000;
+        para.pageSize = 100;
         HttpPost('grant/group/list',para).then(function (resp) {
             that.setState({
                 group: resp.data.data.data,
@@ -113,7 +113,11 @@ export default class GrantList extends React.Component{
                 that.getTablePage(1)
                 if (resp.data.data.url) {//oauth2.0授权页面跳转
                     setTimeout(() => {
-                        window.open(resp.data.data.url)
+                        const newWindow = window.open(resp.data.data.url, '_blank');
+                        if (newWindow) {
+                            newWindow.opener = null;
+                            newWindow.blur();
+                        }
                     }, 1000)
                 }
             }else {
@@ -188,7 +192,7 @@ export default class GrantList extends React.Component{
         let that = this;
         let para = {};
         para.pageNumber = 1;
-        para.pageSize = 20000;
+        para.pageSize = 100;
         para.grant_id = refGrantId
         LoadingStart()
         HttpPost('grant/getauths',para).then(function (resp) {
@@ -290,7 +294,6 @@ export default class GrantList extends React.Component{
                                     row.company = row.company.id
                                 }
                                 that.GetGrantFields(row.grant)
-                                console.log(row.grant)
 
                                 that.setState({
                                     editGrantCurr:row,
@@ -303,7 +306,11 @@ export default class GrantList extends React.Component{
                                     Loading()
                                     apis.makeOauth(row.id).then(resp => {
                                         if (resp.data.code === 200 && resp.data.data.url) {
-                                            window.open(resp.data.data.url)
+                                            const newWindow = window.open(resp.data.data.url, '_blank');
+                                            if (newWindow) {
+                                                newWindow.opener = null;
+                                                newWindow.blur();
+                                            }
                                         } else {
                                             UI.message.error("发起Oauth2.0重新授权失败")
                                         }

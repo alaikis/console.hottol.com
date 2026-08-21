@@ -156,7 +156,8 @@ export default class Layout extends Component{
                     parentNode: NodeIdMapping[currentNode.top],
                     children: parentNodeMapping[currentNode.top]
                 }
-                console.log(node)
+                // 调试日志已移除
+                // console.log(node)
                 that.setState({
                     parentNode: node
                 })
