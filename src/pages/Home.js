@@ -361,159 +361,145 @@ export default class Home extends Component{
                     <p style={{opacity:0.85, margin:'8px 0 0', fontSize:'14px'}}>河图洛书云平台 - 一站式云服务管理控制台</p>
                 </div>
 
-                {/* Statistics Cards */}
-                <UI.Row gutter={[16, 16]} style={{marginBottom:'24px'}}>
-                    <UI.Col xs={12} sm={6} md={4}>
-                        <div className="stat-card" style={{background:'linear-gradient(135deg,#667eea,#764ba2)',borderRadius:'10px',padding:'20px',color:'#fff',position:'relative',overflow:'hidden'}}>
-                            <div style={{fontSize:'28px',fontWeight:700}}>{that.state.menuList.filter(m=>m.level===2).length}</div>
-                            <div style={{opacity:0.85,fontSize:'13px',marginTop:'4px'}}>可用服务</div>
-                            <FontAwesomeIcon icon={fas.faCubes} style={{position:'absolute',right:'16px',bottom:'16px',fontSize:'36px',opacity:0.2}}/>
+                {/* Statistics Cards - 固定4列，不响应式变化 */}
+                <UI.Row gutter={[12, 12]} style={{marginBottom:'16px'}}>
+                    <UI.Col span={6}>
+                        <div className="stat-card" style={{background:'linear-gradient(135deg,#667eea,#764ba2)',borderRadius:'8px',padding:'16px',color:'#fff',position:'relative',overflow:'hidden'}}>
+                            <div style={{fontSize:'24px',fontWeight:700}}>{that.state.menuList.filter(m=>m.level===2).length}</div>
+                            <div style={{opacity:0.85,fontSize:'12px',marginTop:'2px'}}>可用服务</div>
+                            <FontAwesomeIcon icon={fas.faCubes} style={{position:'absolute',right:'12px',bottom:'12px',fontSize:'32px',opacity:0.2}}/>
                         </div>
                     </UI.Col>
-                    <UI.Col xs={12} sm={6} md={4}>
-                        <div className="stat-card" style={{background:'linear-gradient(135deg,#f093fb,#f5576c)',borderRadius:'10px',padding:'20px',color:'#fff',position:'relative',overflow:'hidden'}}>
-                            <div style={{fontSize:'28px',fontWeight:700}}>{that.state.menuList.filter(m=>m.level===1).length}</div>
-                            <div style={{opacity:0.85,fontSize:'13px',marginTop:'4px'}}>服务分类</div>
-                            <FontAwesomeIcon icon={fas.faSitemap} style={{position:'absolute',right:'16px',bottom:'16px',fontSize:'36px',opacity:0.2}}/>
+                    <UI.Col span={6}>
+                        <div className="stat-card" style={{background:'linear-gradient(135deg,#f093fb,#f5576c)',borderRadius:'8px',padding:'16px',color:'#fff',position:'relative',overflow:'hidden'}}>
+                            <div style={{fontSize:'24px',fontWeight:700}}>{that.state.menuList.filter(m=>m.level===1).length}</div>
+                            <div style={{opacity:0.85,fontSize:'12px',marginTop:'2px'}}>服务分类</div>
+                            <FontAwesomeIcon icon={fas.faSitemap} style={{position:'absolute',right:'12px',bottom:'12px',fontSize:'32px',opacity:0.2}}/>
                         </div>
                     </UI.Col>
-                    <UI.Col xs={12} sm={6} md={4}>
-                        <div className="stat-card" style={{background:'linear-gradient(135deg,#4facfe,#00f2fe)',borderRadius:'10px',padding:'20px',color:'#fff',position:'relative',overflow:'hidden'}}>
-                            <div style={{fontSize:'28px',fontWeight:700}}>{that.state.reportCounts.template}</div>
-                            <div style={{opacity:0.85,fontSize:'13px',marginTop:'4px'}}>报表模板</div>
-                            <FontAwesomeIcon icon={fas.faFileExcel} style={{position:'absolute',right:'16px',bottom:'16px',fontSize:'36px',opacity:0.2}}/>
+                    <UI.Col span={6}>
+                        <div className="stat-card" style={{background:'linear-gradient(135deg,#4facfe,#00f2fe)',borderRadius:'8px',padding:'16px',color:'#fff',position:'relative',overflow:'hidden'}}>
+                            <div style={{fontSize:'24px',fontWeight:700}}>{that.state.reportCounts.template}</div>
+                            <div style={{opacity:0.85,fontSize:'12px',marginTop:'2px'}}>报表模板</div>
+                            <FontAwesomeIcon icon={fas.faFileExcel} style={{position:'absolute',right:'12px',bottom:'12px',fontSize:'32px',opacity:0.2}}/>
                         </div>
                     </UI.Col>
-                    <UI.Col xs={12} sm={6} md={4}>
-                        <div className="stat-card" style={{background:'linear-gradient(135deg,#43e97b,#38f9d7)',borderRadius:'10px',padding:'20px',color:'#fff',position:'relative',overflow:'hidden'}}>
-                            <div style={{fontSize:'28px',fontWeight:700}}>{that.state.reportCounts.record}</div>
-                            <div style={{opacity:0.85,fontSize:'13px',marginTop:'4px'}}>数据记录</div>
-                            <FontAwesomeIcon icon={fas.faDatabase} style={{position:'absolute',right:'16px',bottom:'16px',fontSize:'36px',opacity:0.2}}/>
-                        </div>
-                    </UI.Col>
-                    <UI.Col xs={12} sm={6} md={4}>
-                        <div className="stat-card" style={{background:'linear-gradient(135deg,#fa709a,#fee140)',borderRadius:'10px',padding:'20px',color:'#fff',position:'relative',overflow:'hidden'}}>
-                            <div style={{fontSize:'28px',fontWeight:700}}>{that.state.stats.jobs}</div>
-                            <div style={{opacity:0.85,fontSize:'13px',marginTop:'4px'}}>调度任务</div>
-                            <FontAwesomeIcon icon={fas.faCog} style={{position:'absolute',right:'16px',bottom:'16px',fontSize:'36px',opacity:0.2}}/>
-                        </div>
-                    </UI.Col>
-                    <UI.Col xs={12} sm={6} md={4}>
-                        <div className="stat-card" style={{background:'linear-gradient(135deg,#a8edea,#fed6e3)',borderRadius:'10px',padding:'20px',color:'#555',position:'relative',overflow:'hidden'}}>
-                            <div style={{fontSize:'28px',fontWeight:700}}>{that.state.stats.crawlers}</div>
-                            <div style={{opacity:0.85,fontSize:'13px',marginTop:'4px'}}>爬虫目标</div>
-                            <FontAwesomeIcon icon={fas.faSpider} style={{position:'absolute',right:'16px',bottom:'16px',fontSize:'36px',opacity:0.2}}/>
+                    <UI.Col span={6}>
+                        <div className="stat-card" style={{background:'linear-gradient(135deg,#43e97b,#38f9d7)',borderRadius:'8px',padding:'16px',color:'#fff',position:'relative',overflow:'hidden'}}>
+                            <div style={{fontSize:'24px',fontWeight:700}}>{that.state.reportCounts.record}</div>
+                            <div style={{opacity:0.85,fontSize:'12px',marginTop:'2px'}}>数据记录</div>
+                            <FontAwesomeIcon icon={fas.faDatabase} style={{position:'absolute',right:'12px',bottom:'12px',fontSize:'32px',opacity:0.2}}/>
                         </div>
                     </UI.Col>
                 </UI.Row>
 
-                {/* Quick Actions */}
+                {/* Quick Actions - 固定6列 */}
                 <UI.Card
-                    title={<span style={{fontSize:'16px', fontWeight:600}}><FontAwesomeIcon icon={fas.faBolt} style={{marginRight:8}}/>快捷操作</span>}
-                    style={{marginBottom:'24px', borderRadius:'10px'}}
+                    title={<span style={{fontSize:'15px', fontWeight:600}}><FontAwesomeIcon icon={fas.faBolt} style={{marginRight:6}}/>快捷操作</span>}
+                    style={{marginBottom:'16px', borderRadius:'8px'}}
                 >
-                    <UI.Row gutter={[16, 16]}>
-                        <UI.Col xs={12} sm={8} md={4}>
+                    <UI.Row gutter={[8, 8]}>
+                        <UI.Col span={4}>
                             <a href="/report/template/list" style={{textDecoration:'none',display:'block'}}>
-                                <div className="quick-action-card" style={{border:'1px solid #f0f0f0',borderRadius:'10px',padding:'16px',textAlign:'center',cursor:'pointer',transition:'all 0.3s'}}
+                                <div className="quick-action-card" style={{border:'1px solid #f0f0f0',borderRadius:'8px',padding:'12px',textAlign:'center',cursor:'pointer',transition:'all 0.3s'}}
                                     onMouseEnter={function(e){e.currentTarget.style.borderColor='#1677ff';e.currentTarget.style.background='#f0f5ff'}}
                                     onMouseLeave={function(e){e.currentTarget.style.borderColor='#f0f0f0';e.currentTarget.style.background='#fff'}}>
-                                    <FontAwesomeIcon icon={fas.faFileExcel} style={{fontSize:'24px',color:'#52c41a'}}/>
-                                    <div style={{fontSize:'13px',color:'#333',marginTop:'8px'}}>新建报表模板</div>
+                                    <FontAwesomeIcon icon={fas.faFileExcel} style={{fontSize:'20px',color:'#52c41a'}}/>
+                                    <div style={{fontSize:'12px',color:'#333',marginTop:'6px'}}>新建报表模板</div>
                                 </div>
                             </a>
                         </UI.Col>
-                        <UI.Col xs={12} sm={8} md={4}>
+                        <UI.Col span={4}>
                             <a href="/report/record/list" style={{textDecoration:'none',display:'block'}}>
-                                <div className="quick-action-card" style={{border:'1px solid #f0f0f0',borderRadius:'10px',padding:'16px',textAlign:'center',cursor:'pointer',transition:'all 0.3s'}}
+                                <div className="quick-action-card" style={{border:'1px solid #f0f0f0',borderRadius:'8px',padding:'12px',textAlign:'center',cursor:'pointer',transition:'all 0.3s'}}
                                     onMouseEnter={function(e){e.currentTarget.style.borderColor='#1677ff';e.currentTarget.style.background='#f0f5ff'}}
                                     onMouseLeave={function(e){e.currentTarget.style.borderColor='#f0f0f0';e.currentTarget.style.background='#fff'}}>
-                                    <FontAwesomeIcon icon={fas.faCogs} style={{fontSize:'24px',color:'#1677ff'}}/>
-                                    <div style={{fontSize:'13px',color:'#333',marginTop:'8px'}}>生成报表数据</div>
+                                    <FontAwesomeIcon icon={fas.faCogs} style={{fontSize:'20px',color:'#1677ff'}}/>
+                                    <div style={{fontSize:'12px',color:'#333',marginTop:'6px'}}>生成报表数据</div>
                                 </div>
                             </a>
                         </UI.Col>
-                        <UI.Col xs={12} sm={8} md={4}>
+                        <UI.Col span={4}>
                             <a href="/user/finance/bills" style={{textDecoration:'none',display:'block'}}>
-                                <div className="quick-action-card" style={{border:'1px solid #f0f0f0',borderRadius:'10px',padding:'16px',textAlign:'center',cursor:'pointer',transition:'all 0.3s'}}
+                                <div className="quick-action-card" style={{border:'1px solid #f0f0f0',borderRadius:'8px',padding:'12px',textAlign:'center',cursor:'pointer',transition:'all 0.3s'}}
                                     onMouseEnter={function(e){e.currentTarget.style.borderColor='#1677ff';e.currentTarget.style.background='#f0f5ff'}}
                                     onMouseLeave={function(e){e.currentTarget.style.borderColor='#f0f0f0';e.currentTarget.style.background='#fff'}}>
-                                    <FontAwesomeIcon icon={fas.faWallet} style={{fontSize:'24px',color:'#fa8c16'}}/>
-                                    <div style={{fontSize:'13px',color:'#333',marginTop:'8px'}}>费用查询</div>
+                                    <FontAwesomeIcon icon={fas.faWallet} style={{fontSize:'20px',color:'#fa8c16'}}/>
+                                    <div style={{fontSize:'12px',color:'#333',marginTop:'6px'}}>费用查询</div>
                                 </div>
                             </a>
                         </UI.Col>
-                        <UI.Col xs={12} sm={8} md={4}>
+                        <UI.Col span={4}>
                             <a href="/Self/corp/info" style={{textDecoration:'none',display:'block'}}>
-                                <div className="quick-action-card" style={{border:'1px solid #f0f0f0',borderRadius:'10px',padding:'16px',textAlign:'center',cursor:'pointer',transition:'all 0.3s'}}
+                                <div className="quick-action-card" style={{border:'1px solid #f0f0f0',borderRadius:'8px',padding:'12px',textAlign:'center',cursor:'pointer',transition:'all 0.3s'}}
                                     onMouseEnter={function(e){e.currentTarget.style.borderColor='#1677ff';e.currentTarget.style.background='#f0f5ff'}}
                                     onMouseLeave={function(e){e.currentTarget.style.borderColor='#f0f0f0';e.currentTarget.style.background='#fff'}}>
-                                    <FontAwesomeIcon icon={fas.faBuilding} style={{fontSize:'24px',color:'#722ed1'}}/>
-                                    <div style={{fontSize:'13px',color:'#333',marginTop:'8px'}}>企业管理</div>
+                                    <FontAwesomeIcon icon={fas.faBuilding} style={{fontSize:'20px',color:'#722ed1'}}/>
+                                    <div style={{fontSize:'12px',color:'#333',marginTop:'6px'}}>企业管理</div>
                                 </div>
                             </a>
                         </UI.Col>
-                        <UI.Col xs={12} sm={8} md={4}>
+                        <UI.Col span={4}>
                             <a href="/purchase/item" style={{textDecoration:'none',display:'block'}}>
-                                <div className="quick-action-card" style={{border:'1px solid #f0f0f0',borderRadius:'10px',padding:'16px',textAlign:'center',cursor:'pointer',transition:'all 0.3s'}}
+                                <div className="quick-action-card" style={{border:'1px solid #f0f0f0',borderRadius:'8px',padding:'12px',textAlign:'center',cursor:'pointer',transition:'all 0.3s'}}
                                     onMouseEnter={function(e){e.currentTarget.style.borderColor='#1677ff';e.currentTarget.style.background='#f0f5ff'}}
                                     onMouseLeave={function(e){e.currentTarget.style.borderColor='#f0f0f0';e.currentTarget.style.background='#fff'}}>
-                                    <FontAwesomeIcon icon={fas.faShoppingCart} style={{fontSize:'24px',color:'#1677ff'}}/>
-                                    <div style={{fontSize:'13px',color:'#333',marginTop:'8px'}}>采购服务</div>
+                                    <FontAwesomeIcon icon={fas.faShoppingCart} style={{fontSize:'20px',color:'#1677ff'}}/>
+                                    <div style={{fontSize:'12px',color:'#333',marginTop:'6px'}}>采购服务</div>
                                 </div>
                             </a>
                         </UI.Col>
-                        <UI.Col xs={12} sm={8} md={4}>
+                        <UI.Col span={4}>
                             <a href="/user/finance/invoice" style={{textDecoration:'none',display:'block'}}>
-                                <div className="quick-action-card" style={{border:'1px solid #f0f0f0',borderRadius:'10px',padding:'16px',textAlign:'center',cursor:'pointer',transition:'all 0.3s'}}
+                                <div className="quick-action-card" style={{border:'1px solid #f0f0f0',borderRadius:'8px',padding:'12px',textAlign:'center',cursor:'pointer',transition:'all 0.3s'}}
                                     onMouseEnter={function(e){e.currentTarget.style.borderColor='#1677ff';e.currentTarget.style.background='#f0f5ff'}}
                                     onMouseLeave={function(e){e.currentTarget.style.borderColor='#f0f0f0';e.currentTarget.style.background='#fff'}}>
-                                    <FontAwesomeIcon icon={fas.faFileInvoiceDollar} style={{fontSize:'24px',color:'#52c41a'}}/>
-                                    <div style={{fontSize:'13px',color:'#333',marginTop:'8px'}}>结算记录</div>
+                                    <FontAwesomeIcon icon={fas.faFileInvoiceDollar} style={{fontSize:'20px',color:'#52c41a'}}/>
+                                    <div style={{fontSize:'12px',color:'#333',marginTop:'6px'}}>结算记录</div>
                                 </div>
                             </a>
                         </UI.Col>
                     </UI.Row>
                 </UI.Card>
 
-                {/* Service Navigation */}
+                {/* Service Navigation - 紧凑设计，固定列数 */}
                 <UI.Card
-                    title={<span style={{fontSize:'16px', fontWeight:600}}><FontAwesomeIcon icon={fas.faCubes} style={{marginRight:8}}/>服务导航</span>}
-                    style={{marginBottom:'24px', borderRadius:'10px'}}
+                    title={<span style={{fontSize:'15px', fontWeight:600}}><FontAwesomeIcon icon={fas.faCubes} style={{marginRight:6}}/>服务导航</span>}
+                    style={{marginBottom:'16px', borderRadius:'8px'}}
                 >
                     {parentIds.length === 0 ? (
-                        <div style={{textAlign:'center', padding:'40px', color:'#999'}}>
-                            <FontAwesomeIcon icon={fas.faCube} style={{fontSize:'48px', marginBottom:'12px'}}/>
-                            <p>暂无可用服务</p>
+                        <div style={{textAlign:'center', padding:'24px', color:'#999'}}>
+                            <FontAwesomeIcon icon={fas.faCube} style={{fontSize:'36px', marginBottom:'8px'}}/>
+                            <p style={{fontSize:'13px'}}>暂无可用服务</p>
                         </div>
                     ) : (
                         parentIds.map(function(pid, pIdx) {
                             var group = groupedMenus[pid]
                             var color = parentColors[pIdx % parentColors.length]
                             return (
-                                <div key={pid} style={{marginBottom: pIdx < parentIds.length - 1 ? '24px' : 0}}>
-                                    <h3 style={{fontSize:'14px', color:'#333', marginBottom:'12px', paddingLeft:'4px'}}>
+                                <div key={pid} style={{marginBottom: pIdx < parentIds.length - 1 ? '16px' : 0}}>
+                                    <h3 style={{fontSize:'13px', color:'#666', marginBottom:'8px', paddingLeft:'4px', fontWeight:500}}>
                                         {group.parent ? group.parent.name : ''}
                                     </h3>
-                                    <UI.Row gutter={[16, 16]}>
+                                    <UI.Row gutter={[8, 8]}>
                                         {group.children.map(function(child) {
                                             return (
-                                                <UI.Col key={child.id} xs={12} sm={8} md={6} lg={4}>
+                                                <UI.Col key={child.id} span={3}>
                                                     <a href={child.redirect_url || child.router}
                                                        style={{textDecoration:'none', display:'block'}}
                                                        onMouseEnter={function(e) {
-                                                         e.currentTarget.style.transform = 'translateY(-4px)'
-                                                         e.currentTarget.style.boxShadow = '0 8px 24px rgba(0,0,0,0.12)'
+                                                         e.currentTarget.style.transform = 'translateY(-2px)'
+                                                         e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)'
                                                        }}
                                                        onMouseLeave={function(e) {
                                                          e.currentTarget.style.transform = 'translateY(0)'
                                                          e.currentTarget.style.boxShadow = 'none'
                                                        }}>
-                                                        <div style={cardStyle}>
-                                                            <div style={{...iconWrapStyle, backgroundColor: color}}>
+                                                        <div style={{...cardStyle, padding:'12px 8px'}}>
+                                                            <div style={{...iconWrapStyle, width:'36px', height:'36px', fontSize:'16px', marginBottom:'6px', backgroundColor: color}}>
                                                                 <FontAwesomeIcon icon={getIcon(child.icon)}/>
                                                             </div>
-                                                            <span style={{fontSize:'13px', color:'#333', fontWeight:500}}>
+                                                            <span style={{fontSize:'12px', color:'#333', fontWeight:500, lineHeight:'1.4'}}>
                                                                 {child.name}
                                                             </span>
                                                         </div>
@@ -528,12 +514,12 @@ export default class Home extends Component{
                     )}
                 </UI.Card>
 
-                {/* News & Notifications */}
-                <UI.Row gutter={24}>
-                    <UI.Col xs={24} md={12}>
+                {/* News & Notifications - 紧凑布局 */}
+                <UI.Row gutter={16}>
+                    <UI.Col span={12}>
                         <UI.Card
-                            title={<span><FontAwesomeIcon icon={fas.faBell} style={{marginRight:8}}/>通知公告</span>}
-                            style={{borderRadius:'10px', marginBottom:'24px'}}
+                            title={<span style={{fontSize:'14px'}}><FontAwesomeIcon icon={fas.faBell} style={{marginRight:6}}/>通知公告</span>}
+                            style={{borderRadius:'8px'}}
                         >
                             <UI.List
                                 dataSource={that.state.notifys}
@@ -556,10 +542,10 @@ export default class Home extends Component{
                             />
                         </UI.Card>
                     </UI.Col>
-                    <UI.Col xs={24} md={12}>
+                    <UI.Col span={12}>
                         <UI.Card
-                            title={<span><FontAwesomeIcon icon={fas.faNewspaper} style={{marginRight:8}}/>新闻动态</span>}
-                            style={{borderRadius:'10px', marginBottom:'24px'}}
+                            title={<span style={{fontSize:'14px'}}><FontAwesomeIcon icon={fas.faNewspaper} style={{marginRight:6}}/>新闻动态</span>}
+                            style={{borderRadius:'8px'}}
                         >
                             <UI.List
                                 dataSource={that.state.news}
