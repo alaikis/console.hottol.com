@@ -2,6 +2,7 @@ import React from "react";
 import * as UI from "antd";
 import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost,{UploadProps} from "../../../utils/request";
+import { getDimebiaClient } from "../../../utils/dimebia";
 import * as load from "../../../utils/loading"
 
 const {Search, TextArea}=UI.Input;
@@ -14,13 +15,28 @@ export default class Recharge extends React.Component{
             order: {},
             orderItems: [],
             payment: [],
-            loading: false
+            loading: false,
+            dimebiaPayment: null,
+            paymentUrl: null,
+            showPaymentModal: false
         }
     }
+    
     componentDidMount() {
+        this.initDimebia()
         this.GetOrderInformation()
         this.GetOrderItems()
         this.GetPayment()
+    }
+    
+    initDimebia = () => {
+        // 初始化 Dimebia 支付客户端
+        const dimebia = getDimebiaClient({
+            appId: process.env.REACT_APP_DIMEBIA_APP_ID || 'your-app-id',
+            secretKey: process.env.REACT_APP_DIMEBIA_SECRET_KEY || 'your-secret-key',
+            apiUrl: process.env.REACT_APP_DIMEBIA_API_URL || 'https://api.dimebia.com/v1'
+        });
+        this.setState({ dimebiaPayment: dimebia });
     }
     
     GetPayment = ()=>{
@@ -86,7 +102,7 @@ export default class Recharge extends React.Component{
     }
     
     // 提交订单结算
-    Handle = (values)=>{
+    Handle = async (values)=>{
         var that = this
         var orderId = this.getOrderId();
         if (!orderId) {
@@ -97,39 +113,91 @@ export default class Recharge extends React.Component{
         values.orderId = orderId;
         that.setState({ loading: true })
         
-        HttpPost("system/order/cart/recharge",values).then(function (res) {
-            that.setState({ loading: false })
-            if (res.data.code===200){
-                if (res.data.data.code ===200) {
-                    if (res.data.data.action === "ended") {
-                        UI.message.success("支付成功，系统将返回产品页面")
-                        setTimeout(function () {
+        try {
+            // 首先调用后端接口创建支付订单
+            const response = await HttpPost("system/order/cart/recharge", values);
+            
+            if (response.data.code === 200) {
+                if (response.data.data.code === 200) {
+                    const action = response.data.data.action;
+                    const paymentData = response.data.data;
+                    
+                    // 处理不同的支付动作
+                    if (action === "ended" || action === "success") {
+                        UI.message.success("支付成功，系统将返回产品页面");
+                        setTimeout(() => {
                             if (that.state.orderItems && that.state.orderItems[0] && that.state.orderItems[0].sku && that.state.orderItems[0].sku.item) {
-                                window.location.href = that.state.orderItems[0].sku.item.sys_url
+                                window.location.href = that.state.orderItems[0].sku.item.sys_url;
                             } else {
-                                window.location.href = '/'
+                                window.location.href = '/';
                             }
-                        },2000)
-                    } else if (res.data.data.action === "URL"){
-                        if (res.data.data.url) {
-                            window.location.href = res.data.data.url
+                        }, 2000);
+                    } else if (action === "URL" || action === "redirect") {
+                        // 跳转到支付页面
+                        if (paymentData.url) {
+                            window.location.href = paymentData.url;
                         } else {
-                            UI.message.error("支付链接无效")
+                            UI.message.error("支付链接无效");
                         }
-                    } else if (res.data.data.url) {
-                        // 兼容新的支付流程
-                        window.location.href = res.data.data.url
+                    } else if (action === "dimebia") {
+                        // 使用 Dimebia 支付
+                        this.handleDimebiaPayment(paymentData);
+                    } else {
+                        // 默认处理
+                        UI.message.success("订单创建成功，请等待支付确认");
                     }
                 } else {
-                    UI.message.warning(res.data.data.msg || "支付失败")
+                    UI.message.warning(paymentData?.msg || "支付失败");
                 }
             } else {
-                UI.message.error("发生系统错误，请稍后重试!")
+                UI.message.error(response.data.msg || "发生系统错误，请稍后重试!");
             }
-        }).catch(() => {
-            that.setState({ loading: false })
-            UI.message.error("网络错误，请稍后重试")
-        })
+        } catch (error) {
+            console.error('Payment error:', error);
+            UI.message.error("网络错误，请稍后重试");
+        } finally {
+            that.setState({ loading: false });
+        }
+    }
+    
+    // 处理 Dimebia 支付
+    handleDimebiaPayment = async (paymentData) => {
+        const { dimebiaPayment } = this.state;
+        if (!dimebiaPayment) {
+            UI.message.error("支付系统未初始化");
+            return;
+        }
+        
+        try {
+            // 调用 Dimebia 创建支付订单
+            const dimebiaOrder = await dimebiaPayment.createOrder({
+                orderId: this.getOrderId(),
+                amount: this.getTotalAmount() * 100, // 转换为分
+                description: `订单 ${this.getOrderId()} 支付`,
+                callbackUrl: `${window.location.origin}/api/payment/callback`,
+                returnUrl: `${window.location.origin}/purchase/item/${this.state.item?.mpn || ''}`
+            });
+            
+            if (dimebiaOrder.code === 200) {
+                // 显示支付二维码或跳转支付链接
+                if (dimebiaOrder.data?.payment_url) {
+                    this.setState({ 
+                        paymentUrl: dimebiaOrder.data.payment_url,
+                        showPaymentModal: true 
+                    });
+                } else if (dimebiaOrder.data?.qr_code) {
+                    this.setState({ 
+                        paymentUrl: dimebiaOrder.data.qr_code,
+                        showPaymentModal: true 
+                    });
+                }
+            } else {
+                UI.message.error(dimebiaOrder.msg || "支付创建失败");
+            }
+        } catch (error) {
+            console.error('Dimebia payment error:', error);
+            UI.message.error("支付系统错误，请稍后重试");
+        }
     }
     
     tableConfig = [
@@ -259,6 +327,23 @@ export default class Recharge extends React.Component{
                                     </UI.Form.Item>
                                 </UI.Form>
                             </div>
+                            
+                            {/* Dimebia 支付弹窗 */}
+                            <UI.Modal
+                                title="扫码支付"
+                                open={that.state.showPaymentModal}
+                                onCancel={() => this.setState({ showPaymentModal: false, paymentUrl: null })}
+                                footer={null}
+                            >
+                                {that.state.paymentUrl && (
+                                    <div style={{textAlign: 'center'}}>
+                                        <UI.Qrcode value={that.state.paymentUrl} size={256} />
+                                        <div style={{marginTop: 16, color: '#666'}}>
+                                            请使用支付宝或微信扫描二维码完成支付
+                                        </div>
+                                    </div>
+                                )}
+                            </UI.Modal>
                         </div>
                 </div>
             )
