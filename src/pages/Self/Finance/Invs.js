@@ -27,6 +27,7 @@ export default class Invoice extends React.Component{
         })
         that.GetTable(1)
     }
+    
     GetTable=(page,pageSize=20)=>{
         let that = this;
         let para = {};
@@ -40,16 +41,29 @@ export default class Invoice extends React.Component{
             that.setState({
                 tableLoad: false
             })
-            var curr = {
-                total: resp.data.data.total,
-                currPage: page
+            if (resp.data.code === 200 && resp.data.data) {
+                var curr = {
+                    total: resp.data.data.total || 0,
+                    currPage: page
+                }
+                that.setState({
+                    tableData: resp.data.data.data || [],
+                    tablePage: curr
+                })
+            } else {
+                that.setState({
+                    tableData: [],
+                    tablePage: curr
+                })
             }
+        }).catch(() => {
             that.setState({
-                tableData: resp.data.data.data,
-                tablePage: curr
+                tableLoad: false,
+                tableData: []
             })
         })
     }
+    
     render() {
         var tableConfig = [
             {
@@ -70,9 +84,9 @@ export default class Invoice extends React.Component{
                 key: 'effected',
                 render: function (v,row,index) {
                     return (
-                        <UI.Button type={row.effected ? "primary" : "danger"} size={"small"} shape={"round"}>
+                        <UI.Tag color={row.effected ? "success" : "error"}>
                             {row.effected ? "已结算" : "待支付"}
-                        </UI.Button>
+                        </UI.Tag>
                     )
                 }
             },
@@ -81,36 +95,51 @@ export default class Invoice extends React.Component{
                 dataIndex: "amount",
                 key: "amount",
                 render: function (v,row,index) {
-                    return Math.abs(row.amount)
+                    if (v !== null && v !== undefined) {
+                        return Math.abs(v).toFixed(2)
+                    }
+                    return '0.00'
                 }
             },
             {
                 title: "结算货币",
                 dataIndex: "currency",
-                key: "currency"
+                key: "currency",
+                render: function (v,row,index) {
+                    return v || 'CNY'
+                }
             },
             {
                 title: "科目",
                 dataIndex: "amount",
                 key: "amount",
                 render: function (v,row,index) {
-                    return row.amount > 0 ? '收入' : '支出'
+                    if (v !== null && v !== undefined) {
+                        return v > 0 ? <UI.Tag color="success">收入</UI.Tag> : <UI.Tag color="error">支出</UI.Tag>
+                    }
+                    return '-'
                 }
             },
             {
                 title: "支付方式",
-                dataIndex: "payment.name",
-                key: "payment.name",
+                dataIndex: "payment",
+                key: "payment",
                 render: function (v,row,index) {
-                    return row.payment.name
+                    if (v && v.name) {
+                        return v.name
+                    }
+                    return '暂无'
                 }
             },
             {
                 title: "支付渠道",
-                dataIndex: "payment.grant.name",
-                key: "payment.grant.name",
+                dataIndex: "payment",
+                key: "payment",
                 render: function (v,row,index) {
-                    return row.payment.grant.name
+                    if (v && v.grant && v.grant.name) {
+                        return v.grant.name
+                    }
+                    return '暂无'
                 }
             },
             {
@@ -118,8 +147,11 @@ export default class Invoice extends React.Component{
                 dataIndex: 'create_at',
                 key: 'create_at',
                 render: function (v,row,index) {
-                    var dd = new Date(row.create_at)
-                    return dd.toLocaleDateString()+' '+dd.toLocaleTimeString()
+                    if (v) {
+                        var dd = new Date(v)
+                        return dd.toLocaleDateString()+' '+dd.toLocaleTimeString()
+                    }
+                    return '-'
                 }
             },
             {
@@ -127,8 +159,11 @@ export default class Invoice extends React.Component{
                 dataIndex: 'update_at',
                 key: 'update_at',
                 render: function (v,row,index) {
-                    var dd = new Date(row.update_at)
-                    return dd.toLocaleDateString()+' '+dd.toLocaleTimeString()
+                    if (v) {
+                        var dd = new Date(v)
+                        return dd.toLocaleDateString()+' '+dd.toLocaleTimeString()
+                    }
+                    return '-'
                 }
             }
         ]
@@ -139,7 +174,12 @@ export default class Invoice extends React.Component{
                     subTitle="用户可对历史消费进入查看与管理"/>
                 <div id="tablecontains">
                     <div id="toolbar">
-                        <Search placeholder="请输入订单号,流水号,结算单号..." enterButton="订单搜索" size="large" onSearch={this.MakeSearch}/>
+                        <Search 
+                            placeholder="请输入订单号,流水号,结算单号..." 
+                            enterButton="订单搜索" 
+                            size="large" 
+                            onSearch={this.MakeSearch}
+                        />
                     </div>
                 </div>
                 <div id="table">
@@ -148,7 +188,13 @@ export default class Invoice extends React.Component{
                         dataSource={this.state.tableData}
                         columns={tableConfig}
                         loading={this.state.tableLoad}
-                        pagination={{onChange:this.GetTable,total:this.state.tablePage.total,pageSize:10,current:this.state.tablePage.currPage}}/>
+                        pagination={{
+                            onChange:this.GetTable,
+                            total:this.state.tablePage.total,
+                            pageSize:10,
+                            current:this.state.tablePage.currPage
+                        }}
+                    />
                 </div>
             </div>
         )

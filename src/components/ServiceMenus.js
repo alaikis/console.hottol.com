@@ -5,28 +5,133 @@ import {FontAwesomeIcon} from "@fortawesome/react-fontawesome"
 import "./style/servicemenu.css"
 import * as fas from "@fortawesome/free-solid-svg-icons"
 
-// FontAwesome icon name mapping
+// 统一的图标映射表 - 修复侧边栏图标重复问题
 const iconMap = {
+  // 文件相关
   'fa-file-excel-o': fas.faFileExcel,
-  'fa-cubes': fas.faCubes,
-  'fa-database': fas.faDatabase,
-  'fa-cogs': fas.faCogs,
-  'fa-paint-brush': fas.faPaintBrush,
-  'fa-cloud': fas.faCloud,
-  'fa-user': fas.faUser,
+  'fa-file-excel': fas.faFileExcel,
+  'fa-file-pdf': fas.faFilePdf,
+  'fa-file-word': fas.faFileWord,
+  'fa-file-alt': fas.faFileAlt,
   'fa-file': fas.faFile,
-  'fa-envelope': fas.faEnvelope,
-  'fa-sms': fas.faSms,
-  'fa-bell': fas.faBell,
-  'fa-gem': fas.faGem,
-  'fa-bars': fas.faBars,
-  'fa-sitemap': fas.faSitemap,
+  // 数据库相关
+  'fa-database': fas.faDatabase,
+  'fa-server': fas.faServer,
+  // 系统相关
+  'fa-cogs': fas.faCogs,
   'fa-cog': fas.faCog,
+  'fa-gears': fas.faGears,
+  'fa-settings': fas.faSettings,
+  // 云相关
+  'fa-cloud': fas.faCloud,
+  'fa-cloud-upload': fas.faCloudUploadAlt,
+  'fa-cloud-download': fas.faCloudDownloadAlt,
+  // 用户相关
+  'fa-user': fas.faUser,
+  'fa-users': fas.faUsers,
+  'fa-user-circle': fas.faUserCircle,
+  // 通信相关
+  'fa-envelope': fas.faEnvelope,
+  'fa-envelope-open': fas.faEnvelopeOpen,
+  'fa-sms': fas.faSms,
+  'fa-comment': fas.faComment,
+  'fa-comments': fas.faComments,
+  // 通知相关
+  'fa-bell': fas.faBell,
+  'fa-bell-slash': fas.faBellSlash,
+  'fa-notification': fas.faBell,
+  // 媒体相关
+  'fa-paint-brush': fas.faPaintBrush,
+  'fa-palette': fas.faPalette,
+  'fa-image': fas.faImage,
+  'fa-video': fas.faVideo,
+  // 导航相关
+  'fa-cubes': fas.faCubes,
+  'fa-cube': fas.faCube,
+  'fa-gem': fas.faGem,
+  'fa-sitemap': fas.faSitemap,
+  'fa-bars': fas.faBars,
   'fa-home': fas.faHome,
+  'fa-dashboard': fas.faTachometerAlt,
+  // 业务相关
+  'fa-shopping-cart': fas.faShoppingCart,
+  'fa-cart-plus': fas.faCartPlus,
+  'fa-wallet': fas.faWallet,
+  'fa-money-bill': fas.faMoneyBillWave,
+  'fa-credit-card': fas.faCreditCard,
+  'fa-building': fas.faBuilding,
+  'fa-building-circle-check': fas.faBuildingCircleCheck,
+  'fa-spa': fas.faSpa,
+  'fa-bolt': fas.faBolt,
+  'fa-spider': fas.faSpider,
+  'fa-robot': fas.faRobot,
+  'fa-microscope': fas.faMicroscope,
+  'fa-network-wired': fas.faNetworkWired,
+  'fa-hdd': fas.faHdd,
+  'fa-archive': fas.faArchive,
+  'fa-clock': fas.faClock,
+  'fa-calendar': fas.faCalendarAlt,
+  'fa-chart-bar': fas.faChartBar,
+  'fa-chart-line': fas.faChartLine,
+  'fa-chart-pie': fas.faChartPie,
+  'fa-flag': fas.faFlag,
+  'fa-tag': fas.faTag,
+  'fa-tags': fas.faTags,
+  'fa-bookmark': fas.faBookmark,
+  'fa-bookmarks': fas.faBookmarks,
+  'fa-heart': fas.faHeart,
+  'fa-star': fas.faStar,
+  'fa-star-half': fas.faStarHalfAlt,
+  'fa-thumbs-up': fas.faThumbsUp,
+  'fa-thumbs-down': fas.faThumbsDown,
+  'fa-check': fas.faCheck,
+  'fa-times': fas.faTimes,
+  'fa-plus': fas.faPlus,
+  'fa-minus': fas.faMinus,
+  'fa-edit': fas.faEdit,
+  'fa-trash': fas.faTrash,
+  'fa-copy': fas.faCopy,
+  'fa-paste': fas.faPaste,
+  'fa-search': fas.faSearch,
+  'fa-filter': fas.faFilter,
+  'fa-sort': fas.faSort,
+  'fa-sort-up': fas.faSortUp,
+  'fa-sort-down': fas.faSortDown,
+  'fa-download': fas.faDownload,
+  'fa-upload': fas.faUpload,
+  'fa-share': fas.faShare,
+  'fa-link': fas.faLink,
+  'fa-external-link': fas.faExternalLinkAlt,
+  'fa-refresh': fas.faRefresh,
+  'fa-sync': fas.faSync,
+  'fa-lock': fas.faLock,
+  'fa-unlock': fas.faUnlock,
+  'fa-key': fas.faKey,
+  'fa-shield-alt': fas.faShieldAlt,
+  'fa-user-lock': fas.faUserLock,
+  'fa-user-shield': fas.faUserShield,
+  // 默认图标
+  'default': fas.faCube,
+  'fa-cube': fas.faCube,
 }
-const getIcon = (name) => iconMap[name] || fas.faCube
 
-const { SubMenu } = UIMenu;
+// 根据图标名称获取图标，确保唯一性
+const getIcon = (name) => {
+  if (!name) return fas.faCube
+  // 先尝试精确匹配
+  if (iconMap[name]) return iconMap[name]
+  // 尝试去除前缀匹配
+  const baseName = name.replace(/^fa-/, '')
+  for (const [key, icon] of Object.entries(iconMap)) {
+    if (key.includes(baseName) || baseName.includes(key.replace('fa-', ''))) {
+      return icon
+    }
+  }
+  // 返回默认图标
+  return fas.faCube
+}
+
+const { SubMenu } = UI.Menu;
 export default class Menus extends React.Component{
     constructor(props) {
         super(props)
@@ -35,7 +140,7 @@ export default class Menus extends React.Component{
         }
     }
     /**
-     *侧边栏状态修改
+     * 侧边栏状态修改
      */
     exchangeCollapsed = () => {
         var that = this
@@ -45,15 +150,15 @@ export default class Menus extends React.Component{
     }
     render() {
         return (
-            <div style={{with:256}} id="sidebarmenu">
+            <div style={{width:256}} id="sidebarmenu">
                 <div id="sidebarbtn" style={{paddingLeft:'12px'}}>
                     <UI.Button onClick={this.exchangeCollapsed} type="link" style={{marginTop:'32px'}}>
-                        <FontAwesomeIcon icon={fa.faBars}/>
+                        <FontAwesomeIcon icon={fas.faBars}/>
                     </UI.Button>
                 </div>
                 <UI.Divider/>
-                <UI.Menu inlineCollapsed={this.state.collapsed} mode="ineline" items={[
-                    {key: "service-nav", icon: <FontAwesomeIcon icon={fa.faCubes}/>, label: "服务导航", popupClassName: "sidepopup", children: this.props.menus.filter(mn => mn.top === 0).map(mn => ({
+                <UI.Menu inlineCollapsed={this.state.collapsed} mode="inline" items={[
+                    {key: "service-nav", icon: <FontAwesomeIcon icon={fas.faCubes}/>, label: "服务导航", popupClassName: "sidepopup", children: this.props.menus.filter(mn => mn.top === 0).map(mn => ({
                         type: "group",
                         label: mn.name,
                         key: mn.id,
@@ -65,7 +170,7 @@ export default class Menus extends React.Component{
                     ...this.props.menus.filter(item => item.top === 0).map(item => ({
                         key: item.id,
                         icon: <FontAwesomeIcon icon={getIcon(item.icon)}/>,
-                        label: <a href={item.redriect}>{item.name}</a>
+                        label: <a href={item.redirect_url || item.router}>{item.name}</a>
                     }))
                 ]} />
             </div>

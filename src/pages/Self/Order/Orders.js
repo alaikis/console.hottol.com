@@ -13,13 +13,28 @@ export default class Orders extends React.Component{
             tableData: [],
             tablePage: {total: 0,currPage:1,pageSize:15},
             tableLoad: false,
-            searchKey: {}
+            searchKey: {},
+            paymentMethods: []
         }
     }
     componentDidMount() {
         this.GetOrder(1)
+        this.GetPaymentMethods()
     }
 
+    GetPaymentMethods = () => {
+        var that = this;
+        HttpPost('system/payment/method').then(function (res) {
+            if (res.data.code === 200 && res.data.data) {
+                that.setState({
+                    paymentMethods: res.data.data
+                })
+            }
+        }).catch(() => {
+            // 静默失败
+        })
+    }
+    
     MakeSearch=(keywords)=>{
         var that = this;
         this.setState({
@@ -48,9 +63,41 @@ export default class Orders extends React.Component{
                 tableData: resp.data.data.data,
                 tablePage: curr
             })
+        }).catch(() => {
+            that.setState({ tableLoad: false })
         })
     }
+    
+    handleManualDeploy = (row) => {
+        var that = this
+        var pata = {}
+        pata.orderId = row.orderId
+        load.Loading()
+        HttpPost("system/workerorder/urge",pata).then(function (resp) {
+            load.HasLoaded()
+            if (resp.data.code===200){
+                if (resp.data.data.code===200){
+                    UI.message.success("订单交付完成")
+                    that.GetOrder(that.state.tablePage.currPage)
+                } else {
+                    UI.message.warning(resp.data.data.error || "操作失败")
+                }
+            } else {
+                UI.message.warning(resp.data.msg || "操作失败")
+            }
+        }).catch(() => {
+            load.HasLoaded()
+            UI.message.error("网络错误，请稍后重试")
+        })
+    }
+    
+    handleSettlement = (row) => {
+        // 跳转到结算页面
+        window.location.href = `/purchase/recharge/${row.orderId}`
+    }
+
     render() {
+        let that = this;
         let tableConfig = [
             {
                 title:'订单号',
@@ -68,10 +115,10 @@ export default class Orders extends React.Component{
                 render: function(v,row,index){
                     if (row.transaction) {
                         return (
-                            <span>{row.transaction.id}</span>
+                            <span>{row.transaction.id || '暂无'}</span>
                         )
                     }else {
-                        return "尚未结算"
+                        return <UI.Tag color="default">尚未结算</UI.Tag>
                     }
                 }
             },
@@ -82,12 +129,12 @@ export default class Orders extends React.Component{
                 render: function (v,row,index) {
                     if (row.transaction) {
                         return (
-                            <UI.Button type={row.fulfill ? "primary" : "danger"} size={"small"} shape={"round"}>
+                            <UI.Tag color={row.fulfill ? "success" : "error"}>
                                 {row.fulfill ? "已交付" : "未交付"}
-                            </UI.Button>
+                            </UI.Tag>
                         )
                     }else {
-                        return "待结算"
+                        return <UI.Tag color="warning">待结算</UI.Tag>
                     }
                 }
             },
@@ -98,12 +145,12 @@ export default class Orders extends React.Component{
                 render: function (v,row,index) {
                     if (row.transaction) {
                         return (
-                            <UI.Button type={row.transaction.effected ? "primary" : "danger"} size={"small"} shape={"round"}>
-                                {row.transaction.effected ? "已经支付" : "待支付"}
-                            </UI.Button>
+                            <UI.Tag color={row.transaction.effected ? "success" : "error"}>
+                                {row.transaction.effected ? "已支付" : "待支付"}
+                            </UI.Tag>
                         )
                     }else {
-                        return "待结算"
+                        return <UI.Tag color="warning">待结算</UI.Tag>
                     }
                 }
             },
@@ -112,8 +159,11 @@ export default class Orders extends React.Component{
                 dataIndex: 'create_at',
                 key: "create_at",
                 render: function (value,row,index) {
-                    var dd = new Date(value)
-                    return `${dd.toLocaleDateString()} ${dd.toLocaleTimeString()}`
+                    if (value) {
+                        var dd = new Date(value)
+                        return dd.toLocaleDateString() + ' ' + dd.toLocaleTimeString()
+                    }
+                    return '-'
                 }
             },
             {
@@ -125,33 +175,28 @@ export default class Orders extends React.Component{
                 render: function (value,row,index) {
                     var opts = []
                     if (!row.fulfill) {
-                        opts.push(<UI.Button type={"link"} onClick={()=>{
-                            var pata= {}
-                            pata.orderId = row.orderId
-                            load.Loading()
-                            HttpPost("system/workerorder/urage",pata).then(function (resp) {
-                                load.HasLoaded()
-                                if (resp.data.code===200){
-                                    if (resp.data.data.code===200){
-                                        UI.message.success("订单交付完成")
-                                    } else {
-                                        UI.message.warning(resp.data.data.error)
-                                    }
-                                } else {
-                                    UI.message.warning(resp.data.msg)
-                                }
-                            })
-                        }
-                        }>手动部署</UI.Button>)
+                        opts.push(
+                            <UI.Button 
+                                key="deploy"
+                                type={"link"} 
+                                onClick={()=>{that.handleManualDeploy(row)}}
+                            >
+                                手动部署
+                            </UI.Button>
+                        )
                     }
                     if (!row.transaction) {
-                        opts.push(<a href={'/purchase/recharge/' + row.orderId} target="_blank"><UI.Button type={"link"}>立即结算</UI.Button></a>)
+                        opts.push(
+                            <UI.Button 
+                                key="settle"
+                                type={"link"} 
+                                onClick={()=>{that.handleSettlement(row)}}
+                            >
+                                立即结算
+                            </UI.Button>
+                        )
                     }
-                    return (
-                        opts.map(curr=>{
-                            return curr
-                        })
-                    )
+                    return opts
                 }
             }
         ]
@@ -162,7 +207,12 @@ export default class Orders extends React.Component{
                     subTitle="查看历史订单以及对订单进行售后处理以及结算"/>
                 <div id="tablecontains">
                     <div id="toolbar">
-                        <Search placeholder="请输入订单号..." enterButton="订单搜索" size="large" onSearch={this.MakeSearch}/>
+                        <Search 
+                            placeholder="请输入订单号..." 
+                            enterButton="订单搜索" 
+                            size="large" 
+                            onSearch={this.MakeSearch}
+                        />
                     </div>
                 </div>
                 <div id="table">
@@ -171,10 +221,15 @@ export default class Orders extends React.Component{
                         dataSource={this.state.tableData}
                         columns={tableConfig}
                         loading={this.state.tableLoad}
-                        pagination={{onChange:this.GetOrder,total:this.state.tablePage.total,pageSize:10,current:this.state.tablePage.currPage}}/>
+                        pagination={{
+                            onChange:this.GetOrder,
+                            total:this.state.tablePage.total,
+                            pageSize:10,
+                            current:this.state.tablePage.currPage
+                        }}
+                    />
                 </div>
             </div>
         )
     }
-
 }
