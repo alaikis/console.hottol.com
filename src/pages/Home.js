@@ -574,10 +574,11 @@ export default class Home extends Component{
                 <UI.Modal width={700} footer={null} open={that.state.newsShow} onCancel={function() {
                     that.setState({newsShow: false})
                 }} destroyOnClose>
-                    <h2 style={{fontSize:'18px'}}>{that.state.newsCurr.title || that.state.newsCurr.Title}</h2>
+                    <h2 style={{fontSize:'18px'}}>{that.state.newsCurr?.title || that.state.newsCurr?.Title || '新闻详情'}</h2>
                     <UI.Divider/>
                     <div style={{fontSize:'14px', lineHeight:1.8}}>
-                        {this.sanitizeHtml(that.state.newsCurr.content || that.state.newsCurr.Content)}
+                        {that.state.newsCurr?.content ? that.sanitizeHtml(that.state.newsCurr.content) : 
+                         that.state.newsCurr?.Content ? that.sanitizeHtml(that.state.newsCurr.Content) : ''}
                     </div>
                 </UI.Modal>
             </div>
