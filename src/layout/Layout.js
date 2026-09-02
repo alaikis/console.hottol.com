@@ -335,6 +335,7 @@ export default class Layout extends Component{
                                      label: <a href={sub.redirect_url ? sub.redirect_url : sub.router}>{sub.name}</a>
                                  }))
                              }))
+                             }))
                          ]} />
                     </div>
                     {that.state.parentNode &&
