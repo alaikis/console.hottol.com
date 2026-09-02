@@ -326,17 +326,16 @@ export default class Layout extends Component{
                                      label: <a href={mnn.redirect_url ? mnn.redirect_url : mnn.router}>{mnn.name}</a>
                                  }))
                              }))},
-                             ...this.state.menuList.filter(item => item.top === 0).map(item => ({
-                                 key: item.id,
-                                 icon: <FontAwesomeIcon icon={getIcon(item.icon)}/>,
-                                 label: that.state.collapsed ? '' : item.name,
-                                 children: that.state.menuList.filter(sub => sub.top === item.id).map(sub => ({
-                                     key: sub.id,
-                                     label: <a href={sub.redirect_url ? sub.redirect_url : sub.router}>{sub.name}</a>
-                                 }))
-                             }))
-                             }))
-                         ]} />
+                              ...this.state.menuList.filter(item => item.top === 0).map(item => ({
+                                  key: item.id,
+                                  icon: <FontAwesomeIcon icon={getIcon(item.icon)}/>,
+                                  label: that.state.collapsed ? '' : item.name,
+                                  children: that.state.menuList.filter(sub => sub.top === item.id).map(sub => ({
+                                      key: sub.id,
+                                      label: <a href={sub.redirect_url ? sub.redirect_url : sub.router}>{sub.name}</a>
+                                  }))
+                              }))
+                          ]} />
                     </div>
                     {that.state.parentNode &&
                       <div id={"sub-service"} style={{
