@@ -23,7 +23,85 @@ const iconMap = {
   'fa-cog': fas.faCog,
   'fa-home': fas.faHome,
 }
-const getIcon = (name) => iconMap[name] || fas.faCube
+
+// 根据菜单名称动态选择图标
+const getIconForMenu = (menu) => {
+  const name = (menu.name || '').toLowerCase()
+  const icon = menu.icon || ''
+  
+  // 优先使用数据库配置的图标
+  if (icon && icon !== 'fa-cube' && icon !== 'fa-cubes') {
+    const camelIcon = icon.replace('fa-', '').replace(/^./, c => c.toUpperCase())
+    return fas[camelIcon] || fas.faCube
+  }
+  
+  // 根据名称推断图标
+  if (name.includes('报表') || name.includes('report') || name.includes('模板')) {
+    return fas.faFileExcel
+  }
+  if (name.includes('记录') || name.includes('record') || name.includes('日志')) {
+    return fas.faList
+  }
+  if (name.includes('用户') || name.includes('user') || name.includes('人员')) {
+    return fas.faUsers
+  }
+  if (name.includes('授权') || name.includes('grant') || name.includes('oauth')) {
+    return fas.faKey
+  }
+  if (name.includes('应用') || name.includes('app') || name.includes('开发')) {
+    return fas.faCode
+  }
+  if (name.includes('工作流') || name.includes('workflow') || name.includes('流程')) {
+    return fas.faProjectDiagram
+  }
+  if (name.includes('短信') || name.includes('sms') || name.includes('消息')) {
+    return fas.faEnvelope
+  }
+  if (name.includes('邮件') || name.includes('email') || name.includes('ses')) {
+    return fas.faPaperPlane
+  }
+  if (name.includes('存储') || name.includes('storage') || name.includes('对象')) {
+    return fas.faDatabase
+  }
+  if (name.includes('调度') || name.includes('scheduler') || name.includes('定时')) {
+    return fas.faClock
+  }
+  if (name.includes('网络') || name.includes('network') || name.includes('inp')) {
+    return fas.faNetworkWired
+  }
+  if (name.includes('爬虫') || name.includes('crawler') || name.includes('采集')) {
+    return fas.faSpider
+  }
+  if (name.includes('翻译') || name.includes('translate') || name.includes('语料')) {
+    return fas.faLanguage
+  }
+  if (name.includes('商城') || name.includes('market') || name.includes('采购')) {
+    return fas.faShoppingCart
+  }
+  if (name.includes('订单') || name.includes('order')) {
+    return fas.faShoppingBag
+  }
+  if (name.includes('财务') || name.includes('finance') || name.includes('发票')) {
+    return fas.faFileInvoiceDollar
+  }
+  if (name.includes('企业') || name.includes('corp') || name.includes('公司')) {
+    return fas.faBuilding
+  }
+  if (name.includes('推送') || name.includes('push')) {
+    return fas.faBell
+  }
+  if (name.includes('备份') || name.includes('backup')) {
+    return fas.faArchive
+  }
+  if (name.includes('安全') || name.includes('security')) {
+    return fas.faShieldAlt
+  }
+  if (name.includes('仪表')) {
+    return fas.faTachometerAlt
+  }
+  
+  return fas.faCube
+}
 import {Select,Dropdown,Badge,Spin,Menu,Button,Divider} from "antd";
 import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
@@ -234,30 +312,30 @@ export default class Layout extends Component{
 
                     <div id="sidebar" style={{width: this.state.sidewidth}}>
                         <UI.Menu inlineCollapsed={this.state.collapsed}
-                                 defaultOpenKeys={['8']}
-                                 defaultSelectedKeys={['1']}
-                                 mode="inline"
-                                 items={[
-                            {key: 'all-full-menu', id: "full-menu", icon: <FontAwesomeIcon icon={fas.faGem}/>, label: that.state.collapsed ? '' : '服务导航', popupClassName: "sidepopup", children: this.state.menuList.filter(mn => mn.top === 0).map(mn => ({
-                                type: "group",
-                                className: "full_menu_item",
-                                label: mn.name,
-                                key: mn.id,
-                                children: this.state.menuList.filter(mnn => mnn.top === mn.id).map(mnn => ({
-                                    key: `${mn.id}-${mnn.id}`,
-                                    label: <a href={mnn.redirect_url ? mnn.redirect_url : mnn.router}>{mnn.name}</a>
-                                }))
-                            }))},
-                            ...this.state.menuList.filter(item => item.top === 0).map(item => ({
-                                key: item.id,
-                                icon: <FontAwesomeIcon icon={getIcon(item.icon)}/>,
-                                label: that.state.collapsed ? '' : item.name,
-                                children: that.state.menuList.filter(sub => sub.top === item.id).map(sub => ({
-                                    key: sub.id,
-                                    label: <a href={sub.redirect_url ? sub.redirect_url : sub.router}>{sub.name}</a>
-                                }))
-                            }))
-                        ]} />
+                                  defaultOpenKeys={['8']}
+                                  defaultSelectedKeys={['1']}
+                                  mode="inline"
+                                  items={[
+                             {key: 'all-full-menu', id: "full-menu", icon: <FontAwesomeIcon icon={fas.faGem}/>, label: that.state.collapsed ? '' : '服务导航', popupClassName: "sidepopup", children: this.state.menuList.filter(mn => mn.top === 0).map(mn => ({
+                                 type: "group",
+                                 className: "full_menu_item",
+                                 label: mn.name,
+                                 key: mn.id,
+                                 children: this.state.menuList.filter(mnn => mnn.top === mn.id).map(mnn => ({
+                                     key: `${mn.id}-${mnn.id}`,
+                                     label: <a href={mnn.redirect_url ? mnn.redirect_url : mnn.router}>{mnn.name}</a>
+                                 }))
+                             }))},
+                             ...this.state.menuList.filter(item => item.top === 0).map(item => ({
+                                 key: item.id,
+                                 icon: <FontAwesomeIcon icon={getIconForMenu(item)}/>,
+                                 label: that.state.collapsed ? '' : item.name,
+                                 children: that.state.menuList.filter(sub => sub.top === item.id).map(sub => ({
+                                     key: sub.id,
+                                     label: <a href={sub.redirect_url ? sub.redirect_url : sub.router}>{sub.name}</a>
+                                 }))
+                             }))
+                         ]} />
                     </div>
                     {that.state.parentNode &&
                       <div id={"sub-service"} style={{

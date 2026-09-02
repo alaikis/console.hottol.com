@@ -115,19 +115,81 @@ const iconMap = {
   'fa-cube': fas.faCube,
 }
 
-// 根据图标名称获取图标，确保唯一性
-const getIcon = (name) => {
-  if (!name) return fas.faCube
-  // 先尝试精确匹配
-  if (iconMap[name]) return iconMap[name]
-  // 尝试去除前缀匹配
-  const baseName = name.replace(/^fa-/, '')
-  for (const [key, icon] of Object.entries(iconMap)) {
-    if (key.includes(baseName) || baseName.includes(key.replace('fa-', ''))) {
-      return icon
-    }
+// 根据菜单名称动态选择图标
+const getIconForMenu = (menu) => {
+  const name = (menu.name || '').toLowerCase()
+  const icon = menu.icon || ''
+  
+  // 优先使用数据库配置的图标
+  if (icon && icon !== 'fa-cube' && icon !== 'fa-cubes') {
+    return fas[icon.replace('fa-', '').replace(/^./, c => c.toUpperCase())] || fas.faCube
   }
-  // 返回默认图标
+  
+  // 根据名称推断图标
+  if (name.includes('报表') || name.includes('report') || name.includes('模板')) {
+    return fas.faFileExcel
+  }
+  if (name.includes('记录') || name.includes('record') || name.includes('日志')) {
+    return fas.faList
+  }
+  if (name.includes('用户') || name.includes('user') || name.includes('人员')) {
+    return fas.faUsers
+  }
+  if (name.includes('授权') || name.includes('grant') || name.includes('oauth')) {
+    return fas.faKey
+  }
+  if (name.includes('应用') || name.includes('app') || name.includes('开发')) {
+    return fas.faCode
+  }
+  if (name.includes('工作流') || name.includes('workflow') || name.includes('流程')) {
+    return fas.faProjectDiagram
+  }
+  if (name.includes('短信') || name.includes('sms') || name.includes('消息')) {
+    return fas.faEnvelope
+  }
+  if (name.includes('邮件') || name.includes('email') || name.includes('ses')) {
+    return fas.faPaperPlane
+  }
+  if (name.includes('存储') || name.includes('storage') || name.includes('对象')) {
+    return fas.faDatabase
+  }
+  if (name.includes('调度') || name.includes('scheduler') || name.includes('定时')) {
+    return fas.faClock
+  }
+  if (name.includes('网络') || name.includes('network') || name.includes('inp')) {
+    return fas.faNetworkWired
+  }
+  if (name.includes('爬虫') || name.includes('crawler') || name.includes('采集')) {
+    return fas.faSpider
+  }
+  if (name.includes('翻译') || name.includes('translate') || name.includes('语料')) {
+    return fas.faLanguage
+  }
+  if (name.includes('商城') || name.includes('market') || name.includes('采购')) {
+    return fas.faShoppingCart
+  }
+  if (name.includes('订单') || name.includes('order')) {
+    return fas.faShoppingBag
+  }
+  if (name.includes('财务') || name.includes('finance') || name.includes('发票')) {
+    return fas.faFileInvoiceDollar
+  }
+  if (name.includes('企业') || name.includes('corp') || name.includes('公司')) {
+    return fas.faBuilding
+  }
+  if (name.includes('推送') || name.includes('push')) {
+    return fas.faBell
+  }
+  if (name.includes('备份') || name.includes('backup')) {
+    return fas.faArchive
+  }
+  if (name.includes('安全') || name.includes('security')) {
+    return fas.faShieldAlt
+  }
+  if (name.includes('仪表')) {
+    return fas.faTachometerAlt
+  }
+  
   return fas.faCube
 }
 
@@ -169,7 +231,7 @@ export default class Menus extends React.Component{
                     }))},
                     ...this.props.menus.filter(item => item.top === 0).map(item => ({
                         key: item.id,
-                        icon: <FontAwesomeIcon icon={getIcon(item.icon)}/>,
+                        icon: <FontAwesomeIcon icon={getIconForMenu(item)}/>,
                         label: <a href={item.redirect_url || item.router}>{item.name}</a>
                     }))
                 ]} />

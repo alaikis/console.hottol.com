@@ -462,7 +462,7 @@ export default class Home extends Component{
                     </UI.Row>
                 </UI.Card>
 
-                {/* Service Navigation - 紧凑设计，固定列数 */}
+                {/* Service Navigation - 紧凑设计 */}
                 <UI.Card
                     title={<span style={{fontSize:'15px', fontWeight:600}}><FontAwesomeIcon icon={fas.faCubes} style={{marginRight:6}}/>服务导航</span>}
                     style={{marginBottom:'16px', borderRadius:'8px'}}
@@ -484,7 +484,7 @@ export default class Home extends Component{
                                     <UI.Row gutter={[8, 8]}>
                                         {group.children.map(function(child) {
                                             return (
-                                                <UI.Col key={child.id} span={3}>
+                                                <UI.Col key={child.id} span={4}>
                                                     <a href={child.redirect_url || child.router}
                                                        style={{textDecoration:'none', display:'block'}}
                                                        onMouseEnter={function(e) {
