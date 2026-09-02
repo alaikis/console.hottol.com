@@ -328,7 +328,7 @@ export default class Layout extends Component{
                              }))},
                              ...this.state.menuList.filter(item => item.top === 0).map(item => ({
                                  key: item.id,
-                                 icon: <FontAwesomeIcon icon={getIconForMenu(item)}/>,
+                                 icon: <FontAwesomeIcon icon={getIcon(item.icon)}/>,
                                  label: that.state.collapsed ? '' : item.name,
                                  children: that.state.menuList.filter(sub => sub.top === item.id).map(sub => ({
                                      key: sub.id,
