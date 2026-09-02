@@ -159,7 +159,11 @@ export default class Layout extends Component{
         var that = this
         HttpPost('system/user/current').then(function (resp) {
             that.setState({
-                staf:resp.data.data
+                staf: resp.data.data || {nickName: 'User'}
+            })
+        }).catch(() => {
+            that.setState({
+                staf: {nickName: 'User'}
             })
         })
     }
@@ -169,12 +173,17 @@ export default class Layout extends Component{
     getUserMenu = () =>{
         var that = this
         HttpPost("system/user/menu/list").then(function (res) {
+            var menus = res.data.data || []
             that.setState({
-                menuList: res.data.data
+                menuList: menus
             })
             setTimeout(() => {
                 that.getParentNavNode()
             }, 200)
+        }).catch(() => {
+            that.setState({
+                menuList: []
+            })
         })
     }
      /**
@@ -292,7 +301,7 @@ export default class Layout extends Component{
                                     {key: "iamworkorder", label: <a href="/case/workorder" rel="noopener noreferrer">创建工单</a>},
                                     {key: "iamadvance", label: <a href="/case/advance" rel="noopener noreferrer">专家服务</a>},
                                 ]},
-                                {key: "user", label: '您好! ' + this.state.staf.nickName, children: [
+                                {key: "user", label: '您好! ' + (this.state.staf?.nickName || 'User'), children: [
                                     {key: "iaminfo", label: <a href="/Services/Authorize/IAM/info" rel="noopener noreferrer">基本信息</a>},
                                     {key: "iamsecurity", label: <a href="/Services/Authorize/IAM/security" rel="noopener noreferrer">安全管理</a>},
                                     {key: "logout", label: <Button style={{color:'black',padding:'0'}} type="link" onClick={()=>{
@@ -328,7 +337,7 @@ export default class Layout extends Component{
                              }))},
                               ...this.state.menuList.filter(item => item.top === 0).map(item => ({
                                   key: item.id,
-                                  icon: <FontAwesomeIcon icon={getIcon(item.icon)}/>,
+                                  icon: <FontAwesomeIcon icon={getIconForMenu(item)}/>,
                                   label: that.state.collapsed ? '' : item.name,
                                   children: that.state.menuList.filter(sub => sub.top === item.id).map(sub => ({
                                       key: sub.id,
@@ -345,7 +354,7 @@ export default class Layout extends Component{
                           top: "var(--primary-head-height)"
                       }}>
                           <h2 style={{ fontWeight: 'bold', margin: "0 auto", fontSize: '1em' }}>
-                              <i className={"fa fa-sitemap"} style={{marginRight: "8px"}}></i> {that.state.parentNode.parentNode.name}
+                              <i className={"fa fa-sitemap"} style={{marginRight: "8px"}}></i> {that.state.parentNode?.parentNode?.name || ''}
                           </h2>
                           <UI.Divider />
                           <UI.Menu mode={"inline"} style={{ borderRight: "none" }} items={that.state.parentNode.children.map((item, index) => ({

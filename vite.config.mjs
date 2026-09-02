@@ -50,9 +50,6 @@ export default defineConfig({
     esbuildOptions: {
       jsx: 'automatic',
       jsxImportSource: 'react',
-      // Limit parallel processing
-      pool: 2,
-      poolTimeout: 2000,
     }
   },
   resolve: {
@@ -85,8 +82,6 @@ export default defineConfig({
     // Aggressive memory optimization
     rollupOptions: {
       cache: false,
-      // Limit parallel chunk processing
-      parallel: false,
       output: {
         manualChunks: {
           // Core React runtime
