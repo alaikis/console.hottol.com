@@ -254,7 +254,7 @@ export default class GrantList extends React.Component{
               dataIndex: 'grant.systemGroup.name',
               key: "grant.systemGroup.name",
               render: function (v, row, index) {
-                  return  row.grant.systemGroup ? row.grant.systemGroup.name : "无"
+                  return  row.grant && row.grant.systemGroup ? row.grant.systemGroup.name : "无"
               }
             },
             {
