@@ -230,45 +230,27 @@ export default class Home extends Component{
 
     getNews(){
         var that = this
-        // 使用后端API获取新闻，避免硬编码外部URL
-        HttpPost("system/news/list", {category: 'news', num: 5, page: 1}).then(resp => {
-            if (resp.data.code === 200) {
-                that.setState({
-                    news: resp.data.data || []
-                })
-            }
-        }).catch(() => {
-            // 降级到外部API
-            var api = "https://notify.alaikis.com/api/post/list"
-            HttpPost(api, {category: '79,80', num: 5, page: 1}).then(resp=>{
-                that.setState({
-                    news: resp.data.result?.data || []
-                })
-            }).catch(() => {
-                that.setState({ news: [] })
+        // 使用外部API获取新闻（后端尚未实现news接口）
+        var api = "https://notify.alaikis.com/api/post/list"
+        HttpPost(api, {category: '79,80', num: 5, page: 1}).then(resp=>{
+            that.setState({
+                news: resp.data.result?.data || []
             })
+        }).catch(() => {
+            that.setState({ news: [] })
         })
     }
     
     getNotify(){
         var that = this
-        // 使用后端API获取通知
-        HttpPost("system/news/list", {category: 'notify', num: 5, page: 1}).then(resp => {
-            if (resp.data.code === 200) {
-                that.setState({
-                    notifys: resp.data.data || []
-                })
-            }
-        }).catch(() => {
-            // 降级到外部API
-            var api = "https://notify.alaikis.com/api/post/list"
-            HttpPost(api, {category: '78', num: 5, page: 1}).then(resp=>{
-                that.setState({
-                    notifys: resp.data.result?.data || []
-                })
-            }).catch(() => {
-                that.setState({ notifys: [] })
+        // 使用外部API获取通知
+        var api = "https://notify.alaikis.com/api/post/list"
+        HttpPost(api, {category: '78', num: 5, page: 1}).then(resp=>{
+            that.setState({
+                notifys: resp.data.result?.data || []
             })
+        }).catch(() => {
+            that.setState({ notifys: [] })
         })
     }
     
