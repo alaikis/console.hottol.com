@@ -337,7 +337,9 @@ export default class Recharge extends React.Component{
                             >
                                 {that.state.paymentUrl && (
                                     <div style={{textAlign: 'center'}}>
-                                        <UI.Qrcode value={that.state.paymentUrl} size={256} />
+                                        <UI.Button type="link" href={that.state.paymentUrl} target="_blank">
+                                            点击打开支付链接
+                                        </UI.Button>
                                         <div style={{marginTop: 16, color: '#666'}}>
                                             请使用支付宝或微信扫描二维码完成支付
                                         </div>

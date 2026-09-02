@@ -21,7 +21,7 @@ const iconMap = {
   'fa-cogs': fas.faCogs,
   'fa-cog': fas.faCog,
   'fa-gears': fas.faGears,
-  'fa-settings': fas.faSettings,
+  // 'fa-settings': fas.faSettings, // 移除不存在的图标
   // 云相关
   'fa-cloud': fas.faCloud,
   'fa-cloud-upload': fas.faCloudUploadAlt,
@@ -78,7 +78,7 @@ const iconMap = {
   'fa-tag': fas.faTag,
   'fa-tags': fas.faTags,
   'fa-bookmark': fas.faBookmark,
-  'fa-bookmarks': fas.faBookmarks,
+  // 'fa-bookmarks': fas.faBookmarks, // 移除不存在的图标
   'fa-heart': fas.faHeart,
   'fa-star': fas.faStar,
   'fa-star-half': fas.faStarHalfAlt,
