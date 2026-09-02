@@ -51,7 +51,7 @@ export default class GrantList extends React.Component{
         var that = this
         apis.companyFiletr(params).then((resp) => {
             that.setState({
-                companys: resp.data.data.data
+                companys: (resp.data && resp.data.data && resp.data.data.data) || []
             })
         })
     }
@@ -67,7 +67,7 @@ export default class GrantList extends React.Component{
         para.pageSize = 100;
         HttpPost('grant/group/list',para).then(function (resp) {
             that.setState({
-                group: resp.data.data.data,
+                group: (resp.data && resp.data.data && resp.data.data.data) || [],
             })
         })
     }
@@ -79,7 +79,7 @@ export default class GrantList extends React.Component{
         let that = this;
         HttpPost("grant/endpoint/list").then(function (resp) {
             that.setState({
-                grant:resp.data.data
+                grant: (resp.data && resp.data.data) || []
             })
         })
     }
@@ -137,7 +137,7 @@ export default class GrantList extends React.Component{
         HttpPost("grant/endpoint/field",para).then(function (resp) {
             HasLoaded();
             that.setState({
-                grantFields: resp.data.data
+                grantFields: (resp.data && resp.data.data) || []
             })
         })
     }
@@ -172,12 +172,13 @@ export default class GrantList extends React.Component{
             that.setState({
                 tableLoad: false
             })
+            var data = resp.data && resp.data.data ? resp.data.data : {total: 0, data: []}
             var curr = {
-                total: resp.data.data.total,
+                total: data.total || 0,
                 currPage: page
             }
             that.setState({
-                tableData: resp.data.data.data,
+                tableData: data.data || [],
                 tablePage: curr
             })
         })
@@ -198,7 +199,7 @@ export default class GrantList extends React.Component{
         HttpPost('grant/getauths',para).then(function (resp) {
             LoadingEnded()
             that.setState({
-                refGrant: resp.data.data.data
+                refGrant: (resp.data && resp.data.data && resp.data.data.data) || []
             })
         })
     }
@@ -237,7 +238,7 @@ export default class GrantList extends React.Component{
                 dataIndex: 'grant.name',
                 key: 'grant.name',
                 render: function (v, row, index) {
-                    return row.grant.name
+                    return row.grant && row.grant.name ? row.grant.name : "无"
                 }
             },
             {
@@ -245,7 +246,7 @@ export default class GrantList extends React.Component{
                 dataIndex: 'group.name',
                 key: 'group.name',
                 render: function (v, row, index) {
-                    return row.group.name
+                    return row.group && row.group.name ? row.group.name : "无"
                 }
             },
             {
@@ -285,15 +286,21 @@ export default class GrantList extends React.Component{
                                 that.setState({
                                     selectGrant: row.grant
                                 })
-                                if (row.grant.ref_channel && row.grant.ref_channel.id){
+                                if (row.grant && row.grant.ref_channel && row.grant.ref_channel.id){
                                     that.getRefAuthorize(row.grant.ref_channel.id)
                                 }
-                                row.grant = row.grant.id
-                                row.group =row.group.id
-                                if (row.company.id) {
+                                if (row.grant) {
+                                    row.grant = row.grant.id
+                                }
+                                if (row.group) {
+                                    row.group = row.group.id
+                                }
+                                if (row.company && row.company.id) {
                                     row.company = row.company.id
                                 }
-                                that.GetGrantFields(row.grant)
+                                if (row.grant) {
+                                    that.GetGrantFields(row.grant)
+                                }
 
                                 that.setState({
                                     editGrantCurr:row,
@@ -301,7 +308,7 @@ export default class GrantList extends React.Component{
                                     refGrant: []
                                 })
                             }}>编辑</UI.Button>
-                            {row.grant.oauth &&
+                            {row.grant && row.grant.oauth &&
                                 <UI.Button type="link" onClick={()=>{
                                     Loading()
                                     apis.makeOauth(row.id).then(resp => {
@@ -364,17 +371,17 @@ export default class GrantList extends React.Component{
                         </UI.Form.Item>
                         <UI.Form.Item label="授权通道" name="grant" rules={[{required:true,message:"请选择授权渠道"}]}  >
                             <UI.Select placeholder="请选择授权通道..." showSearch={true} onChange={e => {
-                                var current = that.state.grant.filter(item => item.id === e)[0]
-                                if (current.ref_channel && current.ref_channel.id) {
+                                var current = (that.state.grant || []).filter(item => item.id === e)[0]
+                                if (current && current.ref_channel && current.ref_channel.id) {
                                     that.getRefAuthorize(current.ref_channel.id)
                                 }
                                 that.setState({
-                                    selectGrant: current
+                                    selectGrant: current || {}
                                 })
                                 that.GetGrantFields(e)
-                            }} disabled={that.state.editGrantCurr.id} options={this.state.grant.map((item,index)=>{ return {value: item.id, label: item.name} })} />
+                            }} disabled={that.state.editGrantCurr.id} options={(this.state.grant || []).map((item,index)=>{ return {value: item.id, label: item.name} })} />
                         </UI.Form.Item>
-                        {that.state.selectGrant.company_required &&
+                        {that.state.selectGrant && that.state.selectGrant.company_required &&
                           <UI.Form.Item label="锚定公司" name="company" rules={[{required:true,message:"请选择锚定公司"}]}  >
                               <UI.Select placeholder="请选择锚定公司..." showSearch={true} onSearch={ keywords => {
                                   clearTimeout(that.state.companySearching)
@@ -383,15 +390,21 @@ export default class GrantList extends React.Component{
                                           that.companySync(keywords)
                                       }, 500)
                                   })
-                              }} style={{height:"auto"}} options={this.state.companys.map((item,index)=>{ return {value: item.id, label: <UI.Card size={'small'}><UI.Card.Meta title={item.name} description={item.remark} /></UI.Card>} })} />
+                              }} style={{height:"auto"}} options={(this.state.companys || []).map((item,index)=>{ return {value: item.id, label: <UI.Card size={'small'}><UI.Card.Meta title={item.name} description={item.remark} /></UI.Card>} })} />
                           </UI.Form.Item>
                         }
-                        {that.state.selectGrant.ref_channel && that.state.selectGrant.ref_channel.id &&
+                        {that.state.selectGrant && that.state.selectGrant.ref_channel && that.state.selectGrant.ref_channel.id &&
                         <UI.Form.Item label="关联渠道" name="ref_primary_key" rules={[{required:true,message:"请选择关联渠道"}]}  >
                             <UI.Select placeholder="请选择关联渠道..." showSearch={true}
                                        disabled={that.state.editGrantCurr.id && that.state.editGrantCurr.ref_primary_key && that.state.refGrant.map(item => item.id.toString()).includes(that.state.editGrantCurr.ref_primary_key)} options={that.state.refGrant.map((item,index)=>{ return {value: item.id.toString(), label: item.name} })} />
                         </UI.Form.Item>}
-                        {that.state.grantFields.map((fields,index)=>{
+                        {that.state.grantFields && that.state.grantFields.map((fields,index)=>{
+                            var fixValues = []
+                            try {
+                                fixValues = fields && fields.fixValue ? JSON.parse(fields.fixValue) : []
+                            } catch (e) {
+                                fixValues = []
+                            }
                             if (fields.formType === "select") {
                                 return (
                                     <UI.Form.Item key={index}
@@ -400,7 +413,7 @@ export default class GrantList extends React.Component{
                                                   help={fields.help ? fields.help : ""}
                                                   rules={[{required:fields.required,message:fields.placeHolder}]}
                                                   initialValue={this.state.editGrantCurr[fields.field]}>
-                                        <UI.Select placeholder={fields.placeHolder} options={JSON.parse(fields.fixValue).map((vls,index)=>{ return {value: vls.value, label: vls.key} })} />
+                                        <UI.Select placeholder={fields.placeHolder} options={fixValues.map((vls,index)=>{ return {value: vls.value, label: vls.key} })} />
                                     </UI.Form.Item>
                                 )
                             }else if (fields.formType === "radio"){
@@ -412,7 +425,7 @@ export default class GrantList extends React.Component{
                                                 rules={[{required:fields.required,message:fields.placeHolder}]}
                                                 initialValue={this.state.editGrantCurr[fields.field]}>
                                       <UI.Radio.Group>
-                                          {JSON.parse(fields.fixValue).map((vls,index)=>{
+                                          {fixValues.map((vls,index)=>{
                                               return (
                                                 <UI.Radio key={index} value={vls.value}>{vls.key}</UI.Radio>
                                               )
@@ -459,7 +472,7 @@ export default class GrantList extends React.Component{
                             }
                         })}
                         <UI.Form.Item label="授权分组" name="group" rules={[{required:true,message:"请选择授权组"}]}  >
-                            <UI.Select placeholder="请选择授权分组..." showSearch={true} options={this.state.group.map((item,index)=>{ return {value: item.id, label: item.name} })} />
+                            <UI.Select placeholder="请选择授权分组..." showSearch={true} options={(this.state.group || []).map((item,index)=>{ return {value: item.id, label: item.name} })} />
                         </UI.Form.Item>
                         <UI.Form.Item style={{textAlign:'right'}}>
                             <UI.Button type="primary" shape="round" htmlType="submit">提交授权信息</UI.Button>

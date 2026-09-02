@@ -39,7 +39,8 @@ export default class GrantGroup extends React.Component{
         HttpPost("grant/group/admin",values).then(resp=>{
             load.HasLoaded();
             if (resp.data.code===200){
-                if(resp.data.data.code===200){
+                var inner = resp.data.data || {}
+                if(inner.code===200){
                     UI.message.success("授权分组信息维护完成")
                     this.setState({
                         editShow: false,
@@ -47,7 +48,7 @@ export default class GrantGroup extends React.Component{
                     })
                     this.getTablePage(1)
                 } else {
-                    UI.message.warning(resp.data.data.msg)
+                    UI.message.warning(inner.msg || "操作失败")
                 }
             }else {
                 UI.message.error(resp.data.msg)
@@ -67,12 +68,13 @@ export default class GrantGroup extends React.Component{
             that.setState({
                 tableLoad: false
             })
+            var data = resp.data && resp.data.data ? resp.data.data : {total: 0, data: []}
             var curr = {
-                total: resp.data.data.total,
+                total: data.total || 0,
                 currPage: page
             }
             that.setState({
-                tableData: resp.data.data.data,
+                tableData: data.data || [],
                 tablePage: curr
             })
         })
