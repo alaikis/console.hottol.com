@@ -50,6 +50,10 @@ export default defineConfig({
     esbuildOptions: {
       jsx: 'automatic',
       jsxImportSource: 'react',
+      loader: {
+        '.js': 'jsx',
+        '.jsx': 'jsx',
+      },
     }
   },
   resolve: {
