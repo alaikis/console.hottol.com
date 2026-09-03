@@ -27,12 +27,12 @@ echo
 # ── 1. Check Node.js ────────────────────────────────────────────────────
 step "Checking Node.js"
 if ! command -v node &>/dev/null; then
-    warn "node not found, installing Node.js 18 ..."
+    warn "node not found, installing Node.js 24 ..."
     if command -v curl &>/dev/null; then
-        curl -fsSL https://deb.nodesource.com/setup_18.x | bash - 2>/dev/null || true
+        curl -fsSL https://deb.nodesource.com/setup_24.x | bash - 2>/dev/null || true
         apt-get install -y nodejs 2>/dev/null || true
     elif command -v wget &>/dev/null; then
-        wget -qO- https://deb.nodesource.com/setup_18.x | bash - 2>/dev/null || true
+        wget -qO- https://deb.nodesource.com/setup_24.x | bash - 2>/dev/null || true
         apt-get install -y nodejs 2>/dev/null || true
     fi
     if ! command -v node &>/dev/null; then
