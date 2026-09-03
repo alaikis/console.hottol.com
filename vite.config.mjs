@@ -43,8 +43,9 @@ export default defineConfig({
     // Minify options to reduce memory
     minifySyntax: true,
     minifyWhitespace: true,
-    // Don't keep source map in memory
-    drop: ['console', 'debugger'],
+    // Keep error/warn logs for production diagnostics; drop noisy dev logs
+    pure: ['console.log', 'console.debug', 'console.info', 'console.warn'],
+    drop: ['debugger'],
   },
   optimizeDeps: {
     esbuildOptions: {

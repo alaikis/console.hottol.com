@@ -173,7 +173,7 @@ export default class Layout extends Component{
     getUserMenu = () =>{
         var that = this
         HttpPost("system/user/menu/list").then(function (res) {
-            var menus = res.data.data || []
+            var menus = Array.isArray(res.data.data) ? res.data.data : []
             that.setState({
                 menuList: menus
             })
@@ -205,7 +205,7 @@ export default class Layout extends Component{
      */
     getParentNavNode= ()=> {
         var that = this
-        if (this.state.menuList === null || this.state.menuList.length === 0) {
+        if (!Array.isArray(this.state.menuList) || this.state.menuList.length === 0) {
             that.setState({
                 parentNode: null
             })
@@ -259,6 +259,7 @@ export default class Layout extends Component{
     render() {
         var that = this
         var currpath = history.location.pathname;
+        var menuList = Array.isArray(this.state.menuList) ? this.state.menuList : [];
         if (currpath === '/sso') {
             return (
                 <div id="sign" style={{height:"100vh",width:"100vw",backgroundColor:"rgba(0,0,0,.7)",textAlign:"center", padding:"25vh"}}>
@@ -325,21 +326,21 @@ export default class Layout extends Component{
                                   defaultSelectedKeys={['1']}
                                   mode="inline"
                                   items={[
-                             {key: 'all-full-menu', id: "full-menu", icon: <FontAwesomeIcon icon={fas.faGem}/>, label: that.state.collapsed ? '' : '服务导航', popupClassName: "sidepopup", children: this.state.menuList.filter(mn => mn.top === 0).map(mn => ({
+                             {key: 'all-full-menu', id: "full-menu", icon: <FontAwesomeIcon icon={fas.faGem}/>, label: that.state.collapsed ? '' : '服务导航', popupClassName: "sidepopup", children: menuList.filter(mn => mn.top === 0).map(mn => ({
                                  type: "group",
                                  className: "full_menu_item",
                                  label: mn.name,
                                  key: mn.id,
-                                 children: this.state.menuList.filter(mnn => mnn.top === mn.id).map(mnn => ({
+                                 children: menuList.filter(mnn => mnn.top === mn.id).map(mnn => ({
                                      key: `${mn.id}-${mnn.id}`,
                                      label: <a href={mnn.redirect_url ? mnn.redirect_url : mnn.router}>{mnn.name}</a>
                                  }))
                              }))},
-                              ...this.state.menuList.filter(item => item.top === 0).map(item => ({
+                              ...menuList.filter(item => item.top === 0).map(item => ({
                                   key: item.id,
                                   icon: <FontAwesomeIcon icon={getIconForMenu(item)}/>,
                                   label: that.state.collapsed ? '' : item.name,
-                                  children: that.state.menuList.filter(sub => sub.top === item.id).map(sub => ({
+                                  children: menuList.filter(sub => sub.top === item.id).map(sub => ({
                                       key: sub.id,
                                       label: <a href={sub.redirect_url ? sub.redirect_url : sub.router}>{sub.name}</a>
                                   }))

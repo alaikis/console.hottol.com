@@ -257,7 +257,7 @@ export default class Home extends Component{
     getUserMenu = () =>{
         var that = this
         HttpPost("system/user/menu/list").then(function (res) {
-            var menus = res.data.data || []
+            var menus = Array.isArray(res.data.data) ? res.data.data : []
             that.setState({
                 menuList: menus,
                 topMenus: menus.filter(m => m.level === 1)
@@ -286,8 +286,9 @@ export default class Home extends Component{
 
     render() {
         var that = this
+        var menuList = Array.isArray(that.state.menuList) ? that.state.menuList : []
         var groupedMenus = {}
-        that.state.menuList.forEach(item => {
+        menuList.forEach(item => {
             if (item.level === 2 && item.top) {
                 if (!groupedMenus[item.top]) {
                     groupedMenus[item.top] = { parent: null, children: [] }
@@ -295,7 +296,7 @@ export default class Home extends Component{
                 groupedMenus[item.top].children.push(item)
             }
         })
-        that.state.menuList.forEach(item => {
+        menuList.forEach(item => {
             if (item.level === 1 && groupedMenus[item.id]) {
                 groupedMenus[item.id].parent = item
             }
@@ -347,14 +348,14 @@ export default class Home extends Component{
                 <UI.Row gutter={[12, 12]} style={{marginBottom:'16px'}}>
                     <UI.Col span={6}>
                         <div className="stat-card" style={{background:'linear-gradient(135deg,#667eea,#764ba2)',borderRadius:'8px',padding:'16px',color:'#fff',position:'relative',overflow:'hidden'}}>
-                            <div style={{fontSize:'24px',fontWeight:700}}>{that.state.menuList.filter(m=>m.level===2).length}</div>
+                            <div style={{fontSize:'24px',fontWeight:700}}>{menuList.filter(m=>m.level===2).length}</div>
                             <div style={{opacity:0.85,fontSize:'12px',marginTop:'2px'}}>可用服务</div>
                             <FontAwesomeIcon icon={fas.faCubes} style={{position:'absolute',right:'12px',bottom:'12px',fontSize:'32px',opacity:0.2}}/>
                         </div>
                     </UI.Col>
                     <UI.Col span={6}>
                         <div className="stat-card" style={{background:'linear-gradient(135deg,#f093fb,#f5576c)',borderRadius:'8px',padding:'16px',color:'#fff',position:'relative',overflow:'hidden'}}>
-                            <div style={{fontSize:'24px',fontWeight:700}}>{that.state.menuList.filter(m=>m.level===1).length}</div>
+                            <div style={{fontSize:'24px',fontWeight:700}}>{menuList.filter(m=>m.level===1).length}</div>
                             <div style={{opacity:0.85,fontSize:'12px',marginTop:'2px'}}>服务分类</div>
                             <FontAwesomeIcon icon={fas.faSitemap} style={{position:'absolute',right:'12px',bottom:'12px',fontSize:'32px',opacity:0.2}}/>
                         </div>

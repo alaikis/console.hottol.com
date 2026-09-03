@@ -85,10 +85,10 @@ class ErrorBoundary extends React.Component {
                 返回首页
               </UI.Button>
             </div>
-            {process.env.NODE_ENV === 'development' && this.state.error && (
+            {this.state.error && (
               <details style={{ marginTop: '32px', textAlign: 'left' }}>
                 <summary style={{ cursor: 'pointer', color: '#999' }}>
-                  错误详情（开发模式）
+                  错误详情
                 </summary>
                 <pre style={{ 
                   background: '#f6f8fa', 
@@ -100,7 +100,7 @@ class ErrorBoundary extends React.Component {
                 }}>
                   {this.state.error.toString()}
                   {'\n\n'}
-                  {this.state.errorInfo.componentStack}
+                  {this.state.errorInfo && this.state.errorInfo.componentStack}
                 </pre>
               </details>
             )}
