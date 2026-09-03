@@ -8,7 +8,6 @@ import {DateFormat} from "../../../../utils/tools"
 import apis from "../../../../utils/apis";
 
 const {Search,TextArea} =UI.Input;
-const { Option } = UI.Select;
 export default class GrantList extends React.Component{
     constructor(props) {
         super(props);
@@ -16,6 +15,7 @@ export default class GrantList extends React.Component{
             tableData: [],
             tablePage: {total: 0,currPage:1},
             tableLoad: false,
+            searchKey: {},
             group: [],
             grant: [],
             editGrantCurr: {},
@@ -204,22 +204,6 @@ export default class GrantList extends React.Component{
         })
     }
 
-    getStringJson = (targetString) => {
-        var target = []
-        try {
-            var originData = JSON.parse(targetString)
-            Object.entries(originData).forEach(function (key, value) {
-                target.push({
-                    key: key,
-                    value: value
-                })
-            })
-        } catch (e) {
-            console.log(e)
-        }
-        return target
-    }
-
     render() {
         let that = this;
         let tableConfig = [
@@ -273,7 +257,7 @@ export default class GrantList extends React.Component{
                 key: 'opt',
                 align:'right',
                 fixed:'right',
-                with:115,
+                width: 115,
                 render: (vl,row,index)=>{
                     row=JSON.parse(JSON.stringify(row));
                     return (
