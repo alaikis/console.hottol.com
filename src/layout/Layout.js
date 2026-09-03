@@ -4,8 +4,10 @@ import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faBell} from "@fortawesome/free-solid-svg-icons"
 import * as fas from "@fortawesome/free-solid-svg-icons"
 
-// FontAwesome icon name mapping (dash-case in DB -> camelCase in package)
+// FontAwesome icon name mapping (DB icon names -> package exports)
+// Covers camelCase (faKey), dash-case (fa-cogs) and legacy (fa-file-excel-o) forms
 const iconMap = {
+  // legacy dash-case forms
   'fa-file-excel-o': fas.faFileExcel,
   'fa-cubes': fas.faCubes,
   'fa-database': fas.faDatabase,
@@ -22,6 +24,27 @@ const iconMap = {
   'fa-sitemap': fas.faSitemap,
   'fa-cog': fas.faCog,
   'fa-home': fas.faHome,
+  // camelCase forms as stored in DB (tb_menus.icon)
+  'faKey': fas.faKey,
+  'faUser': fas.faUser,
+  'faUsers': fas.faUsers,
+  'faBox': fas.faBox,
+  'faRocket': fas.faRocket,
+  'faCloud': fas.faCloud,
+  'faAsterisk': fas.faAsterisk,
+  'faShare': fas.faShare,
+  'faSuitcase': fas.faSuitcase,
+  'faCommentAlt': fas.faCommentAlt,
+  'faTable': fas.faTable,
+  'faFileAlt': fas.faFileAlt,
+  'faPaw': fas.faPaw,
+  'faSms': fas.faSms,
+  'faEnvelope': fas.faEnvelope,
+  'faList': fas.faList,
+  'faNetworkWired': fas.faNetworkWired,
+  'faWarehouse': fas.faWarehouse,
+  'faComment': fas.faComment,
+  'faBell': fas.faBell,
 }
 
 // 根据菜单名称动态选择图标
