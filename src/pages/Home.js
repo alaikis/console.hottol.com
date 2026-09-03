@@ -123,6 +123,8 @@ const getIcon = (name) => {
   if (!name) return fas.faCube
   // 先尝试精确匹配
   if (iconMap[name]) return iconMap[name]
+  // 数据库可能直接存 camelCase 图标名（如 faKey、faCloud），尝试直接匹配 fas 导出
+  if (fas[name]) return fas[name]
   // 尝试去除前缀匹配
   const baseName = name.replace(/^fa-/, '')
   for (const [key, icon] of Object.entries(iconMap)) {

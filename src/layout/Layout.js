@@ -27,14 +27,31 @@ const iconMap = {
 // 根据菜单名称动态选择图标
 const getIconForMenu = (menu) => {
   const name = (menu.name || '').toLowerCase()
-  const icon = menu.icon || ''
-  
+  const icon = (menu.icon || '').trim()
+
   // 优先使用数据库配置的图标
-  if (icon && icon !== 'fa-cube' && icon !== 'fa-cubes') {
-    const camelIcon = icon.replace('fa-', '').replace(/^./, c => c.toUpperCase())
-    return fas[camelIcon] || fas.faCube
+  if (icon && icon !== 'fa-cube' && icon !== 'fa-cubes' && icon !== 'fa' && icon !== '77') {
+    // 1. 显式映射表（fa-xxx-o 等旧命名）
+    if (iconMap[icon]) {
+      return iconMap[icon]
+    }
+    // 2. 数据库存储的 camelCase 形式（faBox / faCommentAlt 等）直接匹配
+    if (fas[icon]) {
+      return fas[icon]
+    }
+    // 3. kebab-case 形式（fa-cogs / fa-paint-brush）转 PascalCase 匹配
+    const pascal = icon
+      .replace(/^fa-/, '')
+      .split('-')
+      .map(seg => seg.charAt(0).toUpperCase() + seg.slice(1))
+      .join('')
+    const lookup = 'fa' + pascal
+    if (fas[lookup]) {
+      return fas[lookup]
+    }
+    return fas.faCube
   }
-  
+
   // 根据名称推断图标
   if (name.includes('报表') || name.includes('report') || name.includes('模板')) {
     return fas.faFileExcel
