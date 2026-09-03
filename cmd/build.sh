@@ -27,8 +27,18 @@ echo
 # ── 1. Check Node.js ────────────────────────────────────────────────────
 step "Checking Node.js"
 if ! command -v node &>/dev/null; then
-    error "node not found"
-    exit 1
+    warn "node not found, installing Node.js 18 ..."
+    if command -v curl &>/dev/null; then
+        curl -fsSL https://deb.nodesource.com/setup_18.x | bash - 2>/dev/null || true
+        apt-get install -y nodejs 2>/dev/null || true
+    elif command -v wget &>/dev/null; then
+        wget -qO- https://deb.nodesource.com/setup_18.x | bash - 2>/dev/null || true
+        apt-get install -y nodejs 2>/dev/null || true
+    fi
+    if ! command -v node &>/dev/null; then
+        error "node not found after install attempt"
+        exit 1
+    fi
 fi
 NODE_VER=$(node --version 2>&1)
 info "node $NODE_VER"
@@ -44,8 +54,16 @@ fi
 
 if [ -z "$PNPM_CMD" ]; then
     warn "pnpm not found, installing ..."
+    # 确保 npm 在 PATH 中
+    export PATH="$HOME/.npm/bin:$PATH:/usr/local/bin"
     if npm install -g pnpm --registry=https://registry.npmmirror.com > /dev/null 2>&1; then
-        export PATH="$HOME/.local/share/pnpm:$PATH"
+        # 尝试多个可能的 pnpm 路径
+        for pnpm_path in "$HOME/.local/share/pnpm" "$HOME/.npm-global/bin" "$NVM_DIR/versions/node/$(node --version)/bin" "/usr/local/bin"; do
+            if [ -f "$pnpm_path/pnpm" ]; then
+                export PATH="$pnpm_path:$PATH"
+                break
+            fi
+        done
         if command -v pnpm &>/dev/null; then
             PNPM_CMD="pnpm"
             PNPM_VER=$(pnpm --version 2>&1)
@@ -124,6 +142,9 @@ fi
 
 # Build with pnpm or npm
 BUILD_FAILED=false
+
+# 确保 node_modules/.bin 在 PATH 中
+export PATH="./node_modules/.bin:$PATH"
 
 if [ "$PNPM_CMD" = "pnpm" ]; then
     echo "  Building with pnpm ..."
