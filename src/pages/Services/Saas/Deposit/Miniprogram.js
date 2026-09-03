@@ -4,7 +4,6 @@ import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost,{UploadProps} from "../../../../utils/request";
 import { Image } from 'antd';
 import * as load from "../../../../utils/loading"
-import {FontAwesomeIcon} from '@fortawesome/react-fontawesome'
 
 import {HasLoaded} from "../../../../utils/loading";
 import FormUtils from "../../../../utils/FormUtils";

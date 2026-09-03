@@ -1,9 +1,9 @@
 import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
 import React from "react"
-import {FontAwesomeIcon} from "@fortawesome/react-fontawesome"
+import {FontAwesomeIcon} from "../utils/icons"
 import "./style/servicemenu.css"
-import * as fas from "@fortawesome/free-solid-svg-icons"
+import * as fas from "../utils/icons"
 
 // 统一的图标映射表 - 修复侧边栏图标重复问题
 const iconMap = {

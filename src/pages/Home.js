@@ -4,8 +4,8 @@ import apis from '../utils/apis'
 import './home.css';
 import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
-import {FontAwesomeIcon} from "@fortawesome/react-fontawesome"
-import * as fas from "@fortawesome/free-solid-svg-icons"
+import {FontAwesomeIcon} from "../utils/icons"
+import * as fas from "../utils/icons"
 
 // 统一的图标映射表 - 修复侧边栏图标重复问题
 const iconMap = {

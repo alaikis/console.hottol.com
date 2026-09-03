@@ -11,6 +11,7 @@ import apis from "../../../../../utils/apis";
 import dayjs from "dayjs";
 import {BellOutlined} from "@ant-design/icons";
 import Button from 'antd/es/button'
+import {Link} from 'lucide-react';
 
 
 const {TextArea} = UI.Input
@@ -204,7 +205,7 @@ export default class SesRecords extends Component {
                       {JSON.parse(that.state.editCurr.attachment).map(((attachment ,index)=>{
                           return <UI.Col key={index} span={24}>
                               <UI.Card styles={{ body: { padding: '0' } }}>
-                                  <UI.Button type={'primary'} size={'large'} icon={<i class={"fa fa-link"}/>} href={attachment.url} target={"_blank"}>
+                                   <UI.Button type={'primary'} size={'large'} icon={<Link size={16}/>} href={attachment.url} target={"_blank"}>
                                       {attachment.name}
                                   </UI.Button>
                               </UI.Card>

@@ -3,7 +3,6 @@ import * as UI from "antd";
 import { PageHeader } from '@ant-design/pro-layout';
 import HttpPost from "../../../utils/request";
 import * as load from "../../../utils/loading"
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 
 const { Search, TextArea } = UI.Input;
 const { Meta } = UI.Card;

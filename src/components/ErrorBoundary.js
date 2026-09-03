@@ -1,7 +1,6 @@
 import React from 'react';
 import * as UI from 'antd';
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faExclamationTriangle } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon, faExclamationTriangle } from "../utils/icons";
 
 /**
  * 错误边界组件
