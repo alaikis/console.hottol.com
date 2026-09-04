@@ -29,6 +29,12 @@ export default class GrantFormModal extends React.Component {
         }
     }
 
+    componentDidUpdate(prevProps) {
+        if (prevProps.editData !== this.props.editData && this.props.editData) {
+            this.initEditData(this.props.editData);
+        }
+    }
+
     loadGrants = () => {
         HttpPost("grant/endpoint/list").then((resp) => {
             if (resp && resp.data && resp.data.code === 200) {
@@ -82,11 +88,24 @@ export default class GrantFormModal extends React.Component {
                     initialValues.ref_primary_key = editData.ref_primary_key;
                 }
                 setTimeout(() => {
-                    this.formRef.current.setFieldsValue(initialValues);
+                    if (this.formRef.current) {
+                        this.formRef.current.setFieldsValue(initialValues);
+                    }
                 }, 100);
             } catch (e) {
                 console.error('解析property失败', e);
             }
+        } else {
+            // 没有property时，也要回显基础字段
+            setTimeout(() => {
+                if (this.formRef.current) {
+                    this.formRef.current.setFieldsValue({
+                        name: editData.name,
+                        grant: editData.grant ? editData.grant.id : undefined,
+                        group: editData.group ? editData.group.id : undefined
+                    });
+                }
+            }, 100);
         }
     }
 
