@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # HOTTOL Build Script (macOS / Linux / Jenkins)
 # Memory-optimized for CI/CD with <1GB RAM limit.
+# 使用国内源加速安装
+
+set -e  # 遇到错误立即退出
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
-CYAN='\033[0;36m'
+CYAN='\e[0;36m'
 NC='\033[0m'
 
 info()  { echo -e "${GREEN}[INFO]${NC} $*"; }
@@ -19,159 +22,99 @@ PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$PROJECT_ROOT" || { error "Cannot cd to $PROJECT_ROOT"; exit 1; }
 
 echo "========================================"
-echo "  HOTTOL Build (Memory Optimized)"
+echo "  HOTTOL Build (Memory Optimized - CN)"
 echo "  Project: $(pwd)"
 echo "========================================"
 echo
 
-# ── 1. Check Node.js ────────────────────────────────────────────────────
-step "Checking Node.js"
+# ── 1. 设置国内源 ───────────────────────────────────────────────────────
+step "Configuring China mirrors"
+export npm_config_registry=https://registry.npmmirror.com
+export PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple 2>/dev/null || true
+
+# ── 2. 安装 Node.js 24 (使用 nodesource 官方源) ──────────────────────────────
+step "Installing Node.js 24"
 if ! command -v node &>/dev/null; then
-    warn "node not found, installing Node.js 24 ..."
+    info "Node.js not found, installing..."
+    # 尝试使用 nodesource 安装
     if command -v curl &>/dev/null; then
-        curl -fsSL https://deb.nodesource.com/setup_24.x | bash - 2>/dev/null || true
-        apt-get install -y nodejs 2>/dev/null || true
-    elif command -v wget &>/dev/null; then
-        wget -qO- https://deb.nodesource.com/setup_24.x | bash - 2>/dev/null || true
-        apt-get install -y nodejs 2>/dev/null || true
+        curl -fsSL https://deb.nodesource.com/setup_24.x | bash - || {
+            warn "nodesource failed, trying alternative method..."
+            # 备选：使用 curl 下载二进制
+           curl -fsSL https://nodejs.org/dist/v24.15.0/node-v24.15.0-linux-x64.tar.xz | tar -xJ -C /tmp && \
+            mv /tmp/node-v24.15.0-linux-x64 /usr/local/node && \
+            export PATH="/usr/local/node/bin:$PATH" && \
+            echo "export PATH=\$PATH:/usr/local/node/bin" >> ~/.bashrc
+        }
     fi
     if ! command -v node &>/dev/null; then
-        error "node not found after install attempt"
+        error "Failed to install Node.js"
         exit 1
     fi
 fi
 NODE_VER=$(node --version 2>&1)
 info "node $NODE_VER"
 
-# ── 2. Check pnpm ────────────────────────────────────────────────────────
-step "Checking pnpm"
-PNPM_CMD=""
-if command -v pnpm &>/dev/null; then
-    PNPM_VER=$(pnpm --version 2>&1)
-    info "pnpm $PNPM_VER"
-    PNPM_CMD="pnpm"
+# ── 3. 安装 pnpm ────────────────────────────────────────────────────────
+step "Installing pnpm"
+if ! command -v pnpm &>/dev/null; then
+    info "pnpm not found, installing from npmmirror..."
+    npm install -g pnpm --registry=https://registry.npmmirror.com
 fi
+PNPM_VER=$(pnpm --version 2>&1)
+info "pnpm $PNPM_VER"
 
-if [ -z "$PNPM_CMD" ]; then
-    warn "pnpm not found, installing ..."
-    # 确保 npm 在 PATH 中
-    export PATH="$HOME/.npm/bin:$PATH:/usr/local/bin"
-    if npm install -g pnpm --registry=https://registry.npmmirror.com > /dev/null 2>&1; then
-        # 尝试多个可能的 pnpm 路径
-        for pnpm_path in "$HOME/.local/share/pnpm" "$HOME/.npm-global/bin" "$NVM_DIR/versions/node/$(node --version)/bin" "/usr/local/bin"; do
-            if [ -f "$pnpm_path/pnpm" ]; then
-                export PATH="$pnpm_path:$PATH"
-                break
-            fi
-        done
-        if command -v pnpm &>/dev/null; then
-            PNPM_CMD="pnpm"
-            PNPM_VER=$(pnpm --version 2>&1)
-            info "pnpm $PNPM_VER installed"
-        fi
-    fi
-    if [ -z "$PNPM_CMD" ]; then
-        warn "Falling back to npm ..."
-        PNPM_CMD="npm"
-        PNPM_VER=$(npm --version 2>&1)
-    fi
-fi
-
-# ── 3. Check npm ────────────────────────────────────────────────────────
-step "Checking npm"
-if ! command -v npm &>/dev/null; then
-    error "npm not found"
-    exit 1
-fi
-NPM_VER=$(npm --version 2>&1)
-info "npm $NPM_VER"
-
-# ── 4. Set registry ─────────────────────────────────────────────────────
-step "Configuring registry"
-CUR_REG=$(npm config get registry 2>/dev/null || echo "unknown")
-case "$CUR_REG" in
-    *npmmirror*|*registry.cn*)
-        info "China registry OK"
-        ;;
-    *)
-        npm config set registry https://registry.npmmirror.com/ 2>/dev/null || true
-        info "Switched to npmmirror"
-        ;;
-esac
-
-# ── 5. Check dependencies ────────────────────────────────────────────────
-step "Checking dependencies"
-DEPS_OK=true
-[ ! -d "node_modules/react" ]    && DEPS_OK=false
-[ ! -d "node_modules/antd" ]     && DEPS_OK=false
-[ ! -d "node_modules/vite" ]     && DEPS_OK=false
-
-if [ "$DEPS_OK" = false ]; then
-    warn "Installing dependencies ..."
-    if [ "$PNPM_CMD" = "pnpm" ]; then
-        pnpm install --registry=https://registry.npmmirror.com --prefer-offline > /dev/null 2>&1
-    else
-        npm install --prefer-cached > /dev/null 2>&1
-    fi
-    info "Dependencies ready"
+# ── 4. 安装项目依赖 ──────────────────────────────────────────────────────
+step "Installing dependencies"
+if [ ! -d "node_modules" ]; then
+    info "Running pnpm install..."
+    pnpm install --registry=https://registry.npmmirror.com --prefer-offline
 else
-    info "Dependencies ready"
+    info "node_modules exists, checking vite..."
+    if [ ! -f "node_modules/.bin/vite" ]; then
+        warn "vite not found in node_modules, reinstalling..."
+        pnpm install --registry=https://registry.npmmirror.com
+    fi
 fi
+info "Dependencies ready"
 
-# ── 6. Build (Memory Optimized) ──────────────────────────────────────────
+# ── 5. 构建 (Memory Optimized) ──────────────────────────────────────────
 step "Building"
 
 # Memory optimization - CRITICAL for <1GB limit
 export NODE_ENV=production
 export DISABLE_ESLINT_PLUGIN=true
-# Limit to 800MB heap, leave room for OS and other processes
 export NODE_OPTIONS="--max-old-space-size=800 --max-semi-space-size=32"
-# Single worker thread to prevent OOM
-export VITE_WORKER_THREADS=1
-export NODE_V8_OPTIONS="--max-old-space-size=800"
-
-echo "  Current dir: $(pwd)"
-echo "  node: $NODE_VER"
-echo "  NODE_OPTIONS: $NODE_OPTIONS"
-
-# Clean previous build
-if [ -d "build" ]; then
-    info "Cleaning previous build ..."
-    rm -rf build
-fi
-
-# Build with pnpm or npm
-BUILD_FAILED=false
 
 # 确保 node_modules/.bin 在 PATH 中
 export PATH="./node_modules/.bin:$PATH"
 
-if [ "$PNPM_CMD" = "pnpm" ]; then
-    echo "  Building with pnpm ..."
-    if pnpm run build > build.log 2>&1; then
-        info "Build completed successfully"
-    else
-        warn "pnpm build failed, trying npm ..."
-        BUILD_FAILED=true
-    fi
+echo "  Current dir: $(pwd)"
+echo "  node: $NODE_VER"
+echo "  pnpm: $PNPM_VER"
+echo "  PATH: $PATH"
+
+# Clean previous build
+if [ -d "build" ]; then
+    info "Cleaning previous build..."
+    rm -rf build
 fi
 
-if [ "$BUILD_FAILED" = true ]; then
-    echo "  Building with npm ..."
-    if npm run build > build.log 2>&1; then
-        info "Build completed successfully (via npm)"
-    else
-        error "Build failed"
-        echo "  Last 30 lines:"
-        tail -30 build.log 2>/dev/null
-        rm -f build.log
-        exit 1
-    fi
+# 构建
+echo "  Building with pnpm..."
+if pnpm run build > build.log 2>&1; then
+    info "Build completed successfully"
+else
+    error "Build failed"
+    echo "  Last 30 lines:"
+    tail -30 build.log 2>/dev/null
+    rm -f build.log
+    exit 1
 fi
 
 rm -f build.log
 
-# ── 7. Verify build output ───────────────────────────────────────────────
+# ── 6. 验证构建输出 ─────────────────────────────────────────────────────
 step "Verifying build output"
 BUILD_DIR="$(pwd)/build"
 
