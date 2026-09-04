@@ -262,7 +262,7 @@ export default class Home extends Component {
     getOrderStats() {
         var that = this;
         HttpPost('system/order/list', { pageNumber: 1, pageSize: 1000 }).then(function (resp) {
-            if (resp.data.code === 200 && resp.data.data) {
+            if (resp.data.code === 200 && resp.data.data && resp.data.data.data) {
                 var orders = resp.data.data.data || [];
                 var total = resp.data.data.total || 0;
                 var pending = orders.filter(o => !o.fulfill).length;
@@ -277,7 +277,7 @@ export default class Home extends Component {
     getFinanceStats() {
         var that = this;
         HttpPost('system/transaction/list', { pageNumber: 1, pageSize: 1000 }).then(function (resp) {
-            if (resp.data.code === 200 && resp.data.data) {
+            if (resp.data.code === 200 && resp.data.data && resp.data.data.data) {
                 var transactions = resp.data.data.data || [];
                 var totalAmount = transactions.reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
                 var pendingAmount = transactions.filter(t => !t.effected).reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
