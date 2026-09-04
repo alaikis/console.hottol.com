@@ -3,250 +3,474 @@ import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
 import "./group.css"
 import HttpPost from "../../../../utils/request";
-import { Loading, HasLoaded } from '../../../../utils/loading'
+import { Loading, HasLoaded, LoadingStart, LoadingEnded } from '../../../../utils/loading'
 import {DateFormat} from "../../../../utils/tools"
-import GrantFormModal from "./GrantFormModal";
 import apis from "../../../../utils/apis";
 
-const {Search} = UI.Input;
-
-export default class GrantList extends React.Component {
+const {Search,TextArea} =UI.Input;
+export default class GrantList extends React.Component{
     constructor(props) {
         super(props);
-        this.state = {
+        this.state={
             tableData: [],
-            tablePage: {total: 0, currPage: 1},
+            tablePage: {total: 0,currPage:1},
             tableLoad: false,
             searchKey: {},
-            formOpen: false,
-            editData: null
-        };
+            group: [],
+            grant: [],
+            editGrantCurr: {},
+            editGrantShow: false,
+            grantFields: [],
+            property: {},
+            selectGrant: {},
+            companys: [],
+            companySearching: null,
+            refGrant: []
+        }
     }
-
     componentDidMount() {
+        this.GetGrantGroups();
+        this.GetGrants();
         this.getTablePage(1);
+        this.companySync()
     }
 
-    handleSearch = (keywords) => {
+    companySync = (name=null) => {
+        var params = {
+            pageNumber: 1,
+            pageSize: 100
+        }
+        if (name) {
+            params.name__icontains = name
+        }
+        var that = this
+        apis.companyFiletr(params).then((resp) => {
+            that.setState({
+                companys: (resp.data && resp.data.data && resp.data.data.data) || []
+            })
+        })
+    }
+
+    GetGrantGroups=()=>{
+        let that = this;
+        let para = {};
+        para.pageNumber = 1;
+        para.pageSize = 100;
+        HttpPost('grant/group/list',para).then(function (resp) {
+            that.setState({
+                group: (resp.data && resp.data.data && resp.data.data.data) || [],
+            })
+        })
+    }
+    GetGrants=()=>{
+        let that = this;
+        HttpPost("grant/endpoint/list").then(function (resp) {
+            that.setState({
+                grant: (resp.data && resp.data.data) || []
+            })
+        })
+    }
+    Handle=(values)=>{
+        var that = this;
+        if (Object.keys(that.state.editGrantCurr).length > 0) {
+            values.id = that.state.editGrantCurr.id;
+        }
+        var para = {property: {}};
+        Object.keys(values).map(function (ks) {
+            if (ks.indexOf('property')!==-1){
+                para.property[ks.replace("property",'').replace('[','').replace(']','')]=values[ks]
+            } else {
+                para[ks]=values[ks]
+            }
+        })
+        Loading();
+        HttpPost('grant/authorize/admin',para).then(function (resp) {
+            HasLoaded();
+            if(resp.data.code===200){
+                that.setState({
+                    editGrantShow: false,
+                    editGrantCurr: {},
+                    refGrant: []
+                })
+                that.getTablePage(1)
+                if (resp.data.data && resp.data.data.url) {
+                    setTimeout(() => {
+                        const newWindow = window.open(resp.data.data.url, '_blank');
+                        if (newWindow) {
+                            newWindow.opener = null;
+                            newWindow.blur();
+                        }
+                    }, 1000)
+                }
+            }else {
+                UI.message.error(resp.data.msg)
+            }
+        }).catch(err => {
+            HasLoaded();
+            UI.message.error("请求失败: " + (err?.message || '未知错误'))
+        })
+    }
+    GetGrantFields=(gid)=>{
+        var that = this;
+        var para = {};
+        para.Grants = gid;
+        Loading()
+        HttpPost("grant/endpoint/field",para).then(function (resp) {
+            HasLoaded();
+            that.setState({
+                grantFields: (resp.data && resp.data.data) || []
+            })
+        }).catch(() => {
+            HasLoaded();
+            that.setState({ grantFields: [] })
+        })
+    }
+
+    MakeSearch=(keywords)=>{
+        var that = this;
         this.setState({
-            searchKey: {name__icontains: keywords}
-        });
-        this.getTablePage(1);
+            searchKey: Object.assign(that.state.searchKey,{name__icontains: keywords})
+        })
+        that.getTablePage(1)
     }
 
-    getTablePage = (page, pageSize = 20) => {
+    getTablePage=(page,pageSize=20)=>{
+        let that = this;
         let para = {};
         para.pageNumber = page;
         para.pageSize = pageSize;
-        Object.assign(para, this.state.searchKey);
-        
-        this.setState({ tableLoad: true });
-        
-        HttpPost('grant/authorize/list', para).then((resp) => {
-            this.setState({ tableLoad: false });
-            
-            if (resp && resp.data && resp.data.code === 200) {
-                var data = resp.data.data || {total: 0, data: [], currpage: page};
-                this.setState({
-                    tableData: Array.isArray(data.data) ? data.data : [],
-                    tablePage: {
-                        total: data.total || 0,
-                        currPage: data.currpage || page
-                    }
-                });
-            } else {
-                this.setState({
-                    tableData: [],
-                    tablePage: {total: 0, currPage: page}
-                });
+        Object.assign(para, that.state.searchKey)
+        that.setState({
+            tableLoad: true
+        })
+        HttpPost('grant/authorize/list',para).then(function (resp) {
+            that.setState({
+                tableLoad: false
+            })
+            var data = resp.data && resp.data.data ? resp.data.data : {total: 0, data: []}
+            var curr = {
+                total: data.total || 0,
+                currPage: data.currpage || page
             }
+            that.setState({
+                tableData: Array.isArray(data.data) ? data.data : [],
+                tablePage: curr
+            })
         }).catch(() => {
-            this.setState({
+            that.setState({
                 tableLoad: false,
                 tableData: [],
                 tablePage: {total: 0, currPage: page}
-            });
-        });
+            })
+        })
     }
 
-    handleAdd = () => {
-        this.setState({
-            formOpen: true,
-            editData: null
-        });
-    }
-
-    handleEdit = (row) => {
-        let editRow = JSON.parse(JSON.stringify(row));
-        if (editRow.property) {
-            try {
-                const property = JSON.parse(editRow.property);
-                delete editRow.property;
-                Object.assign(editRow, property);
-            } catch (e) {
-                console.error('解析property失败', e);
-            }
-        }
-        this.setState({
-            formOpen: true,
-            editData: editRow
-        });
-    }
-
-    handleSuccess = () => {
-        this.getTablePage(this.state.tablePage.currPage);
-    }
-
-    handleReauthorize = (row) => {
-        Loading();
-        apis.makeOauth(row.id).then((resp) => {
-            HasLoaded();
-            if (resp.data.code === 200 && resp.data.data.url) {
-                const newWindow = window.open(resp.data.data.url, '_blank');
-                if (newWindow) {
-                    newWindow.opener = null;
-                    newWindow.blur();
-                }
-            } else {
-                UI.message.error("发起OAuth2.0重新授权失败");
-            }
+    getRefAuthorize = (refGrantId) => {
+        let that = this;
+        let para = {};
+        para.pageNumber = 1;
+        para.pageSize = 100;
+        para.grant_id = refGrantId
+        LoadingStart()
+        HttpPost('grant/authorize/list',para).then(function (resp) {
+            LoadingEnded()
+            that.setState({
+                refGrant: (resp.data && resp.data.data && resp.data.data.data) || []
+            })
         }).catch(() => {
-            HasLoaded();
-            UI.message.error("请求失败");
-        });
+            LoadingEnded()
+            that.setState({ refGrant: [] })
+        })
     }
 
     render() {
         let that = this;
-        
-        const columns = [
+        let tableConfig = [
             {
-                title: 'ID',
+                title:'ID',
                 dataIndex: 'id',
-                key: 'id',
-                width: 80
+                key: 'id'
             },
             {
                 title: '授权名称',
                 dataIndex: 'name',
-                key: 'name',
-                width: 200
+                key: 'name'
             },
             {
-                title: '授权渠道',
-                key: 'grant_name',
-                width: 150,
-                render: (record) => {
-                    return record.grant && record.grant.name ? record.grant.name : "无";
+                title: "授权渠道",
+                dataIndex: 'grant.name',
+                key: 'grant.name',
+                render: function (v, row, index) {
+                    return row.grant && row.grant.name ? row.grant.name : "无"
                 }
             },
             {
-                title: '渠道分组',
-                key: 'group_name',
-                width: 150,
-                render: (record) => {
-                    return record.group && record.group.name ? record.group.name : "无";
+                title: "渠道分组",
+                dataIndex: 'group.name',
+                key: 'group.name',
+                render: function (v, row, index) {
+                    return row.group && row.group.name ? row.group.name : "无"
                 }
             },
             {
-                title: '系统分类',
-                key: 'system_group',
-                width: 150,
-                render: (record) => {
-                    return record.grant && record.grant.systemGroup ? record.grant.systemGroup.name : "无";
-                }
+              title: "系统分类",
+              dataIndex: 'grant.systemGroup.name',
+              key: "grant.systemGroup.name",
+              render: function (v, row, index) {
+                  return  row.grant && row.grant.systemGroup ? row.grant.systemGroup.name : "无"
+              }
             },
             {
-                title: '创建时间',
+                title: "创建时间",
                 dataIndex: 'createAt',
                 key: 'createAt',
-                width: 180,
-                render: (value) => {
-                    return <span>{DateFormat(value)}</span>;
+                render: (v)=>{
+                    return (
+                        <span>{DateFormat(v)}</span>
+                    )
                 }
             },
             {
-                title: '操作',
-                key: 'action',
-                align: 'right',
-                fixed: 'right',
-                width: 180,
-                render: (record) => {
+                title: '授权管理',
+                dataIndex: 'opt',
+                key: 'opt',
+                align:'right',
+                fixed:'right',
+                width: 115,
+                render: (vl,row,index)=>{
+                    row=JSON.parse(JSON.stringify(row));
                     return (
                         <div className="opt">
-                            <UI.Button 
-                                type="link" 
-                                onClick={() => that.handleEdit(record)}
-                            >
-                                编辑
-                            </UI.Button>
-                            {record.grant && record.grant.oauth && (
-                                <UI.Button 
-                                    type="link" 
-                                    onClick={() => that.handleReauthorize(record)}
-                                >
-                                    重新授权
-                                </UI.Button>
-                            )}
+                            <UI.Button type="link" onClick={()=>{
+                                if(row.property){
+                                    try {
+                                        Object.assign(row,JSON.parse(row.property))
+                                    } catch (e) {
+                                        console.error('解析property失败', e);
+                                    }
+                                    delete row.property
+                                }
+                                that.setState({
+                                    selectGrant: row.grant
+                                })
+                                if (row.grant && row.grant.ref_channel && row.grant.ref_channel.id){
+                                    that.getRefAuthorize(row.grant.ref_channel.id)
+                                }
+                                if (row.grant) {
+                                    row.grant = row.grant.id
+                                }
+                                if (row.group) {
+                                    row.group = row.group.id
+                                }
+                                if (row.company && row.company.id) {
+                                    row.company = row.company.id
+                                }
+                                if (row.grant) {
+                                    that.GetGrantFields(row.grant)
+                                }
+
+                                that.setState({
+                                    editGrantCurr:row,
+                                    editGrantShow: true,
+                                    refGrant: []
+                                })
+                            }}>编辑</UI.Button>
+                            {row.grant && row.grant.oauth &&
+                                <UI.Button type="link" onClick={()=>{
+                                    Loading()
+                                    apis.makeOauth(row.id).then(resp => {
+                                        HasLoaded();
+                                        if (resp.data.code === 200 && resp.data.data && resp.data.data.url) {
+                                            const newWindow = window.open(resp.data.data.url, '_blank');
+                                            if (newWindow) {
+                                                newWindow.opener = null;
+                                                newWindow.blur();
+                                            }
+                                        } else {
+                                            UI.message.error("发起Oauth2.0重新授权失败")
+                                        }
+                                    }).catch(() => {
+                                        HasLoaded();
+                                        UI.message.error("请求失败")
+                                    })
+                                }}>重新授权</UI.Button>
+                            }
                         </div>
-                    );
+                    )
                 }
             }
-        ];
-
+        ]
         return (
             <div id="grantApp">
                 <PageHeader
                     title="授权集中管理"
                     subTitle="授权集中化分组管理，可通过管理中心统一授权，也可通过API管理授权以方便多系统管理"
                     extra={[
-                        <UI.Button 
-                            key="add" 
-                            type="primary" 
-                            shape="round" 
-                            onClick={that.handleAdd}
-                        >
-                            新增授权
-                        </UI.Button>
-                    ]}
-                />
-                
+                        <UI.Button key="1" type="primary" shape={"round"} onClick={()=>{
+                            that.setState({
+                                editGrantShow: true,
+                                editGrantCurr: {},
+                                grantFields: [],
+                                refGrant: []
+                            })
+                        }}>新增授权</UI.Button>
+                    ]}/>
                 <div id="tablecontains">
                     <div id="toolbar">
-                        <Search 
-                            placeholder="请输入授权名称关键词..." 
-                            enterButton="搜索" 
-                            size="large" 
-                            onSearch={that.handleSearch}
-                        />
+                        <Search placeholder="请输入授权名称关键词..." enterButton="分组搜索" size="large" onSearch={this.MakeSearch}/>
                     </div>
                 </div>
-                
-                <div style={{marginTop: '22px'}}>
+                <div style={{marginTop:'22px'}}>
                     <UI.Table
                         rowKey="id"
-                        dataSource={that.state.tableData}
-                        columns={columns}
-                        loading={that.state.tableLoad}
-                        pagination={{
-                            total: that.state.tablePage.total,
-                            defaultPageSize: 20,
-                            defaultCurrent: that.state.tablePage.currPage,
-                            onChange: that.getTablePage
-                        }}
-                        scroll={{x: 1200}}
-                    />
+                        dataSource={this.state.tableData}
+                        columns={tableConfig}
+                        loading={this.state.tableLoad}
+                        pagination={{total:this.state.tablePage.total,defaultPageSize:20,defaultCurrent:this.state.tablePage.currPage,onChange:this.getTablePage}}/>
                 </div>
-
-                <GrantFormModal
-                    open={that.state.formOpen}
-                    editData={that.state.editData}
-                    onClose={() => {
-                        that.setState({ formOpen: false, editData: null });
-                    }}
-                    onSuccess={that.handleSuccess}
-                />
+                <UI.Modal title="授权管理" footer={null} open={that.state.editGrantShow} onCancel={()=>{
+                    that.setState({
+                        editGrantShow:false,
+                        selectGrant: {},
+                        grantFields: [],
+                        editGrantCurr: {}
+                    })
+                }} destroyOnHidden>
+                    <UI.Form onFinish={this.Handle} labelCol={{span:24}} labelAlign={"left"}>
+                        <UI.Form.Item label="授权名称" name="name" rules={[{required:true,message:"请输入授权名称"}]} >
+                            <UI.Input placeholder="请输入授权名称..."/>
+                        </UI.Form.Item>
+                        <UI.Form.Item label="授权通道" name="grant" rules={[{required:true,message:"请选择授权渠道"}]}  >
+                            <UI.Select 
+                                placeholder="请选择授权通道..." 
+                                showSearch={true} 
+                                onChange={e => {
+                                    var current = (that.state.grant || []).filter(item => item.id === e)[0]
+                                    if (current && current.ref_channel && current.ref_channel.id) {
+                                        that.getRefAuthorize(current.ref_channel.id)
+                                    }
+                                    that.setState({
+                                        selectGrant: current || {}
+                                    })
+                                    that.GetGrantFields(e)
+                                }} 
+                                disabled={that.state.editGrantCurr.id} 
+                                options={(this.state.grant || []).map((item,index)=>{ return {value: item.id, label: item.name} })} 
+                            />
+                        </UI.Form.Item>
+                        {that.state.selectGrant && that.state.selectGrant.company_required &&
+                          <UI.Form.Item label="锚定公司" name="company" rules={[{required:true,message:"请选择锚定公司"}]}  >
+                              <UI.Select 
+                                  placeholder="请选择锚定公司..." 
+                                  showSearch={true} 
+                                  onSearch={ keywords => {
+                                      clearTimeout(that.state.companySearching)
+                                      that.setState({
+                                          companySearching: setTimeout(() => {
+                                              that.companySync(keywords)
+                                          }, 500)
+                                      })
+                                  }} 
+                                  style={{height:"auto"}} 
+                                  options={(this.state.companys || []).map((item,index)=>{ return {value: item.id, label: item.name} })} 
+                              />
+                          </UI.Form.Item>
+                        }
+                        {that.state.selectGrant && that.state.selectGrant.ref_channel && that.state.selectGrant.ref_channel.id &&
+                        <UI.Form.Item label="关联渠道" name="ref_primary_key" rules={[{required:true,message:"请选择关联渠道"}]}  >
+                            <UI.Select 
+                                placeholder="请选择关联渠道..." 
+                                showSearch={true}
+                                disabled={that.state.editGrantCurr.id && that.state.editGrantCurr.ref_primary_key && that.state.refGrant.map(item => item.id.toString()).includes(that.state.editGrantCurr.ref_primary_key)} 
+                                options={that.state.refGrant.map((item,index)=>{ return {value: item.id.toString(), label: item.name} })} 
+                            />
+                        </UI.Form.Item>}
+                        {that.state.grantFields && that.state.grantFields.map((fields,index)=>{
+                            var fixValues = []
+                            try {
+                                fixValues = fields && fields.fixValue ? JSON.parse(fields.fixValue) : []
+                            } catch (e) {
+                                fixValues = []
+                            }
+                            if (fields.formType === "select") {
+                                return (
+                                    <UI.Form.Item key={index}
+                                                  label={fields.name}
+                                                  name={"property["+fields.field+"]"}
+                                                  help={fields.help ? fields.help : ""}
+                                                  rules={[{required:fields.required,message:fields.placeHolder}]}
+                                                  initialValue={this.state.editGrantCurr[fields.field]}>
+                                        <UI.Select placeholder={fields.placeHolder} options={fixValues.map((vls,index)=>{ return {value: vls.value, label: vls.key} })} />
+                                    </UI.Form.Item>
+                                )
+                            }else if (fields.formType === "radio"){
+                                return (
+                                  <UI.Form.Item key={index}
+                                                label={fields.name}
+                                                name={"property["+fields.field+"]"}
+                                                help={fields.help ? fields.help : ""}
+                                                rules={[{required:fields.required,message:fields.placeHolder}]}
+                                                initialValue={this.state.editGrantCurr[fields.field]}>
+                                      <UI.Radio.Group>
+                                          {fixValues.map((vls,index)=>{
+                                              return (
+                                                <UI.Radio key={index} value={vls.value}>{vls.key}</UI.Radio>
+                                              )
+                                          })}
+                                      </UI.Radio.Group>
+                                  </UI.Form.Item>
+                                )
+                            }else if (fields.formType === "boolean" || fields.formType === "bool"){
+                                return (
+                                  <UI.Form.Item key={index}
+                                                label={fields.name}
+                                                name={"property["+fields.field+"]"}
+                                                help={fields.help ? fields.help : ""}
+                                                rules={[{required:fields.required,message:fields.placeHolder}]}
+                                                initialValue={this.state.editGrantCurr[fields.field]}>
+                                      <UI.Radio.Group>
+                                          <UI.Radio value={true}>是</UI.Radio>
+                                          <UI.Radio value={false}>否</UI.Radio>
+                                      </UI.Radio.Group>
+                                  </UI.Form.Item>
+                                )
+                            } else if (fields.formType === "textarea") {
+                                return (
+                                    <UI.Form.Item key={index}
+                                                  label={fields.name}
+                                                  name={"property["+fields.field+"]"}
+                                                  help={fields.help ? fields.help : ""}
+                                                  rules={[{required:fields.required,message:fields.placeHolder}]}
+                                                  initialValue={this.state.editGrantCurr[fields.field]}>
+                                        <TextArea rows={fields.rows} placeholder={fields.placeHolder}/>
+                                    </UI.Form.Item>
+                                )
+                            }else {
+                                return (
+                                    <UI.Form.Item key={index}
+                                                  label={fields.name}
+                                                  name={"property["+fields.field+"]"}
+                                                  help={fields.help ? fields.help : ""}
+                                                  rules={[{required:fields.required,message:fields.placeHolder}]}
+                                                  initialValue={this.state.editGrantCurr[fields.field]}>
+                                        <UI.Input placeholder={fields.placeHolder}/>
+                                    </UI.Form.Item>
+                                )
+                            }
+                        })}
+                        <UI.Form.Item label="授权分组" name="group" rules={[{required:true,message:"请选择授权组"}]}  >
+                            <UI.Select 
+                                placeholder="请选择授权分组..." 
+                                showSearch={true} 
+                                options={(this.state.group || []).map((item,index)=>{ return {value: item.id, label: item.name} })} 
+                            />
+                        </UI.Form.Item>
+                        <UI.Form.Item style={{textAlign:'right'}}>
+                            <UI.Button type="primary" shape="round" htmlType="submit">提交授权信息</UI.Button>
+                        </UI.Form.Item>
+                    </UI.Form>
+                </UI.Modal>
             </div>
-        );
+        )
     }
 }
