@@ -273,7 +273,7 @@ var apis = {
      * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
      */
     getAuths: function (filter) {
-        return HttpPost("grant/getauths", filter)
+        return HttpPost("grant/authorize/list", filter)
     },
     /**
      * 邮件发送记录

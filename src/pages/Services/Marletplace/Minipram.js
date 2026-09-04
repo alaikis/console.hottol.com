@@ -40,7 +40,7 @@ export default class MiniPram extends  React.Component{
         para.pageNumber = 1;
         para.pageSize = 99999;
         var that = this;
-        HttpPost('grant/getauths',para).then(function (resp) {
+        HttpPost('grant/authorize/list',para).then(function (resp) {
             that.setState({
                 auths: resp.data.data.data
             })
