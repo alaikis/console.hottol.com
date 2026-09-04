@@ -73,10 +73,10 @@ export default class GrantGroup extends React.Component{
             that.setState({
                 tableLoad: false
             })
-            var data = resp?.data?.data ? resp.data.data : {total: 0, data: []}
+            var data = resp && resp.data && resp.data.code === 200 ? resp.data.data : {total: 0, data: [], currpage: page}
             var curr = {
                 total: data.total || 0,
-                currPage: page
+                currPage: data.currpage || page
             }
             that.setState({
                 tableData: Array.isArray(data.data) ? data.data : [],
