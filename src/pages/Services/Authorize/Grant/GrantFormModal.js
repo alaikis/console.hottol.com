@@ -189,7 +189,9 @@ export default class GrantFormModal extends React.Component {
     }
 
     handleGrantChange = (grantId) => {
-        let currentGrant = (this.state.grant || []).filter(item => item.id === grantId)[0];
+        // 确保grantId是数字类型进行比较
+        let id = typeof grantId === 'string' ? parseInt(grantId, 10) : grantId;
+        let currentGrant = (this.state.grant || []).filter(item => item.id === id)[0];
         this.setState({
             selectGrant: currentGrant || {},
             grantFields: [],
@@ -200,7 +202,7 @@ export default class GrantFormModal extends React.Component {
             if (currentGrant.ref_channel && currentGrant.ref_channel.id) {
                 this.getRefAuthorize(currentGrant.ref_channel.id);
             }
-            this.getGrantFields(grantId);
+            this.getGrantFields(id);
         }
     }
 
