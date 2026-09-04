@@ -265,8 +265,8 @@ export default class Home extends Component {
             if (resp.data.code === 200 && resp.data.data) {
                 var orders = resp.data.data.data || [];
                 var total = resp.data.data.total || 0;
-                var pending = orders.filter(o => o.status === 'pending').length;
-                var completed = orders.filter(o => o.status === 'completed').length;
+                var pending = orders.filter(o => !o.fulfill).length;
+                var completed = orders.filter(o => o.fulfill).length;
                 that.setState({
                     orderStats: { total, pending, completed }
                 });
@@ -280,7 +280,7 @@ export default class Home extends Component {
             if (resp.data.code === 200 && resp.data.data) {
                 var transactions = resp.data.data.data || [];
                 var totalAmount = transactions.reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
-                var pendingAmount = transactions.filter(t => t.status === 'pending').reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
+                var pendingAmount = transactions.filter(t => !t.effected).reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
                 that.setState({
                     financeStats: { totalAmount, pendingAmount }
                 });
