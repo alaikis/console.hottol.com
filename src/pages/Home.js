@@ -98,12 +98,14 @@ import {
     GithubOutlined,
     SlackOutlined,
     DiscordOutlined,
-    WhatsAppOutlined,
-    TelegramOutlined,
-    SkypeOutlined,
     InstagramOutlined,
     YoutubeOutlined,
     TiktokOutlined,
+    CreditCardOutlined,
+    ShoppingOutlined,
+    TrophyOutlined,
+    RiseOutlined,
+    FallOutlined,
 } from '@ant-design/icons';
 
 const iconMap = {
@@ -221,18 +223,11 @@ export default class Home extends Component {
         this.state = {
             staf: {},
             menuList: [],
-            topMenus: [],
             news: [],
             notifys: [],
             reportCounts: { template: 0, record: 0 },
-            stats: {
-                users: 0,
-                eiamProducts: 0,
-                crawlers: 0,
-                jobs: 0,
-                smsRecords: 0,
-                storageBuckets: 0
-            },
+            orderStats: { total: 0, pending: 0, completed: 0 },
+            financeStats: { totalAmount: 0, pendingAmount: 0 },
             newsCurr: {},
             newsShow: false,
             loading: true
@@ -244,7 +239,8 @@ export default class Home extends Component {
         this.getNews();
         this.getNotify();
         this.getReportCounts();
-        this.getBusinessStats();
+        this.getOrderStats();
+        this.getFinanceStats();
         this.getUserInfo();
     }
 
@@ -254,9 +250,7 @@ export default class Home extends Component {
             if (res.data.code === 200 && res.data.data) {
                 that.setState({ staf: res.data.data });
             }
-        }).catch(() => {
-            that.setState({ loading: false });
-        });
+        }).catch(() => {});
     }
 
     getReportCounts() {
@@ -268,37 +262,37 @@ export default class Home extends Component {
             var templateTotal = (results[0].data.data || {}).total || 0;
             var recordTotal = (results[1].data.data || {}).total || 0;
             that.setState({
-                reportCounts: {
-                    template: templateTotal,
-                    record: recordTotal
-                },
-                loading: false
+                reportCounts: { template: templateTotal, record: recordTotal }
             });
-        }).catch(() => {
-            that.setState({ loading: false });
-        });
+        }).catch(() => {});
     }
 
-    getBusinessStats() {
+    getOrderStats() {
         var that = this;
-        Promise.all([
-            apis.schedulerRegistryList({ pageNumber: 1, pageSize: 1 }).catch(() => ({ data: { data: { total: 0 } } })),
-            apis.crawlerSourceList({ pageNumber: 1, pageSize: 1 }).catch(() => ({ data: { data: { total: 0 } } })),
-            apis.getSmsRecord({ pageNumber: 1, pageSize: 1 }).catch(() => ({ data: { data: { total: 0 } } })),
-            apis.inpClientList({ pageNumber: 1, pageSize: 1 }).catch(() => ({ data: { data: { total: 0 } } })),
-        ]).then(function(results) {
-            var jobs = (results[0].data.data || {}).total || 0;
-            var crawlers = (results[1].data.data || {}).total || 0;
-            var sms = (results[2].data.data || {}).total || 0;
-            var clients = (results[3].data.data || {}).total || 0;
-            that.setState({
-                stats: {
-                    jobs: jobs,
-                    crawlers: crawlers,
-                    smsRecords: sms,
-                    clients: clients
-                }
-            });
+        HttpPost('system/order/list', { pageNumber: 1, pageSize: 1000 }).then(function (resp) {
+            if (resp.data.code === 200 && resp.data.data) {
+                var orders = resp.data.data.data || [];
+                var total = resp.data.data.total || 0;
+                var pending = orders.filter(o => o.status === 'pending').length;
+                var completed = orders.filter(o => o.status === 'completed').length;
+                that.setState({
+                    orderStats: { total, pending, completed }
+                });
+            }
+        }).catch(() => {});
+    }
+
+    getFinanceStats() {
+        var that = this;
+        HttpPost('system/transaction/list', { pageNumber: 1, pageSize: 1000 }).then(function (resp) {
+            if (resp.data.code === 200 && resp.data.data) {
+                var transactions = resp.data.data.data || [];
+                var totalAmount = transactions.reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
+                var pendingAmount = transactions.filter(t => t.status === 'pending').reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
+                that.setState({
+                    financeStats: { totalAmount, pendingAmount }
+                });
+            }
         }).catch(() => {});
     }
 
@@ -306,9 +300,7 @@ export default class Home extends Component {
         var that = this;
         var api = "https://notify.alaikis.com/api/post/list";
         HttpPost(api, { category: '79,80', num: 5, page: 1 }).then(resp => {
-            that.setState({
-                news: resp.data.result?.data || []
-            });
+            that.setState({ news: resp.data.result?.data || [] });
         }).catch(() => {
             that.setState({ news: [] });
         });
@@ -318,9 +310,7 @@ export default class Home extends Component {
         var that = this;
         var api = "https://notify.alaikis.com/api/post/list";
         HttpPost(api, { category: '78', num: 5, page: 1 }).then(resp => {
-            that.setState({
-                notifys: resp.data.result?.data || []
-            });
+            that.setState({ notifys: resp.data.result?.data || [] });
         }).catch(() => {
             that.setState({ notifys: [] });
         });
@@ -332,10 +322,10 @@ export default class Home extends Component {
             var menus = Array.isArray(res.data.data) ? res.data.data : [];
             that.setState({
                 menuList: menus,
-                topMenus: menus.filter(m => m.level === 1)
+                loading: false
             });
         }).catch(() => {
-            that.setState({ menuList: [], topMenus: [] });
+            that.setState({ menuList: [], loading: false });
         });
     }
 
@@ -350,33 +340,11 @@ export default class Home extends Component {
     render() {
         var that = this;
         var menuList = Array.isArray(that.state.menuList) ? that.state.menuList : [];
-        var groupedMenus = {};
-        
-        menuList.forEach(item => {
-            if (item.level === 2 && item.top) {
-                if (!groupedMenus[item.top]) {
-                    groupedMenus[item.top] = { parent: null, children: [] };
-                }
-                groupedMenus[item.top].children.push(item);
-            }
-        });
-        
-        menuList.forEach(item => {
-            if (item.level === 1 && groupedMenus[item.id]) {
-                groupedMenus[item.id].parent = item;
-            }
-        });
-        
-        var parentIds = Object.keys(groupedMenus).filter(id => groupedMenus[id].parent);
+        var level2Menus = menuList.filter(m => m.level === 2);
 
         if (that.state.loading) {
             return (
-                <div style={{ 
-                    display: 'flex', 
-                    justifyContent: 'center', 
-                    alignItems: 'center', 
-                    minHeight: '400px' 
-                }}>
+                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
                     <UI.Spin size="large" />
                 </div>
             );
@@ -394,168 +362,96 @@ export default class Home extends Component {
                     position: 'relative',
                     overflow: 'hidden'
                 }}>
-                    <div style={{
-                        position: 'absolute',
-                        top: '-50px',
-                        right: '-50px',
-                        width: '200px',
-                        height: '200px',
-                        background: 'rgba(255,255,255,0.1)',
-                        borderRadius: '50%'
-                    }} />
-                    <div style={{
-                        position: 'absolute',
-                        bottom: '-80px',
-                        right: '100px',
-                        width: '300px',
-                        height: '300px',
-                        background: 'rgba(255,255,255,0.05)',
-                        borderRadius: '50%'
-                    }} />
+                    <div style={{ position: 'absolute', top: '-50px', right: '-50px', width: '200px', height: '200px', background: 'rgba(255,255,255,0.1)', borderRadius: '50%' }} />
+                    <div style={{ position: 'absolute', bottom: '-80px', right: '100px', width: '300px', height: '300px', background: 'rgba(255,255,255,0.05)', borderRadius: '50%' }} />
                     <div style={{ position: 'relative', zIndex: 1 }}>
-                        <h1 style={{ 
-                            color: '#fff', 
-                            margin: '0 0 8px', 
-                            fontSize: '28px',
-                            fontWeight: 600
-                        }}>
+                        <h1 style={{ color: '#fff', margin: '0 0 8px', fontSize: '28px', fontWeight: 600 }}>
                             欢迎回来，{that.state.staf?.nickName || '用户'}
                         </h1>
-                        <p style={{ 
-                            opacity: 0.9, 
-                            margin: '0 0 20px', 
-                            fontSize: '15px'
-                        }}>
+                        <p style={{ opacity: 0.9, margin: '0 0 20px', fontSize: '15px' }}>
                             河图洛书云平台 - 一站式云服务管理控制台
                         </p>
-                        <div style={{ 
-                            display: 'flex', 
-                            gap: '24px',
-                            fontSize: '13px',
-                            opacity: 0.85
-                        }}>
-                            <span>
-                                <ThunderboltOutlined style={{ marginRight: 6 }} />
-                                快速访问常用服务
-                            </span>
-                            <span>
-                                <AppstoreOutlined style={{ marginRight: 6 }} />
-                                {menuList.filter(m => m.level === 2).length} 个可用服务
-                            </span>
+                        <div style={{ display: 'flex', gap: '32px', fontSize: '13px', opacity: 0.85 }}>
+                            <span><ThunderboltOutlined style={{ marginRight: 6 }} />{level2Menus.length} 个可用服务</span>
+                            <span><ShoppingCartOutlined style={{ marginRight: 6 }} />{that.state.orderStats.total} 笔订单</span>
+                            <span><WalletOutlined style={{ marginRight: 6 }} />¥{that.state.financeStats.totalAmount.toFixed(2)}</span>
                         </div>
                     </div>
                 </div>
 
-                {/* Quick Stats */}
+                {/* Finance & Order Stats */}
                 <UI.Row gutter={[16, 16]} style={{ marginBottom: '24px' }}>
                     <UI.Col span={6}>
                         <div style={{
-                            background: gradientColors[0],
+                            background: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
                             borderRadius: '12px',
                             padding: '20px',
                             color: '#fff',
                             position: 'relative',
                             overflow: 'hidden'
                         }}>
-                            <div style={{ fontSize: '32px', fontWeight: 700, marginBottom: 4 }}>
-                                {menuList.filter(m => m.level === 2).length}
-                            </div>
-                            <div style={{ opacity: 0.9, fontSize: '13px' }}>可用服务</div>
-                            <AppstoreOutlined style={{
-                                position: 'absolute',
-                                right: '16px',
-                                bottom: '16px',
-                                fontSize: '40px',
-                                opacity: 0.2
-                            }} />
+                            <div style={{ fontSize: '13px', opacity: 0.9, marginBottom: 8 }}>待处理订单</div>
+                            <div style={{ fontSize: '32px', fontWeight: 700 }}>{that.state.orderStats.pending}</div>
+                            <ShoppingCartOutlined style={{ position: 'absolute', right: '16px', bottom: '16px', fontSize: '40px', opacity: 0.2 }} />
                         </div>
                     </UI.Col>
                     <UI.Col span={6}>
                         <div style={{
-                            background: gradientColors[1],
+                            background: 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
                             borderRadius: '12px',
                             padding: '20px',
                             color: '#fff',
                             position: 'relative',
                             overflow: 'hidden'
                         }}>
-                            <div style={{ fontSize: '32px', fontWeight: 700, marginBottom: 4 }}>
-                                {menuList.filter(m => m.level === 1).length}
-                            </div>
-                            <div style={{ opacity: 0.9, fontSize: '13px' }}>服务分类</div>
-                            <BranchesOutlined style={{
-                                position: 'absolute',
-                                right: '16px',
-                                bottom: '16px',
-                                fontSize: '40px',
-                                opacity: 0.2
-                            }} />
+                            <div style={{ fontSize: '13px', opacity: 0.9, marginBottom: 8 }}>已完成订单</div>
+                            <div style={{ fontSize: '32px', fontWeight: 700 }}>{that.state.orderStats.completed}</div>
+                            <CheckCircleOutlined style={{ position: 'absolute', right: '16px', bottom: '16px', fontSize: '40px', opacity: 0.2 }} />
                         </div>
                     </UI.Col>
                     <UI.Col span={6}>
                         <div style={{
-                            background: gradientColors[2],
+                            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
                             borderRadius: '12px',
                             padding: '20px',
                             color: '#fff',
                             position: 'relative',
                             overflow: 'hidden'
                         }}>
-                            <div style={{ fontSize: '32px', fontWeight: 700, marginBottom: 4 }}>
-                                {that.state.reportCounts.template}
-                            </div>
-                            <div style={{ opacity: 0.9, fontSize: '13px' }}>报表模板</div>
-                            <FileExcelOutlined style={{
-                                position: 'absolute',
-                                right: '16px',
-                                bottom: '16px',
-                                fontSize: '40px',
-                                opacity: 0.2
-                            }} />
+                            <div style={{ fontSize: '13px', opacity: 0.9, marginBottom: 8 }}>交易总额</div>
+                            <div style={{ fontSize: '32px', fontWeight: 700 }}>¥{that.state.financeStats.totalAmount.toFixed(2)}</div>
+                            <MoneyCollectOutlined style={{ position: 'absolute', right: '16px', bottom: '16px', fontSize: '40px', opacity: 0.2 }} />
                         </div>
                     </UI.Col>
                     <UI.Col span={6}>
                         <div style={{
-                            background: gradientColors[3],
+                            background: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
                             borderRadius: '12px',
                             padding: '20px',
                             color: '#fff',
                             position: 'relative',
                             overflow: 'hidden'
                         }}>
-                            <div style={{ fontSize: '32px', fontWeight: 700, marginBottom: 4 }}>
-                                {that.state.reportCounts.record}
-                            </div>
-                            <div style={{ opacity: 0.9, fontSize: '13px' }}>数据记录</div>
-                            <DatabaseOutlined style={{
-                                position: 'absolute',
-                                right: '16px',
-                                bottom: '16px',
-                                fontSize: '40px',
-                                opacity: 0.2
-                            }} />
+                            <div style={{ fontSize: '13px', opacity: 0.9, marginBottom: 8 }}>待处理金额</div>
+                            <div style={{ fontSize: '32px', fontWeight: 700 }}>¥{that.state.financeStats.pendingAmount.toFixed(2)}</div>
+                            <WalletOutlined style={{ position: 'absolute', right: '16px', bottom: '16px', fontSize: '40px', opacity: 0.2 }} />
                         </div>
                     </UI.Col>
                 </UI.Row>
 
                 {/* Quick Actions */}
                 <UI.Card
-                    title={
-                        <span style={{ fontSize: '15px', fontWeight: 600 }}>
-                            <ThunderboltOutlined style={{ marginRight: 8, color: '#667eea' }} />
-                            快捷操作
-                        </span>
-                    }
+                    title={<span style={{ fontSize: '15px', fontWeight: 600 }}><ThunderboltOutlined style={{ marginRight: 8, color: '#667eea' }} />快捷操作</span>}
                     style={{ marginBottom: '24px', borderRadius: '12px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}
                 >
                     <UI.Row gutter={[12, 12]}>
                         {[
-                            { href: '/report/template/list', icon: FileExcelOutlined, color: '#52c41a', label: '新建报表模板' },
-                            { href: '/report/record/list', icon: SettingOutlined, color: '#1677ff', label: '生成报表数据' },
-                            { href: '/user/finance/bills', icon: WalletOutlined, color: '#fa8c16', label: '费用查询' },
-                            { href: '/Self/corp/info', icon: BuildOutlined, color: '#722ed1', label: '企业管理' },
-                            { href: '/purchase/item', icon: ShoppingCartOutlined, color: '#1677ff', label: '采购服务' },
-                            { href: '/user/finance/invoice', icon: FileTextOutlined, color: '#52c41a', label: '结算记录' },
+                            { href: '/Self/Order/orders', icon: ShoppingCartOutlined, color: '#1677ff', label: '订单管理' },
+                            { href: '/Self/Finance/invoice', icon: FileTextOutlined, color: '#52c41a', label: '发票管理' },
+                            { href: '/Self/Finance/recharge', icon: WalletOutlined, color: '#fa8c16', label: '充值缴费' },
+                            { href: '/report/template/list', icon: FileExcelOutlined, color: '#722ed1', label: '报表模板' },
+                            { href: '/Self/corp/info', icon: BuildOutlined, color: '#13c2c2', label: '企业管理' },
+                            { href: '/purchase/item', icon: ShoppingOutlined, color: '#eb2f96', label: '采购服务' },
                         ].map((item, idx) => (
                             <UI.Col span={4} key={idx}>
                                 <a href={item.href} style={{ textDecoration: 'none' }}>
@@ -582,9 +478,7 @@ export default class Home extends Component {
                                         }}
                                     >
                                         <item.icon style={{ fontSize: '24px', color: item.color, marginBottom: '8px' }} />
-                                        <div style={{ fontSize: '12px', color: '#333', fontWeight: 500 }}>
-                                            {item.label}
-                                        </div>
+                                        <div style={{ fontSize: '12px', color: '#333', fontWeight: 500 }}>{item.label}</div>
                                     </div>
                                 </a>
                             </UI.Col>
@@ -592,95 +486,66 @@ export default class Home extends Component {
                     </UI.Row>
                 </UI.Card>
 
-                {/* Service Navigation */}
+                {/* Service Navigation - Flat Layout */}
                 <UI.Card
-                    title={
-                        <span style={{ fontSize: '15px', fontWeight: 600 }}>
-                            <AppstoreOutlined style={{ marginRight: 8, color: '#667eea' }} />
-                            服务导航
-                        </span>
-                    }
+                    title={<span style={{ fontSize: '15px', fontWeight: 600 }}><AppstoreOutlined style={{ marginRight: 8, color: '#667eea' }} />服务导航</span>}
                     style={{ marginBottom: '24px', borderRadius: '12px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}
                 >
-                    {parentIds.length === 0 ? (
-                        <div style={{ 
-                            textAlign: 'center', 
-                            padding: '48px 24px', 
-                            color: '#999' 
-                        }}>
+                    {level2Menus.length === 0 ? (
+                        <div style={{ textAlign: 'center', padding: '48px 24px', color: '#999' }}>
                             <AppstoreOutlined style={{ fontSize: '48px', marginBottom: '16px', opacity: 0.3 }} />
                             <p style={{ fontSize: '14px', margin: 0 }}>暂无可用服务</p>
                         </div>
                     ) : (
-                        parentIds.map((pid, pIdx) => {
-                            var group = groupedMenus[pid];
-                            var color = gradientColors[pIdx % gradientColors.length];
-                            return (
-                                <div key={pid} style={{ marginBottom: pIdx < parentIds.length - 1 ? '24px' : 0 }}>
-                                    <h3 style={{
-                                        fontSize: '13px',
-                                        color: '#666',
-                                        marginBottom: '12px',
-                                        paddingLeft: '4px',
-                                        fontWeight: 500
-                                    }}>
-                                        {group.parent ? group.parent.name : ''}
-                                    </h3>
-                                    <UI.Row gutter={[12, 12]}>
-                                        {group.children.map((child) => (
-                                            <UI.Col span={4} key={child.id}>
-                                                <a href={child.redirect_url || child.router}
-                                                    style={{ textDecoration: 'none' }}>
-                                                    <div style={{
-                                                        borderRadius: '10px',
-                                                        padding: '16px 12px',
-                                                        textAlign: 'center',
-                                                        cursor: 'pointer',
-                                                        transition: 'all 0.3s ease',
-                                                        background: '#fff',
-                                                        border: '1px solid #f0f0f0'
-                                                    }}
-                                                        onMouseEnter={(e) => {
-                                                            e.currentTarget.style.borderColor = '#667eea';
-                                                            e.currentTarget.style.boxShadow = '0 4px 12px rgba(102,126,234,0.15)';
-                                                            e.currentTarget.style.transform = 'translateY(-2px)';
-                                                        }}
-                                                        onMouseLeave={(e) => {
-                                                            e.currentTarget.style.borderColor = '#f0f0f0';
-                                                            e.currentTarget.style.boxShadow = 'none';
-                                                            e.currentTarget.style.transform = 'translateY(0)';
-                                                        }}
-                                                    >
-                            <div style={{
-                                width: '44px',
-                                height: '44px',
-                                borderRadius: '10px',
-                                background: color,
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                margin: '0 auto 8px',
-                                fontSize: '20px',
-                                color: '#fff'
-                            }}>
-                                {React.createElement(getIcon(child.icon))}
-                            </div>
-                                                        <span style={{
-                                                            fontSize: '12px',
-                                                            color: '#333',
-                                                            fontWeight: 500,
-                                                            lineHeight: '1.4'
-                                                        }}>
-                                                            {child.name}
-                                                        </span>
-                                                    </div>
-                                                </a>
-                                            </UI.Col>
-                                        ))}
-                                    </UI.Row>
-                                </div>
-                            );
-                        })
+                        <UI.Row gutter={[12, 12]}>
+                            {level2Menus.map((child, idx) => {
+                                var color = gradientColors[idx % gradientColors.length];
+                                return (
+                                    <UI.Col span={4} key={child.id}>
+                                        <a href={child.redirect_url || child.router} style={{ textDecoration: 'none' }}>
+                                            <div style={{
+                                                borderRadius: '10px',
+                                                padding: '16px 12px',
+                                                textAlign: 'center',
+                                                cursor: 'pointer',
+                                                transition: 'all 0.3s ease',
+                                                background: '#fff',
+                                                border: '1px solid #f0f0f0'
+                                            }}
+                                                onMouseEnter={(e) => {
+                                                    e.currentTarget.style.borderColor = '#667eea';
+                                                    e.currentTarget.style.boxShadow = '0 4px 12px rgba(102,126,234,0.15)';
+                                                    e.currentTarget.style.transform = 'translateY(-2px)';
+                                                }}
+                                                onMouseLeave={(e) => {
+                                                    e.currentTarget.style.borderColor = '#f0f0f0';
+                                                    e.currentTarget.style.boxShadow = 'none';
+                                                    e.currentTarget.style.transform = 'translateY(0)';
+                                                }}
+                                            >
+                                                <div style={{
+                                                    width: '44px',
+                                                    height: '44px',
+                                                    borderRadius: '10px',
+                                                    background: color,
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    margin: '0 auto 8px',
+                                                    fontSize: '20px',
+                                                    color: '#fff'
+                                                }}>
+                                                    {React.createElement(getIcon(child.icon))}
+                                                </div>
+                                                <span style={{ fontSize: '12px', color: '#333', fontWeight: 500, lineHeight: '1.4' }}>
+                                                    {child.name}
+                                                </span>
+                                            </div>
+                                        </a>
+                                    </UI.Col>
+                                );
+                            })}
+                        </UI.Row>
                     )}
                 </UI.Card>
 
@@ -688,12 +553,7 @@ export default class Home extends Component {
                 <UI.Row gutter={[16, 16]}>
                     <UI.Col span={12}>
                         <UI.Card
-                            title={
-                                <span style={{ fontSize: '14px' }}>
-                                    <BellOutlined style={{ marginRight: 6, color: '#667eea' }} />
-                                    通知公告
-                                </span>
-                            }
+                            title={<span style={{ fontSize: '14px' }}><BellOutlined style={{ marginRight: 6, color: '#667eea' }} />通知公告</span>}
                             style={{ borderRadius: '12px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}
                         >
                             <UI.List
@@ -703,23 +563,11 @@ export default class Home extends Component {
                                         onClick={() => {
                                             that.setState({ newsCurr: notify, newsShow: true });
                                         }}
-                                        style={{
-                                            cursor: 'pointer',
-                                            padding: '10px 4px',
-                                            borderBottom: '1px solid #f0f0f0'
-                                        }}
+                                        style={{ cursor: 'pointer', padding: '10px 4px', borderBottom: '1px solid #f0f0f0' }}
                                     >
                                         <UI.List.Item.Meta
-                                            title={
-                                                <span style={{ fontSize: '13px', color: '#333' }}>
-                                                    {notify.title || notify.Title}
-                                                </span>
-                                            }
-                                            description={
-                                                <small style={{ fontSize: '11px', color: '#999' }}>
-                                                    {notify.publishAt || notify.PublishAt || ''}
-                                                </small>
-                                            }
+                                            title={<span style={{ fontSize: '13px', color: '#333' }}>{notify.title || notify.Title}</span>}
+                                            description={<small style={{ fontSize: '11px', color: '#999' }}>{notify.publishAt || notify.PublishAt || ''}</small>}
                                         />
                                     </UI.List.Item>
                                 )}
@@ -729,12 +577,7 @@ export default class Home extends Component {
                     </UI.Col>
                     <UI.Col span={12}>
                         <UI.Card
-                            title={
-                                <span style={{ fontSize: '14px' }}>
-                                    <NewsmenOutlined style={{ marginRight: 6, color: '#667eea' }} />
-                                    新闻动态
-                                </span>
-                            }
+                            title={<span style={{ fontSize: '14px' }}><NewsmenOutlined style={{ marginRight: 6, color: '#667eea' }} />新闻动态</span>}
                             style={{ borderRadius: '12px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}
                         >
                             <UI.List
@@ -744,23 +587,11 @@ export default class Home extends Component {
                                         onClick={() => {
                                             that.setState({ newsCurr: item, newsShow: true });
                                         }}
-                                        style={{
-                                            cursor: 'pointer',
-                                            padding: '10px 4px',
-                                            borderBottom: '1px solid #f0f0f0'
-                                        }}
+                                        style={{ cursor: 'pointer', padding: '10px 4px', borderBottom: '1px solid #f0f0f0' }}
                                     >
                                         <UI.List.Item.Meta
-                                            title={
-                                                <span style={{ fontSize: '13px', color: '#333' }}>
-                                                    {item.title || item.Title}
-                                                </span>
-                                            }
-                                            description={
-                                                <small style={{ fontSize: '11px', color: '#999' }}>
-                                                    {item.publishAt || item.PublishAt || ''}
-                                                </small>
-                                            }
+                                            title={<span style={{ fontSize: '13px', color: '#333' }}>{item.title || item.Title}</span>}
+                                            description={<small style={{ fontSize: '11px', color: '#999' }}>{item.publishAt || item.PublishAt || ''}</small>}
                                         />
                                     </UI.List.Item>
                                 )}
