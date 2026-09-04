@@ -16,7 +16,7 @@ export default class GrantGroup extends React.Component{
             tableLoad: false,
             searchKey: {},
             editShow: false,
-            editCurr: {}
+            editCurr: null
         }
     }
     componentDidMount() {
@@ -32,13 +32,13 @@ export default class GrantGroup extends React.Component{
     }
     handle=(values)=>{
         let that = this;
-        if (Object.keys(that.state.editCurr).length > 0) {
+        if (Object.keys(that.state.editCurr || {}).length > 0) {
             values.id = that.state.editCurr.id;
         }
         load.Loading();
         HttpPost("grant/group/admin",values).then(resp=>{
             load.HasLoaded();
-            if (resp.data.code===200){
+            if (resp && resp.data && resp.data.code===200){
                 var inner = resp.data.data || {}
                 if(inner.code===200){
                     UI.message.success("授权分组信息维护完成")
@@ -51,8 +51,11 @@ export default class GrantGroup extends React.Component{
                     UI.message.warning(inner.msg || "操作失败")
                 }
             }else {
-                UI.message.error(resp.data.msg)
+                UI.message.error(resp?.data?.msg || "请求失败")
             }
+        }).catch(err => {
+            load.HasLoaded();
+            UI.message.error("请求失败: " + (err?.message || '未知错误'))
         })
     }
     getTablePage=(page,pageSize=20)=>{
@@ -60,7 +63,9 @@ export default class GrantGroup extends React.Component{
         let para = {};
         para.pageNumber = page;
         para.pageSize = pageSize;
-        Object.assign(para, that.state.searchKey)
+        if (that.state.searchKey) {
+            Object.assign(para, that.state.searchKey)
+        }
         that.setState({
             tableLoad: true
         })
@@ -68,14 +73,20 @@ export default class GrantGroup extends React.Component{
             that.setState({
                 tableLoad: false
             })
-            var data = resp.data && resp.data.data ? resp.data.data : {total: 0, data: []}
+            var data = resp?.data?.data ? resp.data.data : {total: 0, data: []}
             var curr = {
                 total: data.total || 0,
                 currPage: page
             }
             that.setState({
-                tableData: data.data || [],
+                tableData: Array.isArray(data.data) ? data.data : [],
                 tablePage: curr
+            })
+        }).catch(() => {
+            that.setState({
+                tableLoad: false,
+                tableData: [],
+                tablePage: {total: 0, currPage: page}
             })
         })
     }
@@ -148,7 +159,7 @@ export default class GrantGroup extends React.Component{
                         <UI.Form.Item name="name" label="分组名称" rules={[{required:true,message:'请输入分组名称'}]} >
                             <UI.Input placeholder="请输入授权分组名称..."/>
                         </UI.Form.Item>
-                        <UI.Form.Item name="explain" label="分组说明"  rules={[{required:true,message:'请输入分组说胆'}]} >
+                        <UI.Form.Item name="explain" label="分组说明"  rules={[{required:true,message:'请输入分组说明'}]} >
                             <TextArea placeholder="请输入授权分组介绍..." rows={6}/>
                         </UI.Form.Item>
                         <UI.Form.Item style={{textAlign:'right'}}>
