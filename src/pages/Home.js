@@ -651,20 +651,20 @@ export default class Home extends Component {
                                                             e.currentTarget.style.transform = 'translateY(0)';
                                                         }}
                                                     >
-                                                        <div style={{
-                                                            width: '44px',
-                                                            height: '44px',
-                                                            borderRadius: '10px',
-                                                            background: color,
-                                                            display: 'flex',
-                                                            alignItems: 'center',
-                                                            justifyContent: 'center',
-                                                            margin: '0 auto 8px',
-                                                            fontSize: '20px',
-                                                            color: '#fff'
-                                                        }}>
-                                                            <React.createElement(getIcon(child.icon)) />
-                                                        </div>
+                            <div style={{
+                                width: '44px',
+                                height: '44px',
+                                borderRadius: '10px',
+                                background: color,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                margin: '0 auto 8px',
+                                fontSize: '20px',
+                                color: '#fff'
+                            }}>
+                                {React.createElement(getIcon(child.icon))}
+                            </div>
                                                         <span style={{
                                                             fontSize: '12px',
                                                             color: '#333',
