@@ -101,11 +101,9 @@ import {
     WhatsAppOutlined,
     TelegramOutlined,
     SkypeOutlined,
-    SkypeOutlined,
     InstagramOutlined,
     YoutubeOutlined,
     TiktokOutlined,
-    YoutubeOutlined,
 } from '@ant-design/icons';
 
 const iconMap = {
