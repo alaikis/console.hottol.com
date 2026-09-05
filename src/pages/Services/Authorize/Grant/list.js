@@ -37,12 +37,13 @@ export default class GrantList extends React.Component{
     }
 
     componentDidUpdate(prevProps, prevState) {
-        if (!prevState.editGrantShow && this.state.editGrantShow && this.state.editGrantCurr.id) {
+        if (!prevState.editGrantShow && this.state.editGrantShow && this.state.editGrantCurr && this.state.editGrantCurr.id !== undefined) {
             this.populateEditForm(this.state.editGrantCurr);
         }
     }
 
     populateEditForm = (row) => {
+        const coreFields = ['id', 'grant', 'group', 'name', 'company', 'ref_primary_key'];
         const values = {
             name: row.name,
             grant: row.grant,
@@ -57,14 +58,25 @@ export default class GrantList extends React.Component{
         if (row.property) {
             try {
                 const property = JSON.parse(row.property);
-                Object.assign(values, property);
+                Object.keys(property).forEach(key => {
+                    if (!coreFields.includes(key)) {
+                        values[key] = property[key];
+                    }
+                });
             } catch (e) {}
         }
-        setTimeout(() => {
-            if (this.formRef.current) {
-                this.formRef.current.setFieldsValue(values);
+        const maxWait = 500;
+        const interval = 40;
+        let waited = 0;
+        const timer = setInterval(() => {
+            if (this.formRef.current || waited >= maxWait) {
+                clearInterval(timer);
+                if (this.formRef.current) {
+                    this.formRef.current.setFieldsValue(values);
+                }
             }
-        }, 100);
+            waited += interval;
+        }, interval);
     }
 
     handleGrantChange = (grantId) => {
@@ -292,7 +304,13 @@ export default class GrantList extends React.Component{
                             <UI.Button type="link" onClick={()=>{
                                 if(row.property){
                                     try {
-                                        Object.assign(row,JSON.parse(row.property))
+                                        const property = JSON.parse(row.property);
+                                        const protectedFields = ['id', 'grant', 'group', 'name', 'company', 'ref_primary_key'];
+                                        Object.keys(property).forEach(key => {
+                                            if (!protectedFields.includes(key)) {
+                                                row[key] = property[key];
+                                            }
+                                        });
                                     } catch (e) {
                                         console.error('解析property失败', e);
                                     }

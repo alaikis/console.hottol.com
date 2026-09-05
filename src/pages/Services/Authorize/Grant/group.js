@@ -25,7 +25,7 @@ export default class GrantGroup extends React.Component{
     }
 
     componentDidUpdate(prevProps, prevState) {
-        if (!prevState.editShow && this.state.editShow && Object.keys(this.state.editCurr || {}).length > 0) {
+        if (!prevState.editShow && this.state.editShow && this.state.editCurr && this.state.editCurr.id !== undefined) {
             this.populateEditForm(this.state.editCurr);
         }
     }
@@ -35,11 +35,18 @@ export default class GrantGroup extends React.Component{
             name: row.name,
             explain: row.explain,
         };
-        setTimeout(() => {
-            if (this.formRef.current) {
-                this.formRef.current.setFieldsValue(values);
+        const maxWait = 500;
+        const interval = 40;
+        let waited = 0;
+        const timer = setInterval(() => {
+            if (this.formRef.current || waited >= maxWait) {
+                clearInterval(timer);
+                if (this.formRef.current) {
+                    this.formRef.current.setFieldsValue(values);
+                }
             }
-        }, 100);
+            waited += interval;
+        }, interval);
     }
 
     MakeSearch=(keywords)=>{
