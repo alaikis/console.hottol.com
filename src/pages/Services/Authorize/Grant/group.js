@@ -18,9 +18,28 @@ export default class GrantGroup extends React.Component{
             editShow: false,
             editCurr: null
         }
+        this.formRef = React.createRef();
     }
     componentDidMount() {
         this.getTablePage(1);
+    }
+
+    componentDidUpdate(prevProps, prevState) {
+        if (!prevState.editShow && this.state.editShow && Object.keys(this.state.editCurr || {}).length > 0) {
+            this.populateEditForm(this.state.editCurr);
+        }
+    }
+
+    populateEditForm = (row) => {
+        const values = {
+            name: row.name,
+            explain: row.explain,
+        };
+        setTimeout(() => {
+            if (this.formRef.current) {
+                this.formRef.current.setFieldsValue(values);
+            }
+        }, 100);
     }
 
     MakeSearch=(keywords)=>{
@@ -155,7 +174,7 @@ export default class GrantGroup extends React.Component{
                         editShow: false
                     })
                 }} destroyOnHidden>
-                    <UI.Form labelCol={{span:24}} labelAlign="left" onFinish={this.handle}>
+                    <UI.Form ref={that.formRef} labelCol={{span:24}} labelAlign="left" onFinish={this.handle}>
                         <UI.Form.Item name="name" label="分组名称" rules={[{required:true,message:'请输入分组名称'}]} >
                             <UI.Input placeholder="请输入授权分组名称..."/>
                         </UI.Form.Item>

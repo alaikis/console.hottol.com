@@ -4,15 +4,12 @@ import apis from '../utils/apis'
 import './home.css';
 import * as UI from 'antd'
 import {
-    HomeOutlined,
     ThunderboltOutlined,
     AppstoreOutlined,
     BellOutlined,
-    ReadOutlined,
     FileExcelOutlined,
     DatabaseOutlined,
     RobotOutlined,
-    MessageOutlined,
     UserOutlined,
     SettingOutlined,
     ToolOutlined,
@@ -25,81 +22,63 @@ import {
     TeamOutlined,
     SecurityScanOutlined,
     MoneyCollectOutlined,
-    EnvironmentOutlined,
-    PrinterOutlined,
-    GlobalOutlined,
-    TranslationOutlined,
-    BranchesOutlined,
-    DesktopOutlined,
-    ClusterOutlined,
-    SolutionOutlined,
-    ProjectOutlined,
-    DeploymentUnitOutlined,
-    ControlOutlined,
-    SendOutlined,
-    MailOutlined,
-    PhoneOutlined,
+    CheckCircleOutlined,
+    ClockCircleOutlined,
+    SearchOutlined,
+    FileTextOutlined,
+    ReadOutlined,
+    HomeOutlined,
+    CloudOutlined,
+    CloudUploadOutlined,
+    CloudDownloadOutlined,
+    CrownOutlined,
+    MenuOutlined,
+    DashboardOutlined,
+    FormatPainterOutlined,
+    BgColorsOutlined,
     PictureOutlined,
     VideoCameraOutlined,
-    FileTextOutlined,
-    FilePdfOutlined,
-    FileWordOutlined,
-    FilePptOutlined,
-    CodeOutlined,
-    ApiOutlined,
-    BlockOutlined,
-    LayoutOutlined,
-    OutlineOutlined,
-    TableOutlined,
-    FormOutlined,
-    EditOutlined,
-    EyeOutlined,
-    DownloadOutlined,
-    UploadOutlined,
-    ReloadOutlined,
-    CheckCircleOutlined,
-    CloseCircleOutlined,
-    ExclamationCircleOutlined,
-    InfoCircleOutlined,
-    SmileOutlined,
-    FrownOutlined,
-    LikeOutlined,
-    DislikeOutlined,
-    HeartOutlined,
-    StarOutlined,
-    Bell as BellIcon,
-    AreaChartOutlined,
-    PieChartOutlined,
-    BarChart as BarChartIcon,
+    GatewayOutlined,
+    DesktopOutlined,
+    ContainerOutlined,
+    CalendarOutlined,
     LineChartOutlined,
+    PieChartOutlined,
     RadarChartOutlined,
     HeatMapOutlined,
     FunnelPlotOutlined,
-    GatewayOutlined,
     KeyOutlined,
     LockOutlined,
-    UnlockOutlined,
-    SafetyOutlined,
-    AccountBookOutlined,
-    ContactsOutlined,
-    CustomerServiceOutlined,
-    DingdingOutlined,
-    WechatOutlined,
-    WeiboOutlined,
-    TwitterOutlined,
-    FacebookOutlined,
-    LinkedinOutlined,
-    GithubOutlined,
-    SlackOutlined,
-    DiscordOutlined,
-    InstagramOutlined,
-    YoutubeOutlined,
-    TiktokOutlined,
+    FlagOutlined,
+    TagsOutlined,
+    HeartOutlined,
+    StarOutlined,
+    LikeOutlined,
+    CopyOutlined,
+    ReloadOutlined,
+    SyncOutlined,
+    ShareAltOutlined,
+    LinkOutlined,
+    PlusOutlined,
+    MinusOutlined,
+    EditOutlined,
+    DeleteOutlined,
+    FilterOutlined,
+    UnorderedListOutlined,
+    DownloadOutlined,
+    QuestionCircleOutlined,
+    EyeOutlined,
+    ExportOutlined,
+    BranchesOutlined,
+    CloseCircleOutlined,
     CreditCardOutlined,
-    ShoppingOutlined,
-    TrophyOutlined,
-    RiseOutlined,
-    FallOutlined,
+    FilePdfOutlined,
+    FileWordOutlined,
+    MailOutlined,
+    MessageOutlined,
+    SmileOutlined,
+    UploadOutlined,
+    UnlockOutlined,
 } from '@ant-design/icons';
 
 const iconMap = {
@@ -128,13 +107,13 @@ const iconMap = {
     'fa-bell': BellOutlined,
     'fa-bell-slash': BellOutlined,
     'fa-notification': BellOutlined,
-    'fa-paint-brush': PaintBrushOutlined,
-    'fa-palette': PaletteOutlined,
+    'fa-paint-brush': FormatPainterOutlined,
+    'fa-palette': BgColorsOutlined,
     'fa-image': PictureOutlined,
     'fa-video': VideoCameraOutlined,
     'fa-cubes': AppstoreOutlined,
     'fa-cube': AppstoreOutlined,
-    'fa-gem': GemOutlined,
+    'fa-gem': CrownOutlined,
     'fa-sitemap': BranchesOutlined,
     'fa-bars': MenuOutlined,
     'fa-home': HomeOutlined,
@@ -165,28 +144,28 @@ const iconMap = {
     'fa-star': StarOutlined,
     'fa-thumbs-up': LikeOutlined,
     'fa-thumbs-down': DislikeOutlined,
-    'fa-check': CheckOutlined,
-    'fa-times': CloseOutlined,
+    'fa-check': CheckCircleOutlined,
+    'fa-times': CloseCircleOutlined,
     'fa-plus': PlusOutlined,
     'fa-minus': MinusOutlined,
     'fa-edit': EditOutlined,
     'fa-trash': DeleteOutlined,
     'fa-copy': CopyOutlined,
-    'fa-paste': PasteOutlined,
+    'fa-paste': CopyOutlined,
     'fa-search': SearchOutlined,
     'fa-filter': FilterOutlined,
-    'fa-sort': SortOutlined,
+    'fa-sort': UnorderedListOutlined,
     'fa-download': DownloadOutlined,
     'fa-upload': UploadOutlined,
     'fa-share': ShareAltOutlined,
     'fa-link': LinkOutlined,
-    'fa-external-link': ExternalLinkOutlined,
+    'fa-external-link': ExportOutlined,
     'fa-refresh': ReloadOutlined,
     'fa-sync': SyncOutlined,
     'fa-lock': LockOutlined,
     'fa-unlock': UnlockOutlined,
     'fa-key': KeyOutlined,
-    'fa-shield-alt': ShieldOutlined,
+    'fa-shield-alt': SafetyOutlined,
     'fa-user-lock': LockOutlined,
     'fa-user-shield': ShieldOutlined,
     'default': AppstoreOutlined,
@@ -209,6 +188,24 @@ const gradientColors = [
     'linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%)',
 ]
 
+const cardStyle = {
+    borderRadius: '10px',
+    border: '1px solid #f0f0f0',
+    boxShadow: '0 1px 2px rgba(0,0,0,0.04)'
+}
+
+const metricIconStyle = (color) => ({
+    width: 36,
+    height: 36,
+    borderRadius: '8px',
+    background: `${color}12`,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 10,
+    flexShrink: 0
+})
+
 export default class Home extends Component {
     constructor(props) {
         super(props);
@@ -217,12 +214,12 @@ export default class Home extends Component {
             menuList: [],
             news: [],
             notifys: [],
-            reportCounts: { template: 0, record: 0 },
             orderStats: { total: 0, pending: 0, completed: 0 },
             financeStats: { totalAmount: 0, pendingAmount: 0 },
-            newsCurr: {},
+            recentOrders: [],
+            loading: true,
             newsShow: false,
-            loading: true
+            newsCurr: {},
         }
     }
 
@@ -230,10 +227,10 @@ export default class Home extends Component {
         this.getUserMenu();
         this.getNews();
         this.getNotify();
-        this.getReportCounts();
         this.getOrderStats();
         this.getFinanceStats();
         this.getUserInfo();
+        this.getRecentOrders();
     }
 
     getUserInfo = () => {
@@ -321,12 +318,261 @@ export default class Home extends Component {
         });
     }
 
+    getRecentOrders() {
+        var that = this;
+        HttpPost('system/order/list', { pageNumber: 1, pageSize: 10 }).then(function (resp) {
+            if (resp.data.code === 200 && resp.data.data && resp.data.data.data) {
+                that.setState({
+                    recentOrders: resp.data.data.data || []
+                });
+            }
+        }).catch(() => {
+            that.setState({ recentOrders: [] });
+        });
+    }
+
     sanitizeHtml = (html) => {
         if (!html) return '';
         let sanitized = html.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
         sanitized = sanitized.replace(/\s+on\w+\s*=\s*["'][^"']*["']/gi, '');
         sanitized = sanitized.replace(/\s+on\w+\s*=\s*[^\s]*/gi, '');
         return sanitized;
+    }
+
+    renderServiceGroups() {
+        var that = this;
+        var menuList = Array.isArray(that.state.menuList) ? that.state.menuList : [];
+        var parentMenus = menuList.filter(m => m.level === 1);
+        var level2Menus = menuList.filter(m => m.level === 2);
+
+        var groupMap = {};
+        parentMenus.forEach(p => {
+            groupMap[p.id] = p;
+        });
+
+        var groupedServices = {};
+        var ungrouped = [];
+        level2Menus.forEach(child => {
+            var gid = child.group || 0;
+            if (gid && groupMap[gid]) {
+                if (!groupedServices[gid]) {
+                    groupedServices[gid] = {
+                        parent: groupMap[gid],
+                        children: []
+                    };
+                }
+                groupedServices[gid].children.push(child);
+            } else {
+                ungrouped.push(child);
+            }
+        });
+
+        var groups = Object.values(groupedServices);
+        if (ungrouped.length > 0) {
+            groups.push({
+                parent: { id: 0, name: '其他服务', icon: 'fa-cubes' },
+                children: ungrouped
+            });
+        }
+
+        if (groups.length === 0) {
+            return (
+                <div style={{ textAlign: 'center', padding: '48px 24px', color: '#999' }}>
+                    <AppstoreOutlined style={{ fontSize: '48px', marginBottom: '16px', opacity: 0.3 }} />
+                    <p style={{ fontSize: '14px', margin: 0 }}>暂无可用服务</p>
+                </div>
+            );
+        }
+
+        return groups.map(group => {
+            var GroupIcon = getIcon(group.parent.icon);
+            return (
+                <div key={group.parent.id} style={{ marginBottom: 16 }}>
+                    <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        marginBottom: 8,
+                        paddingBottom: 6,
+                        borderBottom: '1px solid #f5f5f5'
+                    }}>
+                        <GroupIcon style={{ fontSize: 14, color: '#667eea', marginRight: 6 }} />
+                        <span style={{ fontSize: 13, fontWeight: 600, color: '#1a1a1a' }}>{group.parent.name}</span>
+                        <span style={{ fontSize: 11, color: '#8c8c8c', marginLeft: 6 }}>{group.children.length} 个服务</span>
+                    </div>
+                    <UI.Row gutter={[8, 8]}>
+                        {group.children.map((child, idx) => {
+                            var color = gradientColors[idx % gradientColors.length];
+                            return (
+                                <UI.Col span={6} key={child.id}>
+                                    <a href={child.redirect_url || child.router} style={{ textDecoration: 'none' }}>
+                                        <div style={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            padding: '8px 10px',
+                                            borderRadius: '6px',
+                                            background: '#fff',
+                                            border: '1px solid #f0f0f0',
+                                            cursor: 'pointer',
+                                            transition: 'all 0.15s ease',
+                                        }}
+                                        onMouseEnter={(e) => {
+                                            e.currentTarget.style.borderColor = '#667eea';
+                                            e.currentTarget.style.background = '#f6f8ff';
+                                            e.currentTarget.style.transform = 'translateY(-1px)';
+                                            e.currentTarget.style.boxShadow = '0 2px 6px rgba(102,126,234,0.1)';
+                                        }}
+                                        onMouseLeave={(e) => {
+                                            e.currentTarget.style.borderColor = '#f0f0f0';
+                                            e.currentTarget.style.background = '#fff';
+                                            e.currentTarget.style.transform = 'translateY(0)';
+                                            e.currentTarget.style.boxShadow = 'none';
+                                        }}
+                                        >
+                                            <div style={{
+                                                width: 28,
+                                                height: 28,
+                                                borderRadius: '6px',
+                                                background: color,
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                marginRight: 8,
+                                                fontSize: 14,
+                                                color: '#fff',
+                                                flexShrink: 0
+                                            }}>
+                                                {React.createElement(getIcon(child.icon))}
+                                            </div>
+                                            <span style={{ fontSize: 12, color: '#333', fontWeight: 500, lineHeight: '1.3', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                                {child.name}
+                                            </span>
+                                        </div>
+                                    </a>
+                                </UI.Col>
+                            );
+                        })}
+                    </UI.Row>
+                </div>
+            );
+        });
+    }
+
+    renderQuickActions() {
+        var actions = [
+            { href: '/Self/Order/orders', icon: ShoppingCartOutlined, color: '#1677ff', label: '订单管理' },
+            { href: '/Self/Finance/invoice', icon: FileTextOutlined, color: '#52c41a', label: '发票管理' },
+            { href: '/Self/Finance/recharge', icon: WalletOutlined, color: '#fa8c16', label: '充值缴费' },
+            { href: '/report/template/list', icon: FileExcelOutlined, color: '#722ed1', label: '报表模板' },
+            { href: '/Self/corp/info', icon: BuildOutlined, color: '#13c2c2', label: '企业管理' },
+            { href: '/purchase/item', icon: ShoppingOutlined, color: '#eb2f96', label: '采购服务' },
+        ];
+        return (
+            <UI.Row gutter={[8, 8]}>
+                {actions.map((item, idx) => (
+                    <UI.Col span={8} key={idx}>
+                        <a href={item.href} style={{ textDecoration: 'none' }}>
+                            <div style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                padding: '8px 10px',
+                                borderRadius: '6px',
+                                background: '#fff',
+                                border: '1px solid #f0f0f0',
+                                cursor: 'pointer',
+                                transition: 'all 0.15s ease',
+                            }}
+                            onMouseEnter={(e) => {
+                                e.currentTarget.style.borderColor = item.color;
+                                e.currentTarget.style.background = `${item.color}06`;
+                                e.currentTarget.style.transform = 'translateY(-1px)';
+                                e.currentTarget.style.boxShadow = '0 2px 6px rgba(0,0,0,0.06)';
+                            }}
+                            onMouseLeave={(e) => {
+                                e.currentTarget.style.borderColor = '#f0f0f0';
+                                e.currentTarget.style.background = '#fff';
+                                e.currentTarget.style.transform = 'translateY(0)';
+                                e.currentTarget.style.boxShadow = 'none';
+                            }}
+                            >
+                                <item.icon style={{ fontSize: 16, color: item.color, marginRight: 6, flexShrink: 0 }} />
+                                <span style={{ fontSize: 12, color: '#333', fontWeight: 500 }}>{item.label}</span>
+                            </div>
+                        </a>
+                    </UI.Col>
+                ))}
+            </UI.Row>
+        );
+    }
+
+    renderCompactList(data, type) {
+        if (!Array.isArray(data) || data.length === 0) {
+            return (
+                <div style={{ textAlign: 'center', padding: '20px', color: '#8c8c8c', fontSize: 13 }}>
+                    <QuestionCircleOutlined style={{ marginRight: 6, opacity: 0.4 }} />
+                    暂无{type === 'news' ? '新闻' : '通知'}
+                </div>
+            );
+        }
+        return (
+            <UI.List
+                dataSource={data}
+                renderItem={(item) => (
+                    <UI.List.Item
+                        onClick={() => {
+                            this.setState({ newsCurr: item, newsShow: true });
+                        }}
+                        style={{ cursor: 'pointer', padding: '6px 0', borderBottom: '1px solid #f5f5f5' }}
+                    >
+                        <UI.List.Item.Meta
+                            title={<span style={{ fontSize: 13, color: '#333', lineHeight: '1.4' }}>{item.title || item.Title}</span>}
+                            description={<small style={{ fontSize: 11, color: '#8c8c8c' }}>{item.publishAt || item.PublishAt || ''}</small>}
+                        />
+                    </UI.List.Item>
+                )}
+                size="small"
+                locale={{ emptyText: `暂无${type === 'news' ? '新闻' : '通知'}` }}
+            />
+        );
+    }
+
+    renderRecentOrders() {
+        var that = this;
+        var columns = [
+            {
+                title: '订单号',
+                dataIndex: 'orderId',
+                key: 'orderId',
+                ellipsis: true,
+                render: (text) => <span style={{ fontSize: 13, fontFamily: 'monospace' }}>{text}</span>
+            },
+            {
+                title: '状态',
+                dataIndex: 'fulfill',
+                key: 'fulfill',
+                width: 100,
+                render: (text) => text
+                    ? <UI.Tag color="success" style={{ margin: 0, fontSize: 11 }}>已完成</UI.Tag>
+                    : <UI.Tag color="warning" style={{ margin: 0, fontSize: 11 }}>待处理</UI.Tag>
+            },
+            {
+                title: '创建时间',
+                dataIndex: 'create_at',
+                key: 'create_at',
+                width: 180,
+                render: (text) => <span style={{ fontSize: 12, color: '#8c8c8c' }}>{text || '-'}</span>
+            },
+        ];
+        return (
+            <UI.Table
+                columns={columns}
+                dataSource={that.state.recentOrders}
+                rowKey="orderId"
+                size="small"
+                pagination={{ pageSize: 5, size: 'small', showSizeChanger: false }}
+                locale={{ emptyText: '暂无订单数据' }}
+                style={{ marginTop: -4 }}
+            />
+        );
     }
 
     render() {
@@ -342,260 +588,128 @@ export default class Home extends Component {
             );
         }
 
+        var metrics = [
+            { title: '可用服务', value: level2Menus.length, icon: AppstoreOutlined, color: '#667eea', suffix: '个' },
+            { title: '总订单', value: that.state.orderStats.total, icon: ShoppingCartOutlined, color: '#1677ff', suffix: '笔' },
+            { title: '待处理订单', value: that.state.orderStats.pending, icon: ClockCircleOutlined, color: '#fa8c16', suffix: '笔' },
+            { title: '已完成订单', value: that.state.orderStats.completed, icon: CheckCircleOutlined, color: '#52c41a', suffix: '笔' },
+            { title: '交易总额', value: that.state.financeStats.totalAmount.toFixed(2), icon: MoneyCollectOutlined, color: '#722ed1', prefix: '¥' },
+            { title: '待处理金额', value: that.state.financeStats.pendingAmount.toFixed(2), icon: WalletOutlined, color: '#f093fb', prefix: '¥' },
+        ];
+
         return (
-            <div style={{ padding: '0 8px' }}>
-                {/* Hero Banner */}
+            <div style={{ padding: '0 4px' }}>
+                {/* Header Bar */}
                 <div style={{
-                    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                    borderRadius: '16px',
-                    padding: '32px 40px',
-                    marginBottom: '24px',
-                    color: '#fff',
-                    position: 'relative',
-                    overflow: 'hidden'
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    marginBottom: 16,
+                    padding: '0 4px'
                 }}>
-                    <div style={{ position: 'absolute', top: '-50px', right: '-50px', width: '200px', height: '200px', background: 'rgba(255,255,255,0.1)', borderRadius: '50%' }} />
-                    <div style={{ position: 'absolute', bottom: '-80px', right: '100px', width: '300px', height: '300px', background: 'rgba(255,255,255,0.05)', borderRadius: '50%' }} />
-                    <div style={{ position: 'relative', zIndex: 1 }}>
-                        <h1 style={{ color: '#fff', margin: '0 0 8px', fontSize: '28px', fontWeight: 600 }}>
+                    <div>
+                        <h2 style={{ fontSize: 20, fontWeight: 600, color: '#1a1a1a', margin: 0, lineHeight: 1.2 }}>
+                            工作台
+                        </h2>
+                        <p style={{ fontSize: 13, color: '#8c8c8c', margin: '4px 0 0' }}>
                             欢迎回来，{that.state.staf?.nickName || '用户'}
-                        </h1>
-                        <p style={{ opacity: 0.9, margin: '0 0 20px', fontSize: '15px' }}>
-                            河图洛书云平台 - 一站式云服务管理控制台
                         </p>
-                        <div style={{ display: 'flex', gap: '32px', fontSize: '13px', opacity: 0.85 }}>
-                            <span><ThunderboltOutlined style={{ marginRight: 6 }} />{level2Menus.length} 个可用服务</span>
-                            <span><ShoppingCartOutlined style={{ marginRight: 6 }} />{that.state.orderStats.total} 笔订单</span>
-                            <span><WalletOutlined style={{ marginRight: 6 }} />¥{that.state.financeStats.totalAmount.toFixed(2)}</span>
-                        </div>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+                        <SearchOutlined style={{ fontSize: 16, color: '#8c8c8c', cursor: 'pointer' }} />
+                        <UI.Badge count={0} showZero size="small" dot style={{ boxShadow: 'none' }}>
+                            <BellOutlined style={{ fontSize: 16, color: '#8c8c8c' }} />
+                        </UI.Badge>
+                        <UserOutlined style={{ fontSize: 16, color: '#8c8c8c' }} />
                     </div>
                 </div>
 
-                {/* Finance & Order Stats */}
-                <UI.Row gutter={[16, 16]} style={{ marginBottom: '24px' }}>
-                    <UI.Col span={6}>
-                        <div style={{
-                            background: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
-                            borderRadius: '12px',
-                            padding: '20px',
-                            color: '#fff',
-                            position: 'relative',
-                            overflow: 'hidden'
-                        }}>
-                            <div style={{ fontSize: '13px', opacity: 0.9, marginBottom: 8 }}>待处理订单</div>
-                            <div style={{ fontSize: '32px', fontWeight: 700 }}>{that.state.orderStats.pending}</div>
-                            <ShoppingCartOutlined style={{ position: 'absolute', right: '16px', bottom: '16px', fontSize: '40px', opacity: 0.2 }} />
-                        </div>
-                    </UI.Col>
-                    <UI.Col span={6}>
-                        <div style={{
-                            background: 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
-                            borderRadius: '12px',
-                            padding: '20px',
-                            color: '#fff',
-                            position: 'relative',
-                            overflow: 'hidden'
-                        }}>
-                            <div style={{ fontSize: '13px', opacity: 0.9, marginBottom: 8 }}>已完成订单</div>
-                            <div style={{ fontSize: '32px', fontWeight: 700 }}>{that.state.orderStats.completed}</div>
-                            <CheckCircleOutlined style={{ position: 'absolute', right: '16px', bottom: '16px', fontSize: '40px', opacity: 0.2 }} />
-                        </div>
-                    </UI.Col>
-                    <UI.Col span={6}>
-                        <div style={{
-                            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                            borderRadius: '12px',
-                            padding: '20px',
-                            color: '#fff',
-                            position: 'relative',
-                            overflow: 'hidden'
-                        }}>
-                            <div style={{ fontSize: '13px', opacity: 0.9, marginBottom: 8 }}>交易总额</div>
-                            <div style={{ fontSize: '32px', fontWeight: 700 }}>¥{that.state.financeStats.totalAmount.toFixed(2)}</div>
-                            <MoneyCollectOutlined style={{ position: 'absolute', right: '16px', bottom: '16px', fontSize: '40px', opacity: 0.2 }} />
-                        </div>
-                    </UI.Col>
-                    <UI.Col span={6}>
-                        <div style={{
-                            background: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
-                            borderRadius: '12px',
-                            padding: '20px',
-                            color: '#fff',
-                            position: 'relative',
-                            overflow: 'hidden'
-                        }}>
-                            <div style={{ fontSize: '13px', opacity: 0.9, marginBottom: 8 }}>待处理金额</div>
-                            <div style={{ fontSize: '32px', fontWeight: 700 }}>¥{that.state.financeStats.pendingAmount.toFixed(2)}</div>
-                            <WalletOutlined style={{ position: 'absolute', right: '16px', bottom: '16px', fontSize: '40px', opacity: 0.2 }} />
-                        </div>
-                    </UI.Col>
+                {/* Metrics Row */}
+                <UI.Row gutter={[12, 12]} style={{ marginBottom: 16 }}>
+                    {metrics.map((m, idx) => (
+                        <UI.Col span={8} key={idx}>
+                            <div style={{
+                                background: '#fff',
+                                borderRadius: '10px',
+                                padding: '14px 16px',
+                                border: '1px solid #f0f0f0',
+                                display: 'flex',
+                                alignItems: 'center',
+                                transition: 'all 0.15s ease',
+                                cursor: 'default',
+                                boxShadow: '0 1px 2px rgba(0,0,0,0.02)'
+                            }}>
+                                <div style={metricIconStyle(m.color)}>
+                                    <m.icon style={{ fontSize: 18, color: m.color }} />
+                                </div>
+                                <div style={{ flex: 1, minWidth: 0 }}>
+                                    <div style={{ fontSize: 12, color: '#8c8c8c', marginBottom: 2 }}>{m.title}</div>
+                                    <div style={{ fontSize: 22, fontWeight: 600, color: '#1a1a1a', lineHeight: 1.2 }}>
+                                        {m.prefix || ''}{m.value}{m.suffix || ''}
+                                    </div>
+                                </div>
+                            </div>
+                        </UI.Col>
+                    ))}
                 </UI.Row>
 
-                {/* Quick Actions */}
-                <UI.Card
-                    title={<span style={{ fontSize: '15px', fontWeight: 600 }}><ThunderboltOutlined style={{ marginRight: 8, color: '#667eea' }} />快捷操作</span>}
-                    style={{ marginBottom: '24px', borderRadius: '12px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}
-                >
-                    <UI.Row gutter={[12, 12]}>
-                        {[
-                            { href: '/Self/Order/orders', icon: ShoppingCartOutlined, color: '#1677ff', label: '订单管理' },
-                            { href: '/Self/Finance/invoice', icon: FileTextOutlined, color: '#52c41a', label: '发票管理' },
-                            { href: '/Self/Finance/recharge', icon: WalletOutlined, color: '#fa8c16', label: '充值缴费' },
-                            { href: '/report/template/list', icon: FileExcelOutlined, color: '#722ed1', label: '报表模板' },
-                            { href: '/Self/corp/info', icon: BuildOutlined, color: '#13c2c2', label: '企业管理' },
-                            { href: '/purchase/item', icon: ShoppingOutlined, color: '#eb2f96', label: '采购服务' },
-                        ].map((item, idx) => (
-                            <UI.Col span={4} key={idx}>
-                                <a href={item.href} style={{ textDecoration: 'none' }}>
-                                    <div style={{
-                                        border: '1px solid #f0f0f0',
-                                        borderRadius: '10px',
-                                        padding: '16px 12px',
-                                        textAlign: 'center',
-                                        cursor: 'pointer',
-                                        transition: 'all 0.3s ease',
-                                        background: '#fff'
-                                    }}
-                                        onMouseEnter={(e) => {
-                                            e.currentTarget.style.borderColor = item.color;
-                                            e.currentTarget.style.background = '#f6f8ff';
-                                            e.currentTarget.style.transform = 'translateY(-2px)';
-                                            e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)';
-                                        }}
-                                        onMouseLeave={(e) => {
-                                            e.currentTarget.style.borderColor = '#f0f0f0';
-                                            e.currentTarget.style.background = '#fff';
-                                            e.currentTarget.style.transform = 'translateY(0)';
-                                            e.currentTarget.style.boxShadow = 'none';
-                                        }}
-                                    >
-                                        <item.icon style={{ fontSize: '24px', color: item.color, marginBottom: '8px' }} />
-                                        <div style={{ fontSize: '12px', color: '#333', fontWeight: 500 }}>{item.label}</div>
-                                    </div>
-                                </a>
-                            </UI.Col>
-                        ))}
-                    </UI.Row>
-                </UI.Card>
-
-                {/* Service Navigation - Flat Layout */}
-                <UI.Card
-                    title={<span style={{ fontSize: '15px', fontWeight: 600 }}><AppstoreOutlined style={{ marginRight: 8, color: '#667eea' }} />服务导航</span>}
-                    style={{ marginBottom: '24px', borderRadius: '12px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}
-                >
-                    {level2Menus.length === 0 ? (
-                        <div style={{ textAlign: 'center', padding: '48px 24px', color: '#999' }}>
-                            <AppstoreOutlined style={{ fontSize: '48px', marginBottom: '16px', opacity: 0.3 }} />
-                            <p style={{ fontSize: '14px', margin: 0 }}>暂无可用服务</p>
-                        </div>
-                    ) : (
-                        <UI.Row gutter={[12, 12]}>
-                            {level2Menus.map((child, idx) => {
-                                var color = gradientColors[idx % gradientColors.length];
-                                return (
-                                    <UI.Col span={4} key={child.id}>
-                                        <a href={child.redirect_url || child.router} style={{ textDecoration: 'none' }}>
-                                            <div style={{
-                                                borderRadius: '10px',
-                                                padding: '16px 12px',
-                                                textAlign: 'center',
-                                                cursor: 'pointer',
-                                                transition: 'all 0.3s ease',
-                                                background: '#fff',
-                                                border: '1px solid #f0f0f0'
-                                            }}
-                                                onMouseEnter={(e) => {
-                                                    e.currentTarget.style.borderColor = '#667eea';
-                                                    e.currentTarget.style.boxShadow = '0 4px 12px rgba(102,126,234,0.15)';
-                                                    e.currentTarget.style.transform = 'translateY(-2px)';
-                                                }}
-                                                onMouseLeave={(e) => {
-                                                    e.currentTarget.style.borderColor = '#f0f0f0';
-                                                    e.currentTarget.style.boxShadow = 'none';
-                                                    e.currentTarget.style.transform = 'translateY(0)';
-                                                }}
-                                            >
-                                                <div style={{
-                                                    width: '44px',
-                                                    height: '44px',
-                                                    borderRadius: '10px',
-                                                    background: color,
-                                                    display: 'flex',
-                                                    alignItems: 'center',
-                                                    justifyContent: 'center',
-                                                    margin: '0 auto 8px',
-                                                    fontSize: '20px',
-                                                    color: '#fff'
-                                                }}>
-                                                    {React.createElement(getIcon(child.icon))}
-                                                </div>
-                                                <span style={{ fontSize: '12px', color: '#333', fontWeight: 500, lineHeight: '1.4' }}>
-                                                    {child.name}
-                                                </span>
-                                            </div>
-                                        </a>
-                                    </UI.Col>
-                                );
-                            })}
-                        </UI.Row>
-                    )}
-                </UI.Card>
-
-                {/* News & Notifications */}
-                <UI.Row gutter={[16, 16]}>
-                    <UI.Col span={12}>
+                {/* Main Grid */}
+                <UI.Row gutter={[12, 12]}>
+                    {/* Left Column */}
+                    <UI.Col span={14}>
+                        {/* Service Navigation */}
                         <UI.Card
-                            title={<span style={{ fontSize: '14px' }}><BellOutlined style={{ marginRight: 6, color: '#667eea' }} />通知公告</span>}
-                            style={{ borderRadius: '12px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}
+                            title={<span style={{ fontSize: 14, fontWeight: 600 }}><AppstoreOutlined style={{ marginRight: 6, color: '#667eea' }} />服务导航</span>}
+                            style={cardStyle}
+                            bodyStyle={{ padding: '12px 16px 16px' }}
                         >
-                            <UI.List
-                                dataSource={that.state.notifys}
-                                renderItem={(notify) => (
-                                    <UI.List.Item
-                                        onClick={() => {
-                                            that.setState({ newsCurr: notify, newsShow: true });
-                                        }}
-                                        style={{ cursor: 'pointer', padding: '10px 4px', borderBottom: '1px solid #f0f0f0' }}
-                                    >
-                                        <UI.List.Item.Meta
-                                            title={<span style={{ fontSize: '13px', color: '#333' }}>{notify.title || notify.Title}</span>}
-                                            description={<small style={{ fontSize: '11px', color: '#999' }}>{notify.publishAt || notify.PublishAt || ''}</small>}
-                                        />
-                                    </UI.List.Item>
-                                )}
-                                locale={{ emptyText: '暂无通知' }}
-                            />
+                            {that.renderServiceGroups()}
+                        </UI.Card>
+
+                        {/* Recent Orders */}
+                        <UI.Card
+                            title={<span style={{ fontSize: 14, fontWeight: 600 }}><FileTextOutlined style={{ marginRight: 6, color: '#667eea' }} />最近订单</span>}
+                            style={{ ...cardStyle, marginTop: 12 }}
+                            bodyStyle={{ padding: '12px 16px' }}
+                        >
+                            {that.renderRecentOrders()}
                         </UI.Card>
                     </UI.Col>
-                    <UI.Col span={12}>
+
+                    {/* Right Column */}
+                    <UI.Col span={10}>
+                        {/* Quick Actions */}
                         <UI.Card
-                            title={<span style={{ fontSize: '14px' }}><NewsmenOutlined style={{ marginRight: 6, color: '#667eea' }} />新闻动态</span>}
-                            style={{ borderRadius: '12px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}
+                            title={<span style={{ fontSize: 14, fontWeight: 600 }}><ThunderboltOutlined style={{ marginRight: 6, color: '#667eea' }} />快捷操作</span>}
+                            style={cardStyle}
+                            bodyStyle={{ padding: '12px 16px 16px' }}
                         >
-                            <UI.List
-                                dataSource={that.state.news}
-                                renderItem={(item) => (
-                                    <UI.List.Item
-                                        onClick={() => {
-                                            that.setState({ newsCurr: item, newsShow: true });
-                                        }}
-                                        style={{ cursor: 'pointer', padding: '10px 4px', borderBottom: '1px solid #f0f0f0' }}
-                                    >
-                                        <UI.List.Item.Meta
-                                            title={<span style={{ fontSize: '13px', color: '#333' }}>{item.title || item.Title}</span>}
-                                            description={<small style={{ fontSize: '11px', color: '#999' }}>{item.publishAt || item.PublishAt || ''}</small>}
-                                        />
-                                    </UI.List.Item>
-                                )}
-                                locale={{ emptyText: '暂无新闻' }}
-                            />
+                            {that.renderQuickActions()}
+                        </UI.Card>
+
+                        {/* Notifications */}
+                        <UI.Card
+                            title={<span style={{ fontSize: 14, fontWeight: 600 }}><BellOutlined style={{ marginRight: 6, color: '#667eea' }} />通知公告</span>}
+                            style={{ ...cardStyle, marginTop: 12 }}
+                            bodyStyle={{ padding: '8px 16px 12px' }}
+                        >
+                            {that.renderCompactList(that.state.notifys, 'notify')}
+                        </UI.Card>
+
+                        {/* News */}
+                        <UI.Card
+                            title={<span style={{ fontSize: 14, fontWeight: 600 }}><ReadOutlined style={{ marginRight: 6, color: '#667eea' }} />新闻动态</span>}
+                            style={{ ...cardStyle, marginTop: 12 }}
+                            bodyStyle={{ padding: '8px 16px 12px' }}
+                        >
+                            {that.renderCompactList(that.state.news, 'news')}
                         </UI.Card>
                     </UI.Col>
                 </UI.Row>
 
                 {/* News Modal */}
                 <UI.Modal
-                    width={700}
+                    width={680}
                     footer={null}
                     open={that.state.newsShow}
                     onCancel={() => {
@@ -603,11 +717,11 @@ export default class Home extends Component {
                     }}
                     destroyOnClose
                 >
-                    <h2 style={{ fontSize: '18px', marginBottom: '16px' }}>
-                        {that.state.newsCurr?.title || that.state.newsCurr?.Title || '新闻详情'}
+                    <h2 style={{ fontSize: 18, fontWeight: 600, marginBottom: 12, color: '#1a1a1a' }}>
+                        {that.state.newsCurr?.title || that.state.newsCurr?.Title || '详情'}
                     </h2>
                     <UI.Divider style={{ margin: '0 0 16px' }} />
-                    <div style={{ fontSize: '14px', lineHeight: 1.8 }}>
+                    <div style={{ fontSize: 14, lineHeight: 1.8, color: '#333' }}>
                         {that.state.newsCurr?.content ?
                             that.sanitizeHtml(that.state.newsCurr.content) :
                             that.state.newsCurr?.Content ?

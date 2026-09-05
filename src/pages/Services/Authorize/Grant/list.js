@@ -27,12 +27,60 @@ export default class GrantList extends React.Component{
             companySearching: null,
             refGrant: []
         }
+        this.formRef = React.createRef();
     }
     componentDidMount() {
         this.GetGrantGroups();
         this.GetGrants();
         this.getTablePage(1);
         this.companySync()
+    }
+
+    componentDidUpdate(prevProps, prevState) {
+        if (!prevState.editGrantShow && this.state.editGrantShow && this.state.editGrantCurr.id) {
+            this.populateEditForm(this.state.editGrantCurr);
+        }
+    }
+
+    populateEditForm = (row) => {
+        const values = {
+            name: row.name,
+            grant: row.grant,
+            group: row.group,
+        };
+        if (row.company) {
+            values.company = row.company;
+        }
+        if (row.ref_primary_key) {
+            values.ref_primary_key = row.ref_primary_key;
+        }
+        if (row.property) {
+            try {
+                const property = JSON.parse(row.property);
+                Object.assign(values, property);
+            } catch (e) {}
+        }
+        setTimeout(() => {
+            if (this.formRef.current) {
+                this.formRef.current.setFieldsValue(values);
+            }
+        }, 100);
+    }
+
+    handleGrantChange = (grantId) => {
+        let id = typeof grantId === 'string' ? parseInt(grantId, 10) : grantId;
+        let currentGrant = (this.state.grant || []).filter(item => item.id === id)[0];
+        this.setState({
+            selectGrant: currentGrant || {},
+            grantFields: [],
+            refGrant: []
+        });
+        if (currentGrant) {
+            if (currentGrant.ref_channel && currentGrant.ref_channel.id) {
+                this.getRefAuthorize(currentGrant.ref_channel.id);
+            }
+            this.GetGrantFields(id);
+        }
     }
 
     companySync = (name=null) => {
@@ -336,7 +384,7 @@ export default class GrantList extends React.Component{
                         editGrantCurr: {}
                     })
                 }} destroyOnHidden>
-                    <UI.Form onFinish={this.Handle} labelCol={{span:24}} labelAlign={"left"}>
+                    <UI.Form ref={that.formRef} onFinish={this.Handle} labelCol={{span:24}} labelAlign={"left"}>
                         <UI.Form.Item label="授权名称" name="name" rules={[{required:true,message:"请输入授权名称"}]} >
                             <UI.Input placeholder="请输入授权名称..."/>
                         </UI.Form.Item>
@@ -344,17 +392,9 @@ export default class GrantList extends React.Component{
                             <UI.Select 
                                 placeholder="请选择授权通道..." 
                                 showSearch={true} 
-                                onChange={e => {
-                                    var current = (that.state.grant || []).filter(item => item.id === e)[0]
-                                    if (current && current.ref_channel && current.ref_channel.id) {
-                                        that.getRefAuthorize(current.ref_channel.id)
-                                    }
-                                    that.setState({
-                                        selectGrant: current || {}
-                                    })
-                                    that.GetGrantFields(e)
-                                }} 
+                                optionFilterProp="children"
                                 disabled={that.state.editGrantCurr.id} 
+                                onChange={that.handleGrantChange}
                                 options={(this.state.grant || []).map((item,index)=>{ return {value: item.id, label: item.name} })} 
                             />
                         </UI.Form.Item>
