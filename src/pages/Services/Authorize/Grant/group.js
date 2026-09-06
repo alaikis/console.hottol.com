@@ -16,7 +16,8 @@ export default class GrantGroup extends React.Component{
             tableLoad: false,
             searchKey: {},
             editShow: false,
-            editCurr: null
+            editCurr: null,
+            populateTimer: null
         }
         this.formRef = React.createRef();
     }
@@ -31,6 +32,9 @@ export default class GrantGroup extends React.Component{
     }
 
     populateEditForm = (row) => {
+        if (this.state.populateTimer) {
+            clearInterval(this.state.populateTimer);
+        }
         const values = {
             name: row.name,
             explain: row.explain,
@@ -41,12 +45,14 @@ export default class GrantGroup extends React.Component{
         const timer = setInterval(() => {
             if (this.formRef.current || waited >= maxWait) {
                 clearInterval(timer);
+                this.setState({ populateTimer: null });
                 if (this.formRef.current) {
                     this.formRef.current.setFieldsValue(values);
                 }
             }
             waited += interval;
         }, interval);
+        this.setState({ populateTimer: timer });
     }
 
     MakeSearch=(keywords)=>{
@@ -177,6 +183,10 @@ export default class GrantGroup extends React.Component{
                         pagination={{total:this.state.tablePage.total,defaultPageSize:20,defaultCurrent:this.state.tablePage.currPage,onChange:this.getTablePage}}/>
                 </div>
                 <UI.Modal title="新增授权分组" open={this.state.editShow} footer={null} onCancel={()=>{
+                    if (this.state.populateTimer) {
+                        clearInterval(this.state.populateTimer);
+                        this.setState({ populateTimer: null });
+                    }
                     this.setState({
                         editShow: false
                     })

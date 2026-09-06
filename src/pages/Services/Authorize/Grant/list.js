@@ -25,7 +25,8 @@ export default class GrantList extends React.Component{
             selectGrant: {},
             companys: [],
             companySearching: null,
-            refGrant: []
+            refGrant: [],
+            populateTimer: null
         }
         this.formRef = React.createRef();
     }
@@ -43,6 +44,9 @@ export default class GrantList extends React.Component{
     }
 
     populateEditForm = (row) => {
+        if (this.state.populateTimer) {
+            clearInterval(this.state.populateTimer);
+        }
         const coreFields = ['id', 'grant', 'group', 'name', 'company', 'ref_primary_key'];
         const values = {
             name: row.name,
@@ -71,12 +75,14 @@ export default class GrantList extends React.Component{
         const timer = setInterval(() => {
             if (this.formRef.current || waited >= maxWait) {
                 clearInterval(timer);
+                this.setState({ populateTimer: null });
                 if (this.formRef.current) {
                     this.formRef.current.setFieldsValue(values);
                 }
             }
             waited += interval;
         }, interval);
+        this.setState({ populateTimer: timer });
     }
 
     handleGrantChange = (grantId) => {
@@ -117,17 +123,27 @@ export default class GrantList extends React.Component{
         para.pageNumber = 1;
         para.pageSize = 100;
         HttpPost('grant/group/list',para).then(function (resp) {
+            var groups = (resp.data && resp.data.data && resp.data.data.data) || [];
             that.setState({
-                group: (resp.data && resp.data.data && resp.data.data.data) || [],
-            })
+                group: groups,
+            }, function() {
+                if (that.state.editGrantShow && that.state.editGrantCurr && that.state.editGrantCurr.id !== undefined) {
+                    that.populateEditForm(that.state.editGrantCurr);
+                }
+            });
         })
     }
     GetGrants=()=>{
         let that = this;
         HttpPost("grant/endpoint/list").then(function (resp) {
+            var grants = (resp.data && resp.data.data) || [];
             that.setState({
-                grant: (resp.data && resp.data.data) || []
-            })
+                grant: grants,
+            }, function() {
+                if (that.state.editGrantShow && that.state.editGrantCurr && that.state.editGrantCurr.id !== undefined) {
+                    that.populateEditForm(that.state.editGrantCurr);
+                }
+            });
         })
     }
     Handle=(values)=>{
@@ -395,6 +411,10 @@ export default class GrantList extends React.Component{
                         pagination={{total:this.state.tablePage.total,defaultPageSize:20,defaultCurrent:this.state.tablePage.currPage,onChange:this.getTablePage}}/>
                 </div>
                 <UI.Modal title="授权管理" footer={null} open={that.state.editGrantShow} onCancel={()=>{
+                    if (that.state.populateTimer) {
+                        clearInterval(that.state.populateTimer);
+                        that.setState({ populateTimer: null });
+                    }
                     that.setState({
                         editGrantShow:false,
                         selectGrant: {},
