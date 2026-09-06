@@ -194,9 +194,21 @@ const cardStyle = {
     boxShadow: '0 1px 2px rgba(0,0,0,0.04)'
 }
 
-const metricIconStyle = (color) => ({
-    width: 36,
-    height: 36,
+const primaryMetricIconStyle = (color) => ({
+    width: 40,
+    height: 40,
+    borderRadius: '10px',
+    background: `${color}12`,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 16,
+    flexShrink: 0
+})
+
+const secondaryMetricIconStyle = (color) => ({
+    width: 32,
+    height: 32,
     borderRadius: '8px',
     background: `${color}12`,
     display: 'flex',
@@ -428,19 +440,19 @@ export default class Home extends Component {
                                             e.currentTarget.style.boxShadow = 'none';
                                         }}
                                         >
-                                            <div style={{
-                                                width: 28,
-                                                height: 28,
-                                                borderRadius: '6px',
-                                                background: color,
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                marginRight: 8,
-                                                fontSize: 14,
-                                                color: '#fff',
-                                                flexShrink: 0
-                                            }}>
+                                             <div style={{
+                                                 width: 32,
+                                                 height: 32,
+                                                 borderRadius: '8px',
+                                                 background: color,
+                                                 display: 'flex',
+                                                 alignItems: 'center',
+                                                 justifyContent: 'center',
+                                                 marginRight: 10,
+                                                 fontSize: 20,
+                                                 color: '#fff',
+                                                 flexShrink: 0
+                                             }}>
                                                 {React.createElement(getIcon(child.icon))}
                                             </div>
                                             <span style={{ fontSize: 12, color: '#333', fontWeight: 500, lineHeight: '1.3', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -494,7 +506,7 @@ export default class Home extends Component {
                                 e.currentTarget.style.boxShadow = 'none';
                             }}
                             >
-                                <item.icon style={{ fontSize: 16, color: item.color, marginRight: 6, flexShrink: 0 }} />
+                                 <item.icon style={{ fontSize: 20, color: item.color, marginRight: 6, flexShrink: 0 }} />
                                 <span style={{ fontSize: 12, color: '#333', fontWeight: 500 }}>{item.label}</span>
                             </div>
                         </a>
@@ -608,7 +620,7 @@ export default class Home extends Component {
                     padding: '0 4px'
                 }}>
                     <div>
-                        <h2 style={{ fontSize: 20, fontWeight: 600, color: '#1a1a1a', margin: 0, lineHeight: 1.2 }}>
+                        <h2 style={{ fontSize: 21, fontWeight: 600, color: '#1a1a1a', margin: 0, lineHeight: 1.2 }}>
                             工作台
                         </h2>
                         <p style={{ fontSize: 13, color: '#8c8c8c', margin: '4px 0 0' }}>
@@ -624,14 +636,14 @@ export default class Home extends Component {
                     </div>
                 </div>
 
-                {/* Metrics Row */}
-                <UI.Row gutter={[12, 12]} style={{ marginBottom: 16 }}>
-                    {metrics.map((m, idx) => (
-                        <UI.Col span={8} key={idx}>
+                {/* Metrics Row - Golden Ratio: primary span=5, secondary span=3 */}
+                <UI.Row gutter={[12, 12]} style={{ marginBottom: 20 }}>
+                    {metrics.slice(0, 3).map((m, idx) => (
+                        <UI.Col span={5} key={idx}>
                             <div style={{
                                 background: '#fff',
-                                borderRadius: '10px',
-                                padding: '14px 16px',
+                                borderRadius: '12px',
+                                padding: '18px',
                                 border: '1px solid #f0f0f0',
                                 display: 'flex',
                                 alignItems: 'center',
@@ -639,12 +651,37 @@ export default class Home extends Component {
                                 cursor: 'default',
                                 boxShadow: '0 1px 2px rgba(0,0,0,0.02)'
                             }}>
-                                <div style={metricIconStyle(m.color)}>
-                                    <m.icon style={{ fontSize: 18, color: m.color }} />
+                                <div style={primaryMetricIconStyle(m.color)}>
+                                    <m.icon style={{ fontSize: 26, color: m.color }} />
+                                </div>
+                                <div style={{ flex: 1, minWidth: 0 }}>
+                                    <div style={{ fontSize: 14, color: '#8c8c8c', marginBottom: 4 }}>{m.title}</div>
+                                    <div style={{ fontSize: 26, fontWeight: 600, color: '#1a1a1a', lineHeight: 1.2 }}>
+                                        {m.prefix || ''}{m.value}{m.suffix || ''}
+                                    </div>
+                                </div>
+                            </div>
+                        </UI.Col>
+                    ))}
+                    {metrics.slice(3, 6).map((m, idx) => (
+                        <UI.Col span={3} key={idx + 3}>
+                            <div style={{
+                                background: '#fff',
+                                borderRadius: '10px',
+                                padding: '12px 14px',
+                                border: '1px solid #f0f0f0',
+                                display: 'flex',
+                                alignItems: 'center',
+                                transition: 'all 0.15s ease',
+                                cursor: 'default',
+                                boxShadow: '0 1px 2px rgba(0,0,0,0.02)'
+                            }}>
+                                <div style={secondaryMetricIconStyle(m.color)}>
+                                    <m.icon style={{ fontSize: 20, color: m.color }} />
                                 </div>
                                 <div style={{ flex: 1, minWidth: 0 }}>
                                     <div style={{ fontSize: 12, color: '#8c8c8c', marginBottom: 2 }}>{m.title}</div>
-                                    <div style={{ fontSize: 22, fontWeight: 600, color: '#1a1a1a', lineHeight: 1.2 }}>
+                                    <div style={{ fontSize: 20, fontWeight: 600, color: '#1a1a1a', lineHeight: 1.2 }}>
                                         {m.prefix || ''}{m.value}{m.suffix || ''}
                                     </div>
                                 </div>
@@ -655,8 +692,8 @@ export default class Home extends Component {
 
                 {/* Main Grid */}
                 <UI.Row gutter={[12, 12]}>
-                    {/* Left Column */}
-                    <UI.Col span={14}>
+                 {/* Left Column */}
+                 <UI.Col span={15}>
                         {/* Service Navigation */}
                         <UI.Card
                             title={<span style={{ fontSize: 14, fontWeight: 600 }}><AppstoreOutlined style={{ marginRight: 6, color: '#667eea' }} />服务导航</span>}
@@ -669,15 +706,15 @@ export default class Home extends Component {
                         {/* Recent Orders */}
                         <UI.Card
                             title={<span style={{ fontSize: 14, fontWeight: 600 }}><FileTextOutlined style={{ marginRight: 6, color: '#667eea' }} />最近订单</span>}
-                            style={{ ...cardStyle, marginTop: 12 }}
+                            style={{ ...cardStyle, marginTop: 20 }}
                             bodyStyle={{ padding: '12px 16px' }}
                         >
                             {that.renderRecentOrders()}
                         </UI.Card>
                     </UI.Col>
 
-                    {/* Right Column */}
-                    <UI.Col span={10}>
+                     {/* Right Column */}
+                     <UI.Col span={9}>
                         {/* Quick Actions */}
                         <UI.Card
                             title={<span style={{ fontSize: 14, fontWeight: 600 }}><ThunderboltOutlined style={{ marginRight: 6, color: '#667eea' }} />快捷操作</span>}
@@ -690,7 +727,7 @@ export default class Home extends Component {
                         {/* Notifications */}
                         <UI.Card
                             title={<span style={{ fontSize: 14, fontWeight: 600 }}><BellOutlined style={{ marginRight: 6, color: '#667eea' }} />通知公告</span>}
-                            style={{ ...cardStyle, marginTop: 12 }}
+                            style={{ ...cardStyle, marginTop: 20 }}
                             bodyStyle={{ padding: '8px 16px 12px' }}
                         >
                             {that.renderCompactList(that.state.notifys, 'notify')}
@@ -699,7 +736,7 @@ export default class Home extends Component {
                         {/* News */}
                         <UI.Card
                             title={<span style={{ fontSize: 14, fontWeight: 600 }}><ReadOutlined style={{ marginRight: 6, color: '#667eea' }} />新闻动态</span>}
-                            style={{ ...cardStyle, marginTop: 12 }}
+                            style={{ ...cardStyle, marginTop: 20 }}
                             bodyStyle={{ padding: '8px 16px 12px' }}
                         >
                             {that.renderCompactList(that.state.news, 'news')}
