@@ -1,12 +1,13 @@
 import axios from 'axios';
 
-let ssoUrl = "https://graph.hottol.com/sign"
-let apiUrl = "https://api.hottol.com/iam"
-const GWAPIUrl = "https://api.hottol.com/op"
-if (process.env.NODE_ENV==="development") {
-    // ssoUrl = 'http://htapi.appify.cn/home/sign';
-    apiUrl = 'http://127.0.0.1:6688';
-}
+const isDev = import.meta.env.DEV;
+const ssoUrl = import.meta.env.VITE_SSO_URL || "https://graph.hottol.com/sign";
+const apiUrl = isDev
+    ? "http://127.0.0.1:6688"
+    : (import.meta.env.VITE_API_URL || "https://api.hottol.com/iam");
+const GWAPIUrl = import.meta.env.VITE_GW_API_URL || "https://api.hottol.com/op";
+const allowedOrigin = import.meta.env.VITE_APP_ORIGIN || "https://devhub.hottol.com";
+
 export var BaseUrl = {
     SSO: ssoUrl,
     API: apiUrl
@@ -53,6 +54,7 @@ axios.interceptors.response.use(
         }
     }
 )
+
 const HttpPost = (url, params = null) => {
     var api = url;
     if (url.indexOf('http') === -1) {
@@ -67,35 +69,15 @@ const GWPost = (url, params = null) => {
 }
 
 const GWAPI = {
-    /**
-     * 获得国家列表
-     * @param {*} filter 
-     * @returns 
-     */
     getCountries: function (filter) {
         return GWPost("/open/country/list", filter)
     },
-    /**
-     * 语言列表
-     * @param {*} filter 
-     * @returns 
-     */
     getCurrencies: function (filter) {
         return GWPost("/open/currency/list", filter)
     },
-    /**
-     * 全球语言列表
-     * @param {*} filter 
-     * @returns 
-     */
     getLanguages: function (filter) {
         return GWPost("/open/language/list", filter)
     },
-    /**
-     *常见计量单位
-     * @param {*} filter 
-     * @returns 
-     */
     getUnits: function (filter) {
         return GWPost("/open/unit/list", filter)
     }

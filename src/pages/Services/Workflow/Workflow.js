@@ -4,8 +4,6 @@ import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
 import { Input } from 'antd'
 import apis from "../../../utils/apis";
-import * as echarts from 'echarts';
-
 
 
 const {Option} = UI.Select
@@ -75,9 +73,11 @@ export default class WorkflowManage extends Component{
      * 工作流图表显示
      * @param {*} data 
      */
-    makeWorkflowShow = (data) => {
+    makeWorkflowShow = async (data) => {
         var that = this
         var dom = document.getElementById("workflow_echart_show")
+        if (!dom) return
+        const echarts = await import('echarts')
         var chart = echarts.init(dom)
         var data = []
         var links = []
