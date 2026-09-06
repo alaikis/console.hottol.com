@@ -26,11 +26,12 @@ class ErrorBoundary extends React.Component {
       errorInfo: errorInfo
     });
     
-    // 上报错误到监控系统
-    console.error('ErrorBoundary caught an error:', error, errorInfo);
+    const msg = error && error.message ? error.message : String(error);
+    console.error('%c[ErrorBoundary] ' + msg, 'color:red;font-size:14px;font-weight:bold', errorInfo);
     
-    // 这里可以添加错误上报逻辑，例如：
-    // reportErrorToService(error, errorInfo);
+    if (typeof window !== 'undefined' && window.__ERROR_BOUNDARY_LOG__) {
+      window.__ERROR_BOUNDARY_LOG__.push({ error, errorInfo, time: Date.now() });
+    }
   }
 
   handleReload = () => {
