@@ -634,6 +634,12 @@ var apis = {
         return HttpPost("/report/template/create", param)
     },
     /**
+     * AI 生成报表模板
+     */
+    reportTemplateAIGenerate: function(params){
+        return HttpPost("/report/template/ai/generate", params)
+    },
+    /**
      * 删除报表模板
      */
     reportTemplateDelete: function(param){

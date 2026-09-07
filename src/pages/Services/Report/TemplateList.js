@@ -7,6 +7,7 @@
 import React, { Component } from 'react'
 import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
+import { RobotOutlined } from '@ant-design/icons'
 import apis from '../../../utils/apis'
 import dayjs from 'dayjs'
 
@@ -20,6 +21,8 @@ export default class TemplateList extends Component {
       editShow: false,
       editCurr: {},
       submitting: false,
+      aiLoading: false,
+      aiDescription: '',
     }
   }
 
@@ -68,6 +71,39 @@ export default class TemplateList extends Component {
         })
       }
     })
+  }
+
+  handleAIGenerate = () => {
+    var that = this
+    var description = (that.state.aiDescription || '').trim()
+    if (!description) {
+      UI.message.warning('请先描述您想要的报表类型，例如：销售报表、订单报表、财务报表')
+      return
+    }
+    that.setState({ aiLoading: true })
+    apis.reportTemplateAIGenerate({ description: description })
+      .then(function(resp) {
+        that.setState({ aiLoading: false })
+        if (resp.data.code === 200 && resp.data.data) {
+          var data = resp.data.data
+          that.setState({
+            editCurr: Object.assign({}, that.state.editCurr, {
+              name: data.name || that.state.editCurr.name || '',
+              code: data.code || that.state.editCurr.code || '',
+              header_json: data.header_json || '',
+              body_json: data.body_json || '',
+              footer_json: data.footer_json || '',
+            })
+          })
+          UI.message.success('AI 模板已生成，请检查并调整后提交')
+        } else {
+          UI.message.error(resp.data.msg || 'AI 生成失败')
+        }
+      })
+      .catch(function() {
+        that.setState({ aiLoading: false })
+        UI.message.error('请求失败，请稍后重试')
+      })
   }
 
   handleSubmit(params) {
@@ -161,6 +197,27 @@ export default class TemplateList extends Component {
           onCancel={() => that.setState({ editShow: false, editCurr: {} })}
           footer={null} destroyOnHidden
         >
+          <div style={{ marginBottom: 16, padding: 16, background: '#f6f8ff', borderRadius: 8, border: '1px dashed #667eea' }}>
+            <div style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 8 }}>
+              AI 智能生成
+            </div>
+            <UI.Input.TextArea
+              rows={3}
+              placeholder="描述您想要的报表，例如：销售报表、订单报表、财务报表、用户报表、库存报表..."
+              value={that.state.aiDescription}
+              onChange={(e) => that.setState({ aiDescription: e.target.value })}
+            />
+            <UI.Button
+              style={{ marginTop: 8 }}
+              type="primary"
+              ghost
+              icon={<UI.RobotOutlined />}
+              loading={that.state.aiLoading}
+              onClick={that.handleAIGenerate}
+            >
+              AI 生成模板结构
+            </UI.Button>
+          </div>
           <UI.Form onFinish={that.handleSubmit} labelCol={{ span: 24 }} labelAlign="left"
             initialValues={that.state.editCurr}>
             <UI.Form.Item label="名称" name="name"
