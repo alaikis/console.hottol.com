@@ -529,24 +529,24 @@ export default class Home extends Component {
             );
         }
         return (
-            <UI.List
-                dataSource={data}
-                renderItem={(item) => (
-                    <UI.List.Item
+            <div className="compact-list">
+                {data.map((item, index) => (
+                    <div
+                        key={index}
                         onClick={() => {
                             this.setState({ newsCurr: item, newsShow: true });
                         }}
-                        style={{ cursor: 'pointer', padding: '6px 0', borderBottom: '1px solid #f5f5f5' }}
+                        style={{
+                            cursor: 'pointer',
+                            padding: '6px 0',
+                            borderBottom: index < data.length - 1 ? '1px solid #f5f5f5' : 'none'
+                        }}
                     >
-                        <UI.List.Item.Meta
-                            title={<span style={{ fontSize: 13, color: '#333', lineHeight: '1.4' }}>{item.title || item.Title}</span>}
-                            description={<small style={{ fontSize: 11, color: '#8c8c8c' }}>{item.publishAt || item.PublishAt || ''}</small>}
-                        />
-                    </UI.List.Item>
-                )}
-                size="small"
-                locale={{ emptyText: `暂无${type === 'news' ? '新闻' : '通知'}` }}
-            />
+                        <div style={{ fontSize: 13, color: '#333', lineHeight: '1.4' }}>{item.title || item.Title}</div>
+                        <small style={{ fontSize: 11, color: '#8c8c8c' }}>{item.publishAt || item.PublishAt || ''}</small>
+                    </div>
+                ))}
+            </div>
         );
     }
 
@@ -701,7 +701,7 @@ export default class Home extends Component {
                         <UI.Card
                             title={<span style={{ fontSize: 14, fontWeight: 600 }}><AppstoreOutlined style={{ marginRight: 6, color: '#667eea' }} />服务导航</span>}
                             style={cardStyle}
-                            bodyStyle={{ padding: '12px 16px 16px' }}
+                            styles={{ body: { padding: '12px 16px 16px' } }}
                         >
                             {that.renderServiceGroups()}
                         </UI.Card>
@@ -709,8 +709,8 @@ export default class Home extends Component {
                         {/* Recent Orders */}
                         <UI.Card
                             title={<span style={{ fontSize: 14, fontWeight: 600 }}><FileTextOutlined style={{ marginRight: 6, color: '#667eea' }} />最近订单</span>}
-                            style={{ ...cardStyle, marginTop: 20 }}
-                            bodyStyle={{ padding: '12px 16px' }}
+                            styles={{ ...cardStyle, marginTop: 20 }}
+                            styles={{ body: { padding: '12px 16px' } }}
                         >
                             {that.renderRecentOrders()}
                         </UI.Card>
@@ -722,7 +722,7 @@ export default class Home extends Component {
                         <UI.Card
                             title={<span style={{ fontSize: 14, fontWeight: 600 }}><ThunderboltOutlined style={{ marginRight: 6, color: '#667eea' }} />快捷操作</span>}
                             style={cardStyle}
-                            bodyStyle={{ padding: '12px 16px 16px' }}
+                            styles={{ body: { padding: '12px 16px 16px' } }}
                         >
                             {that.renderQuickActions()}
                         </UI.Card>
@@ -730,8 +730,8 @@ export default class Home extends Component {
                         {/* Notifications */}
                         <UI.Card
                             title={<span style={{ fontSize: 14, fontWeight: 600 }}><BellOutlined style={{ marginRight: 6, color: '#667eea' }} />通知公告</span>}
-                            style={{ ...cardStyle, marginTop: 20 }}
-                            bodyStyle={{ padding: '8px 16px 12px' }}
+                            styles={{ ...cardStyle, marginTop: 20 }}
+                            styles={{ body: { padding: '8px 16px 12px' } }}
                         >
                             {that.renderCompactList(that.state.notifys, 'notify')}
                         </UI.Card>
@@ -739,8 +739,8 @@ export default class Home extends Component {
                         {/* News */}
                         <UI.Card
                             title={<span style={{ fontSize: 14, fontWeight: 600 }}><ReadOutlined style={{ marginRight: 6, color: '#667eea' }} />新闻动态</span>}
-                            style={{ ...cardStyle, marginTop: 20 }}
-                            bodyStyle={{ padding: '8px 16px 12px' }}
+                            styles={{ ...cardStyle, marginTop: 20 }}
+                            styles={{ body: { padding: '8px 16px 12px' } }}
                         >
                             {that.renderCompactList(that.state.news, 'news')}
                         </UI.Card>
@@ -755,7 +755,7 @@ export default class Home extends Component {
                     onCancel={() => {
                         that.setState({ newsShow: false });
                     }}
-                    destroyOnClose
+                    destroyOnHidden
                 >
                     <h2 style={{ fontSize: 18, fontWeight: 600, marginBottom: 12, color: '#1a1a1a' }}>
                         {that.state.newsCurr?.title || that.state.newsCurr?.Title || '详情'}
