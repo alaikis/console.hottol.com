@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import HttpPost from "../utils/request";
+import HttpPost, { BaseUrl } from "../utils/request";
 import apis from '../utils/apis'
 import './home.css';
 import * as UI from 'antd'
@@ -635,7 +635,17 @@ export default class Home extends Component {
                         <UI.Badge count={0} showZero size="small" dot style={{ boxShadow: 'none' }}>
                             <BellOutlined style={{ fontSize: 16, color: '#8c8c8c' }} />
                         </UI.Badge>
-                        <UserOutlined style={{ fontSize: 16, color: '#8c8c8c' }} />
+                        <UI.Dropdown
+                            menu={{
+                                items: [
+                                    { key: 'profile', label: '账户信息', onClick: () => { window.location.href = '/corp/info'; } },
+                                    { key: 'logout', label: '退出登录', onClick: () => { window.location.href = BaseUrl.SSO; } },
+                                ],
+                            }}
+                            trigger={['click']}
+                        >
+                            <UserOutlined style={{ fontSize: 16, color: '#8c8c8c', cursor: 'pointer' }} />
+                        </UI.Dropdown>
                     </div>
                 </div>
 
