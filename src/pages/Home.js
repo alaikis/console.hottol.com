@@ -54,6 +54,7 @@ import {
     HeartOutlined,
     StarOutlined,
     LikeOutlined,
+    DislikeOutlined,
     CopyOutlined,
     ReloadOutlined,
     SyncOutlined,
