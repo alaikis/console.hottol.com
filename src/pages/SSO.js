@@ -1,49 +1,148 @@
-import React,{Component} from "react";
-import HttpPost, {BaseUrl} from "../utils/request";
-import {message} from "antd"
+import React, { Component, useState, useEffect } from "react";
+import HttpPost, { BaseUrl } from "../utils/request";
+import * as UI from "antd";
+import "./sso.css";
 
+const { Spin, Result, Button, Typography, Space, Countdown, Card } = UI;
+const { Title, Text } = Typography;
 
 export default class SSO extends Component {
     constructor(props) {
         super(props);
+        this.state = {
+            status: "loading", // loading | success | error
+            message: "",
+            description: "",
+            redirectUrl: "/",
+            countdown: 3,
+        };
     }
+
     componentDidMount() {
-        this.makeSign()
+        this.handleExchange();
     }
-    makeSign () {
-        var params = new URLSearchParams(window.location.search)
-        var code = params.get("code")
-        var api = 'graph/exchangetoken';
-        if (code) {
-            HttpPost(api,{code:code}).then(function (res) {
-                if (res.data.code === 200) {
-                    message.success("登陆成功")
-                    if (res.data.data.length > 0) {
-                        localStorage.setItem("appToken",res.data.data)
-                        setTimeout(function () {
-                            var searchParams = new URLSearchParams(window.location.search)
-                            window.location.href =  searchParams.get("redirectUrl") ? decodeURI(searchParams.get("redirectUrl")) : "/";
-                        },3000)
-                    } else {
-                        message.warning("登陆信息错误，请返回重新登陆");
-                        setTimeout(function () {
-                            window.location.href=BaseUrl.SSO
-                        },5000)
-                    }
-                }else {
-                    message.warning("登陆信息错误，请返回重新登陆");
-                    setTimeout(function () {
-                        window.location.href=BaseUrl.SSO
-                    },5000)
+
+    handleExchange = () => {
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get("code");
+        const redirectUrl = params.get("redirectUrl") || "/";
+
+        if (!code) {
+            this.setState({
+                status: "error",
+                message: "缺少登录凭证",
+                description: "未收到有效的授权码，请重新登录。",
+                redirectUrl: redirectUrl,
+            });
+            return;
+        }
+
+        HttpPost("graph/exchangetoken", { code: code })
+            .then((res) => {
+                if (res.data.code === 200 && res.data.data) {
+                    localStorage.setItem("appToken", res.data.data);
+                    this.setState({
+                        status: "success",
+                        message: "登录成功",
+                        description: "正在跳转至目标页面...",
+                        redirectUrl: redirectUrl,
+                        countdown: 3,
+                    });
+                } else {
+                    this.setState({
+                        status: "error",
+                        message: "登录失败",
+                        description: res.data.msg || "Token 兑换失败，请返回重新登录。",
+                        redirectUrl: BaseUrl.SSO,
+                    });
                 }
             })
-        }else {
-            window.location.href=BaseUrl.SSO
-        }
-    }
+            .catch((err) => {
+                this.setState({
+                    status: "error",
+                    message: "网络错误",
+                    description: err?.message || "请求异常，请检查网络后重试。",
+                    redirectUrl: BaseUrl.SSO,
+                });
+            });
+    };
+
+    handleRedirect = () => {
+        const { redirectUrl } = this.state;
+        window.location.href = redirectUrl;
+    };
+
     render() {
+        const { status, message, description, countdown } = this.state;
+
         return (
-            <div id="ssopage"></div>
-        )
+            <div className="sso-page">
+                <Card className="sso-card" bordered={false}>
+                    <div className="sso-brand">
+                        <div className="sso-logo">H</div>
+                        <Title level={3} style={{ margin: 0, color: "#1a1a1a" }}>
+                            HOTTOL
+                        </Title>
+                        <Text type="secondary">河图洛书 · 云平台管理控制台</Text>
+                    </div>
+
+                    <div className="sso-content">
+                        {status === "loading" && (
+                            <div className="sso-state">
+                                <Spin size="large" tip="正在验证登录信息..." />
+                            </div>
+                        )}
+
+                        {status === "success" && (
+                            <Result
+                                status="success"
+                                title={message}
+                                subTitle={description}
+                                extra={[
+                                    <Space key="actions" direction="vertical" size="small">
+                                        <Countdown
+                                            className="sso-countdown"
+                                            value={Date.now() + countdown * 1000}
+                                            format="ss"
+                                            onFinish={this.handleRedirect}
+                                        />
+                                        <Button type="link" onClick={this.handleRedirect}>
+                                            立即跳转
+                                        </Button>
+                                    </Space>,
+                                ]}
+                            />
+                        )}
+
+                        {status === "error" && (
+                            <Result
+                                status="error"
+                                title={message}
+                                subTitle={description}
+                                extra={[
+                                    <Space key="actions" size="middle">
+                                        <Button
+                                            type="primary"
+                                            onClick={() => {
+                                                window.location.href = BaseUrl.SSO;
+                                            }}
+                                        >
+                                            返回登录页
+                                        </Button>
+                                        <Button
+                                            onClick={() => {
+                                                window.location.href = "/";
+                                            }}
+                                        >
+                                            返回首页
+                                        </Button>
+                                    </Space>,
+                                ]}
+                            />
+                        )}
+                    </div>
+                </Card>
+            </div>
+        );
     }
 }

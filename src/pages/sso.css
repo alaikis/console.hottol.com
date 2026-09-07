@@ -1,0 +1,51 @@
+.sso-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f5f7fa;
+    padding: 24px;
+}
+
+.sso-card {
+    width: 100%;
+    max-width: 420px;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+}
+
+.sso-brand {
+    text-align: center;
+    padding: 32px 32px 0;
+}
+
+.sso-logo {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 56px;
+    margin: 0 auto 12px;
+    text-align: center;
+}
+
+.sso-content {
+    padding: 32px;
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sso-state {
+    width: 100%;
+    text-align: center;
+}
+
+.sso-countdown {
+    font-size: 13px;
+    color: #8c8c8c;
+}
