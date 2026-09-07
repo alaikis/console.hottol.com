@@ -22,6 +22,7 @@ export default class TemplateList extends Component {
       submitting: false,
       aiLoading: false,
       aiDescription: '',
+      aiFile: null,
     }
   }
 
@@ -74,35 +75,69 @@ export default class TemplateList extends Component {
 
   handleAIGenerate = () => {
     var that = this
+    var hasFile = that.state.aiFile != null
     var description = (that.state.aiDescription || '').trim()
-    if (!description) {
-      UI.message.warning('请先描述您想要的报表类型，例如：销售报表、订单报表、财务报表')
+
+    if (!hasFile && !description) {
+      UI.message.warning('请上传示例文件或描述您想要的报表类型')
       return
     }
     that.setState({ aiLoading: true })
-    apis.reportTemplateAIGenerate({ description: description })
-      .then(function(resp) {
-        that.setState({ aiLoading: false })
-        if (resp.data.code === 200 && resp.data.data) {
-          var data = resp.data.data
-          that.setState({
-            editCurr: Object.assign({}, that.state.editCurr, {
-              name: data.name || that.state.editCurr.name || '',
-              code: data.code || that.state.editCurr.code || '',
-              header_json: data.header_json || '',
-              body_json: data.body_json || '',
-              footer_json: data.footer_json || '',
+
+    if (hasFile) {
+      var formData = new FormData()
+      formData.append('file', that.state.aiFile)
+      if (description) {
+        formData.append('description', description)
+      }
+      apis.reportTemplateAIGenerate(formData)
+        .then(function(resp) {
+          that.setState({ aiLoading: false, aiFile: null, aiDescription: '' })
+          if (resp.data.code === 200 && resp.data.data) {
+            var data = resp.data.data
+            that.setState({
+              editCurr: Object.assign({}, that.state.editCurr, {
+                name: data.name || that.state.editCurr.name || '',
+                code: data.code || that.state.editCurr.code || '',
+                header_json: data.header_json || '',
+                body_json: data.body_json || '',
+                footer_json: data.footer_json || '',
+              })
             })
-          })
-          UI.message.success('AI 模板已生成，请检查并调整后提交')
-        } else {
-          UI.message.error(resp.data.msg || 'AI 生成失败')
-        }
-      })
-      .catch(function() {
-        that.setState({ aiLoading: false })
-        UI.message.error('请求失败，请稍后重试')
-      })
+            UI.message.success('AI 模板已生成，请检查并调整后提交')
+          } else {
+            UI.message.error(resp.data.msg || 'AI 生成失败')
+          }
+        })
+        .catch(function() {
+          that.setState({ aiLoading: false })
+          UI.message.error('请求失败，请稍后重试')
+        })
+    } else {
+      apis.reportTemplateAIGenerate({ description: description })
+        .then(function(resp) {
+          that.setState({ aiLoading: false })
+          if (resp.data.code === 200 && resp.data.data) {
+            var data = resp.data.data
+            that.setState({
+              editCurr: Object.assign({}, that.state.editCurr, {
+                name: data.name || that.state.editCurr.name || '',
+                code: data.code || that.state.editCurr.code || '',
+                header_json: data.header_json || '',
+                body_json: data.body_json || '',
+                footer_json: data.footer_json || '',
+              })
+            })
+            UI.message.success('AI 模板已生成，请检查并调整后提交')
+          } else {
+            UI.message.error(resp.data.msg || 'AI 生成失败')
+          }
+        })
+        .catch(function() {
+          that.setState({ aiLoading: false })
+          UI.message.error('请求失败，请稍后重试')
+        })
+    }
   }
 
   handleSubmit(params) {
@@ -200,9 +235,29 @@ export default class TemplateList extends Component {
             <div style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 8 }}>
               AI 智能生成
             </div>
+            <UI.Upload
+              accept=".xlsx,.xls,.csv"
+              beforeUpload={(file) => {
+                that.setState({ aiFile: file })
+                return false
+              }}
+              showUploadList={false}
+            >
+              <UI.Button icon={<RobotOutlined />} style={{ marginBottom: 8 }}>
+                {that.state.aiFile ? '已选择：' + that.state.aiFile.name : '上传示例文件'}
+              </UI.Button>
+            </UI.Upload>
+            {that.state.aiFile && (
+              <div style={{ marginBottom: 8, fontSize: 12, color: '#888' }}>
+                已选择：{that.state.aiFile.name}
+                <UI.Button type="link" size="small" onClick={() => that.setState({ aiFile: null })}>
+                  清除
+                </UI.Button>
+              </div>
+            )}
             <UI.Input.TextArea
-              rows={3}
-              placeholder="描述您想要的报表，例如：销售报表、订单报表、财务报表、用户报表、库存报表..."
+              rows={2}
+              placeholder="或描述您想要的报表类型（可选），例如：销售报表、订单报表..."
               value={that.state.aiDescription}
               onChange={(e) => that.setState({ aiDescription: e.target.value })}
             />

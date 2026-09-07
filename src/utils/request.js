@@ -36,6 +36,9 @@ axios.interceptors.request.use(
             if (appToken) {
                 config.headers.Authorization = 'AppToken ' + appToken
             }
+            if (config.data instanceof FormData) {
+                delete config.headers['Content-Type']
+            }
             return config
         }
     },
