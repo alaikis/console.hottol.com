@@ -79,6 +79,7 @@ import {
     MessageOutlined,
     SmileOutlined,
     UploadOutlined,
+    SafetyOutlined,
     UnlockOutlined,
 } from '@ant-design/icons';
 
