@@ -59,7 +59,8 @@
   "scripts": {
     "dev": "vite",
     "start": "vite",
-    "build": "vite build",
+    "check-icons": "node scripts/check-icons.mjs",
+    "build": "node scripts/check-icons.mjs && vite build",
     "preview": "vite preview",
     "test": "vitest"
   },

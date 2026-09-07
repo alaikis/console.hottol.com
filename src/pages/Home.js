@@ -169,7 +169,7 @@ const iconMap = {
     'fa-key': KeyOutlined,
     'fa-shield-alt': SafetyOutlined,
     'fa-user-lock': LockOutlined,
-    'fa-user-shield': ShieldOutlined,
+    'fa-user-shield': SecurityScanOutlined,
     'default': AppstoreOutlined,
 }
 
