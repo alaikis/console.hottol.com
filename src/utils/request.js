@@ -2,7 +2,7 @@ import axios from 'axios';
 
 const isDev = import.meta.env.DEV;
 const ssoUrl = import.meta.env.VITE_SSO_URL || "https://graph.hottol.com/sign";
-const apiUrl = isDev
+const apiUrl = false
     ? "http://127.0.0.1:6688"
     : (import.meta.env.VITE_API_URL || "https://api.hottol.com/iam");
 const GWAPIUrl = import.meta.env.VITE_GW_API_URL || "https://api.hottol.com/op";
