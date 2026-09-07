@@ -10,7 +10,6 @@ import { PageHeader } from '@ant-design/pro-layout'
 import { RobotOutlined } from '@ant-design/icons'
 import apis from '../../../utils/apis'
 import dayjs from 'dayjs'
-
 export default class TemplateList extends Component {
   constructor() {
     super()
@@ -211,7 +210,7 @@ export default class TemplateList extends Component {
               style={{ marginTop: 8 }}
               type="primary"
               ghost
-              icon={<UI.RobotOutlined />}
+              icon={<RobotOutlined />}
               loading={that.state.aiLoading}
               onClick={that.handleAIGenerate}
             >
