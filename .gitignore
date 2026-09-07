@@ -28,3 +28,9 @@ yarn-error.log*
 
 # backups
 pnpm-lock.yaml.bak
+
+# build logs
+build*.log
+
+# local test data
+simple-data/

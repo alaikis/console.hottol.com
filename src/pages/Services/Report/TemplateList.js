@@ -82,7 +82,6 @@ export default class TemplateList extends Component {
       UI.message.warning('请上传示例文件或描述您想要的报表类型')
       return
     }
-    that.setState({ aiLoading: true })
 
     if (hasFile) {
       var formData = new FormData()
@@ -90,22 +89,13 @@ export default class TemplateList extends Component {
       if (description) {
         formData.append('description', description)
       }
+      that.setState({ aiLoading: true })
       apis.reportTemplateAIGenerate(formData)
         .then(function(resp) {
-          that.setState({ aiLoading: false, aiFile: null, aiDescription: '' })
-          if (resp.data.code === 200 && resp.data.data) {
-            var data = resp.data.data
-            that.setState({
-              editCurr: Object.assign({}, that.state.editCurr, {
-                name: data.name || that.state.editCurr.name || '',
-                code: data.code || that.state.editCurr.code || '',
-                header_json: data.header_json || '',
-                body_json: data.body_json || '',
-                footer_json: data.footer_json || '',
-              })
-            })
-            UI.message.success('AI 模板已生成，请检查并调整后提交')
+          if (resp.data.code === 200 && resp.data.data && resp.data.data.task_id) {
+            that.listenAIStream(resp.data.data.task_id)
           } else {
+            that.setState({ aiLoading: false })
             UI.message.error(resp.data.msg || 'AI 生成失败')
           }
         })
@@ -114,6 +104,7 @@ export default class TemplateList extends Component {
           UI.message.error('请求失败，请稍后重试')
         })
     } else {
+      that.setState({ aiLoading: true })
       apis.reportTemplateAIGenerate({ description: description })
         .then(function(resp) {
           that.setState({ aiLoading: false })
@@ -137,6 +128,91 @@ export default class TemplateList extends Component {
           that.setState({ aiLoading: false })
           UI.message.error('请求失败，请稍后重试')
         })
+    }
+  }
+
+  listenAIStream(taskID) {
+    var that = this
+    var token = localStorage.getItem('appToken')
+    if (!token) {
+      UI.message.error('未登录或登录已过期')
+      that.setState({ aiLoading: false })
+      return
+    }
+
+    var url = '/report/template/ai/stream?task_id=' + taskID
+    var token = localStorage.getItem('appToken')
+    if (!token) {
+      UI.message.error('未登录或登录已过期')
+      that.setState({ aiLoading: false })
+      return
+    }
+
+    fetch(url, {
+      headers: {
+        'Authorization': 'AppToken ' + token
+      }
+    }).then(function(response) {
+      if (!response.ok) {
+        return response.text().then(function(text) {
+          throw new Error(text || 'HTTP ' + response.status)
+        })
+      }
+      var reader = response.body.getReader()
+      that._aiReader = reader
+      var decoder = new TextDecoder()
+      var buffer = ''
+
+      function read() {
+        return reader.read().then(function(result) {
+          if (result.done) {
+            that.setState({ aiLoading: false })
+            return
+          }
+          buffer += decoder.decode(result.value, { stream: true })
+          var lines = buffer.split('\n\n')
+          buffer = lines.pop()
+          for (var i = 0; i < lines.length; i++) {
+            var line = lines[i].trim()
+            if (line.indexOf('data: ') === 0) {
+              try {
+                var data = JSON.parse(line.slice(6).trim())
+                if (data.status === 'done') {
+                  that.setState({ aiLoading: false, aiFile: null, aiDescription: '' })
+                  if (data.result) {
+                    that.setState({
+                      editCurr: Object.assign({}, that.state.editCurr, {
+                        name: data.result.name || that.state.editCurr.name || '',
+                        code: data.result.code || that.state.editCurr.code || '',
+                        header_json: data.result.header_json || '',
+                        body_json: data.result.body_json || '',
+                        footer_json: data.result.footer_json || '',
+                      })
+                    })
+                    UI.message.success('AI 模板已生成，请检查并调整后提交')
+                  }
+                } else if (data.status === 'error') {
+                  that.setState({ aiLoading: false })
+                  UI.message.error(data.error || 'AI 生成失败')
+                }
+              } catch (err) {
+                console.error('parse SSE data error:', err)
+              }
+            }
+          }
+          return read()
+        })
+      }
+      return read()
+    }).catch(function() {
+      that.setState({ aiLoading: false })
+      UI.message.error('AI 生成流中断，请重试')
+    })
+  }
+
+  componentWillUnmount() {
+    if (this._aiReader) {
+      this._aiReader.cancel()
     }
   }
 

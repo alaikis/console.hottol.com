@@ -89,7 +89,6 @@ echo Building ...
 :: Memory optimization - CRITICAL for <1GB limit
 set NODE_ENV=production
 set DISABLE_ESLINT_PLUGIN=true
-set NODE_OPTIONS=%NODE_OPTIONS% --max-old-space-size=800 --max-semi-space-size=32
 set VITE_WORKER_THREADS=1
 
 echo   node: !NODE_VER!
@@ -106,7 +105,7 @@ set "BUILD_RC=1"
 if "!PNPM_CMD!"=="pnpm" (
     echo   Building with pnpm ...
     pnpm run build > build.log 2>&1
-    set "BUILD_RC=%errorlevel%"
+    set "BUILD_RC=!errorlevel!"
     if !BUILD_RC! neq 0 (
         echo   [WARN] pnpm build failed, trying npm ...
     )
@@ -115,7 +114,7 @@ if "!PNPM_CMD!"=="pnpm" (
 if !BUILD_RC! neq 0 (
     echo   Building with npm ...
     npm run build > build.log 2>&1
-    set "BUILD_RC=%errorlevel%"
+    set "BUILD_RC=!errorlevel!"
 )
 
 if !BUILD_RC! neq 0 (
