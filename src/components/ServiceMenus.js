@@ -122,7 +122,25 @@ const getIconForMenu = (menu) => {
   
   // 优先使用数据库配置的图标
   if (icon && icon !== 'fa-cube' && icon !== 'fa-cubes') {
-    return fas[icon.replace('fa-', '').replace(/^./, c => c.toUpperCase())] || fas.faCube
+    // 1. 显式映射表
+    if (iconMap[icon]) {
+      return iconMap[icon]
+    }
+    // 2. 数据库存储的 camelCase 形式（faBox / faCommentAlt 等）直接匹配
+    if (fas[icon]) {
+      return fas[icon]
+    }
+    // 3. kebab-case 形式（fa-cogs / fa-paint-brush）转 PascalCase 匹配
+    const pascal = icon
+      .replace(/^fa-/, '')
+      .split('-')
+      .map(seg => seg.charAt(0).toUpperCase() + seg.slice(1))
+      .join('')
+    const lookup = 'fa' + pascal
+    if (fas[lookup]) {
+      return fas[lookup]
+    }
+    return fas.faCube
   }
   
   // 根据名称推断图标
