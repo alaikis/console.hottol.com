@@ -84,7 +84,6 @@ step "Building"
 # Memory optimization - CRITICAL for <1GB limit
 export NODE_ENV=production
 export DISABLE_ESLINT_PLUGIN=true
-export NODE_OPTIONS="--max-old-space-size=800 --max-semi-space-size=32"
 
 # 确保 node_modules/.bin 在 PATH 中
 export PATH="./node_modules/.bin:$PATH"
