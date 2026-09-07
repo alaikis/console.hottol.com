@@ -2,145 +2,8 @@ import React,{Component} from "react";
 import RouterView,{SSORouter} from "../routes/router";
 import {FontAwesomeIcon, faBell} from "../utils/icons";
 import fas from "../utils/icons"
+import { resolveMenuIcon } from "../utils/icons"
 
-// FontAwesome icon name mapping (DB icon names -> package exports)
-// Covers camelCase (faKey), dash-case (fa-cogs) and legacy (fa-file-excel-o) forms
-const iconMap = {
-  // legacy dash-case forms
-  'fa-file-excel-o': fas.faFileExcel,
-  'fa-cubes': fas.faCubes,
-  'fa-database': fas.faDatabase,
-  'fa-cogs': fas.faCogs,
-  'fa-paint-brush': fas.faPaintBrush,
-  'fa-cloud': fas.faCloud,
-  'fa-user': fas.faUser,
-  'fa-file': fas.faFile,
-  'fa-envelope': fas.faEnvelope,
-  'fa-sms': fas.faSms,
-  'fa-bell': fas.faBell,
-  'fa-gem': fas.faGem,
-  'fa-bars': fas.faBars,
-  'fa-sitemap': fas.faSitemap,
-  'fa-cog': fas.faCog,
-  'fa-home': fas.faHome,
-  // camelCase forms as stored in DB (tb_menus.icon)
-  'faKey': fas.faKey,
-  'faUser': fas.faUser,
-  'faUsers': fas.faUsers,
-  'faBox': fas.faBox,
-  'faRocket': fas.faRocket,
-  'faCloud': fas.faCloud,
-  'faAsterisk': fas.faAsterisk,
-  'faShare': fas.faShare,
-  'faSuitcase': fas.faSuitcase,
-  'faCommentAlt': fas.faCommentAlt,
-  'faTable': fas.faTable,
-  'faFileAlt': fas.faFileAlt,
-  'faPaw': fas.faPaw,
-  'faSms': fas.faSms,
-  'faEnvelope': fas.faEnvelope,
-  'faList': fas.faList,
-  'faNetworkWired': fas.faNetworkWired,
-  'faWarehouse': fas.faWarehouse,
-  'faComment': fas.faComment,
-  'faBell': fas.faBell,
-}
-
-// 根据菜单名称动态选择图标
-const getIconForMenu = (menu) => {
-  const name = (menu.name || '').toLowerCase()
-  const icon = (menu.icon || '').trim()
-
-  // 优先使用数据库配置的图标
-  if (icon && icon !== 'fa-cube' && icon !== 'fa-cubes' && icon !== 'fa' && icon !== '77') {
-    // 1. 显式映射表（fa-xxx-o 等旧命名）
-    if (iconMap[icon]) {
-      return iconMap[icon]
-    }
-    // 2. 数据库存储的 camelCase 形式（faBox / faCommentAlt 等）直接匹配
-    if (fas[icon]) {
-      return fas[icon]
-    }
-    // 3. kebab-case 形式（fa-cogs / fa-paint-brush）转 PascalCase 匹配
-    const pascal = icon
-      .replace(/^fa-/, '')
-      .split('-')
-      .map(seg => seg.charAt(0).toUpperCase() + seg.slice(1))
-      .join('')
-    const lookup = 'fa' + pascal
-    if (fas[lookup]) {
-      return fas[lookup]
-    }
-    return fas.faCube
-  }
-
-  // 根据名称推断图标
-  if (name.includes('报表') || name.includes('report') || name.includes('模板')) {
-    return fas.faFileExcel
-  }
-  if (name.includes('记录') || name.includes('record') || name.includes('日志')) {
-    return fas.faList
-  }
-  if (name.includes('用户') || name.includes('user') || name.includes('人员')) {
-    return fas.faUsers
-  }
-  if (name.includes('授权') || name.includes('grant') || name.includes('oauth')) {
-    return fas.faKey
-  }
-  if (name.includes('应用') || name.includes('app') || name.includes('开发')) {
-    return fas.faCode
-  }
-  if (name.includes('工作流') || name.includes('workflow') || name.includes('流程')) {
-    return fas.faProjectDiagram
-  }
-  if (name.includes('短信') || name.includes('sms') || name.includes('消息')) {
-    return fas.faEnvelope
-  }
-  if (name.includes('邮件') || name.includes('email') || name.includes('ses')) {
-    return fas.faPaperPlane
-  }
-  if (name.includes('存储') || name.includes('storage') || name.includes('对象')) {
-    return fas.faDatabase
-  }
-  if (name.includes('调度') || name.includes('scheduler') || name.includes('定时')) {
-    return fas.faClock
-  }
-  if (name.includes('网络') || name.includes('network') || name.includes('inp')) {
-    return fas.faNetworkWired
-  }
-  if (name.includes('爬虫') || name.includes('crawler') || name.includes('采集')) {
-    return fas.faSpider
-  }
-  if (name.includes('翻译') || name.includes('translate') || name.includes('语料')) {
-    return fas.faLanguage
-  }
-  if (name.includes('商城') || name.includes('market') || name.includes('采购')) {
-    return fas.faShoppingCart
-  }
-  if (name.includes('订单') || name.includes('order')) {
-    return fas.faShoppingBag
-  }
-  if (name.includes('财务') || name.includes('finance') || name.includes('发票')) {
-    return fas.faFileInvoiceDollar
-  }
-  if (name.includes('企业') || name.includes('corp') || name.includes('公司')) {
-    return fas.faBuilding
-  }
-  if (name.includes('推送') || name.includes('push')) {
-    return fas.faBell
-  }
-  if (name.includes('备份') || name.includes('backup')) {
-    return fas.faArchive
-  }
-  if (name.includes('安全') || name.includes('security')) {
-    return fas.faShieldAlt
-  }
-  if (name.includes('仪表')) {
-    return fas.faTachometerAlt
-  }
-  
-  return fas.faCube
-}
 import {Select,Dropdown,Badge,Spin,Menu,Button,Divider} from "antd";
 import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
@@ -170,9 +33,13 @@ export default class Layout extends Component{
         }
     };
     componentDidMount() {
-        this.getUserMenu()
-        this.getCurrStaff()
-        this.appInitial()
+        Promise.all([
+            this.getUserMenu(),
+            this.getCurrStaff(),
+            Promise.resolve(this.appInitial())
+        ]).then(() => {
+            this.getParentNavNode()
+        })
     }
 
     /**
@@ -190,13 +57,14 @@ export default class Layout extends Component{
                 collapsed: false
             })
         }
+        return Promise.resolve()
     }
     /**
      * 当前登陆员工
      */
     getCurrStaff=()=>{
         var that = this
-        HttpPost('system/user/current').then(function (resp) {
+        return HttpPost('system/user/current').then(function (resp) {
             that.setState({
                 staf: resp.data.data || {nickName: 'User'}
             })
@@ -211,14 +79,11 @@ export default class Layout extends Component{
      */
     getUserMenu = () =>{
         var that = this
-        HttpPost("system/user/menu/list").then(function (res) {
+        return HttpPost("system/user/menu/list").then(function (res) {
             var menus = Array.isArray(res.data.data) ? res.data.data : []
             that.setState({
                 menuList: menus
             })
-            setTimeout(() => {
-                that.getParentNavNode()
-            }, 200)
         }).catch(() => {
             that.setState({
                 menuList: []
@@ -377,7 +242,7 @@ export default class Layout extends Component{
                              }))},
                               ...menuList.filter(item => item.top === 0).map(item => ({
                                   key: item.id,
-                                  icon: <FontAwesomeIcon icon={getIconForMenu(item)}/>,
+                                   icon: <FontAwesomeIcon icon={resolveMenuIcon(item)}/>,
                                   label: that.state.collapsed ? '' : item.name,
                                   children: menuList.filter(sub => sub.top === item.id).map(sub => ({
                                       key: sub.id,

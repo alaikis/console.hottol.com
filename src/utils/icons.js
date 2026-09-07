@@ -121,11 +121,43 @@ const toPascal = (name) => {
   return 'fa' + plain.split('-').map(seg => seg.charAt(0).toUpperCase() + seg.slice(1)).join('')
 }
 
-export const resolveIcon = (name) => {
-  if (!name) return L.HelpCircle
-  const direct = map[name] || map[toPascal(name)]
-  return direct || L.HelpCircle
+const resolveMenuIcon = (menu) => {
+  if (!menu) return L.HelpCircle
+  const name = (menu.name || '').toLowerCase()
+  const icon = (menu.icon || '').trim()
+
+  if (icon && icon !== 'fa-cube' && icon !== 'fa-cubes' && icon !== 'fa' && icon !== '77') {
+    if (map[icon]) return map[icon]
+    if (map[toPascal(icon)]) return map[toPascal(icon)]
+    return L.HelpCircle
+  }
+
+  if (name.includes('报表') || name.includes('report') || name.includes('模板')) return L.FileSpreadsheet
+  if (name.includes('记录') || name.includes('record') || name.includes('日志')) return L.List
+  if (name.includes('用户') || name.includes('user') || name.includes('人员')) return L.Users
+  if (name.includes('授权') || name.includes('grant') || name.includes('oauth')) return L.Key
+  if (name.includes('应用') || name.includes('app') || name.includes('开发')) return L.Code
+  if (name.includes('工作流') || name.includes('workflow') || name.includes('流程')) return L.Workflow
+  if (name.includes('短信') || name.includes('sms') || name.includes('消息')) return L.Mail
+  if (name.includes('邮件') || name.includes('email') || name.includes('ses')) return L.Send
+  if (name.includes('存储') || name.includes('storage') || name.includes('对象')) return L.Database
+  if (name.includes('调度') || name.includes('scheduler') || name.includes('定时')) return L.Clock
+  if (name.includes('网络') || name.includes('network') || name.includes('inp')) return L.Network
+  if (name.includes('爬虫') || name.includes('crawler') || name.includes('采集')) return L.Bug
+  if (name.includes('翻译') || name.includes('translate') || name.includes('语料')) return L.Languages
+  if (name.includes('商城') || name.includes('market') || name.includes('采购')) return L.ShoppingCart
+  if (name.includes('订单') || name.includes('order')) return L.ShoppingBag
+  if (name.includes('财务') || name.includes('finance') || name.includes('发票')) return L.FilePlus2
+  if (name.includes('企业') || name.includes('corp') || name.includes('公司')) return L.Building
+  if (name.includes('推送') || name.includes('push')) return L.Bell
+  if (name.includes('备份') || name.includes('backup')) return L.Archive
+  if (name.includes('安全') || name.includes('security')) return L.Shield
+  if (name.includes('仪表')) return L.Gauge
+
+  return L.HelpCircle
 }
+
+export { resolveMenuIcon }
 
 // Compat: fas.faXxx namespace (same shape as @fortawesome/free-solid-svg-icons)
 export const fas = map
