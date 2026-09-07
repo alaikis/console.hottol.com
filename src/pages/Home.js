@@ -16,6 +16,7 @@ import {
     CloudServerOutlined,
     BarChartOutlined,
     ShoppingCartOutlined,
+    ShoppingOutlined,
     WalletOutlined,
     BuildOutlined,
     ScanOutlined,
@@ -249,7 +250,7 @@ export default class Home extends Component {
 
     getUserInfo = () => {
         var that = this;
-        HttpPost("system/user/info").then(function (res) {
+        HttpPost("system/user/current").then(function (res) {
             if (res.data.code === 200 && res.data.data) {
                 that.setState({ staf: res.data.data });
             }
