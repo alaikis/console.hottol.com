@@ -1,7 +1,7 @@
 import React,{Component} from "react";
 import RouterView,{SSORouter} from "../routes/router";
 import {FontAwesomeIcon, faBell} from "../utils/icons";
-import * as fas from "../utils/icons"
+import fas from "../utils/icons"
 
 // FontAwesome icon name mapping (DB icon names -> package exports)
 // Covers camelCase (faKey), dash-case (fa-cogs) and legacy (fa-file-excel-o) forms
