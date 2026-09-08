@@ -82,6 +82,8 @@ info "Dependencies ready"
 step "Building"
 
 # Memory optimization - CRITICAL for <1GB limit
+export NODE_OPTIONS="--max-old-space-size=2048"
+export VITE_WORKER_THREADS=1
 export NODE_ENV=production
 export DISABLE_ESLINT_PLUGIN=true
 

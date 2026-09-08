@@ -87,6 +87,7 @@ echo.
 echo Building ...
 
 :: Memory optimization - CRITICAL for <1GB limit
+set NODE_OPTIONS=--max-old-space-size=2048
 set NODE_ENV=production
 set DISABLE_ESLINT_PLUGIN=true
 set VITE_WORKER_THREADS=1

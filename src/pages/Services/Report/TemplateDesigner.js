@@ -15,6 +15,8 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
   const [previewUrl, setPreviewUrl] = useState(null)
   const [saving, setSaving] = useState(false)
   const [fileName, setFileName] = useState('')
+  const [selectedRange, setSelectedRange] = useState(null)
+  const [aiLoading, setAiLoading] = useState(false)
 
   const templateId = template?.id || null
 
@@ -311,6 +313,175 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
     univerRef.current = { univer, univerAPI }
     const workbook = univerAPI.createWorkbook(data)
     workbook.activate()
+
+    // 监听框选变化
+    try {
+      univerAPI.onSelectionChange((selection) => {
+        const activeRange = selection?.getActiveRange?.()
+        if (activeRange) {
+          const r = activeRange.getRange?.()
+          if (r) {
+            setSelectedRange({
+              startRow: r.startRow,
+              endRow: r.endRow,
+              startCol: r.startColumn,
+              endCol: r.endColumn
+            })
+          }
+        } else {
+          setSelectedRange(null)
+        }
+      })
+    } catch (e) { /* onSelectionChange 不可用时忽略 */ }
+  }
+
+  // 从选中区域读取单元格数据，生成 header/footer config
+  const readSelectionCells = (range, style) => {
+    if (!workbookData || !range) return null
+    const sheet = workbookData.sheets['sheet1'] || workbookData.sheets[Object.keys(workbookData.sheets || {})[0]]
+    if (!sheet) return null
+
+    const cellData = sheet.cellData || {}
+    const styles = workbookData.styles || {}
+    const colCount = sheet.columnCount || 11
+    const rowProps = sheet.rowProps || {}
+
+    const merges = (sheet.merges || []).map(ref => {
+      const parts = ref.match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/)
+      if (parts) {
+        return {
+          startRow: parseInt(parts[2]) - 1,
+          endRow: parseInt(parts[4]) - 1,
+          startCol: colAlphaToIndex(parts[1]),
+          endCol: colAlphaToIndex(parts[3])
+        }
+      }
+      return null
+    }).filter(Boolean)
+    const regionOf = (r, c) => merges.find(x => r >= x.startRow && r <= x.endRow && c >= x.startCol && c <= x.endCol)
+
+    const getCell = (r, c) => {
+      const row = cellData[r]
+      if (!row || !row[c]) return null
+      return row[c]
+    }
+    const getText = (r, c) => {
+      const cell = getCell(r, c)
+      if (!cell) return ''
+      const v = cell.v
+      return typeof v === 'string' ? v : (v != null ? String(v) : '')
+    }
+    const styleOf = (r, c) => {
+      const cell = getCell(r, c)
+      return cell && cell.s ? (styles[cell.s] || null) : null
+    }
+    const hex = (v) => {
+      if (!v) return ''
+      if (typeof v === 'string') return v.replace('#', '')
+      if (v && v.rgb) return String(v.rgb).replace('#', '')
+      return ''
+    }
+    const bgOf = (r, c) => hex(styleOf(r, c)?.bg)
+    const colorOf = (r, c) => hex(styleOf(r, c)?.cl)
+    const boldOf = (r, c) => !!(styleOf(r, c)?.bl)
+    const sizeOf = (r, c) => styleOf(r, c)?.fs || 11
+
+    const rows = []
+    for (let r = range.startRow; r <= range.endRow; r++) {
+      const cells = []
+      let col = range.startCol
+      while (col <= range.endCol) {
+        const reg = regionOf(r, col)
+        if (reg && r === reg.startRow && col === reg.startCol) {
+          const colspan = Math.min(reg.endCol, range.endCol) - col + 1
+          const text = getText(r, col)
+          const isTitle = colspan >= 2 && text.length > 0
+          cells.push({
+            value: text,
+            style: isTitle ? 'title' : 'label',
+            colspan,
+            background: bgOf(r, col),
+            color: colorOf(r, col),
+            bold: boldOf(r, col) !== undefined ? boldOf(r, col) : isTitle,
+            font_size: Math.round(sizeOf(r, col)),
+            align: 'center'
+          })
+          col = Math.min(reg.endCol, range.endCol) + 1
+        } else if (reg) {
+          col++
+        } else {
+          const text = getText(r, col)
+          cells.push({
+            value: text,
+            style: style || 'label',
+            background: bgOf(r, col),
+            color: colorOf(r, col),
+            bold: boldOf(r, col),
+            font_size: Math.round(sizeOf(r, col)),
+            align: 'left'
+          })
+          col++
+        }
+      }
+      if (cells.length > 0) {
+        rows.push({
+          height: Math.round(rowProps[r]?.h || 0) || undefined,
+          cells
+        })
+      }
+    }
+    return { rows }
+  }
+
+  // 手动框选设为 Header
+  const markAsHeader = () => {
+    if (!selectedRange) { UI.message.warning('请先在 Excel 中框选区域'); return }
+    const config = readSelectionCells(selectedRange, 'label')
+    if (config) {
+      setHeaderConfig(config)
+      UI.message.success('Header 已设置（' + config.rows.length + ' 行）')
+    }
+  }
+
+  // 手动框选设为 Footer
+  const markAsFooter = () => {
+    if (!selectedRange) { UI.message.warning('请先在 Excel 中框选区域'); return }
+    const config = readSelectionCells(selectedRange, 'footer-label')
+    if (config) {
+      setFooterConfig(config)
+      UI.message.success('Footer 已设置（' + config.rows.length + ' 行）')
+    }
+  }
+
+  const clearHeader = () => { setHeaderConfig({ rows: [] }); UI.message.success('Header 已清除') }
+  const clearFooter = () => { setFooterConfig({ rows: [] }); UI.message.success('Footer 已清除') }
+
+  // AI 分析选中区域
+  const handleAiAnalyze = async () => {
+    if (!selectedRange) { UI.message.warning('请先框选区域'); return }
+    setAiLoading(true)
+    try {
+      const config = readSelectionCells(selectedRange, 'label')
+      if (!config) return
+      const token = localStorage.getItem('appToken')
+      const resp = await fetch('http://127.0.0.1:6688/report/template/ai/analyze_cells', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'AppToken ' + token },
+        body: JSON.stringify({ cells: config.rows, row_count: selectedRange.endRow - selectedRange.startRow + 1 })
+      })
+      const json = await resp.json()
+      if (json.code === 200 && json.data) {
+        if (json.data.header_json) setHeaderConfig(JSON.parse(json.data.header_json))
+        if (json.data.footer_json) setFooterConfig(JSON.parse(json.data.footer_json))
+        UI.message.success('AI 分析完成')
+      } else {
+        UI.message.error('AI 分析失败: ' + (json.msg || '未知错误'))
+      }
+    } catch (err) {
+      UI.message.error('AI 分析请求失败')
+    } finally {
+      setAiLoading(false)
+    }
   }
 
   const updateColumn = (idx, field, value) => {
@@ -486,6 +657,30 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
               </UI.Button>
             )}
           </div>
+          {/* 框选工具栏 */}
+          {workbookData && (
+            <div style={{ marginBottom: 8, padding: '8px 12px', background: '#f6f8ff', borderRadius: 6, border: '1px dashed #667eea', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 12, color: '#667eea', fontWeight: 600 }}>框选工具:</span>
+              <UI.Button size="small" type="primary" ghost disabled={!selectedRange} onClick={markAsHeader}>
+                设为 Header
+              </UI.Button>
+              <UI.Button size="small" type="primary" ghost disabled={!selectedRange} onClick={markAsFooter}>
+                设为 Footer
+              </UI.Button>
+              <UI.Button size="small" loading={aiLoading} disabled={!selectedRange} onClick={handleAiAnalyze}>
+                AI 分析
+              </UI.Button>
+              <UI.Button size="small" onClick={clearHeader}>清除 Header</UI.Button>
+              <UI.Button size="small" onClick={clearFooter}>清除 Footer</UI.Button>
+              {selectedRange ? (
+                <span style={{ fontSize: 11, color: '#888' }}>
+                  选中: R{selectedRange.startRow + 1}-R{selectedRange.endRow + 1}, C{selectedRange.startCol + 1}-C{selectedRange.endCol + 1}
+                </span>
+              ) : (
+                <span style={{ fontSize: 11, color: '#aaa' }}>在表格中拖拽框选区域</span>
+              )}
+            </div>
+          )}
           <div ref={containerRef} style={{ flex: 1, border: '1px solid #d9d9d9', minHeight: 400 }} />
         </div>
 
