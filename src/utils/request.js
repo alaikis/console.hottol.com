@@ -66,6 +66,14 @@ const HttpPost = (url, params = null) => {
     return axios.post(api, params)
 }
 
+const HttpPostBlob = (url, params = null) => {
+    var api = url;
+    if (url.indexOf('http') === -1) {
+        api = `${apiUrl}/${url}`
+    }
+    return axios.post(api, params, { responseType: 'blob' })
+}
+
 const GWPost = (url, params = null) => {
     url = `${GWAPIUrl}${url}`
     return HttpPost(url, params)
@@ -87,4 +95,4 @@ const GWAPI = {
 }
 
 export default HttpPost
-export {GWAPI}
+export {GWAPI, HttpPostBlob}

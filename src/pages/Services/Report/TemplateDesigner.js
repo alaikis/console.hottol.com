@@ -1,0 +1,591 @@
+import React, { useRef, useEffect, useState } from 'react'
+import { createUniver } from '@univerjs/presets'
+import { UniverSheetsCorePreset } from '@univerjs/preset-sheets-core'
+import * as UI from 'antd'
+
+const TemplateDesigner = ({ template, open, onClose, onSave }) => {
+  const containerRef = useRef(null)
+  const univerRef = useRef(null)
+  const [loading, setLoading] = useState(false)
+  const [workbookData, setWorkbookData] = useState(null)
+  const [headerConfig, setHeaderConfig] = useState({ rows: [] })
+  const [bodyConfig, setBodyConfig] = useState(null)
+  const [footerConfig, setFooterConfig] = useState({ rows: [] })
+  const [activeSection, setActiveSection] = useState('body')
+  const [previewUrl, setPreviewUrl] = useState(null)
+  const [saving, setSaving] = useState(false)
+  const [fileName, setFileName] = useState('')
+
+  const templateId = template?.id || null
+
+  useEffect(() => {
+    if (open && workbookData && containerRef.current && !univerRef.current) {
+      setTimeout(() => initUniver(workbookData), 100)
+    }
+    return () => {
+      if (univerRef.current) {
+        try { univerRef.current.univer.dispose() } catch (e) { /* noop */ }
+        univerRef.current = null
+      }
+    }
+  }, [open, workbookData])
+
+  const handleUpload = async (file) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    const token = localStorage.getItem('appToken')
+    setLoading(true)
+    setFileName(file.name)
+    try {
+      const resp = await fetch('http://127.0.0.1:6688/report/template/parse', {
+        method: 'POST',
+        headers: { 'Authorization': 'AppToken ' + token },
+        body: formData
+      })
+      const json = await resp.json()
+      if (json.code === 200 && json.data && json.data.workbook) {
+        const data = JSON.parse(json.data.workbook)
+        setWorkbookData(data)
+        analyzeStructure(data)
+        UI.message.success('解析成功，已自动识别表格区域')
+      } else {
+        UI.message.error('解析失败: ' + (json.msg || '未知错误'))
+      }
+    } catch (err) {
+      UI.message.error('上传失败: ' + err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const colAlphaToIndex = (alpha) => {
+    let idx = 0
+    for (let i = 0; i < alpha.length; i++) {
+      idx = idx * 26 + (alpha.charCodeAt(i) - 64)
+    }
+    return idx - 1
+  }
+
+  const analyzeStructure = (data) => {
+    const sheet = data.sheets['sheet1'] || data.sheets[Object.keys(data.sheets || {})[0]]
+    if (!sheet) return
+
+    const merges = sheet.merges || []
+    const cellData = sheet.cellData || {}
+    const rowProps = sheet.rowProps || {}
+    const colProps = sheet.colProps || {}
+    const styles = data.styles || {}
+    const colCount = sheet.columnCount || 11
+    const rowCount = sheet.rowCount || 0
+
+    const getCell = (r, c) => {
+      const row = cellData[r]
+      if (!row || !row[c]) return null
+      return row[c]
+    }
+    const getText = (r, c) => {
+      const cell = getCell(r, c)
+      if (!cell) return ''
+      const v = cell.v
+      return typeof v === 'string' ? v : (v != null ? String(v) : '')
+    }
+    const styleOf = (r, c) => {
+      const cell = getCell(r, c)
+      return cell && cell.s ? (styles[cell.s] || null) : null
+    }
+    const hex = (v) => {
+      if (!v) return ''
+      if (typeof v === 'string') return v.replace('#', '')
+      if (v && v.rgb) return String(v.rgb).replace('#', '')
+      return ''
+    }
+    const bgOf = (r, c) => hex(styleOf(r, c)?.bg)
+    const colorOf = (r, c) => hex(styleOf(r, c)?.cl)
+    const boldOf = (r, c) => !!(styleOf(r, c)?.bl)
+    const sizeOf = (r, c) => styleOf(r, c)?.fs || 11
+
+    // 解析合并区域
+    const regions = []
+    merges.forEach(ref => {
+      const parts = ref.match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/)
+      if (parts) {
+        regions.push({
+          startRow: parseInt(parts[2]) - 1,
+          endRow: parseInt(parts[4]) - 1,
+          startCol: colAlphaToIndex(parts[1]),
+          endCol: colAlphaToIndex(parts[3]),
+          ref
+        })
+      }
+    })
+    const regionOf = (r, c) => regions.find(x => r >= x.startRow && r <= x.endRow && c >= x.startCol && c <= x.endCol)
+
+    const rowCellCount = (r) => {
+      const row = cellData[r]
+      if (!row) return 0
+      return Object.keys(row).filter(c => {
+        const v = row[c] && row[c].v
+        return v !== '' && v != null
+      }).length
+    }
+    // 数据行判据：cellData 中该行的列 key 数量（数据行结构完整，即使值为空也保留样式）
+    const rowKeyCount = (r) => {
+      const row = cellData[r]
+      return row ? Object.keys(row).length : 0
+    }
+
+    // 找到 body 表头行：第一个包含 >= 2 个非空单元格且列数接近 colCount 的行
+    let headerRow = -1
+    for (let r = 0; r < Math.min(rowCount, 40); r++) {
+      const cnt = rowCellCount(r)
+      if (cnt >= 2 && cnt >= colCount - 2) {
+        headerRow = r
+        break
+      }
+    }
+    if (headerRow === -1) {
+      UI.message.warning('未能自动识别数据表头行，请检查文件结构')
+      return
+    }
+    const bodyStartRow = headerRow + 1
+
+    // 数据行判据：完整列结构（rowKeys >= colCount-1）且行内无跨列大合并
+    // （合计行/备注行/签章行等 footer 内容常以大跨列 merge 呈现，如 A30:F30）
+    const isDataRow = (r) => {
+      if (rowKeyCount(r) < colCount - 1) return false
+      const wideMerge = regions.some(x =>
+        r >= x.startRow && r <= x.endRow && (x.endCol - x.startCol) >= Math.floor(colCount / 2)
+      )
+      return !wideMerge
+    }
+    let footerStartRow = -1
+    for (let r = bodyStartRow; r < rowCount; r++) {
+      if (rowKeyCount(r) === 0) continue
+      if (!isDataRow(r)) {
+        footerStartRow = r
+        break
+      }
+    }
+
+    // header：表头行之前的所有非空行，保留原始样式
+    // 用 col 指针遍历，保留空单元格位置（避免合并间 gap 错位）
+    const headerRows = []
+    for (let r = 0; r < headerRow; r++) {
+      if (rowKeyCount(r) === 0) continue
+      const cells = []
+      let col = 0
+      while (col < colCount) {
+        const reg = regionOf(r, col)
+        if (reg && r === reg.startRow && col === reg.startCol) {
+          const colspan = reg.endCol - reg.startCol + 1
+          const text = getText(r, col)
+          const isTitle = colspan >= 2 && text.length > 0
+          cells.push({
+            value: text,
+            style: isTitle ? 'title' : 'label',
+            colspan,
+            background: bgOf(r, col),
+            color: colorOf(r, col),
+            bold: boldOf(r, col) !== undefined ? boldOf(r, col) : isTitle,
+            font_size: Math.round(sizeOf(r, col)),
+            align: 'center'
+          })
+          col = reg.endCol + 1
+        } else if (reg) {
+          col++
+        } else {
+          const text = getText(r, col)
+          cells.push({
+            value: text,
+            style: 'label',
+            background: bgOf(r, col),
+            color: colorOf(r, col),
+            bold: boldOf(r, col),
+            font_size: Math.round(sizeOf(r, col)),
+            align: 'left'
+          })
+          col++
+        }
+      }
+      headerRows.push({
+        height: Math.round(rowProps[r]?.h || 0) || undefined,
+        cells
+      })
+    }
+    setHeaderConfig({ rows: headerRows })
+
+    // body columns
+    const cols = []
+    for (let c = 0; c < colCount; c++) {
+      const label = getText(headerRow, c)
+      const bg = bgOf(headerRow, c)
+      const cl = colorOf(headerRow, c)
+      cols.push({
+        key: 'col' + (c + 1),
+        label: label || '列' + (c + 1),
+        width: Math.round(colProps[c]?.w || 14),
+        align: 'center',
+        header_background: bg,
+        header_color: cl,
+        header_bold: boldOf(headerRow, c),
+        header_font_size: Math.round(sizeOf(headerRow, c))
+      })
+    }
+
+    // 数据行样式：取第一个数据行的样式
+    const dataRow = bodyStartRow
+    const body = {
+      columns: cols,
+      row_height: Math.round(rowProps[dataRow]?.h || 22),
+      header_height: Math.round(rowProps[headerRow]?.h || 26),
+      background: bgOf(dataRow, 0),
+      color: colorOf(dataRow, 0)
+    }
+    setBodyConfig(body)
+
+    // footer：footer 开始行到末尾
+    const footerRows = []
+    if (footerStartRow >= 0) {
+      for (let r = footerStartRow; r < rowCount; r++) {
+        if (rowKeyCount(r) === 0) continue
+        const cells = []
+        let col = 0
+        while (col < colCount) {
+          const reg = regionOf(r, col)
+          if (reg && r === reg.startRow && col === reg.startCol) {
+            const colspan = reg.endCol - reg.startCol + 1
+            const text = getText(r, col)
+            if (text !== '') {
+              cells.push({
+                value: text,
+                style: 'footer-label',
+                colspan,
+                background: bgOf(r, col),
+                color: colorOf(r, col),
+                bold: boldOf(r, col),
+                font_size: Math.round(sizeOf(r, col)),
+                align: 'left'
+              })
+            }
+            col = reg.endCol + 1
+          } else if (reg) {
+            col++
+          } else {
+            const text = getText(r, col)
+            if (text !== '') {
+              cells.push({
+                value: text,
+                style: 'footer-label',
+                background: bgOf(r, col),
+                color: colorOf(r, col),
+                bold: boldOf(r, col),
+                font_size: Math.round(sizeOf(r, col)),
+                align: 'left'
+              })
+            }
+            col++
+          }
+        }
+        if (cells.length > 0) {
+          footerRows.push({
+            height: Math.round(rowProps[r]?.h || 0) || undefined,
+            cells
+          })
+        }
+      }
+    }
+    setFooterConfig({ rows: footerRows })
+    setActiveSection('body')
+  }
+
+  const initUniver = (data) => {
+    if (!containerRef.current) return
+    if (univerRef.current) {
+      try { univerRef.current.univer.dispose() } catch (e) { /* noop */ }
+      univerRef.current = null
+    }
+    const { univer, univerAPI } = createUniver({
+      locale: 'zh-CN',
+      presets: [UniverSheetsCorePreset({ container: containerRef.current })],
+    })
+    univerRef.current = { univer, univerAPI }
+    const workbook = univerAPI.createWorkbook(data)
+    workbook.activate()
+  }
+
+  const updateColumn = (idx, field, value) => {
+    setBodyConfig(prev => {
+      if (!prev) return prev
+      return {
+        ...prev,
+        columns: prev.columns.map((c, i) => i === idx ? { ...c, [field]: value } : c)
+      }
+    })
+  }
+
+  const updateBodyStyle = (field, value) => {
+    setBodyConfig(prev => (prev ? { ...prev, [field]: value } : prev))
+  }
+
+  const handleSave = async () => {
+    if (!bodyConfig) {
+      UI.message.error('请先上传并分析模板')
+      return
+    }
+    setSaving(true)
+    const token = localStorage.getItem('appToken')
+    try {
+      const resp = await fetch('http://127.0.0.1:6688/report/template/create', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'AppToken ' + token
+        },
+        body: JSON.stringify({
+          id: templateId,
+          name: template?.name || (fileName ? fileName.replace(/\.(xlsx|xls)$/i, '') : '可视化模板'),
+          code: template?.code || 'visual_template_' + Date.now(),
+          header_json: JSON.stringify(headerConfig),
+          body_json: JSON.stringify(bodyConfig),
+          footer_json: JSON.stringify(footerConfig)
+        })
+      })
+      const json = await resp.json()
+      if (json.code === 200) {
+        UI.message.success('保存成功')
+        if (onSave) onSave(json.data)
+      } else {
+        UI.message.error('保存失败: ' + (json.msg || '未知错误'))
+      }
+    } catch (err) {
+      UI.message.error('保存失败: ' + err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handlePreview = async () => {
+    if (!templateId) {
+      UI.message.warning('请先保存模板后再预览')
+      return
+    }
+    const token = localStorage.getItem('appToken')
+    try {
+      const resp = await fetch('http://127.0.0.1:6688/report/template/test_generate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'AppToken ' + token
+        },
+        body: JSON.stringify({ template_id: templateId, row_count: 3 })
+      })
+      const json = await resp.json()
+      if (json.code === 200 && json.data?.file_url) {
+        setPreviewUrl(json.data.file_url)
+        UI.message.success('预览生成成功')
+      } else {
+        UI.message.error('预览失败: ' + (json.msg || '未知错误'))
+      }
+    } catch (err) {
+      UI.message.error('预览请求失败')
+    }
+  }
+
+  const renderColumnEditor = () => {
+    if (!bodyConfig) return null
+    return (
+      <UI.Card title="列宽与样式" size="small">
+        <div style={{ maxHeight: 300, overflowY: 'auto' }}>
+          {bodyConfig.columns.map((col, idx) => (
+            <div key={idx} style={{ marginBottom: 8, padding: 8, background: '#fafafa', borderRadius: 4, border: '1px solid #f0f0f0' }}>
+              <div style={{ display: 'flex', gap: 4, alignItems: 'center', marginBottom: 4 }}>
+                <UI.Input
+                  value={col.label}
+                  onChange={e => updateColumn(idx, 'label', e.target.value)}
+                  style={{ flex: 1 }}
+                  size="small"
+                  placeholder="列名"
+                />
+                <UI.InputNumber
+                  value={col.width}
+                  onChange={v => updateColumn(idx, 'width', v)}
+                  style={{ width: 76 }}
+                  size="small"
+                  min={5}
+                  max={60}
+                  addonBefore="宽"
+                />
+                <UI.Select
+                  value={col.align}
+                  onChange={v => updateColumn(idx, 'align', v)}
+                  size="small"
+                  style={{ width: 64 }}
+                  options={[
+                    { value: 'left', label: '左' },
+                    { value: 'center', label: '中' },
+                    { value: 'right', label: '右' },
+                  ]}
+                />
+              </div>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                <UI.ColorPicker
+                  value={col.header_background ? '#' + col.header_background : null}
+                  onChange={(_, c) => updateColumn(idx, 'header_background', c.toHexString().slice(1))}
+                  size="small"
+                />
+                <UI.ColorPicker
+                  value={col.header_color ? '#' + col.header_color : null}
+                  onChange={(_, c) => updateColumn(idx, 'header_color', c.toHexString().slice(1))}
+                  size="small"
+                />
+                <UI.Checkbox
+                  checked={!!col.header_bold}
+                  onChange={e => updateColumn(idx, 'header_bold', e.target.checked)}
+                >
+                  粗体
+                </UI.Checkbox>
+              </div>
+            </div>
+          ))}
+        </div>
+      </UI.Card>
+    )
+  }
+
+  return (
+    <UI.Modal
+      open={open}
+      title="可视化模板设计器"
+      onCancel={onClose}
+      footer={null}
+      width={1400}
+      styles={{ body: { padding: 0, height: '75vh' } }}
+    >
+      <div style={{ display: 'flex', height: '100%', padding: 16, gap: 16 }}>
+        {/* 左侧：Univer 编辑器 */}
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+          <div style={{ marginBottom: 8, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <UI.Upload
+              accept=".xlsx,.xls"
+              showUploadList={false}
+              beforeUpload={(file) => { handleUpload(file); return false }}
+            >
+              <UI.Button loading={loading} icon={<UI.UploadOutlined />}>
+                {fileName || '上传 Excel'}
+              </UI.Button>
+            </UI.Upload>
+            <UI.Button type="primary" onClick={handleSave} disabled={!bodyConfig || saving} loading={saving}>
+              保存模板
+            </UI.Button>
+            <UI.Button onClick={handlePreview} disabled={!templateId}>
+              预览生成
+            </UI.Button>
+            {previewUrl && (
+              <UI.Button href={previewUrl} target="_blank" type="link">
+                查看生成的 Excel
+              </UI.Button>
+            )}
+          </div>
+          <div ref={containerRef} style={{ flex: 1, border: '1px solid #d9d9d9', minHeight: 400 }} />
+        </div>
+
+        {/* 右侧：控制面板 */}
+        <div style={{ width: 340, display: 'flex', flexDirection: 'column', gap: 8, flexShrink: 0, overflowY: 'auto' }}>
+          <UI.Tabs
+            activeKey={activeSection}
+            onChange={setActiveSection}
+            items={[
+              { key: 'header', label: 'Header' },
+              { key: 'body', label: 'Body' },
+              { key: 'footer', label: 'Footer' },
+            ]}
+          />
+
+          {activeSection === 'header' && (
+            <UI.Card title="Header 配置" size="small">
+              <div style={{ fontSize: 12, color: '#888', marginBottom: 8 }}>
+                {headerConfig.rows.length > 0 ? '已识别 ' + headerConfig.rows.length + ' 行' : '未识别到 header 区域'}
+              </div>
+              <UI.Input.TextArea
+                rows={12}
+                value={JSON.stringify(headerConfig, null, 2)}
+                onChange={e => {
+                  try { setHeaderConfig(JSON.parse(e.target.value)) } catch (err) { /* 输入中忽略 */ }
+                }}
+                style={{ fontFamily: 'monospace', fontSize: 11 }}
+              />
+            </UI.Card>
+          )}
+
+          {activeSection === 'body' && (
+            bodyConfig ? (
+              <>
+                {renderColumnEditor()}
+                <UI.Card title="Body 行样式" size="small">
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                      <span style={{ fontSize: 12, width: 60 }}>数据行高:</span>
+                      <UI.InputNumber
+                        value={bodyConfig.row_height}
+                        onChange={v => updateBodyStyle('row_height', v)}
+                        style={{ flex: 1 }}
+                        min={18}
+                        max={80}
+                      />
+                    </div>
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                      <span style={{ fontSize: 12, width: 60 }}>表头行高:</span>
+                      <UI.InputNumber
+                        value={bodyConfig.header_height}
+                        onChange={v => updateBodyStyle('header_height', v)}
+                        style={{ flex: 1 }}
+                        min={18}
+                        max={60}
+                      />
+                    </div>
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                      <span style={{ fontSize: 12, width: 60 }}>数据背景:</span>
+                      <UI.ColorPicker
+                        value={bodyConfig.background ? '#' + bodyConfig.background : null}
+                        onChange={(_, c) => updateBodyStyle('background', c.toHexString().slice(1))}
+                      />
+                      <span style={{ fontSize: 11, color: '#999' }}>{bodyConfig.background || '默认'}</span>
+                    </div>
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                      <span style={{ fontSize: 12, width: 60 }}>数据字体:</span>
+                      <UI.ColorPicker
+                        value={bodyConfig.color ? '#' + bodyConfig.color : null}
+                        onChange={(_, c) => updateBodyStyle('color', c.toHexString().slice(1))}
+                      />
+                      <span style={{ fontSize: 11, color: '#999' }}>{bodyConfig.color || '默认'}</span>
+                    </div>
+                  </div>
+                </UI.Card>
+              </>
+            ) : (
+              <UI.Empty description="请先上传 Excel 文件进行分析" style={{ marginTop: 40 }} />
+            )
+          )}
+
+          {activeSection === 'footer' && (
+            <UI.Card title="Footer 配置" size="small">
+              <div style={{ fontSize: 12, color: '#888', marginBottom: 8 }}>
+                {footerConfig.rows.length > 0 ? '已识别 ' + footerConfig.rows.length + ' 行' : '未识别到 footer 区域'}
+              </div>
+              <UI.Input.TextArea
+                rows={12}
+                value={JSON.stringify(footerConfig, null, 2)}
+                onChange={e => {
+                  try { setFooterConfig(JSON.parse(e.target.value)) } catch (err) { /* 输入中忽略 */ }
+                }}
+                style={{ fontFamily: 'monospace', fontSize: 11 }}
+              />
+            </UI.Card>
+          )}
+        </div>
+      </div>
+    </UI.Modal>
+  )
+}
+
+export default TemplateDesigner

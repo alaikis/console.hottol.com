@@ -1,4 +1,4 @@
-import HttpPost,{GWAPI} from "./request"
+import HttpPost,{GWAPI, HttpPostBlob} from "./request"
 
 
 
@@ -662,6 +662,18 @@ var apis = {
      */
     reportGenerate: function(param){
         return HttpPost("/report/generate", param)
+    },
+    /**
+     * 预览报表Excel（返回文件流）
+     */
+    reportPreview: function(param){
+        return HttpPostBlob("/report/record/preview", param)
+    },
+    reportTemplateTestGenerate: function(param){
+        return HttpPost("/report/template/test_generate", param)
+    },
+    reportTemplateMockData: function(param){
+        return HttpPost("/report/template/mock_data", param)
     }
 
 }

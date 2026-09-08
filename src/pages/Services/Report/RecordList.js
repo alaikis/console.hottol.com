@@ -90,6 +90,7 @@ export default class RecordList extends Component {
         return
       }
     }
+    delete params.variables
     that.setState({ submitting: true })
     if (that.state.editCurr.id) {
       params.id = that.state.editCurr.id
@@ -147,6 +148,72 @@ export default class RecordList extends Component {
     }
   }
 
+  handlePreview() {
+    var that = this
+    if (!this.formRef) return
+    var values = this.formRef.getFieldsValue()
+    if (!values.template_id) {
+      UI.message.warning('请先选择模板')
+      return
+    }
+    if (!values.record) {
+      UI.message.warning('请输入业务数据')
+      return
+    }
+    try {
+      JSON.parse(values.record)
+    } catch (e) {
+      UI.message.error('数据 JSON 格式错误，请检查')
+      return
+    }
+    var variables = {}
+    if (values.variables) {
+      try {
+        variables = JSON.parse(values.variables)
+      } catch (e) {
+        UI.message.error('变量 JSON 格式错误，请检查')
+        return
+      }
+    }
+    var params = {
+      template_id: parseInt(values.template_id),
+      record: values.record,
+      variables: variables
+    }
+    LoadingStart()
+    apis.reportPreview(params).then(function(resp) {
+      LoadingEnded()
+      var blob = resp.data
+      var url = URL.createObjectURL(blob)
+      var newWindow = window.open(url, '_blank')
+      if (newWindow) {
+        newWindow.opener = null
+        newWindow.blur()
+      }
+    }).catch(function() {
+      LoadingEnded()
+      UI.message.error('预览失败')
+    })
+  }
+
+  handlePreviewExisting(recordId) {
+    var that = this
+    LoadingStart()
+    apis.reportPreview({ record_id: recordId }).then(function(resp) {
+      LoadingEnded()
+      var blob = resp.data
+      var url = URL.createObjectURL(blob)
+      var newWindow = window.open(url, '_blank')
+      if (newWindow) {
+        newWindow.opener = null
+        newWindow.blur()
+      }
+    }).catch(function() {
+      LoadingEnded()
+      UI.message.error('预览失败')
+    })
+  }
+
   render() {
     var that = this
     var columns = [
@@ -180,11 +247,12 @@ export default class RecordList extends Component {
         render: function(v) { return dayjs(v).format('YYYY-MM-DD HH:mm') }
       },
       {
-        title: '操作', key: 'id', fixed: 'right',
+        title: '操作', key: 'id', fixed: 'right', width: 280,
         render: function(value, row) {
           return (
             <span>
               <UI.Button type="link" onClick={() => that.handleEdit(row)}>编辑</UI.Button>
+              <UI.Button type="link" onClick={() => that.handlePreviewExisting(row.id)}>预览</UI.Button>
               <UI.Button type="link" onClick={() => that.handleGenerate(row.id)}>生成</UI.Button>
               <UI.Button type="link" onClick={() => that.handleDownload(row)}>下载</UI.Button>
             </span>
@@ -228,7 +296,7 @@ export default class RecordList extends Component {
           onCancel={() => that.setState({ editShow: false, editCurr: {} })}
           footer={null} destroyOnHidden
         >
-          <UI.Form onFinish={that.handleSubmit} labelCol={{ span: 24 }} labelAlign="left"
+          <UI.Form ref={form => this.formRef = form} onFinish={that.handleSubmit} labelCol={{ span: 24 }} labelAlign="left"
             initialValues={that.state.editCurr}>
             <UI.Form.Item label="模板" name="template_id"
               rules={[{ required: true, message: '请选择模板' }]}>
@@ -239,7 +307,12 @@ export default class RecordList extends Component {
               help='{"name":"商品A","qty":100,"price":99.50} 或 [{"name":"A"},{"name":"B"}]'>
               <UI.Input.TextArea rows={8} placeholder='{"name":"商品A","qty":100,"price":99.50}' />
             </UI.Form.Item>
+            <UI.Form.Item label="模板变量" name="variables"
+              help='{"user":"管理员","date":"2026-09-07"} 用于头尾和单元格的动态替换'>
+              <UI.Input.TextArea rows={3} placeholder='{"user":"管理员","date":"2026-09-07"}' />
+            </UI.Form.Item>
             <UI.Form.Item>
+              <UI.Button style={{ marginBottom: 8 }} onClick={() => that.handlePreview()}>预览 Excel</UI.Button>
               <UI.Button htmlType="submit" loading={that.state.submitting} type="primary" block>提交保存</UI.Button>
             </UI.Form.Item>
           </UI.Form>

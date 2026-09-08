@@ -10,6 +10,8 @@ import { PageHeader } from '@ant-design/pro-layout'
 import { RobotOutlined } from '@ant-design/icons'
 import apis from '../../../utils/apis'
 import dayjs from 'dayjs'
+import { LoadingEnded, LoadingStart } from '../../../utils/loading'
+import TemplateDesigner from './TemplateDesigner'
 export default class TemplateList extends Component {
   constructor() {
     super()
@@ -23,6 +25,12 @@ export default class TemplateList extends Component {
       aiLoading: false,
       aiDescription: '',
       aiFile: null,
+      testGenerateShow: false,
+      testGenerateCurr: {},
+      testGenerateMockData: null,
+      testGenerateStep: 1,
+      designerShow: false,
+      designerTemplate: null,
     }
   }
 
@@ -55,6 +63,19 @@ export default class TemplateList extends Component {
     this.setState({ editCurr: row || {}, editShow: true })
   }
 
+  handleOpenDesigner(template) {
+    this.setState({ designerShow: true, designerTemplate: template || null })
+  }
+
+  handleCloseDesigner() {
+    this.setState({ designerShow: false, designerTemplate: null })
+  }
+
+  handleDesignerSave(template) {
+    this.setState({ designerShow: false, designerTemplate: null })
+    this.tableDataSync(this.state.paging.pageNumber)
+  }
+
   handleDelete(id) {
     var that = this
     UI.Modal.confirm({
@@ -70,6 +91,86 @@ export default class TemplateList extends Component {
           }
         })
       }
+    })
+  }
+
+  handleTestGenerate(row) {
+    this.setState({ testGenerateCurr: row || {}, testGenerateMockData: null, testGenerateStep: 1, testGenerateShow: true })
+  }
+
+  handleTestGenerateMock(values) {
+    var that = this
+    var row = that.state.testGenerateCurr
+    var params = {
+      template_id: row.id,
+      row_count: parseInt(values.row_count) || 5,
+    }
+    if (values.variables) {
+      try {
+        JSON.parse(values.variables)
+      } catch (e) {
+        UI.message.error('变量 JSON 格式错误，请检查')
+        return
+      }
+      params.variables = values.variables
+    }
+    LoadingStart()
+    apis.reportTemplateMockData(params).then(function(resp) {
+      LoadingEnded()
+      if (resp.data.code === 200 && resp.data.data) {
+        var mockData = resp.data.data
+        var dataArray = mockData.data || []
+        var displayJSON = JSON.stringify(dataArray, null, 2)
+        that.setState({
+          testGenerateStep: 2,
+          testGenerateMockData: {
+            record: displayJSON,
+            variables: values.variables || '',
+            rowCount: dataArray.length,
+          },
+        })
+      } else {
+        UI.message.error(resp.data.msg || '生成 mock 数据失败')
+      }
+    }).catch(function() {
+      LoadingEnded()
+      UI.message.error('生成 mock 数据失败')
+    })
+  }
+
+  handleTestGenerateDownload() {
+    var that = this
+    var mock = that.state.testGenerateMockData
+    if (!mock) return
+    var params = {
+      template_id: that.state.testGenerateCurr.id,
+      record: mock.record,
+    }
+    if (mock.variables) {
+      try {
+        params.variables = JSON.parse(mock.variables)
+      } catch (e) {
+        UI.message.error('变量 JSON 格式错误，请检查')
+        return
+      }
+    }
+    LoadingStart()
+    apis.reportTemplateTestGenerate(params).then(function(resp) {
+      LoadingEnded()
+      if (resp.data.code === 200 && resp.data.data && resp.data.data.file_url) {
+        UI.message.success('生成成功，正在打开文件...')
+        const newWindow = window.open(resp.data.data.file_url, '_blank')
+        if (newWindow) {
+          newWindow.opener = null
+          newWindow.blur()
+        }
+        that.setState({ testGenerateShow: false, testGenerateCurr: {}, testGenerateMockData: null, testGenerateStep: 1 })
+      } else {
+        UI.message.error(resp.data.msg || '测试生成失败')
+      }
+    }).catch(function() {
+      LoadingEnded()
+      UI.message.error('测试生成失败')
     })
   }
 
@@ -257,15 +358,25 @@ export default class TemplateList extends Component {
         render: function(v) { return dayjs(v).format('YYYY-MM-DD HH:mm') }
       },
       {
-        title: '操作', key: 'id', fixed: 'right',
+        title: '操作', key: 'id', fixed: 'right', width: 420,
         render: function(value, row) {
+          var canDelete = !row.record_count || row.record_count === 0
+          var deleteBtn = (
+            <UI.Tooltip title={canDelete ? null : '模板已被 ' + row.record_count + ' 条数据引用，无法删除'}>
+              <span>
+                <UI.Button type="link" danger disabled={!canDelete} onClick={() => that.handleDelete(row.id)}>删除</UI.Button>
+              </span>
+            </UI.Tooltip>
+          )
           return (
             <span>
               <UI.Button type="link" onClick={() => that.handleEdit(row)}>编辑</UI.Button>
-              <UI.Button type="link" danger onClick={() => that.handleDelete(row.id)}>删除</UI.Button>
+              <UI.Button type="link" onClick={() => that.handleOpenDesigner(row)}>可视化设计</UI.Button>
+              {deleteBtn}
               <UI.Button type="link" onClick={() => {
                 window.location.href = '/report/record/list?template_id=' + row.id
               }}>数据生成</UI.Button>
+              <UI.Button type="link" onClick={() => that.handleTestGenerate(row.id)}>测试生成</UI.Button>
             </span>
           )
         }
@@ -283,6 +394,7 @@ export default class TemplateList extends Component {
               <UI.Form.Item>
                 <UI.Button type="primary" htmlType="submit">查询</UI.Button>
                 <UI.Button style={{ marginLeft: 8 }} onClick={() => that.handleEdit(null)}>新建模板</UI.Button>
+                <UI.Button style={{ marginLeft: 8 }} onClick={() => that.handleOpenDesigner(null)}>可视化设计</UI.Button>
               </UI.Form.Item>
             </UI.Form>
           </div>
@@ -359,11 +471,11 @@ export default class TemplateList extends Component {
               <UI.Input placeholder="如 invoice_report" />
             </UI.Form.Item>
             <UI.Form.Item label="Header JSON" name="header_json"
-              help='{"rows":[{"cells":[{"value":"标题","style":"title","colspan":3}]}]}'>
+              help='{"rows":[{"height":36,"cells":[{"value":"标题","style":"title","colspan":3,"background":"1F4E79","color":"FFFFFF","bold":true,"font_size":16,"align":"center"}]}]}'>
               <UI.Input.TextArea rows={6} placeholder='{"rows":[{"cells":[{"value":"标题","style":"title","colspan":3}]}]}' />
             </UI.Form.Item>
             <UI.Form.Item label="Body JSON" name="body_json"
-              help='{"columns":[{"key":"name","label":"名称","width":20,"align":"left"}]}'>
+              help='{"columns":[{"key":"name","label":"名称","width":20,"align":"left","header_background":"4472C4","header_color":"FFFFFF","header_bold":true}]}'>
               <UI.Input.TextArea rows={6} placeholder='{"columns":[{"key":"name","label":"名称","width":20,"align":"left"}]}' />
             </UI.Form.Item>
             <UI.Form.Item label="Footer JSON" name="footer_json"
@@ -375,6 +487,63 @@ export default class TemplateList extends Component {
             </UI.Form.Item>
           </UI.Form>
         </UI.Modal>
+        <UI.Modal
+          open={that.state.testGenerateShow}
+          title={"测试生成：" + (that.state.testGenerateCurr.name || '')}
+          onCancel={() => that.setState({ testGenerateShow: false, testGenerateCurr: {}, testGenerateMockData: null, testGenerateStep: 1 })}
+          footer={null}
+        >
+          {that.state.testGenerateStep === 1 && (
+            <UI.Form onFinish={that.handleTestGenerateMock} labelCol={{ span: 24 }} labelAlign="left"
+              initialValues={{ row_count: 5, variables: '' }}>
+              <UI.Form.Item label="生成行数" name="row_count" rules={[{ required: true, message: '请输入生成行数' }]}>
+                <UI.Input type="number" min={1} max={50} placeholder="1-50，默认 5" />
+              </UI.Form.Item>
+              <UI.Form.Item label="模板变量（JSON）" name="variables"
+                help='{"user":"管理员","date":"2026-09-07"} 用于头尾和单元格的动态替换'>
+                <UI.Input.TextArea rows={4} placeholder='{"user":"管理员","date":"2026-09-07"}' />
+              </UI.Form.Item>
+              <UI.Form.Item>
+                <UI.Button type="primary" htmlType="submit" block>生成 Mock 数据</UI.Button>
+              </UI.Form.Item>
+            </UI.Form>
+          )}
+          {that.state.testGenerateStep === 2 && that.state.testGenerateMockData && (
+            <div>
+              <UI.Form layout="vertical" initialValues={{}}>
+                <UI.Form.Item label="Mock 数据（JSON，可编辑）">
+                  <UI.Input.TextArea
+                    rows={8}
+                    value={that.state.testGenerateMockData.record}
+                    onChange={(e) => that.setState({
+                      testGenerateMockData: Object.assign({}, that.state.testGenerateMockData, { record: e.target.value })
+                    })}
+                  />
+                </UI.Form.Item>
+                <UI.Form.Item label="模板变量（JSON）">
+                  <UI.Input.TextArea
+                    rows={3}
+                    value={that.state.testGenerateMockData.variables}
+                    onChange={(e) => that.setState({
+                      testGenerateMockData: Object.assign({}, that.state.testGenerateMockData, { variables: e.target.value })
+                    })}
+                  />
+                </UI.Form.Item>
+                <div style={{ marginBottom: 12, color: '#888', fontSize: 12 }}>
+                  已生成 {that.state.testGenerateMockData.rowCount} 行数据，可直接修改后下载
+                </div>
+                <UI.Button style={{ marginRight: 8 }} onClick={() => that.setState({ testGenerateStep: 1 })}>上一步</UI.Button>
+                <UI.Button type="primary" onClick={() => that.handleTestGenerateDownload()}>生成并下载 Excel</UI.Button>
+              </UI.Form>
+            </div>
+          )}
+        </UI.Modal>
+        <TemplateDesigner
+          template={that.state.designerTemplate}
+          open={that.state.designerShow}
+          onClose={that.handleCloseDesigner}
+          onSave={that.handleDesignerSave}
+        />
       </div>
     )
   }

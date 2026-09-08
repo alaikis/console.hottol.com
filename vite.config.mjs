@@ -48,6 +48,15 @@ export default defineConfig({
     drop: ['debugger'],
   },
   optimizeDeps: {
+    include: [
+      '@univerjs/core',
+      '@univerjs/ui',
+      '@univerjs/engine-render',
+      '@univerjs/sheets',
+      '@univerjs/sheets-ui',
+      '@univerjs/presets',
+      '@univerjs/preset-sheets-core',
+    ],
     esbuildOptions: {
       jsx: 'automatic',
       jsxImportSource: 'react',
@@ -55,7 +64,7 @@ export default defineConfig({
         '.js': 'jsx',
         '.jsx': 'jsx',
       },
-    }
+    },
   },
   resolve: {
     alias: {
