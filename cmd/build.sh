@@ -37,7 +37,7 @@ step "Checking Bun"
 if ! command -v bun &>/dev/null; then
     info "Bun not found, installing (CN mirror)..."
     # 使用 ghproxy 镜像加速官方安装脚本
-    export BUN_MIRROR=https://mirror.ghproxy.com/https://github.com/oven-sh/bun/releases/download
+    export BUN_INSTALL_MIRROR="https://mirror.ghproxy.com/https://github.com/oven-sh/bun/releases/download"
     curl -fsSL https://bun.sh/install | bash
     if ! command -v bun &>/dev/null; then
         error "Failed to install Bun"

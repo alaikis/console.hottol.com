@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        BUN_MIRROR = 'https://mirror.ghproxy.com/https://github.com/oven-sh/bun/releases/download'
+        BUN_INSTALL_MIRROR = 'https://mirror.ghproxy.com/https://github.com/oven-sh/bun/releases/download'
     }
 
     stages {
