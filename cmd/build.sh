@@ -32,53 +32,13 @@ step "Configuring China mirrors"
 export npm_config_registry=https://registry.npmmirror.com
 export BUN_CONFIG_REGISTRY=https://registry.npmmirror.com
 
-BUN_CN_MIRROR="https://registry.npmmirror.com/-/binary/bun"
-
 # ── 2. 检测/安装 Bun ─────────────────────────────────────────────────────
 step "Checking Bun"
 if ! command -v bun &>/dev/null; then
     info "Bun not found, installing (CN mirror)..."
-    if command -v curl &>/dev/null; then
-        # 获取最新版本
-        BUN_VERSION=$(curl -sL "https://api.github.com/repos/oven-sh/bun/releases/latest" 2>/dev/null | grep -o '"tag_name": "v[^"]*"' | cut -d'"' -f4 | sed 's/v//') || true
-        if [ -z "$BUN_VERSION" ]; then
-            BUN_VERSION="1.1.38"
-        fi
-        # 方案1: 使用 jsDelivr CDN 加速
-        info "Downloading Bun $BUN_VERSION from jsDelivr CDN..."
-        curl -fsSL "https://cdn.jsdelivr.net/npm/bun@${BUN_VERSION}/bun-linux-x64.zip" -o /tmp/bun.zip 2>/dev/null && \
-        unzip -q /tmp/bun.zip -d /tmp && \
-        mv /tmp/bun-linux-x64/bun /usr/local/bin/ && \
-        chmod +x /usr/local/bin/bun && \
-        rm -rf /tmp/bun.zip /tmp/bun-linux-x64
-        # 方案2: 备选 Gitee 镜像
-        if ! command -v bun &>/dev/null; then
-            warn "jsDelivr failed, trying Gitee mirror..."
-            curl -fsSL "https://gitee.com/mirrors/bun/releases/download/v${BUN_VERSION}/bun-linux-x64.zip" -o /tmp/bun.zip 2>/dev/null && \
-            unzip -q /tmp/bun.zip -d /tmp && \
-            mv /tmp/bun-linux-x64/bun /usr/local/bin/ && \
-            chmod +x /usr/local/bin/bun && \
-            rm -rf /tmp/bun.zip /tmp/bun-linux-x64
-        fi
-        # 方案3: 备选 GitHub 镜像 (ghproxy)
-        if ! command -v bun &>/dev/null; then
-            warn "Gitee failed, trying ghproxy mirror..."
-            curl -fsSL "https://ghproxy.com/https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/bun-linux-x64.zip" -o /tmp/bun.zip 2>/dev/null && \
-            unzip -q /tmp/bun.zip -d /tmp && \
-            mv /tmp/bun-linux-x64/bun /usr/local/bin/ && \
-            chmod +x /usr/local/bin/bun && \
-            rm -rf /tmp/bun.zip /tmp/bun-linux-x64
-        fi
-        # 方案4: 备选 fastgit 镜像
-        if ! command -v bun &>/dev/null; then
-            warn "ghproxy failed, trying fastgit mirror..."
-            curl -fsSL "https://download.fastgit.org/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/bun-linux-x64.zip" -o /tmp/bun.zip 2>/dev/null && \
-            unzip -q /tmp/bun.zip -d /tmp && \
-            mv /tmp/bun-linux-x64/bun /usr/local/bin/ && \
-            chmod +x /usr/local/bin/bun && \
-            rm -rf /tmp/bun.zip /tmp/bun-linux-x64
-        fi
-    fi
+    # 使用 ghproxy 镜像加速官方安装脚本
+    export BUN_MIRROR=https://mirror.ghproxy.com/https://github.com/oven-sh/bun/releases/download
+    curl -fsSL https://bun.sh/install | bash
     if ! command -v bun &>/dev/null; then
         error "Failed to install Bun"
         exit 1
