@@ -70,10 +70,10 @@ info "Dependencies ready"
 # ── 4. 构建 (Bun - 极低内存) ─────────────────────────────────────────────
 step "Building"
 
-# Bun 构建内存占用极低 (~300-500MB)，无需手动设置
-# 如需限制内存（低内存环境）：export BUN_CONFIG_MEMORY_LIMIT=512
+# Bun 构建内存占用极低 (~300-500MB)，但 vite 仍使用 Node.js，需限制内存
 export NODE_ENV=production
 export DISABLE_ESLINT_PLUGIN=true
+export NODE_OPTIONS="--max-old-space-size=1024"
 
 # 确保 node_modules/.bin 在 PATH 中
 export PATH="./node_modules/.bin:$PATH"
