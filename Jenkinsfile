@@ -9,9 +9,19 @@ pipeline {
         stage('Install Bun') {
             steps {
                 sh '''
-                    export BUN_INSTALL_MIRROR="https://mirror.ghproxy.com/https://github.com/oven-sh/bun/releases/download"
                     if ! command -v bun &>/dev/null; then
-                        curl -fsSL https://bun.sh/install | bash
+                        BUN_VERSION=$(curl -sL "https://api.github.com/repos/oven-sh/bun/releases/latest" 2>/dev/null | grep -o '"tag_name": "v[^"]*"' | cut -d'"' -f4 | sed 's/v//') || true
+                        if [ -z "$BUN_VERSION" ]; then
+                            BUN_VERSION="1.4.2"
+                        fi
+                        BUN_MIRROR="https://mirror.ghproxy.com/https://github.com/oven-sh/bun/releases/download"
+                        mkdir -p "$HOME/.bun/bin"
+                        curl -fsSL "${BUN_MIRROR}/bun-v${BUN_VERSION}/bun-linux-x64.zip" -o /tmp/bun.zip || \
+                        curl -fsSL "${BUN_MIRROR}/bun-${BUN_VERSION}/bun-linux-x64.zip" -o /tmp/bun.zip
+                        unzip -q /tmp/bun.zip -d /tmp
+                        mv /tmp/bun-linux-x64/bun "$HOME/.bun/bin/"
+                        chmod +x "$HOME/.bun/bin/bun"
+                        rm -rf /tmp/bun.zip /tmp/bun-linux-x64
                     fi
                     export BUN_INSTALL="$HOME/.bun"
                     export PATH="$BUN_INSTALL/bin:$PATH"
