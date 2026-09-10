@@ -771,12 +771,7 @@ export default class Home extends Component {
                         {that.state.newsCurr?.title || that.state.newsCurr?.Title || '详情'}
                     </h2>
                     <UI.Divider style={{ margin: '0 0 16px' }} />
-                    <div style={{ fontSize: 14, lineHeight: 1.8, color: '#333' }}>
-                        {that.state.newsCurr?.content ?
-                            that.sanitizeHtml(that.state.newsCurr.content) :
-                            that.state.newsCurr?.Content ?
-                                that.sanitizeHtml(that.state.newsCurr.Content) : ''}
-                    </div>
+                    <div style={{ fontSize: 14, lineHeight: 1.8, color: '#333' }} dangerouslySetInnerHTML={{__html: that.state.newsCurr?.content ? that.sanitizeHtml(that.state.newsCurr.content) : that.state.newsCurr?.Content ? that.sanitizeHtml(that.state.newsCurr.Content) : ''}} />
                 </UI.Modal>
             </div>
         );

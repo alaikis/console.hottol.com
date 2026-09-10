@@ -215,7 +215,7 @@ export default class SesRecords extends Component {
                   }
                   <UI.Divider/>
                   {that.state.editCurr.content && that.state.editCurr.content.toString().startsWith('<') ?
-                    <div>{this.sanitizeHtml(this.state.editCurr.content)}</div> :
+                    <div dangerouslySetInnerHTML={{__html: this.sanitizeHtml(this.state.editCurr.content)}} /> :
                     <div>{that.state.editCurr.content}</div>
                   }
 
