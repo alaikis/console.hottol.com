@@ -71,6 +71,7 @@ info "Dependencies ready"
 step "Building"
 
 # Bun 构建内存占用极低 (~300-500MB)，无需手动设置
+# 如需限制内存（低内存环境）：export BUN_CONFIG_MEMORY_LIMIT=512
 export NODE_ENV=production
 export DISABLE_ESLINT_PLUGIN=true
 
