@@ -9,9 +9,12 @@ pipeline {
         stage('Install Bun') {
             steps {
                 sh '''
+                    export BUN_INSTALL_MIRROR="https://mirror.ghproxy.com/https://github.com/oven-sh/bun/releases/download"
                     if ! command -v bun &>/dev/null; then
                         curl -fsSL https://bun.sh/install | bash
                     fi
+                    export BUN_INSTALL="$HOME/.bun"
+                    export PATH="$BUN_INSTALL/bin:$PATH"
                     bun --version
                 '''
             }

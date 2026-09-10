@@ -39,11 +39,17 @@ if ! command -v bun &>/dev/null; then
     # 使用 ghproxy 镜像加速官方安装脚本
     export BUN_INSTALL_MIRROR="https://mirror.ghproxy.com/https://github.com/oven-sh/bun/releases/download"
     curl -fsSL https://bun.sh/install | bash
+    # 添加 bun 到 PATH
+    export BUN_INSTALL="$HOME/.bun"
+    export PATH="$BUN_INSTALL/bin:$PATH"
     if ! command -v bun &>/dev/null; then
         error "Failed to install Bun"
         exit 1
     fi
 fi
+# 确保 bun 在 PATH 中
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
 BUN_VER=$(bun --version 2>&1)
 info "bun $BUN_VER"
 
