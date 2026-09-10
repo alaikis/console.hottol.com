@@ -1,32 +1,22 @@
 pipeline {
     agent any
-    
+
     environment {
-        NODE_VERSION = '18'
-        PNPM_REGISTRY = 'https://registry.npmmirror.com'
+        BUN_MIRROR = 'https://mirror.ghproxy.com/https://github.com/oven-sh/bun/releases/download'
     }
-    
+
     stages {
-        stage('Install Node.js') {
+        stage('Install Bun') {
             steps {
                 sh '''
-                    curl -fsSL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -
-                    apt-get install -y nodejs
-                    node --version
-                    npm --version
+                    if ! command -v bun &>/dev/null; then
+                        curl -fsSL https://bun.sh/install | bash
+                    fi
+                    bun --version
                 '''
             }
         }
-        
-        stage('Install pnpm') {
-            steps {
-                sh """
-                    npm install -g pnpm --registry=${PNPM_REGISTRY}
-                    pnpm --version
-                """
-            }
-        }
-        
+
         stage('Checkout') {
             steps {
                 sh 'rm -rf .git'
@@ -34,21 +24,21 @@ pipeline {
                 sh 'ulimit -n 65535'
             }
         }
-        
+
         stage('Build') {
             steps {
                 sh 'chmod +x cmd/build.sh'
                 sh './cmd/build.sh'
             }
         }
-        
+
         stage('Deploy') {
             steps {
                 sh 'ansible gateway -m synchronize -a "src=build/ dest=/home/webapps/iam.hottol.com/ mode=push" -vvv'
             }
         }
     }
-    
+
     post {
         failure {
             sh 'echo "Build failed! Check logs for details."'
