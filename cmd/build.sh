@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # HOTTOL Build Script (macOS / Linux / Jenkins)
-# Memory-optimized for CI/CD with <1GB RAM limit.
+# Memory-optimized using Bun (native Zig compiler)
 # 使用国内源加速安装
 
 set -e  # 遇到错误立即退出
@@ -22,7 +22,7 @@ PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$PROJECT_ROOT" || { error "Cannot cd to $PROJECT_ROOT"; exit 1; }
 
 echo "========================================"
-echo "  HOTTOL Build (Memory Optimized - CN)"
+echo "  HOTTOL Build (Bun - Memory Optimized)"
 echo "  Project: $(pwd)"
 echo "========================================"
 echo
@@ -30,60 +30,65 @@ echo
 # ── 1. 设置国内源 ───────────────────────────────────────────────────────
 step "Configuring China mirrors"
 export npm_config_registry=https://registry.npmmirror.com
-export PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple 2>/dev/null || true
+export BUN_CONFIG_REGISTRY=https://registry.npmmirror.com
 
-# ── 2. 安装 Node.js 24 (使用 nodesource 官方源) ──────────────────────────────
-step "Installing Node.js 24"
-if ! command -v node &>/dev/null; then
-    info "Node.js not found, installing..."
-    # 尝试使用 nodesource 安装
+BUN_CN_MIRROR="https://registry.npmmirror.com/-/binary/bun"
+
+# ── 2. 检测/安装 Bun ─────────────────────────────────────────────────────
+step "Checking Bun"
+if ! command -v bun &>/dev/null; then
+    info "Bun not found, installing (CN mirror)..."
     if command -v curl &>/dev/null; then
-        curl -fsSL https://deb.nodesource.com/setup_24.x | bash - || {
-            warn "nodesource failed, trying alternative method..."
-            # 备选：使用 curl 下载二进制
-           curl -fsSL https://nodejs.org/dist/v24.15.0/node-v24.15.0-linux-x64.tar.xz | tar -xJ -C /tmp && \
-            mv /tmp/node-v24.15.0-linux-x64 /usr/local/node && \
-            export PATH="/usr/local/node/bin:$PATH" && \
-            echo "export PATH=\$PATH:/usr/local/node/bin" >> ~/.bashrc
-        }
+        # 方案1: 从 npmmirror binary 获取版本
+        BUN_VERSION=$(curl -sL "${BUN_CN_MIRROR}/index.json" 2>/dev/null | grep -o '"version":"[^"]*"' | head -1 | cut -d'"' -f4) || true
+        if [ -z "$BUN_VERSION" ]; then
+            BUN_VERSION="1.1.38"
+        fi
+        info "Downloading Bun $BUN_VERSION from npmmirror..."
+        curl -fsSL "${BUN_CN_MIRROR}/${BUN_VERSION}/bun-linux-x64.zip" -o /tmp/bun.zip && \
+        unzip -q /tmp/bun.zip -d /tmp && \
+        mv /tmp/bun-linux-x64/bun /usr/local/bin/ && \
+        chmod +x /usr/local/bin/bun && \
+        rm -rf /tmp/bun.zip /tmp/bun-linux-x64
+        # 方案2: 备选 GitHub 镜像 (ghproxy)
+        if ! command -v bun &>/dev/null; then
+            warn "npmmirror failed, trying ghproxy mirror..."
+            curl -fsSL "https://ghproxy.com/https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/bun-linux-x64.zip" -o /tmp/bun.zip 2>/dev/null || {
+                error "All mirrors failed"
+                exit 1
+            }
+            unzip -q /tmp/bun.zip -d /tmp && \
+            mv /tmp/bun-linux-x64/bun /usr/local/bin/ && \
+            chmod +x /usr/local/bin/bun && \
+            rm -rf /tmp/bun.zip /tmp/bun-linux-x64
+        fi
     fi
-    if ! command -v node &>/dev/null; then
-        error "Failed to install Node.js"
+    if ! command -v bun &>/dev/null; then
+        error "Failed to install Bun"
         exit 1
     fi
 fi
-NODE_VER=$(node --version 2>&1)
-info "node $NODE_VER"
+BUN_VER=$(bun --version 2>&1)
+info "bun $BUN_VER"
 
-# ── 3. 安装 pnpm ────────────────────────────────────────────────────────
-step "Installing pnpm"
-if ! command -v pnpm &>/dev/null; then
-    info "pnpm not found, installing from npmmirror..."
-    npm install -g pnpm --registry=https://registry.npmmirror.com
-fi
-PNPM_VER=$(pnpm --version 2>&1)
-info "pnpm $PNPM_VER"
-
-# ── 4. 安装项目依赖 ──────────────────────────────────────────────────────
+# ── 3. 安装项目依赖 (使用 Bun) ──────────────────────────────────────────
 step "Installing dependencies"
 if [ ! -d "node_modules" ]; then
-    info "Running pnpm install..."
-    pnpm install --registry=https://registry.npmmirror.com --prefer-offline
+    info "Running bun install..."
+    bun install --registry=https://registry.npmmirror.com
 else
     info "node_modules exists, checking vite..."
     if [ ! -f "node_modules/.bin/vite" ]; then
         warn "vite not found in node_modules, reinstalling..."
-        pnpm install --registry=https://registry.npmmirror.com
+        bun install --registry=https://registry.npmmirror.com
     fi
 fi
 info "Dependencies ready"
 
-# ── 5. 构建 (Memory Optimized) ──────────────────────────────────────────
+# ── 4. 构建 (Bun - 极低内存) ─────────────────────────────────────────────
 step "Building"
 
-# Memory optimization - CRITICAL for <1GB limit
-export NODE_OPTIONS="--max-old-space-size=2048"
-export VITE_WORKER_THREADS=1
+# Bun 构建内存占用极低 (~300-500MB)，无需手动设置
 export NODE_ENV=production
 export DISABLE_ESLINT_PLUGIN=true
 
@@ -91,8 +96,7 @@ export DISABLE_ESLINT_PLUGIN=true
 export PATH="./node_modules/.bin:$PATH"
 
 echo "  Current dir: $(pwd)"
-echo "  node: $NODE_VER"
-echo "  pnpm: $PNPM_VER"
+echo "  bun: $BUN_VER"
 echo "  PATH: $PATH"
 
 # Clean previous build
@@ -102,8 +106,8 @@ if [ -d "build" ]; then
 fi
 
 # 构建
-echo "  Building with pnpm..."
-if pnpm run build > build.log 2>&1; then
+echo "  Building with bun..."
+if bun run build > build.log 2>&1; then
     info "Build completed successfully"
 else
     error "Build failed"
@@ -115,7 +119,7 @@ fi
 
 rm -f build.log
 
-# ── 6. 验证构建输出 ─────────────────────────────────────────────────────
+# ── 5. 验证构建输出 ─────────────────────────────────────────────────────
 step "Verifying build output"
 BUILD_DIR="$(pwd)/build"
 
@@ -142,7 +146,7 @@ info "build/index.html OK ($FILE_COUNT files, $BUILD_SIZE total)"
 
 echo ""
 echo "========================================"
-echo "  Build complete"
+echo "  Build complete (Bun)"
 echo "  Output: $BUILD_DIR"
 echo "  Files: $FILE_COUNT"
 echo "  Size: $BUILD_SIZE"
