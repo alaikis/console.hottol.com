@@ -36,25 +36,31 @@ export BUN_CONFIG_REGISTRY=https://registry.npmmirror.com
 step "Checking Bun"
 if ! command -v bun &>/dev/null; then
     info "Bun not found, installing (CN mirror)..."
-    # 直接从镜像下载 bun 二进制
-    BUN_VERSION=$(curl -sL "https://api.github.com/repos/oven-sh/bun/releases/latest" 2>/dev/null | grep -o '"tag_name": "v[^"]*"' | cut -d'"' -f4 | sed 's/v//') || true
-    if [ -z "$BUN_VERSION" ]; then
-        BUN_VERSION="1.4.2"
-    fi
-    # 使用 ghproxy 镜像
-    BUN_MIRROR="https://mirror.ghproxy.com/https://github.com/oven-sh/bun/releases/download"
-    info "Downloading Bun $BUN_VERSION..."
+    BUN_VERSION="1.4.2"
     mkdir -p "$HOME/.bun/bin"
-    curl -fsSL "${BUN_MIRROR}/bun-v${BUN_VERSION}/bun-linux-x64.zip" -o /tmp/bun.zip || \
-    curl -fsSL "${BUN_MIRROR}/bun-${BUN_VERSION}/bun-linux-x64.zip" -o /tmp/bun.zip
-    if [ -f /tmp/bun.zip ]; then
-        unzip -q /tmp/bun.zip -d /tmp
-        mv /tmp/bun-linux-x64/bun "$HOME/.bun/bin/"
+    
+    # 尝试多个镜像源
+    MIRRORS=(
+        "https://gitee.com/mirrors/bun/releases/download/v${BUN_VERSION}/bun-linux-x64.zip"
+        "https://registry.npmmirror.com/-/binary/bun/v${BUN_VERSION}/bun-linux-x64.zip"
+        "https://mirror.ghproxy.com/https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/bun-linux-x64.zip"
+    )
+    
+    for url in "${MIRRORS[@]}"; do
+        info "Trying: $url"
+        if curl -fsSL --connect-timeout 30 --max-time 120 "$url" -o /tmp/bun.zip 2>/dev/null; then
+            if unzip -q /tmp/bun.zip -d /tmp 2>/dev/null; then
+                mv /tmp/bun-linux-x64/bun "$HOME/.bun/bin/" 2>/dev/null && break
+            fi
+        fi
+    done
+    
+    # 验证安装
+    if [ -f "$HOME/.bun/bin/bun" ]; then
         chmod +x "$HOME/.bun/bin/bun"
-        rm -rf /tmp/bun.zip /tmp/bun-linux-x64
-    fi
-    if ! command -v bun &>/dev/null; then
-        error "Failed to install Bun"
+        rm -rf /tmp/bun.zip /tmp/bun-linux-x64 2>/dev/null
+    else
+        error "Failed to install Bun from all mirrors"
         exit 1
     fi
 fi
