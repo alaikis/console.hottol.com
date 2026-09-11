@@ -627,6 +627,9 @@ var apis = {
     reportTemplateList: function(filter){
         return HttpPost("/report/template/list", filter)
     },
+    reportTemplateParse: function(formData){
+        return HttpPost("/report/template/parse", formData)
+    },
     /**
      * 创建/更新报表模板
      */

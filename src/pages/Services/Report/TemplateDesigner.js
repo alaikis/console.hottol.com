@@ -3,6 +3,7 @@ import { createUniver } from '@univerjs/presets'
 import { UniverSheetsCorePreset } from '@univerjs/preset-sheets-core'
 import * as UI from 'antd'
 import { UploadOutlined } from '@ant-design/icons'
+import apis from '../../../utils/apis'
 
 const TemplateDesigner = ({ template, open, onClose, onSave }) => {
   const containerRef = useRef(null)
@@ -36,16 +37,11 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
   const handleUpload = async (file) => {
     const formData = new FormData()
     formData.append('file', file)
-    const token = localStorage.getItem('appToken')
     setLoading(true)
     setFileName(file.name)
     try {
-      const resp = await fetch('http://127.0.0.1:6688/report/template/parse', {
-        method: 'POST',
-        headers: { 'Authorization': 'AppToken ' + token },
-        body: formData
-      })
-      const json = await resp.json()
+      const resp = await apis.reportTemplateParse(formData)
+      const json = resp.data
       if (json.code === 200 && json.data && json.data.workbook) {
         const data = JSON.parse(json.data.workbook)
         setWorkbookData(data)
@@ -55,7 +51,7 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
         UI.message.error('解析失败: ' + (json.msg || '未知错误'))
       }
     } catch (err) {
-      UI.message.error('上传失败: ' + err.message)
+      UI.message.error('上传失败: ' + (err.message || err.msg || '未知错误'))
     } finally {
       setLoading(false)
     }
