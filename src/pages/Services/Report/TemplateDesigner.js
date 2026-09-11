@@ -35,13 +35,36 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
   }, [])
 
   useEffect(() => {
-    if (open && workbookData && containerRef.current && !univerRef.current) {
-      setTimeout(() => {
-        if (isMountedRef.current) {
-          initUniver(workbookData)
+    if (!open || !workbookData) return
+    
+    const timer = setTimeout(() => {
+      if (!isMountedRef.current) return
+      
+      if (containerRef.current) {
+        if (!univerRef.current) {
+          try {
+            initUniver(workbookData)
+          } catch (err) {
+            console.error('Univer init error:', err)
+            UI.message.error('预览初始化失败: ' + err.message)
+          }
         }
-      }, 100)
-    }
+      } else {
+        console.warn('Container not ready, retrying...')
+        // 容器未就绪，稍后重试
+        setTimeout(() => {
+          if (isMountedRef.current && containerRef.current && !univerRef.current) {
+            try {
+              initUniver(workbookData)
+            } catch (err) {
+              console.error('Univer init error (retry):', err)
+            }
+          }
+        }, 200)
+      }
+    }, 100)
+    
+    return () => clearTimeout(timer)
   }, [open, workbookData])
 
   const handleUpload = async (file) => {
@@ -313,38 +336,54 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
   }
 
   const initUniver = (data) => {
-    if (!containerRef.current) return
+    if (!containerRef.current) {
+      console.error('Container not ready')
+      return
+    }
     if (univerRef.current) {
       try { univerRef.current.univer.dispose() } catch (e) { /* noop */ }
       univerRef.current = null
     }
-    const { univer, univerAPI } = createUniver({
-      locale: 'zh-CN',
-      presets: [UniverSheetsCorePreset({ container: containerRef.current })],
-    })
-    univerRef.current = { univer, univerAPI }
-    const workbook = univerAPI.createWorkbook(data)
-    workbook.activate()
-
-    // 监听框选变化
     try {
-      univerAPI.onSelectionChange((selection) => {
-        const activeRange = selection?.getActiveRange?.()
-        if (activeRange) {
-          const r = activeRange.getRange?.()
-          if (r) {
-            setSelectedRange({
-              startRow: r.startRow,
-              endRow: r.endRow,
-              startCol: r.startColumn,
-              endCol: r.endColumn
-            })
-          }
-        } else {
-          setSelectedRange(null)
-        }
+      const { univer, univerAPI } = createUniver({
+        locale: 'zh-CN',
+        presets: [UniverSheetsCorePreset({ container: containerRef.current })],
       })
-    } catch (e) { /* onSelectionChange 不可用时忽略 */ }
+      univerRef.current = { univer, univerAPI }
+      
+      if (!data || !data.sheets) {
+        console.error('Invalid workbook data:', data)
+        UI.message.error('工作表数据格式错误')
+        return
+      }
+      
+      const workbook = univerAPI.createWorkbook(data)
+      workbook.activate()
+      UI.message.success('表格预览已加载')
+
+      // 监听框选变化
+      try {
+        univerAPI.onSelectionChange((selection) => {
+          const activeRange = selection?.getActiveRange?.()
+          if (activeRange) {
+            const r = activeRange.getRange?.()
+            if (r) {
+              setSelectedRange({
+                startRow: r.startRow,
+                endRow: r.endRow,
+                startCol: r.startColumn,
+                endCol: r.endColumn
+              })
+            }
+          } else {
+            setSelectedRange(null)
+          }
+        })
+      } catch (e) { /* onSelectionChange 不可用时忽略 */ }
+    } catch (err) {
+      console.error('Univer init error:', err)
+      UI.message.error('表格预览初始化失败: ' + (err.message || err.msg || '未知错误'))
+    }
   }
 
   // 从选中区域读取单元格数据，生成 header/footer config
