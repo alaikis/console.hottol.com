@@ -396,7 +396,44 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
     }
   }
 
-  // 简单表格预览（备用方案）
+  // 简单表格预览（支持框选）
+  const [selectionStart, setSelectionStart] = useState(null)
+  const [selectionEnd, setSelectionEnd] = useState(null)
+  
+  const isInSelection = (r, c) => {
+    if (!selectionStart || !selectionEnd) return false
+    const minRow = Math.min(selectionStart.row, selectionEnd.row)
+    const maxRow = Math.max(selectionStart.row, selectionEnd.row)
+    const minCol = Math.min(selectionStart.col, selectionEnd.col)
+    const maxCol = Math.max(selectionStart.col, selectionEnd.col)
+    return r >= minRow && r <= maxRow && c >= minCol && c <= maxCol
+  }
+  
+  const handleCellClick = (r, c, e) => {
+    if (e.shiftKey && selectionStart) {
+      setSelectionEnd({ row: r, col: c })
+      const minRow = Math.min(selectionStart.row, r)
+      const maxRow = Math.max(selectionStart.row, r)
+      const minCol = Math.min(selectionStart.col, c)
+      const maxCol = Math.max(selectionStart.col, c)
+      setSelectedRange({
+        startRow: minRow,
+        endRow: maxRow,
+        startCol: minCol,
+        endCol: maxCol
+      })
+    } else {
+      setSelectionStart({ row: r, col: c })
+      setSelectionEnd({ row: r, col: c })
+      setSelectedRange({
+        startRow: r,
+        endRow: r,
+        startCol: c,
+        endCol: c
+      })
+    }
+  }
+  
   const renderSimplePreview = () => {
     if (!workbookData || !workbookData.sheets) return null
     const sheet = workbookData.sheets['sheet1'] || workbookData.sheets[Object.keys(workbookData.sheets || {})[0]]
@@ -437,14 +474,27 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
     
     const getCellStyle = (r, c) => {
       const row = sheet.cellData[r]
-      if (!row || !row[c] || !row[c].s) return {}
-      const style = workbookData.styles?.[row[c].s] || {}
+      const isSelected = isInSelection(r, c)
+      let baseStyle = {}
+      if (row && row[c] && row[c].s) {
+        const style = workbookData.styles?.[row[c].s] || {}
+        baseStyle = {
+          backgroundColor: style.bg ? '#' + String(style.bg).replace('#', '') : undefined,
+          color: style.cl ? '#' + String(style.cl).replace('#', '') : undefined,
+          fontWeight: style.bl ? 'bold' : undefined,
+          fontSize: style.fs ? style.fs + 'px' : undefined,
+          textAlign: style.ht || 'left',
+        }
+      }
       return {
-        backgroundColor: style.bg ? '#' + String(style.bg).replace('#', '') : undefined,
-        color: style.cl ? '#' + String(style.cl).replace('#', '') : undefined,
-        fontWeight: style.bl ? 'bold' : undefined,
-        fontSize: style.fs ? style.fs + 'px' : undefined,
-        textAlign: style.ht || 'left',
+        ...baseStyle,
+        border: '1px solid #d9d9d9',
+        padding: '4px 8px',
+        minWidth: 60,
+        cursor: 'pointer',
+        backgroundColor: isSelected ? '#e6f7ff' : baseStyle.backgroundColor,
+        outline: isSelected ? '2px solid #1890ff' : 'none',
+        outlineOffset: '-2px',
       }
     }
     
@@ -453,17 +503,32 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
       const cells = []
       for (let c = 0; c < colCount; c++) {
         const span = getMergeSpan(r, c)
+        const merged = isMerged(r, c)
         if (span) {
-          cells.push(<td key={c} rowSpan={span.rowSpan} colSpan={span.colSpan} style={{...getCellStyle(r, c), border: '1px solid #d9d9d9', padding: '4px 8px', minWidth: 60}}>{getCellValue(r, c)}</td>)
-        } else if (!isMerged(r, c)) {
-          cells.push(<td key={c} style={{...getCellStyle(r, c), border: '1px solid #d9d9d9', padding: '4px 8px', minWidth: 60}}>{getCellValue(r, c)}</td>)
+          cells.push(<td 
+            key={c} 
+            rowSpan={span.rowSpan} 
+            colSpan={span.colSpan} 
+            style={getCellStyle(r, c)}
+            onClick={(e) => handleCellClick(r, c, e)}
+          >{getCellValue(r, c)}</td>)
+        } else if (!merged) {
+          cells.push(<td 
+            key={c} 
+            style={getCellStyle(r, c)}
+            onClick={(e) => handleCellClick(r, c, e)}
+          >{getCellValue(r, c)}</td>)
         }
       }
       rows.push(<tr key={r}>{cells}</tr>)
     }
     
     return (
-      <div style={{ overflow: 'auto', maxHeight: 500, border: '1px solid #d9d9d9' }}>
+      <div style={{ overflow: 'auto', flex: 1, border: '1px solid #d9d9d9' }}>
+        <div style={{ padding: '8px', background: '#f5f5f5', borderBottom: '1px solid #d9d9d9', fontSize: 12, color: '#666' }}>
+          点击选择起始单元格，Shift+点击选择结束单元格（框选区域）
+          {selectedRange && <span style={{ marginLeft: 16 }}>已选: R{selectedRange.startRow + 1}-R{selectedRange.endRow + 1}, C{selectedRange.startCol + 1}-C{selectedRange.endCol + 1}</span>}
+        </div>
         <table style={{ borderCollapse: 'collapse', width: '100%' }}>
           <tbody>{rows}</tbody>
         </table>
