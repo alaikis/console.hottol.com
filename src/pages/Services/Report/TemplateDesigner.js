@@ -396,22 +396,30 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
     }
   }
 
-  // 简单表格预览（支持框选）
+  // 简单表格预览（支持框选 - Excel 风格拖拽）
+  const [isSelecting, setIsSelecting] = useState(false)
   const [selectionStart, setSelectionStart] = useState(null)
-  const [selectionEnd, setSelectionEnd] = useState(null)
   
   const isInSelection = (r, c) => {
-    if (!selectionStart || !selectionEnd) return false
-    const minRow = Math.min(selectionStart.row, selectionEnd.row)
-    const maxRow = Math.max(selectionStart.row, selectionEnd.row)
-    const minCol = Math.min(selectionStart.col, selectionEnd.col)
-    const maxCol = Math.max(selectionStart.col, selectionEnd.col)
-    return r >= minRow && r <= maxRow && c >= minCol && c <= maxCol
+    if (!selectionStart || !selectedRange) return false
+    const { startRow, endRow, startCol, endCol } = selectedRange
+    return r >= startRow && r <= endRow && c >= startCol && c <= endCol
   }
   
-  const handleCellClick = (r, c, e) => {
-    if (e.shiftKey && selectionStart) {
-      setSelectionEnd({ row: r, col: c })
+  const handleMouseDown = (r, c, e) => {
+    e.preventDefault()
+    setIsSelecting(true)
+    setSelectionStart({ row: r, col: c })
+    setSelectedRange({
+      startRow: r,
+      endRow: r,
+      startCol: c,
+      endCol: c
+    })
+  }
+  
+  const handleMouseEnter = (r, c) => {
+    if (isSelecting && selectionStart) {
       const minRow = Math.min(selectionStart.row, r)
       const maxRow = Math.max(selectionStart.row, r)
       const minCol = Math.min(selectionStart.col, c)
@@ -422,16 +430,11 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
         startCol: minCol,
         endCol: maxCol
       })
-    } else {
-      setSelectionStart({ row: r, col: c })
-      setSelectionEnd({ row: r, col: c })
-      setSelectedRange({
-        startRow: r,
-        endRow: r,
-        startCol: c,
-        endCol: c
-      })
     }
+  }
+  
+  const handleMouseUp = () => {
+    setIsSelecting(false)
   }
   
   const renderSimplePreview = () => {
@@ -510,13 +513,15 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
             rowSpan={span.rowSpan} 
             colSpan={span.colSpan} 
             style={getCellStyle(r, c)}
-            onClick={(e) => handleCellClick(r, c, e)}
+            onMouseDown={(e) => handleMouseDown(r, c, e)}
+            onMouseEnter={() => handleMouseEnter(r, c)}
           >{getCellValue(r, c)}</td>)
         } else if (!merged) {
           cells.push(<td 
             key={c} 
             style={getCellStyle(r, c)}
-            onClick={(e) => handleCellClick(r, c, e)}
+            onMouseDown={(e) => handleMouseDown(r, c, e)}
+            onMouseEnter={() => handleMouseEnter(r, c)}
           >{getCellValue(r, c)}</td>)
         }
       }
@@ -524,9 +529,13 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
     }
     
     return (
-      <div style={{ overflow: 'auto', flex: 1, border: '1px solid #d9d9d9' }}>
+      <div 
+        style={{ overflow: 'auto', flex: 1, border: '1px solid #d9d9d9', userSelect: 'none' }}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleMouseUp}
+      >
         <div style={{ padding: '8px', background: '#f5f5f5', borderBottom: '1px solid #d9d9d9', fontSize: 12, color: '#666' }}>
-          点击选择起始单元格，Shift+点击选择结束单元格（框选区域）
+          按住鼠标拖拽框选区域
           {selectedRange && <span style={{ marginLeft: 16 }}>已选: R{selectedRange.startRow + 1}-R{selectedRange.endRow + 1}, C{selectedRange.startCol + 1}-C{selectedRange.endCol + 1}</span>}
         </div>
         <table style={{ borderCollapse: 'collapse', width: '100%' }}>
