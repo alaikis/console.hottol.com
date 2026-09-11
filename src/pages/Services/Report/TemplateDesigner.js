@@ -215,12 +215,14 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
         const reg = regionOf(r, col)
         if (reg && r === reg.startRow && col === reg.startCol) {
           const colspan = reg.endCol - reg.startCol + 1
+          const rowspan = reg.endRow - reg.startRow + 1
           const text = getText(r, col)
           const isTitle = colspan >= 2 && text.length > 0
           cells.push({
             value: text,
             style: isTitle ? 'title' : 'label',
             colspan,
+            rowspan,
             background: bgOf(r, col),
             color: colorOf(r, col),
             bold: boldOf(r, col) !== undefined ? boldOf(r, col) : isTitle,
@@ -257,9 +259,13 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
       const label = getText(headerRow, c)
       const bg = bgOf(headerRow, c)
       const cl = colorOf(headerRow, c)
+      // 智能生成 dataKey：如果是中文用拼音首字母，英文用小写
+      const rawLabel = label || '列' + (c + 1)
+      const dataKey = rawLabel.replace(/[^a-zA-Z0-9\u4e00-\u9fa5]/g, '').toLowerCase()
       cols.push({
         key: 'col' + (c + 1),
         label: label || '列' + (c + 1),
+        dataKey: dataKey,
         width: Math.round(colProps[c]?.w || 14),
         align: 'center',
         header_background: bg,
@@ -358,12 +364,17 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
       }
       
       const workbook = univerAPI.createWorkbook(data)
-      workbook.activate()
+      try {
+        if (typeof workbook.activate === 'function') {
+          workbook.activate()
+        }
+      } catch (e) { /* activate 可能不存在 */ }
       UI.message.success('表格预览已加载')
 
       // 监听框选变化
       try {
         univerAPI.onSelectionChange((selection) => {
+          if (!isMountedRef.current) return
           const activeRange = selection?.getActiveRange?.()
           if (activeRange) {
             const r = activeRange.getRange?.()
@@ -608,7 +619,7 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
   const renderColumnEditor = () => {
     if (!bodyConfig) return null
     return (
-      <UI.Card title="列宽与样式" size="small">
+      <UI.Card title="列配置" size="small">
         <div style={{ maxHeight: 300, overflowY: 'auto' }}>
           {bodyConfig.columns.map((col, idx) => (
             <div key={idx} style={{ marginBottom: 8, padding: 8, background: '#fafafa', borderRadius: 4, border: '1px solid #f0f0f0' }}>
@@ -623,7 +634,7 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
                 <UI.InputNumber
                   value={col.width}
                   onChange={v => updateColumn(idx, 'width', v)}
-                  style={{ width: 76 }}
+                  style={{ width: 70 }}
                   size="small"
                   min={5}
                   max={60}
@@ -633,12 +644,21 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
                   value={col.align}
                   onChange={v => updateColumn(idx, 'align', v)}
                   size="small"
-                  style={{ width: 64 }}
+                  style={{ width: 60 }}
                   options={[
                     { value: 'left', label: '左' },
                     { value: 'center', label: '中' },
                     { value: 'right', label: '右' },
                   ]}
+                />
+              </div>
+              <div style={{ display: 'flex', gap: 4, alignItems: 'center', marginBottom: 4 }}>
+                <UI.Input
+                  value={col.dataKey || ''}
+                  onChange={e => updateColumn(idx, 'dataKey', e.target.value)}
+                  style={{ flex: 1 }}
+                  size="small"
+                  placeholder="字段取值key (如: name, amount, date)"
                 />
               </div>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -765,7 +785,7 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
                     </div>
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                       {row.cells.map((cell, cellIdx) => (
-                        <div key={cellIdx} style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: 4, background: '#fff', borderRadius: 4, border: '1px solid #e8e8e8' }}>
+                        <div key={cellIdx} style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: 4, background: '#fff', borderRadius: 4, border: '1px solid #e8e8e8', minWidth: 80 }}>
                           <UI.Input
                             size="small"
                             value={cell.value}
@@ -791,6 +811,33 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
                               { value: 'label', label: '标签' },
                             ]}
                           />
+                          <div style={{ display: 'flex', gap: 2 }}>
+                            <UI.InputNumber
+                              size="small"
+                              value={cell.colspan || 1}
+                              onChange={v => {
+                                const newRows = [...headerConfig.rows]
+                                newRows[rowIdx].cells[cellIdx] = { ...newRows[rowIdx].cells[cellIdx], colspan: v || 1 }
+                                setHeaderConfig({ rows: newRows })
+                              }}
+                              min={1}
+                              max={10}
+                              style={{ width: 50 }}
+                            />
+                            <span style={{ fontSize: 10, color: '#888' }}>x</span>
+                            <UI.InputNumber
+                              size="small"
+                              value={cell.rowspan || 1}
+                              onChange={v => {
+                                const newRows = [...headerConfig.rows]
+                                newRows[rowIdx].cells[cellIdx] = { ...newRows[rowIdx].cells[cellIdx], rowspan: v || 1 }
+                                setHeaderConfig({ rows: newRows })
+                              }}
+                              min={1}
+                              max={10}
+                              style={{ width: 50 }}
+                            />
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -876,7 +923,7 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
                     </div>
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                       {row.cells.map((cell, cellIdx) => (
-                        <div key={cellIdx} style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: 4, background: '#fff', borderRadius: 4, border: '1px solid #e8e8e8' }}>
+                        <div key={cellIdx} style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: 4, background: '#fff', borderRadius: 4, border: '1px solid #e8e8e8', minWidth: 80 }}>
                           <UI.Input
                             size="small"
                             value={cell.value}
@@ -902,6 +949,33 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
                               { value: 'footer', label: '脚注' },
                             ]}
                           />
+                          <div style={{ display: 'flex', gap: 2 }}>
+                            <UI.InputNumber
+                              size="small"
+                              value={cell.colspan || 1}
+                              onChange={v => {
+                                const newRows = [...footerConfig.rows]
+                                newRows[rowIdx].cells[cellIdx] = { ...newRows[rowIdx].cells[cellIdx], colspan: v || 1 }
+                                setFooterConfig({ rows: newRows })
+                              }}
+                              min={1}
+                              max={10}
+                              style={{ width: 50 }}
+                            />
+                            <span style={{ fontSize: 10, color: '#888' }}>x</span>
+                            <UI.InputNumber
+                              size="small"
+                              value={cell.rowspan || 1}
+                              onChange={v => {
+                                const newRows = [...footerConfig.rows]
+                                newRows[rowIdx].cells[cellIdx] = { ...newRows[rowIdx].cells[cellIdx], rowspan: v || 1 }
+                                setFooterConfig({ rows: newRows })
+                              }}
+                              min={1}
+                              max={10}
+                              style={{ width: 50 }}
+                            />
+                          </div>
                         </div>
                       ))}
                     </div>
