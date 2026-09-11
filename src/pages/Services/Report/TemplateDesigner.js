@@ -2,6 +2,7 @@ import React, { useRef, useEffect, useState } from 'react'
 import { createUniver } from '@univerjs/presets'
 import { UniverSheetsCorePreset } from '@univerjs/preset-sheets-core'
 import * as UI from 'antd'
+import { UploadOutlined } from '@ant-design/icons'
 
 const TemplateDesigner = ({ template, open, onClose, onSave }) => {
   const containerRef = useRef(null)
@@ -641,7 +642,7 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
               showUploadList={false}
               beforeUpload={(file) => { handleUpload(file); return false }}
             >
-              <UI.Button loading={loading} icon={<UI.UploadOutlined />}>
+              <UI.Button loading={loading} icon={<UploadOutlined />}>
                 {fileName || '上传 Excel'}
               </UI.Button>
             </UI.Upload>
