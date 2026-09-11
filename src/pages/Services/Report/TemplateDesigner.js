@@ -766,11 +766,12 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
       title="可视化模板设计器"
       onCancel={onClose}
       footer={null}
-      width={1400}
-      styles={{ body: { padding: 0, height: '75vh' } }}
+      width="95vw"
+      styles={{ body: { padding: 0, height: '90vh' } }}
+      centered
     >
-      <div style={{ display: 'flex', height: '100%', padding: 16, gap: 16 }}>
-        {/* 左侧：Univer 编辑器 */}
+      <div style={{ display: 'flex', height: '100%', padding: 12, gap: 12 }}>
+        {/* 左侧：Excel 预览 */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
           <div style={{ marginBottom: 8, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <UI.Upload
@@ -822,7 +823,7 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
         </div>
 
         {/* 右侧：控制面板 */}
-        <div style={{ width: 340, display: 'flex', flexDirection: 'column', gap: 8, flexShrink: 0, overflowY: 'auto' }}>
+        <div style={{ width: 320, display: 'flex', flexDirection: 'column', gap: 8, flexShrink: 0, overflowY: 'auto' }}>
           <UI.Tabs
             activeKey={activeSection}
             onChange={setActiveSection}
