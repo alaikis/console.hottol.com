@@ -698,14 +698,59 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
               <div style={{ fontSize: 12, color: '#888', marginBottom: 8 }}>
                 {headerConfig.rows.length > 0 ? '已识别 ' + headerConfig.rows.length + ' 行' : '未识别到 header 区域'}
               </div>
-              <UI.Input.TextArea
-                rows={12}
-                value={JSON.stringify(headerConfig, null, 2)}
-                onChange={e => {
-                  try { setHeaderConfig(JSON.parse(e.target.value)) } catch (err) { /* 输入中忽略 */ }
-                }}
-                style={{ fontFamily: 'monospace', fontSize: 11 }}
-              />
+              <div style={{ maxHeight: 400, overflowY: 'auto' }}>
+                {headerConfig.rows.map((row, rowIdx) => (
+                  <div key={rowIdx} style={{ marginBottom: 12, padding: 8, background: '#fafafa', borderRadius: 4, border: '1px solid #f0f0f0' }}>
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}>
+                      <span style={{ fontSize: 12, fontWeight: 500 }}>第 {rowIdx + 1} 行</span>
+                      <UI.InputNumber
+                        size="small"
+                        value={row.height}
+                        onChange={v => {
+                          const newRows = [...headerConfig.rows]
+                          newRows[rowIdx] = { ...newRows[rowIdx], height: v }
+                          setHeaderConfig({ rows: newRows })
+                        }}
+                        style={{ width: 70 }}
+                        min={10}
+                        max={100}
+                        addonBefore="行高"
+                      />
+                    </div>
+                    <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                      {row.cells.map((cell, cellIdx) => (
+                        <div key={cellIdx} style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: 4, background: '#fff', borderRadius: 4, border: '1px solid #e8e8e8' }}>
+                          <UI.Input
+                            size="small"
+                            value={cell.value}
+                            onChange={e => {
+                              const newRows = [...headerConfig.rows]
+                              newRows[rowIdx].cells[cellIdx] = { ...newRows[rowIdx].cells[cellIdx], value: e.target.value }
+                              setHeaderConfig({ rows: newRows })
+                            }}
+                            style={{ width: 80 }}
+                            placeholder="内容"
+                          />
+                          <UI.Select
+                            size="small"
+                            value={cell.style || 'label'}
+                            onChange={v => {
+                              const newRows = [...headerConfig.rows]
+                              newRows[rowIdx].cells[cellIdx] = { ...newRows[rowIdx].cells[cellIdx], style: v }
+                              setHeaderConfig({ rows: newRows })
+                            }}
+                            style={{ width: 80 }}
+                            options={[
+                              { value: 'title', label: '标题' },
+                              { value: 'label', label: '标签' },
+                            ]}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </UI.Card>
           )}
 
@@ -764,14 +809,59 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
               <div style={{ fontSize: 12, color: '#888', marginBottom: 8 }}>
                 {footerConfig.rows.length > 0 ? '已识别 ' + footerConfig.rows.length + ' 行' : '未识别到 footer 区域'}
               </div>
-              <UI.Input.TextArea
-                rows={12}
-                value={JSON.stringify(footerConfig, null, 2)}
-                onChange={e => {
-                  try { setFooterConfig(JSON.parse(e.target.value)) } catch (err) { /* 输入中忽略 */ }
-                }}
-                style={{ fontFamily: 'monospace', fontSize: 11 }}
-              />
+              <div style={{ maxHeight: 400, overflowY: 'auto' }}>
+                {footerConfig.rows.map((row, rowIdx) => (
+                  <div key={rowIdx} style={{ marginBottom: 12, padding: 8, background: '#fafafa', borderRadius: 4, border: '1px solid #f0f0f0' }}>
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}>
+                      <span style={{ fontSize: 12, fontWeight: 500 }}>第 {rowIdx + 1} 行</span>
+                      <UI.InputNumber
+                        size="small"
+                        value={row.height}
+                        onChange={v => {
+                          const newRows = [...footerConfig.rows]
+                          newRows[rowIdx] = { ...newRows[rowIdx], height: v }
+                          setFooterConfig({ rows: newRows })
+                        }}
+                        style={{ width: 70 }}
+                        min={10}
+                        max={100}
+                        addonBefore="行高"
+                      />
+                    </div>
+                    <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                      {row.cells.map((cell, cellIdx) => (
+                        <div key={cellIdx} style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: 4, background: '#fff', borderRadius: 4, border: '1px solid #e8e8e8' }}>
+                          <UI.Input
+                            size="small"
+                            value={cell.value}
+                            onChange={e => {
+                              const newRows = [...footerConfig.rows]
+                              newRows[rowIdx].cells[cellIdx] = { ...newRows[rowIdx].cells[cellIdx], value: e.target.value }
+                              setFooterConfig({ rows: newRows })
+                            }}
+                            style={{ width: 80 }}
+                            placeholder="内容"
+                          />
+                          <UI.Select
+                            size="small"
+                            value={cell.style || 'label'}
+                            onChange={v => {
+                              const newRows = [...footerConfig.rows]
+                              newRows[rowIdx].cells[cellIdx] = { ...newRows[rowIdx].cells[cellIdx], style: v }
+                              setFooterConfig({ rows: newRows })
+                            }}
+                            style={{ width: 80 }}
+                            options={[
+                              { value: 'label', label: '标签' },
+                              { value: 'footer', label: '脚注' },
+                            ]}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </UI.Card>
           )}
         </div>
