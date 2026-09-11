@@ -8,6 +8,7 @@ import apis from '../../../utils/apis'
 const TemplateDesigner = ({ template, open, onClose, onSave }) => {
   const containerRef = useRef(null)
   const univerRef = useRef(null)
+  const isMountedRef = useRef(true)
   const [loading, setLoading] = useState(false)
   const [workbookData, setWorkbookData] = useState(null)
   const [headerConfig, setHeaderConfig] = useState({ rows: [] })
@@ -23,24 +24,35 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
   const templateId = template?.id || null
 
   useEffect(() => {
-    if (open && workbookData && containerRef.current && !univerRef.current) {
-      setTimeout(() => initUniver(workbookData), 100)
-    }
+    isMountedRef.current = true
     return () => {
+      isMountedRef.current = false
       if (univerRef.current) {
         try { univerRef.current.univer.dispose() } catch (e) { /* noop */ }
         univerRef.current = null
       }
+    }
+  }, [])
+
+  useEffect(() => {
+    if (open && workbookData && containerRef.current && !univerRef.current) {
+      setTimeout(() => {
+        if (isMountedRef.current) {
+          initUniver(workbookData)
+        }
+      }, 100)
     }
   }, [open, workbookData])
 
   const handleUpload = async (file) => {
     const formData = new FormData()
     formData.append('file', file)
+    if (!isMountedRef.current) return
     setLoading(true)
     setFileName(file.name)
     try {
       const resp = await apis.reportTemplateParse(formData)
+      if (!isMountedRef.current) return
       const json = resp.data
       if (json.code === 200 && json.data && json.data.workbook) {
         const data = JSON.parse(json.data.workbook)
@@ -51,9 +63,12 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
         UI.message.error('解析失败: ' + (json.msg || '未知错误'))
       }
     } catch (err) {
+      if (!isMountedRef.current) return
       UI.message.error('上传失败: ' + (err.message || err.msg || '未知错误'))
     } finally {
-      setLoading(false)
+      if (isMountedRef.current) {
+        setLoading(false)
+      }
     }
   }
 
@@ -456,17 +471,14 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
   // AI 分析选中区域
   const handleAiAnalyze = async () => {
     if (!selectedRange) { UI.message.warning('请先框选区域'); return }
+    if (!isMountedRef.current) return
     setAiLoading(true)
     try {
       const config = readSelectionCells(selectedRange, 'label')
       if (!config) return
-      const token = localStorage.getItem('appToken')
-      const resp = await fetch('http://127.0.0.1:6688/report/template/ai/analyze_cells', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'AppToken ' + token },
-        body: JSON.stringify({ cells: config.rows, row_count: selectedRange.endRow - selectedRange.startRow + 1 })
-      })
-      const json = await resp.json()
+      const resp = await apis.reportTemplateAiAnalyze({ cells: config.rows, row_count: selectedRange.endRow - selectedRange.startRow + 1 })
+      if (!isMountedRef.current) return
+      const json = resp.data
       if (json.code === 200 && json.data) {
         if (json.data.header_json) setHeaderConfig(JSON.parse(json.data.header_json))
         if (json.data.footer_json) setFooterConfig(JSON.parse(json.data.footer_json))
@@ -475,9 +487,12 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
         UI.message.error('AI 分析失败: ' + (json.msg || '未知错误'))
       }
     } catch (err) {
+      if (!isMountedRef.current) return
       UI.message.error('AI 分析请求失败')
     } finally {
-      setAiLoading(false)
+      if (isMountedRef.current) {
+        setAiLoading(false)
+      }
     }
   }
 
@@ -500,25 +515,19 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
       UI.message.error('请先上传并分析模板')
       return
     }
+    if (!isMountedRef.current) return
     setSaving(true)
-    const token = localStorage.getItem('appToken')
     try {
-      const resp = await fetch('http://127.0.0.1:6688/report/template/create', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'AppToken ' + token
-        },
-        body: JSON.stringify({
-          id: templateId,
-          name: template?.name || (fileName ? fileName.replace(/\.(xlsx|xls)$/i, '') : '可视化模板'),
-          code: template?.code || 'visual_template_' + Date.now(),
-          header_json: JSON.stringify(headerConfig),
-          body_json: JSON.stringify(bodyConfig),
-          footer_json: JSON.stringify(footerConfig)
-        })
+      const resp = await apis.reportTemplateCreate({
+        id: templateId,
+        name: template?.name || (fileName ? fileName.replace(/\.(xlsx|xls)$/i, '') : '可视化模板'),
+        code: template?.code || 'visual_template_' + Date.now(),
+        header_json: JSON.stringify(headerConfig),
+        body_json: JSON.stringify(bodyConfig),
+        footer_json: JSON.stringify(footerConfig)
       })
-      const json = await resp.json()
+      if (!isMountedRef.current) return
+      const json = resp.data
       if (json.code === 200) {
         UI.message.success('保存成功')
         if (onSave) onSave(json.data)
@@ -526,9 +535,12 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
         UI.message.error('保存失败: ' + (json.msg || '未知错误'))
       }
     } catch (err) {
-      UI.message.error('保存失败: ' + err.message)
+      if (!isMountedRef.current) return
+      UI.message.error('保存失败: ' + (err.message || err.msg || '未知错误'))
     } finally {
-      setSaving(false)
+      if (isMountedRef.current) {
+        setSaving(false)
+      }
     }
   }
 
@@ -537,17 +549,11 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
       UI.message.warning('请先保存模板后再预览')
       return
     }
-    const token = localStorage.getItem('appToken')
+    if (!isMountedRef.current) return
     try {
-      const resp = await fetch('http://127.0.0.1:6688/report/template/test_generate', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'AppToken ' + token
-        },
-        body: JSON.stringify({ template_id: templateId, row_count: 3 })
-      })
-      const json = await resp.json()
+      const resp = await apis.reportTemplateTestGenerate({ template_id: templateId, row_count: 3 })
+      if (!isMountedRef.current) return
+      const json = resp.data
       if (json.code === 200 && json.data?.file_url) {
         setPreviewUrl(json.data.file_url)
         UI.message.success('预览生成成功')
@@ -555,6 +561,7 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
         UI.message.error('预览失败: ' + (json.msg || '未知错误'))
       }
     } catch (err) {
+      if (!isMountedRef.current) return
       UI.message.error('预览请求失败')
     }
   }

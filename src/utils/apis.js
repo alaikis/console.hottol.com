@@ -677,6 +677,9 @@ var apis = {
     },
     reportTemplateMockData: function(param){
         return HttpPost("/report/template/mock_data", param)
+    },
+    reportTemplateAiAnalyze: function(param){
+        return HttpPost("/report/template/ai/analyze_cells", param)
     }
 
 }
