@@ -346,6 +346,11 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
       console.error('Container not ready')
       return
     }
+    if (!data || !data.sheets) {
+      console.error('Invalid workbook data:', data)
+      UI.message.error('工作表数据格式错误')
+      return
+    }
     if (univerRef.current) {
       try { univerRef.current.univer.dispose() } catch (e) { /* noop */ }
       univerRef.current = null
@@ -356,12 +361,6 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
         presets: [UniverSheetsCorePreset({ container: containerRef.current })],
       })
       univerRef.current = { univer, univerAPI }
-      
-      if (!data || !data.sheets) {
-        console.error('Invalid workbook data:', data)
-        UI.message.error('工作表数据格式错误')
-        return
-      }
       
       const workbook = univerAPI.createWorkbook(data)
       try {
@@ -395,6 +394,81 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
       console.error('Univer init error:', err)
       UI.message.error('表格预览初始化失败: ' + (err.message || err.msg || '未知错误'))
     }
+  }
+
+  // 简单表格预览（备用方案）
+  const renderSimplePreview = () => {
+    if (!workbookData || !workbookData.sheets) return null
+    const sheet = workbookData.sheets['sheet1'] || workbookData.sheets[Object.keys(workbookData.sheets || {})[0]]
+    if (!sheet || !sheet.cellData) return null
+    
+    const rowCount = Math.min(sheet.rowCount || 20, 50)
+    const colCount = Math.min(sheet.columnCount || 11, 15)
+    const merges = (sheet.merges || []).map(ref => {
+      const parts = ref.match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/)
+      if (parts) {
+        return {
+          startRow: parseInt(parts[2]) - 1,
+          endRow: parseInt(parts[4]) - 1,
+          startCol: colAlphaToIndex(parts[1]),
+          endCol: colAlphaToIndex(parts[3]),
+          ref
+        }
+      }
+      return null
+    }).filter(Boolean)
+    
+    const isMerged = (r, c) => merges.find(m => r >= m.startRow && r <= m.endRow && c >= m.startCol && c <= m.endCol)
+    const getMergeSpan = (r, c) => {
+      const m = isMerged(r, c)
+      if (!m) return null
+      if (r === m.startRow && c === m.startCol) {
+        return { rowSpan: m.endRow - m.startRow + 1, colSpan: m.endCol - m.startCol + 1 }
+      }
+      return null
+    }
+    
+    const getCellValue = (r, c) => {
+      const row = sheet.cellData[r]
+      if (!row || !row[c]) return ''
+      const v = row[c].v
+      return typeof v === 'string' ? v : (v != null ? String(v) : '')
+    }
+    
+    const getCellStyle = (r, c) => {
+      const row = sheet.cellData[r]
+      if (!row || !row[c] || !row[c].s) return {}
+      const style = workbookData.styles?.[row[c].s] || {}
+      return {
+        backgroundColor: style.bg ? '#' + String(style.bg).replace('#', '') : undefined,
+        color: style.cl ? '#' + String(style.cl).replace('#', '') : undefined,
+        fontWeight: style.bl ? 'bold' : undefined,
+        fontSize: style.fs ? style.fs + 'px' : undefined,
+        textAlign: style.ht || 'left',
+      }
+    }
+    
+    const rows = []
+    for (let r = 0; r < rowCount; r++) {
+      const cells = []
+      for (let c = 0; c < colCount; c++) {
+        const span = getMergeSpan(r, c)
+        if (span) {
+          cells.push(<td key={c} rowSpan={span.rowSpan} colSpan={span.colSpan} style={{...getCellStyle(r, c), border: '1px solid #d9d9d9', padding: '4px 8px', minWidth: 60}}>{getCellValue(r, c)}</td>)
+        } else if (!isMerged(r, c)) {
+          cells.push(<td key={c} style={{...getCellStyle(r, c), border: '1px solid #d9d9d9', padding: '4px 8px', minWidth: 60}}>{getCellValue(r, c)}</td>)
+        }
+      }
+      rows.push(<tr key={r}>{cells}</tr>)
+    }
+    
+    return (
+      <div style={{ overflow: 'auto', maxHeight: 500, border: '1px solid #d9d9d9' }}>
+        <table style={{ borderCollapse: 'collapse', width: '100%' }}>
+          <tbody>{rows}</tbody>
+        </table>
+      </div>
+    )
   }
 
   // 从选中区域读取单元格数据，生成 header/footer config
@@ -744,7 +818,7 @@ const TemplateDesigner = ({ template, open, onClose, onSave }) => {
               )}
             </div>
           )}
-          <div ref={containerRef} style={{ flex: 1, border: '1px solid #d9d9d9', minHeight: 400 }} />
+          {workbookData ? renderSimplePreview() : <div ref={containerRef} style={{ flex: 1, border: '1px solid #d9d9d9', minHeight: 400 }} />}
         </div>
 
         {/* 右侧：控制面板 */}
