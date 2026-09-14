@@ -527,7 +527,116 @@ var apis = {
             return { quota: pick(results[0]), balance: pick(results[1]) };
         })
     }
-
 }
+
+// ============================================================
+// 管理面 API 封装（T6.3+ 平台管理，AdminPost 走 HMAC 签名）
+// 注意：管理面端点统一使用 AdminPost，见 src/utils/request.js
+// 以下函数内部直接调 HttpPost，页面层按需改用 AdminPost
+// ============================================================
+
+// === Tenant（租户管理）===
+export const getAdminTenantList = (params) => HttpPost("/admin/tenant/list", params);
+export const createAdminTenant = (params) => HttpPost("/admin/tenant/create", params);
+export const updateAdminTenant = (params) => HttpPost("/admin/tenant/update", params);
+export const deleteAdminTenant = (params) => HttpPost("/admin/tenant/delete", params);
+export const getAdminTenantDetail = (params) => HttpPost("/admin/tenant/detail", params);
+
+// === Organization（组织架构）===
+export const getDeptList = (params) => HttpPost("/admin/org/dept/list", params);
+export const createDept = (params) => HttpPost("/admin/org/dept/create", params);
+export const updateDept = (params) => HttpPost("/admin/org/dept/update", params);
+export const deleteDept = (params) => HttpPost("/admin/org/dept/delete", params);
+export const getMemberList = (params) => HttpPost("/admin/org/member/list", params);
+export const addMember = (params) => HttpPost("/admin/org/member/add", params);
+export const moveMember = (params) => HttpPost("/admin/org/member/move", params);
+export const disableMember = (params) => HttpPost("/admin/org/member/disable", params);
+
+// === RBAC（角色权限）===
+export const getPermissionList = (params) => HttpPost("/admin/rbac/permission/list", params);
+export const registerPermission = (params) => HttpPost("/admin/rbac/permission/register", params);
+export const getRoleList = (params) => HttpPost("/admin/rbac/role/list", params);
+export const createRole = (params) => HttpPost("/admin/rbac/role/create", params);
+export const updateRole = (params) => HttpPost("/admin/rbac/role/update", params);
+export const deleteRole = (params) => HttpPost("/admin/rbac/role/delete", params);
+export const bindRolePermission = (params) => HttpPost("/admin/rbac/role/permission/bind", params);
+export const assignUserRole = (params) => HttpPost("/admin/rbac/user/role/assign", params);
+export const checkPermission = (params) => HttpPost("/admin/rbac/permission/check", params);
+
+// === Audit（审计日志）===
+export const getAuditLogList = (params) => HttpPost("/admin/audit/log/list", params);
+export const getAuditLogStats = (params) => HttpPost("/admin/audit/log/stats", params);
+
+// === Template（消息模板）===
+export const getTemplateList = (params) => HttpPost("/admin/template/list", params);
+export const createTemplate = (params) => HttpPost("/admin/template/create", params);
+export const updateTemplate = (params) => HttpPost("/admin/template/update", params);
+export const previewTemplate = (params) => HttpPost("/admin/template/preview", params);
+export const activateTemplate = (params) => HttpPost("/admin/template/activate", params);
+export const getTemplateVersionList = (params) => HttpPost("/admin/template/version/list", params);
+
+// === Channel（消息通道）===
+export const getChannelList = (params) => HttpPost("/admin/channel/list", params);
+export const createChannel = (params) => HttpPost("/admin/channel/create", params);
+export const updateChannel = (params) => HttpPost("/admin/channel/update", params);
+export const deleteChannel = (params) => HttpPost("/admin/channel/delete", params);
+export const testChannel = (params) => HttpPost("/admin/channel/test", params);
+
+// === Webhook ===
+export const getWebhookList = (params) => HttpPost("/admin/webhook/list", params);
+export const subscribeWebhook = (params) => HttpPost("/admin/webhook/subscribe", params);
+export const updateWebhook = (params) => HttpPost("/admin/webhook/update", params);
+export const deleteWebhook = (params) => HttpPost("/admin/webhook/delete", params);
+export const testWebhook = (params) => HttpPost("/admin/webhook/test", params);
+
+// === Message Stats（消息统计）===
+export const getMessageRecordList = (params) => HttpPost("/admin/message/record/list", params);
+
+// === Package（套餐管理）===
+export const getPackageList = (params) => HttpPost("/admin/package/list", params);
+export const createPackage = (params) => HttpPost("/admin/package/create", params);
+export const updatePackage = (params) => HttpPost("/admin/package/update", params);
+export const deletePackage = (params) => HttpPost("/admin/package/delete", params);
+export const assignPackage = (params) => HttpPost("/admin/package/assign", params);
+export const getPackageTenantList = (params) => HttpPost("/admin/package/tenant/list", params);
+
+// === Quota（配额管理）===
+export const getQuotaList = (params) => HttpPost("/admin/quota/list", params);
+export const updateQuotaLimit = (params) => HttpPost("/admin/quota/update", params);
+export const resetQuotaUsed = (params) => HttpPost("/admin/quota/reset", params);
+
+// === Usage（用量统计）===
+export const getUsageEvents = (params) => HttpPost("/admin/usage/events", params);
+export const getUsageAggregate = (params) => HttpPost("/admin/usage/aggregate", params);
+
+// === Alert（告警规则）===
+export const getAlertRuleList = (params) => HttpPost("/admin/alert/rule/list", params);
+export const createAlertRule = (params) => HttpPost("/admin/alert/rule/create", params);
+export const updateAlertRule = (params) => HttpPost("/admin/alert/rule/update", params);
+export const deleteAlertRule = (params) => HttpPost("/admin/alert/rule/delete", params);
+export const testAlertRule = (params) => HttpPost("/admin/alert/test", params);
+
+// === Billing（计费管理）===
+export const getBillingBalanceList = (params) => HttpPost("/admin/billing/balance/list", params);
+export const getBillingPriceList = (params) => HttpPost("/admin/billing/price/list", params);
+export const updateBillingPrice = (params) => HttpPost("/admin/billing/price/update", params);
+export const getTransactionList = (params) => HttpPost("/admin/billing/transaction/list", params);
+
+// === Statement（账单管理）===
+export const generateStatement = (params) => HttpPost("/admin/billing/statement/generate", params);
+export const getStatementList = (params) => HttpPost("/admin/billing/statement/list", params);
+export const getStatementDetail = (params) => HttpPost("/admin/billing/statement/detail", params);
+export const updateStatementStatus = (params) => HttpPost("/admin/billing/statement/status", params);
+export const exportStatement = (params) => HttpPost("/admin/billing/statement/export", params);
+
+// === Developer（开放平台）===
+export const getDeveloperAppList = (params) => HttpPost("/admin/developer/app/list", params);
+export const createDeveloperApp = (params) => HttpPost("/admin/developer/app/create", params);
+export const rotateDeveloperSecret = (params) => HttpPost("/admin/developer/app/rotate", params);
+export const setDeveloperRateLimit = (params) => HttpPost("/admin/developer/app/rate_limit", params);
+
+// === Migration（迁移）===
+export const getMigrationPending = (params) => HttpPost("/admin/migration/pending", params);
+export const getMigrationReport = (params) => HttpPost("/admin/migration/report", params);
 
 export default apis

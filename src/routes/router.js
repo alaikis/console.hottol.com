@@ -57,6 +57,17 @@ const AsyncTemplateList = asyncComponent(() => import('../pages/Services/Report/
 const AsyncRecordList = asyncComponent(() => import('../pages/Services/Report/RecordList'));
 const AsyncXlsGenerateTask = asyncComponent(() => import('../pages/Services/Generate/XlsGenerateTask'));
 const AsyncSystemConfig = asyncComponent(() => import('../pages/Manage/SystemConfig'));
+const AsyncTenantList = asyncComponent(() => import('../pages/Manage/TenantList'));
+const AsyncOrgDept = asyncComponent(() => import('../pages/Manage/OrgDept'));
+const AsyncOrgMember = asyncComponent(() => import('../pages/Manage/OrgMember'));
+const AsyncPackageList = asyncComponent(() => import('../pages/Manage/PackageList'));
+const AsyncQuotaList = asyncComponent(() => import('../pages/Manage/QuotaList'));
+const AsyncUsageList = asyncComponent(() => import('../pages/Manage/UsageList'));
+const AsyncAlertList = asyncComponent(() => import('../pages/Manage/AlertList'));
+const AsyncBillingList = asyncComponent(() => import('../pages/Manage/BillingList'));
+const AsyncStatementList = asyncComponent(() => import('../pages/Manage/StatementList'));
+const AsyncDeveloperList = asyncComponent(() => import('../pages/Manage/DeveloperList'));
+const AsyncRbacList = asyncComponent(() => import('../pages/Manage/RbacList'));
 
 const routers = [
     {
@@ -396,46 +407,46 @@ const routers = [
             // 组织与成员
             {
                 path: '/manage/org/dept',
-                element: <ManagePlaceholder group="组织与成员" title="部门管理" description="平台组织架构与部门层级管理（T1.5）" endpoint="/admin/org/dept/list" />,
+                element: <AsyncOrgDept />,
             },
             {
                 path: '/manage/org/member',
-                element: <ManagePlaceholder group="组织与成员" title="成员管理" description="平台成员账号与所属部门管理（T1.5）" endpoint="/admin/org/member/list" />,
+                element: <AsyncOrgMember />,
             },
             // 套餐与用量
             {
                 path: '/manage/package',
-                element: <ManagePlaceholder group="套餐与用量" title="套餐管理" description="套餐 CRUD 与资源配额组配置（T5.1）" endpoint="/admin/package/list" />,
+                element: <AsyncPackageList />,
             },
             {
                 path: '/manage/quota',
-                element: <ManagePlaceholder group="套餐与用量" title="配额管理" description="短信/邮件/存储/API 调用量配额配置（T5.2）" endpoint="/admin/quota/list" />,
+                element: <AsyncQuotaList />,
             },
             {
                 path: '/manage/usage',
-                element: <ManagePlaceholder group="套餐与用量" title="用量统计" description="按租户+资源+日聚合的用量查询（T5.3）" endpoint="/admin/usage/aggregate" />,
+                element: <AsyncUsageList />,
             },
             // 费用中心
             {
                 path: '/manage/alert',
-                element: <ManagePlaceholder group="费用中心" title="告警规则" description="阈值告警与超额策略配置（T5.4）" endpoint="/admin/alert/rule/list" />,
+                element: <AsyncAlertList />,
             },
             {
                 path: '/manage/billing',
-                element: <ManagePlaceholder group="费用中心" title="计费管理" description="资源单价与计费逻辑管理（T5.5）" endpoint="/admin/billing/price/list" />,
+                element: <AsyncBillingList />,
             },
             {
                 path: '/manage/statement',
-                element: <ManagePlaceholder group="费用中心" title="账单管理" description="月度账单生成、明细与导出（T5.6）" endpoint="/admin/billing/statement/list" />,
+                element: <AsyncStatementList />,
             },
             // 开放平台
             {
                 path: '/manage/developer',
-                element: <ManagePlaceholder group="开放平台" title="开发者应用" description="开发者应用密钥与限流管理（T2.3）" endpoint="/admin/developer/app/list" />,
+                element: <AsyncDeveloperList />,
             },
             {
                 path: '/manage/rbac',
-                element: <ManagePlaceholder group="开放平台" title="角色权限" description="角色与权限分配管理（T2.4）" endpoint="/admin/rbac/role/list" />,
+                element: <AsyncRbacList />,
             },
             // 系统设置
             {
@@ -445,6 +456,10 @@ const routers = [
             {
                 path: '/manage/system/audit',
                 element: <ManagePlaceholder group="系统设置" title="审计日志" description="平台操作审计日志查询" endpoint="/admin/audit/log/list" />,
+            },
+            {
+                path: '/manage/tenant',
+                element: <AsyncTenantList />,
             },
         ]
     },
