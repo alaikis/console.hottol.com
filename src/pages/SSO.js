@@ -1,5 +1,5 @@
 import React, { Component, useState, useEffect } from "react";
-import HttpPost, { BaseUrl } from "../utils/request";
+import HttpPost, { BaseUrl, decodeJwtClaims, getClaimTenantId } from "../utils/request";
 import * as UI from "antd";
 import "./sso.css";
 
@@ -41,6 +41,18 @@ export default class SSO extends Component {
             .then((res) => {
                 if (res.data.code === 200 && res.data.data) {
                     localStorage.setItem("appToken", res.data.data);
+                    // T7.2 平滑迁移（登录态双 claim 兼容）：
+                    // 后端 ExchangeToken 现签发 User + tenant_id（新）+ merchant_id（旧）+ session_id。
+                    // 前端把 token 视为不透明串（鉴权由 ApiFilter/TenantFilter 完成），此处仅做
+                    // 租户上下文的轻量落地：若本地尚无 currentTenantId（旧会话/首次登录），
+                    // 从 claims 取默认租户标识（tenant_id 优先、merchant_id 兜底，迁移期相等），
+                    // 使切换前的早期请求即可携带正确的 X-Tenant-Id；已有切换值则不覆盖（尊重用户切换选择）。
+                    if (!localStorage.getItem("currentTenantId")) {
+                        var claimTenantId = getClaimTenantId(decodeJwtClaims(res.data.data));
+                        if (claimTenantId) {
+                            localStorage.setItem("currentTenantId", claimTenantId);
+                        }
+                    }
                     this.setState({
                         status: "success",
                         message: "登录成功",

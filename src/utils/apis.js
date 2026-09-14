@@ -11,6 +11,27 @@ var apis = {
         return HttpPost("flow/workflowadmin", workflow)
     },
     /**
+     * 当前用户所属租户列表（T6.5 租户切换下拉数据源）
+     * 返回 [{tenantId, tenantName}]（修复轮次：UserTenantItem 无 domain 字段，去掉注释中的 domain）；
+     * 存量单租户用户返回 []（前端据此隐藏切换下拉）
+     */
+    getTenantList: function () {
+        return HttpPost("tenant/list", {})
+    },
+    /**
+     * 切换当前租户（T6.5）：校验目标租户归属（防越权），通过后返回 {tenantId, tenantName}
+     * @param {number|string} tenantId 目标租户 ID
+     */
+    switchTenant: function (tenantId) {
+        return HttpPost("tenant/switch", {tenantId: tenantId})
+    },
+    /**
+     * 当前生效租户（T6.5 Header 初始化数据源）：返回 {tenantId, tenantName}
+     */
+    getCurrentTenant: function () {
+        return HttpPost("tenant/current", {})
+    },
+    /**
      * 重置用户密码
      * @param {*} userId 
      */
@@ -372,202 +393,6 @@ var apis = {
     },
 
     /**
-     * 采集源列表
-     * @param filter
-     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
-     */
-    crawlerSourceList: function (filter) {
-        return HttpPost("biz/bigdata/crawler/source/list", filter)
-    },
-
-    /**
-     * 采集源管理
-     * @param source
-     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
-     */
-    crawlerSourceModify: function (source) {
-        return HttpPost("biz/bigdata/crawler/source/modify", source)
-    },
-
-    /**
-     * 采集类型列表
-     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
-     */
-    crawlerTypeList: function (filter) {
-        return HttpPost("biz/bigdata/crawler/gather/type",filter)
-    },
-
-    /**
-     * 采集字段类型
-     * @param filter
-     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
-     */
-    crawlerFieldTypes: function (filter) {
-        return HttpPost("biz/bigdata/crawler/gather/fields/type", filter)
-    },
-    /**
-     * 数据模型管理
-     * @param model
-     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
-     */
-    crawlerModelModifying: function (model) {
-        return HttpPost("biz/bigdata/crawler/model/modify", model)
-    },
-    /**
-     * 数据模型列表
-     * @param filter
-     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
-     */
-    crawlerModelList: function (filter) {
-        return HttpPost("biz/bigdata/crawler/model/list", filter)
-    },
-
-    /**
-     * 数据模型字段管理
-     * @param model
-     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
-     */
-    crawlerModelFieldModifying: function (model) {
-        return HttpPost("biz/bigdata/crawler/model/fields/modify", model)
-    },
-
-    /**
-     * 数据模型字段列表
-     * @param filter
-     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
-     */
-    crawlerModelFieldList: function (filter) {
-        return HttpPost("biz/bigdata/crawler/model/fields/list", filter)
-    },
-
-    /**
-     * 采集规则列表
-     * @param filter
-     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
-     */
-    crawlerFieldList: function(filter){
-        return HttpPost("biz/bigdata/crawler/ruler/list",filter)
-    },
-
-
-    /**
-     * 采集规则管理
-     * @param ruler
-     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
-     */
-    crawlerFieldModify:function(ruler){
-        return HttpPost("biz/bigdata/crawler/ruler/modify",ruler)
-    },
-
-    /**
-     * 采集对像列表
-     * @param filter
-     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
-     */
-    crawlerObjectList:function(filter){
-        return HttpPost("biz/bigdata/crawler/object/list",filter)
-
-    },
-
-    /**
-     * 采集快照列表
-     * @param filter
-     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
-     */
-    crawlerSnapshotList:function(filter){
-        return HttpPost("biz/bigdata/crawler/snapshot/list",filter)
-    },
-
-    /**
-     * 采集对像管理
-     * @param object
-     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
-     */
-    crawlerObjectModify:function(object){
-        return HttpPost("biz/bigdata/crawler/object/modify",object)
-    },
-
-    /**
-     * 采集场景管理
-     * @param sense
-     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
-     */
-    crawlerSenseModify:function(sense){
-        return HttpPost("biz/bigdata/crawler/scribe/sense/modify",sense)
-    },
-
-    /**
-     * 采集场景列表
-     * @param filter
-     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
-     */
-    crawlerSenseList:function(filter){
-        return HttpPost("biz/bigdata/crawler/scribe/sense/list",filter)
-    },
-
-    /**
-     * 采集订阅提交
-     * @param subscribe
-     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
-     */
-    crawlerSubscribeSubmit:function(subscribe){
-        return HttpPost("biz/bigdata/crawler/subscribe/submit",subscribe)
-    },
-    /**
-     * 采集订阅列表
-     * @param filter
-     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
-     */
-    crawlerSubscribeList:function(filter){
-        return HttpPost("biz/bigdata/crawler/subscribe/list",filter)
-
-    },
-
-    /**
-     * 模型字段映射管理
-     * @param fieldMapping
-     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
-     */
-    crawlerModelFieldMappingModifier: function(fieldMapping){
-        return HttpPost("biz/bigdata/crawler/model-field-mapping/modify", fieldMapping)
-    },
-    /**
-     * 模型字段映射列表
-     * @param filter
-     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
-     */
-    crawlerModelFieldMappingList: function(filter){
-        return HttpPost("biz/bigdata/crawler/model-field-mapping/list", filter)
-
-    },
-
-    /**
-     * 采集订阅取消
-     * @param subscribeId
-     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
-     */
-    crawlerSubscribeCancel: function(subscribeId){
-        return HttpPost("biz/bigdata/crawler/subscribe/cancel", {id: subscribeId})
-    },
-
-    /**
-     * 采集对像列表
-     * @param objectId
-     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
-     */
-    crawlerObjectDelete: function(objectId){
-        return HttpPost("biz/bigdata/crawler/object/cancel", {id: objectId})
-    },
-
-    /**
-     * 采集场景手动通知
-     * @param senseId
-     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
-     */
-    crawlerSenseManualNotify: function(senseId){
-        return HttpPost("biz/bigdata/crawler/sense/manual-notify", {id: senseId})
-    },
-    /**
      * 数据库备份计划列表
      * @param filter
      * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
@@ -599,19 +424,6 @@ var apis = {
     developerGenerator: function(args){
         return HttpPost("/gant/authorize/generator", args)
     },
-    /**
-     * 采集目标管理
-     */
-    crawlerTargetModify: function(target){
-        return HttpPost("/biz/bigdata/crawler/target/modify", target)
-    },
-    /**
-     * 采集目标列表
-     */
-    crawlerTargetList: function(filter){
-        return HttpPost("/biz/bigdata/crawler/target/list", filter)
-    },
-
     /**
      * 公司列表
      * @param filter
@@ -680,6 +492,40 @@ var apis = {
     },
     reportTemplateAiAnalyze: function(param){
         return HttpPost("/report/template/ai/analyze_cells", param)
+    },
+
+    /**
+     * 当前租户配额用量概览（biz 面 /quota/usage，T5.2）
+     * 返回固定顺序 sms/email/storage/api_call 的数组，每项 {resource, limit, used, unlimited}
+     */
+    getTenantQuotaUsage: function () {
+        return HttpPost("/quota/usage", {})
+    },
+    /**
+     * 当前租户余额 + 用量/单价概览（biz 面 /billing/balance，T5.5）
+     * 返回 {tenantId, balance, resources[]}，resources 每项 {resource, limit, used, remaining, unlimited, unitPrice, billed}
+     */
+    getTenantBalance: function () {
+        return HttpPost("/billing/balance", {})
+    },
+    /**
+     * 工作台首页用量概览组合函数（T6.1）
+     * 并发调配额与余额两个接口，Promise.allSettled 保证单端点失败不影响另一端点，
+     * 返回 {quota, balance}，失败侧为 null（调用方按 null 做降级展示）
+     */
+    getDashboardOverview: function () {
+        return Promise.allSettled([
+            this.getTenantQuotaUsage(),
+            this.getTenantBalance()
+        ]).then(function (results) {
+            function pick(res) {
+                if (res.status !== 'fulfilled' || !res.value || !res.value.data || res.value.data.code !== 200) {
+                    return null;
+                }
+                return res.value.data.data || null;
+            }
+            return { quota: pick(results[0]), balance: pick(results[1]) };
+        })
     }
 
 }

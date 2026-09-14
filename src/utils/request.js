@@ -12,11 +12,68 @@ export var BaseUrl = {
     SSO: ssoUrl,
     API: apiUrl
 }
-export var UploadProps = {
-    action: apiUrl + '/system/upload',
-    multiple: true,
-    headers: {
+
+/**
+ * ==================== JWT claim 解析（T7.2 平滑迁移） ====================
+ * 后端签发的登录 token 是「base64 包裹的 HS512 JWT」：
+ *   appToken = base64( header.payload.signature )
+ * 老的 SDK 直接把该字符串原样回传（对前端是不透明令牌，鉴权全部由后端完成），
+ * 此处仅提供「解码 payload 提取 tenant 标识」的辅助，供 SSO 登录落地 / 请求头 X-Tenant-Id 兜底。
+ *
+ * 兼容新旧 claim（双写并存，迁移期内 tenant_id == merchant_id）：
+ *   - 新 token：携带 User + tenant_id + merchant_id + session_id（T7.2）；
+ *   - 旧 token：可能只有 User/exp/iat/nbf（T2.6 前签发），或仅多一个 merchant_id。
+ * 读取时以新 claim tenant_id 优先、旧 claim merchant_id 兜底，两代结构均能取到当前租户标识。
+ */
+
+// 解码 appToken（base64 解壳 → 切 header.payload.signature → base64url 解 payload → JSON.parse）。
+// 解析失败返回 null（调用方按「无可用租户声明」降级，不抛异常不影响主流程）。
+export function decodeJwtClaims(appToken) {
+    if (!appToken) return null
+    try {
+        var raw = atob(appToken)
+        var parts = raw.split('.')
+        if (parts.length < 2) return null
+        var payload = parts[1].replace(/-/g, '+').replace(/_/g, '/')
+        while (payload.length % 4) payload += '='
+        return JSON.parse(atob(payload))
+    } catch (e) {
+        return null
+    }
+}
+
+// 从解析后的 claims 取「当前租户标识」：tenant_id（新）优先，merchant_id（旧）兜底。
+// 迁移期内二者等价（T7.1 回填），返回任意一个都保证 X-Tenant-Id 与后端默认租户一致；
+// 无任一 claim（纯旧 token）返回 null，调用方不注入该请求头、后端按 Merchant.Id 回退。
+export function getClaimTenantId(claims) {
+    if (!claims) return null
+    var tenantId = claims.tenant_id
+    if (tenantId !== undefined && tenantId !== null && String(tenantId) !== '0') {
+        return String(tenantId)
+    }
+    var merchantId = claims.merchant_id
+    if (merchantId !== undefined && merchantId !== null && String(merchantId) !== '0') {
+        return String(merchantId)
+    }
+    return null
+}
+
+// getUploadProps 返回 antd Upload 组件的通用属性（T6.5 修复轮次 · Review Finding 3）：
+// Upload 的 action 直连后端地址、不走 axios 拦截器，静态 headers 无法携带请求时的新鲜头部，
+// 导致切换租户后上传请求仍回退默认租户上下文。故改为工厂函数：在组件渲染展开
+// {...getUploadProps()} 时实时读取 localStorage，把当前租户标识 X-Tenant-Id 合并进 headers。
+export function getUploadProps() {
+    var headers = {
         Authorization: 'AppToken ' + localStorage.getItem('appToken')
+    }
+    var currentTenantId = localStorage.getItem('currentTenantId')
+    if (currentTenantId) {
+        headers['X-Tenant-Id'] = currentTenantId
+    }
+    return {
+        action: apiUrl + '/system/upload',
+        multiple: true,
+        headers: headers
     }
 }
 
@@ -33,8 +90,31 @@ axios.interceptors.request.use(
         if (!appToken && currPath!=='/sso') {
             window.location.href = getSignUrl()
         } else {
-            if (appToken) {
+            // T6.3 修复轮次：管理面 AdminPost 会预置 HMAC 签名头，若此处无条件覆盖会把
+            // 管理面请求的 Authorization 错写成 AppToken，导致 AdminAuthFilter 校验失败
+            // （恒 500 "Hint,With incorrect token!"）。仅在未带 Authorization 时才补 AppToken。
+            if (appToken && !config.headers.Authorization) {
                 config.headers.Authorization = 'AppToken ' + appToken
+            }
+            // T6.5 租户切换：所有请求携带当前租户标识（请求头 X-Tenant-Id）。
+            // 值来自 localStorage.currentTenantId，由 Layout 在 /tenant/switch 成功后写入；
+            // 后端 TenantFilter 读取该头做归属校验（目标租户必须属于当前用户），
+            // 校验失败回退用户默认租户（防越权），未携带时默认租户。
+            // 单租户用户无该键（/tenant/list 为空，不显示切换），请求不带此头，行为与改造前一致。
+            //
+            // T7.2 平滑迁移兜底：若本地尚未写入 currentTenantId（如刚跳转、尚未拉 /tenant/current），
+            // 从 JWT claims 取租户标识——新 claim tenant_id 优先、旧 claim merchant_id 兜底
+            // （迁移期二者等价，均等于后端默认租户，请求头与后端默认租户一致则快速路径放行，
+            // 不会触发越权回退）。两代 token / 两代前端均无需改动即可继续鉴权。
+            var currentTenantId = localStorage.getItem('currentTenantId')
+            if (!currentTenantId) {
+                var fallbackTenantId = getClaimTenantId(decodeJwtClaims(appToken))
+                if (fallbackTenantId) {
+                    currentTenantId = fallbackTenantId
+                }
+            }
+            if (currentTenantId) {
+                config.headers['X-Tenant-Id'] = currentTenantId
             }
             if (config.data instanceof FormData) {
                 delete config.headers['Content-Type']
@@ -58,12 +138,12 @@ axios.interceptors.response.use(
     }
 )
 
-const HttpPost = (url, params = null) => {
+const HttpPost = (url, params = null, config = {}) => {
     var api = url;
     if (url.indexOf('http') === -1) {
         api = `${apiUrl}/${url}`
     }
-    return axios.post(api, params)
+    return axios.post(api, params, config)
 }
 
 const HttpPostBlob = (url, params = null) => {
@@ -77,6 +157,90 @@ const HttpPostBlob = (url, params = null) => {
 const GWPost = (url, params = null) => {
     url = `${GWAPIUrl}${url}`
     return HttpPost(url, params)
+}
+
+/**
+ * ==================== 管理面 /admin/* 请求封装（T6.3） ====================
+ * 后端 /admin/* 端点（AdminBaseApiController 家族）要求：
+ *   1. 请求体为 { key, bizContent }，其中 bizContent 是业务参数对象的 JSON 字符串
+ *   2. Authorization 头携带 HMAC 签名（AdminAuthFilter 校验，需系统开发者 key/secret）
+ * 前端调用方需在 localStorage 预置管理面开发者凭据：
+ *   - hottol_admin_key：系统开发者 AppId
+ *   - hottol_admin_secret：系统开发者 Secret
+ * 凭据缺失时返回 isAdminCredentialError 拒绝（页面据此展示「未配置管理密钥」引导，不崩溃）。
+ * 安全提示：凭据存放于浏览器 localStorage，属前端可见；生产环境建议后续改为
+ * 服务端代理转发（管理面签名不下发浏览器），本实现按「前端直连」最简路径落地。
+ */
+
+// 与后端 repository/utils/BaseUtils.go GetSigure 对齐的签名值序列化：
+//   - 对象（map）值：后端 json.Marshal 会递归按键字母序输出，此处递归排序键后再 JSON.stringify（与 Go 字节一致）；
+//   - 标量：对齐 Go fmt.Sprint（数字/字符串/布尔直接 String()）；
+//   - 已知序列化约束（本版接受，规避方式：签名参数避免直接传数组 / null 值）：
+//     a. 数组值：后端 %T 非 map → fmt.Sprint 输出 "[a b]"，本端 JSON.stringify 输出 ["a","b"]（字面不一致，判签失败）；
+//     b. null 值：后端 fmt.Sprint(nil) 输出 "<nil>"，本端收敛为空串；
+//     对象内部的数组 / null 由 json.Marshal 统一处理，两端输出一致，不受上述差异影响。
+function sortObjectKeys(obj) {
+    if (Array.isArray(obj)) {
+        return obj.map(function (v) { return v && typeof v === 'object' ? sortObjectKeys(v) : v; });
+    }
+    var sorted = {};
+    Object.keys(obj).sort().forEach(function (k) {
+        var v = obj[k];
+        sorted[k] = v && typeof v === 'object' ? sortObjectKeys(v) : v;
+    });
+    return sorted;
+}
+function toSignValue(v) {
+    if (v === null || v === undefined) return '';
+    if (typeof v === 'object') return JSON.stringify(sortObjectKeys(v));
+    return String(v);
+}
+
+// 计算管理面签名：参数按字典序拼接 k=v（& 连接）→ HMAC-SHA256(secret) → hex → base64(hex)。
+// 签名口径：本端仅以 bizContent 解包后的内部字段签名（即后端的 mode2）；
+// mode1（对完整 {key,bizContent} 外层包签名）本端未实现；且后端 mode2 要求解包字段数 > 0
+// （DeveloperSign.go:53-58），空参数任何口径都无法通过鉴权，故 AdminPost 对空参数直接拒绝。
+// C07：bizContent 签名前额外注入 timestamp（Unix 秒）+ nonce（UUID/v4 或时间戳随机串），
+// 供后端 ±5min 时间窗口 + Redis nonce 查重防重放校验使用（不进入页面可见业务字段）。
+const getSigure = async (data, secret) => {
+    var keys = Object.keys(data).sort();
+    var parts = keys.map(function (k) { return k + '=' + toSignValue(data[k]); });
+    var sigstring = parts.join('&');
+    var enc = new TextEncoder();
+    var keyData = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    var sig = await crypto.subtle.sign('HMAC', keyData, enc.encode(sigstring));
+    var hex = Array.from(new Uint8Array(sig)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+    return btoa(hex);
+};
+
+// 管理面 POST：封装 {key, bizContent} 请求体 + HMAC 签名头，其余响应判定与 HttpPost 一致。
+const AdminPost = async (url, params = {}) => {
+    var key = localStorage.getItem('hottol_admin_key');
+    var secret = localStorage.getItem('hottol_admin_secret');
+    if (!key || !secret) {
+        return Promise.reject({
+            isAdminCredentialError: true,
+            message: '管理面开发者密钥未配置（localStorage: hottol_admin_key / hottol_admin_secret）',
+        });
+    }
+    var biz = params || {};
+    // T6.3 修复轮次：后端 mode2 要求 bizContent 解包字段数 > 0（DeveloperSign.go:53-58），
+    // mode1 外层包签名本端也未实现，空参数必然 500。直接拒绝并给出明确提示，避免后续
+    // 管理面页面踩「空参数静默 500」的坑。
+    if (Object.keys(biz).length === 0) {
+        return Promise.reject({
+            message: '管理面请求参数不能为空',
+        });
+    }
+    // C07: 加入 timestamp + nonce 防重放（后端 ±5min 窗口 + Redis nonce 查重）
+    var now = Math.floor(Date.now() / 1000);
+    var nonce = typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : (Date.now().toString(36) + Math.random().toString(36).substr(2));
+    biz.timestamp = now;
+    biz.nonce = nonce;
+    var sign = await getSigure(biz, secret);
+    return HttpPost(url, { key: key, bizContent: JSON.stringify(biz) }, { headers: { Authorization: sign } });
 }
 
 const GWAPI = {
@@ -95,4 +259,4 @@ const GWAPI = {
 }
 
 export default HttpPost
-export {GWAPI, HttpPostBlob}
+export {GWAPI, HttpPostBlob, AdminPost, getSigure}

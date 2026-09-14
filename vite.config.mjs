@@ -88,6 +88,13 @@ export default defineConfig({
       },
     }
   },
+  test: {
+    // T7.4 验收测试：测试文件统一置于 src/__tests__/，默认非 watch（npm test 一次性执行退出）。
+    // 排除 src/App.test.js 等历史 CRA 脚手架残留（随 vite 迁移后已与 createBrowserRouter 冲突，
+    // 渲染整应用需真实后端），避免其破坏整包验收运行。
+    include: ['src/__tests__/**/*.test.{js,jsx}'],
+    watch: false,
+  },
   build: {
     outDir: 'build',
     sourcemap: false,

@@ -6,6 +6,9 @@ import {
 } from 'react-router-dom'
 import Home from "../pages/Home"
 import NotFound from '../pages/NotFound'
+import NoPermission from '../pages/NoPermission'
+import ManagePlaceholder from '../pages/Manage/ManagePlaceholder'
+import ProtectedRoute from '../components/ProtectedRoute'
 import { asyncComponent } from '../components/AsyncComponentLoad'
 
 // Lazy-loaded page components
@@ -19,14 +22,8 @@ const AsyncAuthorizes = asyncComponent(() => import('../pages/Services/Authorize
 const AsyncEIamProduct = asyncComponent(() => import('../pages/Services/Authorize/IAM/eiam/EIamProduct'));
 const AsyncEIamGroup = asyncComponent(() => import('../pages/Services/Authorize/IAM/eiam/EIamGroup'));
 const AsyncEIamEndpoint = asyncComponent(() => import('../pages/Services/Authorize/IAM/eiam/EIamEndpoint'));
-const AsyncLogisticsSystemAccount = asyncComponent(() => import('../pages/Services/Saas/Product/4PL/Account'));
-const AsyncItemDetail = asyncComponent(() => import('../pages/Self/Order/ItemDetail'));
 const AsyncRecharge = asyncComponent(() => import('../pages/Self/Order/Recharge'));
-const AsyncWarehouse = asyncComponent(() => import('../pages/Services/Saas/Product/Warehouse/Warehouse'));
-const AsyncMarketplace = asyncComponent(() => import('../pages/Services/Marletplace/Marketplace'));
-const AsyncMiniPram = asyncComponent(() => import('../pages/Services/Marletplace/Minipram'));
 const AsyncMerchant = asyncComponent(() => import('../pages/Self/corp/Merchant'));
-const AsyncWxa = asyncComponent(() => import('../pages/Services/Saas/Deposit/Miniprogram'));
 const AsyncDomains = asyncComponent(() => import('../pages/Services/Network/Inp/Domains'));
 const AsyncPortsForwarding = asyncComponent(() => import('../pages/Services/Network/Inp/PortsForwarding'));
 const AsyncClient = asyncComponent(() => import('../pages/Services/Network/Inp/Client'));
@@ -38,9 +35,8 @@ const AsyncWorkflowForms = asyncComponent(() => import('../pages/Services/Workfl
 const AsyncJob = asyncComponent(() => import('../pages/Services/Calc/Scheduler/Job'));
 const AsyncRegistry = asyncComponent(() => import('../pages/Services/Calc/Scheduler/Registry'));
 const AsyncExecuteGroup = asyncComponent(() => import('../pages/Services/Calc/Scheduler/ExecuteGroup'));
+const AsyncDatabaseBackup = asyncComponent(() => import('../pages/Services/Comm/data/Backup'));
 const AsyncPortsForwarding2 = asyncComponent(() => import('../pages/Services/Network/Inp/PortsForwarding'));
-const AsyncSaas = asyncComponent(() => import('../pages/Services/Saas/Portal/Saas'));
-const AsyncSaasServices = asyncComponent(() => import('../pages/Services/Saas/Portal/SaasServices'));
 const AsyncSmsHome = asyncComponent(() => import('../pages/Services/Comm/Resource/Sms/SmsHome'));
 const AsyncSignGraph = asyncComponent(() => import('../pages/Services/Comm/Resource/Sms/SignGraph'));
 const AsyncSendTemplate = asyncComponent(() => import('../pages/Services/Comm/Resource/Sms/SendTemplate'));
@@ -57,19 +53,10 @@ const AsyncOrders = asyncComponent(() => import('../pages/Self/Order/Orders'));
 const AsyncChannels = asyncComponent(() => import('../pages/Services/Comm/Push/Channels'));
 const AsyncConsumer = asyncComponent(() => import('../pages/Services/Comm/Push/Consumer'));
 const AsyncRecord = asyncComponent(() => import('../pages/Services/Comm/Push/Record'));
-const AsyncDatabaseBackup = asyncComponent(() => import('../pages/Services/Comm/data/Backup'));
-const AsyncCrawlerEngine = asyncComponent(() => import('../pages/Services/Bigdata/crawler/CrawlerEngine'));
-const AsyncCrawlerRule = asyncComponent(() => import('../pages/Services/Bigdata/crawler/CrawlerRule'));
-const AsyncCrawlerObjects = asyncComponent(() => import('../pages/Services/Bigdata/crawler/CrawlerObjects'));
-const AsyncCrawlerModel = asyncComponent(() => import('../pages/Services/Bigdata/crawler/CrawlerModel'));
-const AsyncCrawlerSnapshot = asyncComponent(() => import('../pages/Services/Bigdata/crawler/CrawlerSnapshot'));
-const AsyncCrawlerSubscribeSense = asyncComponent(() => import('../pages/Services/Bigdata/crawler/CrawlerSubscribeSense'));
-const AsyncCrawlerSubscribe = asyncComponent(() => import('../pages/Services/Bigdata/crawler/CrawlerSubscribe'));
-const AsyncCrawlerModelMapping = asyncComponent(() => import('../pages/Services/Bigdata/crawler/CrawlerModelMapping'));
 const AsyncTemplateList = asyncComponent(() => import('../pages/Services/Report/TemplateList'));
 const AsyncRecordList = asyncComponent(() => import('../pages/Services/Report/RecordList'));
 const AsyncXlsGenerateTask = asyncComponent(() => import('../pages/Services/Generate/XlsGenerateTask'));
-const AsyncCrawlerTarget = asyncComponent(() => import('../pages/Services/Bigdata/crawler/CrawlerTarget'));
+const AsyncSystemConfig = asyncComponent(() => import('../pages/Manage/SystemConfig'));
 
 const routers = [
     {
@@ -99,7 +86,7 @@ const routers = [
                         element: <AsyncOrders />,
                     },
                     {
-                        path: '/user/finance/recharge',
+                        path: '/user/finance/recharge/:orderId?',
                         element: <AsyncRecharge />,
                     }
                 ]
@@ -123,26 +110,6 @@ const routers = [
                     {
                         path: '/user/eiam/endpoint',
                         element: <AsyncEIamEndpoint />,
-                    }
-                ]
-            }
-        ]
-    },
-    {
-        path: '/services',
-        exact: false,
-        children: [
-            {
-                path: '/services/saas',
-                exact:false,
-                children: [
-                    {
-                        path: '/services/saas/home',
-                        element: <AsyncSaas />,
-                    },
-                    {
-                        path: '/services/saas/list',
-                        element: <AsyncSaasServices />,
                     }
                 ]
             }
@@ -238,7 +205,7 @@ const routers = [
             },
             {
                 path: '/calc/backup',
-                exact:false,
+                exact: false,
                 children: [
                     {
                         path: '/calc/backup/database',
@@ -341,17 +308,6 @@ const routers = [
         ]
     },
     {
-        path: '/deposit',
-        exact: false,
-        children: [
-            {
-                path: '/deposit/wxa',
-                element: <AsyncWxa/>,
-                exact:true
-            }
-        ]
-    },
-    {
         path: '/comm',
         exact: false,
         children: [
@@ -432,106 +388,81 @@ const routers = [
         ]
     },
     {
-        path:  "/suitcase",
+        // 管理区路由（T6.3）：管理员专属导航，菜单定义见 src/utils/fixmenu.js ADMIN_GROUP_DEFS。
+        // 除「系统配置」为真实页面（AsyncSystemConfig）外，其余均为占位页面（ManagePlaceholder，可导航不报错）。
+        path: '/manage',
         exact: false,
         children: [
+            // 组织与成员
             {
-                path: "/suitcase/4pl",
-                exact: false,
-                children: [
-                    {
-                        path: "/suitcase/4pl/list",
-                        exact: false,
-                        element: <AsyncLogisticsSystemAccount/>,
-                    }
-                ]
+                path: '/manage/org/dept',
+                element: <ManagePlaceholder group="组织与成员" title="部门管理" description="平台组织架构与部门层级管理（T1.5）" endpoint="/admin/org/dept/list" />,
             },
             {
-                path: "/suitcase/wms",
-                exact: false,
-                element: <AsyncWarehouse/>,
+                path: '/manage/org/member',
+                element: <ManagePlaceholder group="组织与成员" title="成员管理" description="平台成员账号与所属部门管理（T1.5）" endpoint="/admin/org/member/list" />,
+            },
+            // 套餐与用量
+            {
+                path: '/manage/package',
+                element: <ManagePlaceholder group="套餐与用量" title="套餐管理" description="套餐 CRUD 与资源配额组配置（T5.1）" endpoint="/admin/package/list" />,
             },
             {
-                path: "/suitcase/marketplace",
-                exact: false,
-                element: <AsyncMarketplace/>,
+                path: '/manage/quota',
+                element: <ManagePlaceholder group="套餐与用量" title="配额管理" description="短信/邮件/存储/API 调用量配额配置（T5.2）" endpoint="/admin/quota/list" />,
             },
             {
-                path: "/suitcase/minipram",
-                exact: false,
-                element: <AsyncMiniPram/>,
-            }
+                path: '/manage/usage',
+                element: <ManagePlaceholder group="套餐与用量" title="用量统计" description="按租户+资源+日聚合的用量查询（T5.3）" endpoint="/admin/usage/aggregate" />,
+            },
+            // 费用中心
+            {
+                path: '/manage/alert',
+                element: <ManagePlaceholder group="费用中心" title="告警规则" description="阈值告警与超额策略配置（T5.4）" endpoint="/admin/alert/rule/list" />,
+            },
+            {
+                path: '/manage/billing',
+                element: <ManagePlaceholder group="费用中心" title="计费管理" description="资源单价与计费逻辑管理（T5.5）" endpoint="/admin/billing/price/list" />,
+            },
+            {
+                path: '/manage/statement',
+                element: <ManagePlaceholder group="费用中心" title="账单管理" description="月度账单生成、明细与导出（T5.6）" endpoint="/admin/billing/statement/list" />,
+            },
+            // 开放平台
+            {
+                path: '/manage/developer',
+                element: <ManagePlaceholder group="开放平台" title="开发者应用" description="开发者应用密钥与限流管理（T2.3）" endpoint="/admin/developer/app/list" />,
+            },
+            {
+                path: '/manage/rbac',
+                element: <ManagePlaceholder group="开放平台" title="角色权限" description="角色与权限分配管理（T2.4）" endpoint="/admin/rbac/role/list" />,
+            },
+            // 系统设置
+            {
+                path: '/manage/system/config',
+                element: <AsyncSystemConfig />,
+            },
+            {
+                path: '/manage/system/audit',
+                element: <ManagePlaceholder group="系统设置" title="审计日志" description="平台操作审计日志查询" endpoint="/admin/audit/log/list" />,
+            },
         ]
     },
+    // 登录入口页（T6.6）：OAuth 凭证交换/登录页。Layout 对 /sso 有专属分支（直接落地时走
+    // SSORouter），此处注册保证路由内跳转（如未登录守卫 <Navigate to="/sso">）也能渲染登录页。
     {
-        path:  "/purchase",
-        exact: false,
-        children: [
-            {
-                path:  "/purchase/item",
-                exact: false,
-                children: [
-                    {
-                        path: '/purchase/item/:mpn',
-                        element:<AsyncItemDetail />,
-                        exact:false
-                    }
-                ]
-            },
-            {
-                path: '/purchase/recharge/:orderId',
-                element: <AsyncRecharge />,
-                exact:false
-            },
-        ]
+        path: '/sso',
+        element: <AsyncSSO />,
     },
+    // 登录页别名（T6.6）：未登录跳转 /sso 的语义别名（规范兼容）
     {
-        path:  "/Bigdata",
-        exact: false,
-        children: [
-            {
-                path:  "/Bigdata/crawler",
-                exact: false,
-                children: [
-                    {
-                        path: '/Bigdata/crawler/engine',
-                        element:<AsyncCrawlerEngine />,
-                    },
-                    {
-                        path: '/Bigdata/crawler/target',
-                        element:<AsyncCrawlerTarget />,
-                    },
-                    {
-                        path: '/Bigdata/crawler/ruler',
-                        element:<AsyncCrawlerRule />,
-                    },
-                    {
-                        path: '/Bigdata/crawler/model',
-                        element:<AsyncCrawlerModel />,
-                    },
-                    {
-                        path: '/Bigdata/crawler/objects',
-                        element:<AsyncCrawlerObjects />,
-                    },
-                    {
-                        path: '/Bigdata/crawler/record',
-                        element:<AsyncCrawlerSnapshot />,
-                    },
-                    {
-                        path: '/Bigdata/crawler/sense',
-                        element:<AsyncCrawlerSubscribeSense />,
-                    },
-                    {
-                        path: '/Bigdata/crawler/subscribe',
-                        element:<AsyncCrawlerSubscribe />,
-                    },
-                    {
-                        path: '/Bigdata/crawler/model-mapping',
-                        element:<AsyncCrawlerModelMapping />,
-                    }
-                ]
-            }
-        ]
+        path: '/login',
+        element: <AsyncSSO />,
+    },
+    // 无权限页（T6.6）：未授权访问受保护路由时跳转本页（spec：route permission guard → /no-permission）
+    {
+        path: '/no-permission',
+        element: <NoPermission />,
     },
     {
         path: '*',
@@ -539,7 +470,49 @@ const routers = [
     }
 ]
 
-const RouterView = createBrowserRouter(routers)
+/**
+ * ==================== 权限路由守卫（T6.6） ====================
+ * 遍历路由表，为受保护路由（声明了 element 的叶子/布局路由）包裹 <ProtectedRoute>（方案 C：路由元数据声明所需权限）：
+ *   - 管理区（/manage/*）：requiresSuperUser（需 staf.superUser，T6.3 管理区权限同源）
+ *   - 其余业务叶子路由：仅登录态校验（ProtectedRoute 默认开启登录守卫）
+ *   - 公开路由（/、/sso、/login、/no-permission、* 404）不包裹，保持现有行为
+ * key 按守卫类型区分，保证「业务路由 ↔ 管理区路由」切换时组件重新挂载
+ * （避免实例复用导致权限数据误判/闪跳）。
+ * 说明：权限判断是 UX 层，后端接口鉴权仍然生效（数据安全靠后端）。
+ * @param {Array} routes 路由表（与 createBrowserRouter 同构）
+ * @returns {Array} 包裹守卫后的路由表
+ */
+function withRouteGuard(routes) {
+    var PUBLIC_PATHS = ['/', '/sso', '/login', '/no-permission', '*']
+    function isPublic(path) {
+        return PUBLIC_PATHS.indexOf(path) !== -1
+    }
+    function walk(list) {
+        return (Array.isArray(list) ? list : []).map(function (route) {
+            var hasChildren = Array.isArray(route.children) && route.children.length > 0
+            // 先递归处理子路由：布局路由（既有 element 又有 children）的子路由同样需要守卫
+            var next = hasChildren ? { ...route, children: walk(route.children) } : route
+            // 声明了 element 的路由（叶子或布局）：非公开路径时包裹守卫
+            if (next.element && !isPublic(next.path)) {
+                if (next.path && next.path.indexOf('/manage') === 0) {
+                    return {
+                        ...next,
+                        element: <ProtectedRoute key="guard-manage" requiresSuperUser>{next.element}</ProtectedRoute>
+                    }
+                }
+                return {
+                    ...next,
+                    element: <ProtectedRoute key="guard-auth">{next.element}</ProtectedRoute>
+                }
+            }
+            // 父节点（无 element、隐式 Outlet）：仅递归包裹子路由（next 已含守卫后的 children）
+            return next
+        })
+    }
+    return walk(routes)
+}
+
+const RouterView = createBrowserRouter(withRouteGuard(routers))
 
 export default RouterView
 

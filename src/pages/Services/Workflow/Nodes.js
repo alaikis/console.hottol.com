@@ -1,5 +1,5 @@
 import React,{Component} from "react";
-import HttpPost, {UploadProps} from "../../../utils/request";
+import HttpPost from "../../../utils/request";
 import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
 import * as load from "../../../utils/loading";

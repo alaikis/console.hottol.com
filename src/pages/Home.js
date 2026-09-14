@@ -16,7 +16,6 @@ import {
     CloudServerOutlined,
     BarChartOutlined,
     ShoppingCartOutlined,
-    ShoppingOutlined,
     WalletOutlined,
     BuildOutlined,
     ScanOutlined,
@@ -235,6 +234,10 @@ export default class Home extends Component {
             loading: true,
             newsShow: false,
             newsCurr: {},
+            quotaUsage: [],       // 配额用量数据（/quota/usage，T6.1）
+            quotaState: 'loading', // 配额加载状态：loading / ok / fail
+            balanceInfo: null,     // 余额 + 单价概览（/billing/balance，T6.1）
+            balanceState: 'loading', // 余额加载状态：loading / ok / fail
         }
     }
 
@@ -246,6 +249,7 @@ export default class Home extends Component {
         this.getFinanceStats();
         this.getUserInfo();
         this.getRecentOrders();
+        this.getDashboardOverview();
     }
 
     getUserInfo = () => {
@@ -344,6 +348,158 @@ export default class Home extends Component {
         }).catch(() => {
             that.setState({ recentOrders: [] });
         });
+    }
+
+    // 加载工作台用量概览（配额用量 + 余额，组合接口 getDashboardOverview，T6.1）
+    getDashboardOverview() {
+        var that = this;
+        apis.getDashboardOverview().then(function (result) {
+            var quota = Array.isArray(result.quota) ? result.quota : null;
+            var balance = result.balance;
+            that.setState({
+                quotaUsage: quota || [],
+                quotaState: quota ? 'ok' : 'fail',
+                balanceInfo: balance,
+                balanceState: balance ? 'ok' : 'fail'
+            });
+        }).catch(function () {
+            // 组合接口内部 allSettled 理论上不 reject，此处兜底保证失败不阻塞首页其余内容
+            that.setState({ quotaState: 'fail', balanceState: 'fail' });
+        });
+    }
+
+    // 配额资源展示元信息（中文名 / 单位）
+    resourceMetaFor(resource) {
+        var map = {
+            sms: { label: '短信', unit: '条' },
+            email: { label: '邮件', unit: '封' },
+            storage: { label: '存储', unit: 'MB' },
+            api_call: { label: 'API 调用', unit: '次' },
+        };
+        return map[resource] || { label: resource, unit: '' };
+    }
+
+    // 配额占用百分比（不限量返回 0；超过 100 截断为 100）
+    quotaPercent(item) {
+        if (!item || item.unlimited || !item.limit) {
+            return 0;
+        }
+        var pct = Math.round((item.used / item.limit) * 100);
+        return pct > 100 ? 100 : pct;
+    }
+
+    // 用量概览区域：配额占用环形进度 + 账户余额/单价概览（失败降级不阻塞首页）
+    renderUsageOverview() {
+        var that = this;
+        var quotaColors = {
+            sms: '#667eea',
+            email: '#fa8c16',
+            storage: '#52c41a',
+            api_call: '#722ed1',
+        };
+        var balance = that.state.balanceInfo || {};
+        var billed = (Array.isArray(balance.resources) ? balance.resources : []).filter(function (r) {
+            return r.billed;
+        });
+        var failContent = function (tip) {
+            return (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', padding: '18px 0', color: '#8c8c8c', fontSize: 13 }}>
+                    <span style={{ marginBottom: 8 }}>{tip}</span>
+                    <UI.Button type="link" size="small" style={{ fontSize: 12 }} onClick={() => { that.getDashboardOverview(); }}>
+                        <ReloadOutlined style={{ marginRight: 4 }} />重新加载
+                    </UI.Button>
+                </div>
+            );
+        };
+        return (
+            <div style={{ marginBottom: 20 }}>
+                <div style={{ display: 'flex', alignItems: 'center', marginBottom: 12, padding: '0 4px' }}>
+                    <LineChartOutlined style={{ fontSize: 15, color: '#667eea', marginRight: 6 }} />
+                    <span style={{ fontSize: 15, fontWeight: 600, color: '#1a1a1a' }}>用量概览</span>
+                </div>
+                <UI.Row gutter={[12, 12]} align="stretch">
+                    {/* 账户余额 + 单价概览 */}
+                    <UI.Col span={6}>
+                        <UI.Card
+                            title={<span style={{ fontSize: 14, fontWeight: 600 }}><WalletOutlined style={{ marginRight: 6, color: '#fa8c16' }} />账户余额</span>}
+                            style={{ ...cardStyle, height: '100%' }}
+                            styles={{ body: { padding: '16px' } }}
+                        >
+                            {that.state.balanceState === 'loading' ? (
+                                <UI.Skeleton active paragraph={{ rows: 3 }} />
+                            ) : that.state.balanceState === 'fail' ? (
+                                failContent('余额加载失败')
+                            ) : (
+                                <div>
+                                    <div style={{ fontSize: 13, color: '#8c8c8c' }}>当前余额（元）</div>
+                                    <div style={{ fontSize: 30, fontWeight: 600, color: '#1a1a1a', lineHeight: 1.2, margin: '6px 0 10px' }}>
+                                        ¥{Number(balance.balance || 0).toFixed(2)}
+                                    </div>
+                                    <a href="/user/finance/recharge" style={{ fontSize: 13, color: '#1677ff' }}>
+                                        去充值 <ExportOutlined style={{ fontSize: 11 }} />
+                                    </a>
+                                    <UI.Divider style={{ margin: '12px 0' }} />
+                                    <div style={{ fontSize: 12, color: '#8c8c8c', marginBottom: 6 }}>单价概览</div>
+                                    {billed.length > 0 ? billed.map(function (r) {
+                                        var meta = that.resourceMetaFor(r.resource);
+                                        return (
+                                            <div key={r.resource} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, padding: '3px 0', color: '#595959' }}>
+                                                <span>{meta.label}</span>
+                                                <span style={{ fontFamily: 'monospace' }}>¥{Number(r.unitPrice).toFixed(4)}/{meta.unit}</span>
+                                            </div>
+                                        );
+                                    }) : (
+                                        <div style={{ fontSize: 12, color: '#bfbfbf' }}>暂未配置计费单价</div>
+                                    )}
+                                </div>
+                            )}
+                        </UI.Card>
+                    </UI.Col>
+
+                    {/* 配额占用（环形进度） */}
+                    <UI.Col span={18}>
+                        <UI.Card
+                            title={<span style={{ fontSize: 14, fontWeight: 600 }}><PieChartOutlined style={{ marginRight: 6, color: '#667eea' }} />配额占用</span>}
+                            style={{ ...cardStyle, height: '100%' }}
+                            styles={{ body: { padding: '16px 12px' } }}
+                        >
+                            {that.state.quotaState === 'loading' ? (
+                                <UI.Skeleton active paragraph={{ rows: 3 }} />
+                            ) : that.state.quotaState === 'fail' ? (
+                                failContent('配额加载失败')
+                            ) : that.state.quotaUsage.length === 0 ? (
+                                <div style={{ textAlign: 'center', padding: '20px', color: '#8c8c8c', fontSize: 13 }}>暂无配额数据</div>
+                            ) : (
+                                <UI.Row gutter={[8, 8]}>
+                                    {that.state.quotaUsage.map(function (item) {
+                                        var meta = that.resourceMetaFor(item.resource);
+                                        var pct = that.quotaPercent(item);
+                                        var color = quotaColors[item.resource] || '#8c8c8c';
+                                        return (
+                                            <UI.Col span={6} key={item.resource}>
+                                                <div style={{ textAlign: 'center' }}>
+                                                    <UI.Progress
+                                                        type="dashboard"
+                                                        percent={item.unlimited ? 100 : pct}
+                                                        size={84}
+                                                        strokeColor={item.unlimited ? '#d9d9d9' : color}
+                                                        format={() => (item.unlimited ? '∞' : pct + '%')}
+                                                    />
+                                                    <div style={{ fontSize: 12, color: '#333', fontWeight: 500, marginTop: 4 }}>{meta.label}</div>
+                                                    <div style={{ fontSize: 11, color: '#8c8c8c' }}>
+                                                        {item.unlimited ? '不限量' : '已用 ' + item.used + ' / ' + item.limit + ' ' + meta.unit}
+                                                    </div>
+                                                </div>
+                                            </UI.Col>
+                                        );
+                                    })}
+                                </UI.Row>
+                            )}
+                        </UI.Card>
+                    </UI.Col>
+                </UI.Row>
+            </div>
+        );
     }
 
     sanitizeHtml = (html) => {
@@ -479,7 +635,6 @@ export default class Home extends Component {
             { href: '/Self/Finance/recharge', icon: WalletOutlined, color: '#fa8c16', label: '充值缴费' },
             { href: '/report/template/list', icon: FileExcelOutlined, color: '#722ed1', label: '报表模板' },
             { href: '/Self/corp/info', icon: BuildOutlined, color: '#13c2c2', label: '企业管理' },
-            { href: '/purchase/item', icon: ShoppingOutlined, color: '#eb2f96', label: '采购服务' },
         ];
         return (
             <UI.Row gutter={[8, 8]}>
@@ -648,6 +803,9 @@ export default class Home extends Component {
                         </UI.Dropdown>
                     </div>
                 </div>
+
+                {/* 用量概览：配额占用环形进度 + 账户余额（T6.1 新增，失败降级不影响其余内容） */}
+                {that.renderUsageOverview()}
 
                 {/* Metrics Row - Golden Ratio: primary span=5, secondary span=3 */}
                 <UI.Row gutter={[12, 12]} style={{ marginBottom: 20 }}>

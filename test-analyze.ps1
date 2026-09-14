@@ -1,0 +1,2 @@
+$body = '{"key":"test","bizContent":{"cells":[{"row":1,"col":1,"value":"Col1"},{"row":1,"col":2,"value":"Col2"}]},"sign":"test"}'
+Invoke-RestMethod -Uri "http://127.0.0.1:6688/report/template/ai/analyze_cells" -Method POST -Body $body -ContentType "application/json"

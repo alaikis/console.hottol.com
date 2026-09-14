@@ -1,7 +1,7 @@
 import React from "react";
 import * as UI from "antd";
 import { PageHeader } from '@ant-design/pro-layout';
-import HttpPost,{UploadProps} from "../../../utils/request";
+import HttpPost from "../../../utils/request";
 import { getDimebiaClient } from "../../../utils/dimebia";
 import * as load from "../../../utils/loading"
 
@@ -175,7 +175,7 @@ export default class Recharge extends React.Component{
                 amount: this.getTotalAmount() * 100, // 转换为分
                 description: `订单 ${this.getOrderId()} 支付`,
                 callbackUrl: `${window.location.origin}/api/payment/callback`,
-                returnUrl: `${window.location.origin}/purchase/item/${this.state.item?.mpn || ''}`
+                returnUrl: `${window.location.origin}/`
             });
             
             if (dimebiaOrder.code === 200) {

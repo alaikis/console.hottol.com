@@ -1,5 +1,5 @@
 import React,{Component} from "react";
-import HttpPost, {UploadProps} from "../../../../../utils/request";
+import HttpPost, {getUploadProps} from "../../../../../utils/request";
 import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
 
@@ -284,7 +284,7 @@ export default class SignGraph extends React.Component{
                         </UI.Form.Item>
                         <UI.Form.Item label="证件图片" name={"proof_image"} help={"请使用jpeg格式"} rules={[{required:true,message:'请按你所选择的证件类型上传证件'}]} >
                             <UI.Upload
-                                {...UploadProps}
+                                {...getUploadProps()}
                                 beforeUpload={()=>{
                                     load.Loading()
                                     that.setState({
@@ -310,7 +310,7 @@ export default class SignGraph extends React.Component{
                         </UI.Form.Item>
                         <UI.Form.Item label="委托书" name={"commission_image"} help={"请使用jpeg格式,选填"} rules={[{required:false,message:'请上传委托书'}]} >
                             <UI.Upload
-                                {...UploadProps}
+                                {...getUploadProps()}
                                 beforeUpload={()=>{
                                     load.Loading()
                                     that.setState({

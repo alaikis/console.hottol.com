@@ -1,7 +1,7 @@
 import React from "react";
 import * as UI from "antd";
 import { PageHeader } from '@ant-design/pro-layout';
-import HttpPost,{UploadProps} from "../../../../utils/request";
+import HttpPost,{getUploadProps} from "../../../../utils/request";
 import * as load from "../../../../utils/loading"
 import { LoadingEnded, LoadingStart } from '../../../../utils/loading'
 import Apis from '../../../../utils/apis'
@@ -324,7 +324,7 @@ export default class ClientList extends React.Component{
                         </UI.Form.Item>
                         <UI.Form.Item label="客户端LOGO" required>
                             <UI.Upload
-                                {...UploadProps}
+                                {...getUploadProps()}
                                 beforeUpload={that.beforeUpload}
                                 listType="picture-card"
                                 className="avatar-uploader"

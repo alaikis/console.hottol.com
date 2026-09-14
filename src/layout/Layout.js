@@ -3,12 +3,14 @@ import RouterView,{SSORouter} from "../routes/router";
 import {FontAwesomeIcon, faBell} from "../utils/icons";
 import fas from "../utils/icons"
 import { resolveMenuIcon } from "../utils/icons"
+import { groupServiceMenus, ADMIN_GROUP_DEFS } from "../utils/fixmenu"
 
 import {Select,Dropdown,Badge,Spin,Menu,Button,Divider} from "antd";
 import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
 import {createBrowserHistory } from "history"
 import HttpPost from "../utils/request";
+import apis from "../utils/apis";
 import { Loading } from "../utils/loading";
 import { RouterProvider } from 'react-router-dom'
 const {Option} = Select;
@@ -29,13 +31,17 @@ export default class Layout extends Component{
             sidewidth: "46px",
             webPadding: "12px",
             siblingNavLinks: [],
-            parentNode: null
+            parentNode: null,
+            tenantList: [],
+            currentTenant: null
         }
     };
     componentDidMount() {
         Promise.all([
             this.getUserMenu(),
             this.getCurrStaff(),
+            this.getCurrentTenantInfo(),
+            this.getTenantListData(),
             Promise.resolve(this.appInitial())
         ]).then(() => {
             this.getParentNavNode()
@@ -73,6 +79,99 @@ export default class Layout extends Component{
                 staf: {nickName: 'User'}
             })
         })
+    }
+    /**
+     * 当前生效租户（T6.5）：/tenant/current 返回 {tenantId, tenantName}，
+     * 用于 Header 展示当前租户名；同时把生效租户写入 localStorage.currentTenantId，
+     * 保证后续请求携带一致的 X-Tenant-Id。
+     * 说明：单租户用户写入的是其默认租户（TenantFilter 快速路径恒放行，行为与不携带等价）；
+     * 多租户用户首次进入未切换时写入默认租户，切换后由 handleSwitchTenant 覆盖。
+     */
+    getCurrentTenantInfo = ()=>{
+        var that = this
+        return apis.getCurrentTenant().then(function (resp) {
+            var data = resp.data && resp.data.data
+            if (resp.data.code === 200 && data && data.tenantId) {
+                that.setState({currentTenant: data})
+                localStorage.setItem('currentTenantId', String(data.tenantId))
+            } else {
+                that.setState({currentTenant: null})
+            }
+        }).catch(() => {
+            that.setState({currentTenant: null})
+        })
+    }
+    /**
+     * 当前用户所属租户列表（T6.5）：/tenant/list 返回 [{tenantId, tenantName}]（切换下拉数据源）。
+     * 空数组（存量单租户用户）→ Header 不显示切换下拉，只显示当前租户名。
+     */
+    getTenantListData = ()=>{
+        var that = this
+        return apis.getTenantList().then(function (resp) {
+            var list = Array.isArray(resp.data.data) ? resp.data.data : []
+            that.setState({tenantList: list})
+        }).catch(() => {
+            that.setState({tenantList: []})
+        })
+    }
+    /**
+     * 切换租户（T6.5）：调用后端 /tenant/switch 校验目标租户归属（防越权）→
+     * 成功后更新本地请求上下文（localStorage.currentTenantId）→ 刷新页面
+     * （组件重新挂载会以新 X-Tenant-Id 重新拉取动态菜单 /system/user/menu/list 与当前页数据，
+     * 菜单/数据随租户生效；动态菜单 T6.4 按当前租户套餐能力过滤）。
+     * 校验失败（无权切换到该租户）提示错误，不更新本地上下文（仍停留在原租户）。
+     */
+    handleSwitchTenant = (tenantId)=>{
+        var that = this
+        apis.switchTenant(tenantId).then(function (resp) {
+            var data = resp.data && resp.data.data
+            if (resp.data.code !== 200 || !data || !data.tenantId) {
+                UI.message.error((resp.data && resp.data.msg) || '切换租户失败')
+                return
+            }
+            localStorage.setItem('currentTenantId', String(data.tenantId))
+            UI.message.success('已切换到租户：' + (data.tenantName || data.tenantId))
+            setTimeout(function () {
+                window.location.reload()
+            }, 300)
+        }).catch(() => {
+            UI.message.error('切换租户失败，请稍后重试')
+        })
+    }
+    /**
+     * Header 当前租户展示块（T6.5）：
+     * - 单租户用户（tenantList 为空）：只显示当前租户名（+ 图标），不显示切换下拉；
+     * - 多租户用户（tenantList 非空）：显示切换下拉（列出用户所属租户），切换后刷新；
+     * - currentTenant 未加载完成（接口未返回）时显示占位。
+     */
+    renderTenantBlock() {
+        var that = this
+        var tenantList = Array.isArray(that.state.tenantList) ? that.state.tenantList : []
+        var currentTenant = that.state.currentTenant
+        var icon = <FontAwesomeIcon icon={fas.faBuilding} style={{marginRight: '6px', color: '#FFFFFF'}}/>
+        if (!currentTenant || !currentTenant.tenantId) {
+            return <span style={{color: '#FFFFFF', fontSize: '13px'}}>{icon}租户加载中...</span>
+        }
+        var tenantName = currentTenant.tenantName || ''
+        if (tenantList.length === 0) {
+            // 单租户：只显示当前租户名
+            return <span style={{color: '#FFFFFF', fontSize: '13px'}}>{icon}{tenantName}</span>
+        }
+        // 多租户：切换下拉（数据源 = 用户所属租户，value = 当前生效租户）
+        return (
+            <div style={{display: 'flex', alignItems: 'center'}}>
+                {icon}
+                <UI.Select
+                    size="small"
+                    style={{width: 220}}
+                    value={currentTenant.tenantId}
+                    onChange={that.handleSwitchTenant}
+                    options={tenantList.map(function (t) {
+                        return {value: t.tenantId, label: t.tenantName || t.tenantId}
+                    })}
+                />
+            </div>
+        )
     }
     /**
      * 获得员工目录
@@ -160,10 +259,112 @@ export default class Layout extends Component{
         })
     }
 
+    /**
+     * 侧栏服务菜单按业务域分组构造（T6.2）
+     * 分组定义与一级菜单 → 业务域映射见 src/utils/fixmenu.js（groupServiceMenus）
+     * @param {Array} menuList 后端 /system/user/menu/list 返回的菜单数组
+     * @returns {Array} antd Menu items（仅包含非空分组）
+     */
+    buildGroupedMenuItems(menuList) {
+        var that = this
+        var groups = groupServiceMenus(menuList)
+        return groups.map(function (group) {
+            // 分组图标：其他服务兜底用方块图标，其余按分组定义图标解析
+            var gicon = group.key === 'others'
+                ? fas.faCubes
+                : resolveMenuIcon({name: group.name, icon: group.icon})
+            return {
+                key: 'grp-' + group.key,
+                icon: <FontAwesomeIcon icon={gicon}/>,
+                label: that.state.collapsed ? '' : group.name,
+                children: group.items.map(function (item) {
+                    var subMenus = menuList.filter(function (sub) { return sub.top === item.id; })
+                    // 一级菜单含子菜单：渲染为子菜单（保持原 key 与叶子链接不变）
+                    if (subMenus.length > 0) {
+                        return {
+                            key: item.id,
+                            icon: <FontAwesomeIcon icon={resolveMenuIcon(item)}/>,
+                            label: that.state.collapsed ? '' : item.name,
+                            children: subMenus.map(function (sub) {
+                                return {
+                                    key: sub.id,
+                                    label: <a href={sub.redirect_url ? sub.redirect_url : sub.router}>{sub.name}</a>
+                                }
+                            })
+                        }
+                    }
+                    // 一级菜单无子菜单：按重定向/路由直接渲染为链接
+                    // T6.2 修复轮次：redirect_url 与 router 均为空时渲染为纯文本标签，避免 <a href={undefined}> 死链
+                    var leafHref = item.redirect_url ? item.redirect_url : item.router
+                    return {
+                        key: item.id,
+                        icon: <FontAwesomeIcon icon={resolveMenuIcon(item)}/>,
+                        label: leafHref ? <a href={leafHref}>{item.name}</a> : item.name
+                    }
+                })
+            }
+        })
+    }
+
+    /**
+     * 计算侧栏 Menu 的默认展开分组 key（T6.2 修复轮次）
+     * defaultSelectedKeys=['1'] 指向的菜单可能位于默认关闭的分组子菜单内，
+     * 仅保留旧默认 '8'（本就无实际匹配）会导致选中高亮藏在折叠分组里不可见。
+     * 故挂载时从分组结果反查默认选中 id 所在分组（grp-<key>）并入 defaultOpenKeys。
+     * @param {Array} menuList 后端 /system/user/menu/list 返回的菜单数组
+     * @returns {Array} antd Menu 默认展开的 key 数组
+     */
+    getDefaultOpenKeys(menuList) {
+        var defaultSelectedKeys = ['1']
+        // 保留旧默认展开 key，保证与原行为兼容
+        var openKeys = ['8']
+        groupServiceMenus(menuList).forEach(function (group) {
+            group.items.some(function (item) {
+                if (defaultSelectedKeys.indexOf(String(item.id)) !== -1) {
+                    openKeys.push('grp-' + group.key)
+                    return true
+                }
+                return false
+            })
+        })
+        return openKeys
+    }
+
+    /**
+     * 管理区入口菜单（T6.3）
+     * 仅超级管理员可见：system/user/current 返回的用户对象 superUser 字段
+     * （后端 Base.User.Superuser，json:"superUser"）为 true 时渲染顶栏「管理区」。
+     * 分组定义见 src/utils/fixmenu.js ADMIN_GROUP_DEFS（组织与成员/套餐与用量/费用中心/开放平台/系统设置）。
+     * 注意：此权限判断仅为前端 UI 收敛；后端 /admin/* 接口另有 AdminAuthFilter HMAC 签名保护，
+     * 非管理员即使直达路由也无法取得数据（T6.6 权限路由守卫将进一步拦截）。
+     * @returns {Array|null} antd Menu items；非管理员返回 null
+     */
+    buildAdminMenuItems() {
+        var that = this
+        var staf = that.state.staf || {}
+        if (!staf.superUser) {
+            return null
+        }
+        return ADMIN_GROUP_DEFS.map(function (group) {
+            return {
+                key: 'manage-' + group.key,
+                label: group.name,
+                children: group.items.map(function (item) {
+                    return {
+                        key: 'manage-' + item.key,
+                        label: <a href={item.path} rel="noopener noreferrer">{item.name}</a>
+                    }
+                })
+            }
+        })
+    }
+
     render() {
         var that = this
         var currpath = history.location.pathname;
         var menuList = Array.isArray(this.state.menuList) ? this.state.menuList : [];
+        // T6.3 修复轮次：管理区菜单每次渲染只构建一次，避免在 items 中重复调用 buildAdminMenuItems
+        var adminMenuItems = that.buildAdminMenuItems();
         if (currpath === '/sso') {
             return (
                 <div id="sign" style={{height:"100vh",width:"100vw",backgroundColor:"rgba(0,0,0,.7)",textAlign:"center", padding:"25vh"}}>
@@ -188,7 +389,9 @@ export default class Layout extends Component{
                                 <Select defaultValue="中文简体" style={{ width: '160PX',borderRadius:'16px' }} size={"small"} options={[{value: "zh_CN", label: "中文简体"}, {value: "zh_Tw", label: "中文繁体"}, {value: "en", label: "ENGLISH"}]} />
                             </li>
                         </ul>
-                        <div id={"top-center"} style={{flex: 1}}></div>
+                        <div id={"top-center"} style={{flex: 1, display: 'flex', alignItems: 'center', padding: '0 12px'}}>
+                            {that.renderTenantBlock()}
+                        </div>
                         <div id={"top-right"}>
                             <Menu mode="horizontal" style={{backgroundColor:'rgba(250,250,250, 0)',borderBottom:'none',color:'#FFFFFF'}} items={[
                                 {key: "finance", label: "费用与成本", children: [
@@ -201,6 +404,7 @@ export default class Layout extends Component{
                                     {key: "iamcorpstaf", label: <a href="/Self/corp/staf" rel="noopener noreferrer">员工管理</a>},
                                     {key: "corpbu", label: <a href="/Self/corp/bu" rel="noopener noreferrer">组织管理</a>},
                                 ]},
+                                ...(adminMenuItems ? adminMenuItems : []),
                                 {key: "help", label: "帮助", children: [
                                     {key: "iamhelp", label: <a href="https://support.alaikis.com" target="_blank" rel="noopener noreferrer">帮助中心</a>},
                                     {key: "iamworkorder", label: <a href="/case/workorder" rel="noopener noreferrer">创建工单</a>},
@@ -211,6 +415,8 @@ export default class Layout extends Component{
                                     {key: "iamsecurity", label: <a href="/Services/Authorize/IAM/security" rel="noopener noreferrer">安全管理</a>},
                                     {key: "logout", label: <Button style={{color:'black',padding:'0'}} type="link" onClick={()=>{
                                         localStorage.removeItem("appToken");
+                                        // T6.5：登出时一并清除租户切换上下文，避免下一位登录用户继承他人租户选择
+                                        localStorage.removeItem("currentTenantId");
                                         Loading()
                                         setTimeout(function () {
                                             window.location.reload()
@@ -226,30 +432,10 @@ export default class Layout extends Component{
 
                     <div id="sidebar" style={{width: this.state.sidewidth}}>
                         <UI.Menu inlineCollapsed={this.state.collapsed}
-                                  defaultOpenKeys={['8']}
+                                  defaultOpenKeys={that.getDefaultOpenKeys(menuList)}
                                   defaultSelectedKeys={['1']}
                                   mode="inline"
-                                  items={[
-                             {key: 'all-full-menu', id: "full-menu", icon: <FontAwesomeIcon icon={fas.faGem}/>, label: that.state.collapsed ? '' : '服务导航', popupClassName: "sidepopup", children: menuList.filter(mn => mn.top === 0).map(mn => ({
-                                 type: "group",
-                                 className: "full_menu_item",
-                                 label: mn.name,
-                                 key: mn.id,
-                                 children: menuList.filter(mnn => mnn.top === mn.id).map(mnn => ({
-                                     key: `${mn.id}-${mnn.id}`,
-                                     label: <a href={mnn.redirect_url ? mnn.redirect_url : mnn.router}>{mnn.name}</a>
-                                 }))
-                             }))},
-                              ...menuList.filter(item => item.top === 0).map(item => ({
-                                  key: item.id,
-                                   icon: <FontAwesomeIcon icon={resolveMenuIcon(item)}/>,
-                                  label: that.state.collapsed ? '' : item.name,
-                                  children: menuList.filter(sub => sub.top === item.id).map(sub => ({
-                                      key: sub.id,
-                                      label: <a href={sub.redirect_url ? sub.redirect_url : sub.router}>{sub.name}</a>
-                                  }))
-                              }))
-                          ]} />
+                                  items={that.buildGroupedMenuItems(menuList)} />
                     </div>
                     {that.state.parentNode &&
                       <div id={"sub-service"} style={{

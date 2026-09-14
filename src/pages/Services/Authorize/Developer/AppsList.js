@@ -1,7 +1,7 @@
 import React from "react";
 import * as UI from "antd";
 import { PageHeader } from '@ant-design/pro-layout';
-import HttpPost,{UploadProps} from "../../../../utils/request";
+import HttpPost,{getUploadProps} from "../../../../utils/request";
 import * as load from "../../../../utils/loading"
 
 const {Search, TextArea}=UI.Input;
@@ -204,7 +204,7 @@ export default class Applications extends React.Component{
                         </UI.Form.Item>
                         <UI.Form.Item label="应用图标" required>
                             <UI.Upload
-                                {...UploadProps}
+                                {...getUploadProps()}
                                 beforeUpload={that.beforeUpload}
                                 listType="picture-card"
                                 className="avatar-uploader"

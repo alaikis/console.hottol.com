@@ -1,7 +1,7 @@
 import React from "react";
 import * as UI from "antd";
 import { PageHeader } from '@ant-design/pro-layout';
-import HttpPost,{UploadProps} from "../../../utils/request";
+import HttpPost from "../../../utils/request";
 import * as load from "../../../utils/loading"
 
 const {Search, TextArea}=UI.Input;
@@ -92,8 +92,8 @@ export default class Orders extends React.Component{
     }
     
     handleSettlement = (row) => {
-        // 跳转到结算页面
-        window.location.href = `/purchase/recharge/${row.orderId}`
+        // 跳转到结算页面（使用保留的用户财务充值路由）
+        window.location.href = `/user/finance/recharge/${row.orderId}`
     }
 
     render() {
