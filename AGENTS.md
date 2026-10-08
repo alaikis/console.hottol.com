@@ -140,7 +140,6 @@ web.hottol.com/
 ## 7. 关联后端 `E:\workspace\apigate.hottol.com` 协作要点
 
 前端 `iam.hottol.com` 对应后端 **apigate**（Beego v2 + Go 1.24 单体，模块名 `hottol.com`）。协作定位：
-
 - **前端路径 → 后端路由**：前端 API 路径（如 `iam/userlist`）对应后端 Beego controller 的 `// @router /iam/userlist [post]` 注解（`controllers/` 下各 domain 目录）与 `routers/commentsRouter.go`。
 - **请求/响应格式**：后端多数 POST，请求体为 `{key, bizContent}`（签名放 `Authorization` 头）；统一响应 `{ok, success, code:200, data, msg, timestamp}`；分页 `{total, currpage, pageSize, data}`。`code===200` 为成功，`406` 应用错误，`429` 限流（可退避重试），`900` 认证错误（前端自动跳 SSO）。
 - **鉴权分四路**：① 普通 API 走 `AppToken <base64-JWT>`（用户登录态）；② `/admin/*` 走 `key + bizContent + HMAC`（`AdminPost`，前端约定）；③ 开发者应用走 key + HMAC（Bearer 分支）；④ OAuth2/OIDC 标准协议（`/oauth2/*`、`/.well-known/*`）。
@@ -150,3 +149,46 @@ web.hottol.com/
 - **前端需同步该后端时**：以 `E:\workspace\apigate.hottol.com` 为独立仓库/工作区处理，勿在本仓库内改动后端代码。
 
 > 前后端是一对一协作关系：新增前端管理页面 = 新增后端 controller/路由 + 前端页面 + apis 封装。
+
+## 8. 关联分布式客户端 `E:\workspace\com.alaikis.task` 协作要点（Celery 异步任务）
+
+前端部分页面（市场/小工具「XLS 生成任务」`Generate/`，见第 3 节）的**重新生成/手动推送**动作并非同步返回结果，而是触发 apigate 向 RabbitMQ 投递一条 Celery 异步任务，由 Python 分布式客户端 **`com.alaikis.task`** 消费执行。三仓库构成完整链路：
+
+```
+前端「重新生成」(Generate/XlsGenerateTask.js)
+   │  apis.fileCloudGenerateTaskMeshWork(taskId, "generate")
+   ▼
+apigate  /file-cloud/generate/task/re-execute (biz) 或 /admin/file-cloud/generate/task/re-execute (admin)
+   │  TaskUtils.AlaiFileGenerateAsyncTask(taskId, "task.generate.hotFileGenerate")
+   │  组装 Generate.TaskScheduler{XlsGenerateTask, Cmd} 推 RabbitMQ `taskamqp/asynctask`
+   ▼
+com.alaikis.task  Celery worker (main.appGate)
+   │  importlib 动态加载 client/service/<cmd 段>.py，调用同名函数
+   ▼
+执行生成 → 回写 apigate /admin/file-cloud/generate/* 更新 result/has_pushed → 前端轮询/刷新列表取 result.url
+```
+
+### 8.1 客户端技术栈（com.alaikis.task）
+
+| 分类 | 选型 | 备注 |
+|------|------|------|
+| 语言/运行时 | **Python 3.11**（`.python-version`），.venv | 部署于 `/home/apps/task/com.alaikis.task-cluster/` |
+| 任务框架 | **Celery**（RabbitMQ broker `amqp://…/asynctask`，队列 `asynctask`） | `conf/celery_configure.py` 建 `app=Celery('asynctask')`，`C_FORCE_ROOT=True`，单 worker 内存上限 500MB |
+| 任务入口 | **`main.appGate(param)`**（`@app.task`） | 唯一 Celery 任务；`param.cmd` 形如 `task.generate.hotFileGenerate`，`importlib` 加载 `client.service.task.generate.hotFileGenerate` 并调用 |
+| 业务实现 | `client/service/<域>/<模块>.py` 中的**模块级函数** | 域目录：`task/`、`push/`、`sync/`、`channel/`、`build/`、`deploy/`、`distribution/`；函数名须与 `cmd` 末段一致 |
+| 生成执行器 | `repo/exec/<generate_type>.py`，函数 `<target_suffix>Generate` | `xls.py` 提供 `xlsxGenerate`/`csvGenerate`，经 `std` RPC 调后端 `file.generator.*` 出文件 |
+| 调 apigate API | `libs/python/apis/dev/hottol/HTAdminCliectV1`（`/admin/*`，HMAC 签名，`HTConfig` 凭据） | 与前端 `AdminPost` 同一套 `{key, bizContent}` + HMAC-SHA256 签名约定 |
+| 调业务 RPC | `libs/python/apis/dev/std/std`（`/op/` 网关，`make_rpc_request` → `biz/bi/rpc/request`） | 非 admin 面 |
+| 重试 | `utils/RetryUtil.py` `retry_soft`（软错误退避重试，硬错误立即抛） | `generate.py` 用其包裹 `_run_generate_with_retry` |
+| 配置 | `conf/config.py`（`HTConfig` key/secret/env、`MQ_BASE_URI`、目录自动创建）+ `celeryconfig.py`（pickle/json 接受、启动重试） | 环境变量 `.env`（dotenv） |
+| 轮询分发器 | `distributor.py`（`dispatch_app_gate` 手动投 Celery；`fileGenerateTaskWatch`/`hotFileGenerateNotifying` 拉取待生成/待推送任务批量分发） | 与 MQ 消费互补 |
+
+### 8.2 数据流与关键约定（必须遵守）
+
+- **cmd 分发契约**：apigate 侧写死的 `cmd` 字符串（`"task.generate.hotFileGenerate"`、`"push.Notiyication.hot_file_generate_notify"`）必须与 `client/service/**` 中「包路径 + 函数名」一一对应；新增生成任务 = 在 `client/service/` 加模块函数 + apigate `AlaiFileGenerateAsyncTask` 传对应 cmd。改 cmd 须两端同步。
+- **任务体来源**：Celery 收到的 `param` 是 apigate `TaskScheduler` 序列化产物——整行 `XlsGenerateTask` 字段 + `cmd`；`hotFileGenerate` 内 `task["id"]/["fields"]/["task_params"]/["generate_type"]/["target_suffix"]` 均取自该体。
+- **签名与响应判定**：`HTAdminCliectV1._request` 成功才返回含 `code:200` 与 `data` 的信封；**HTTP 非 200 时返回 `{"code":状态码, "msd":响应体}`（不含 `data`）**，业务失败（`code!=200`）同样无 `data`。
+- **⚠️ 历史缺陷与后端修复（`generate.py` 裸 `["data"]` 崩溃）**：`generate.py:37` 曾直接 `hotApi.file.getFileGenerateTaskItems({...})["data"]`，一旦该调用被拒（HTTP 非 200 或业务失败，响应无 `data` 键）即抛 `KeyError: 'data'`（task_id=507 日志崩溃）。**后端已于 2026-10-08 在 `repository/middleware/AdminAuthMiddeware.go` 修复**：`AdminAuthFilter` 现支持「裸 bizContent 双信封」——旧 celery 客户端 `HTAdminCliectV1` 只发 `bizContent`（不含顶层 `key`），修复后从 `bizContent` 解包 map 兜底取 `key`，使 `/admin/*` 签名鉴权对裸 bizContent 请求恢复可用。客户端新增/修改取数逻辑仍建议先判 `resp.get("code")==200` 再取 `resp["data"]`，杜绝裸 `["data"]` 下标。
+- **重新生成路径**：前端「重新生成」→ `re-execute`（`work_code=generate`）→ 重新分发 `task.generate.hotFileGenerate`；「手动推送」→ `work_code=notify` → 分发 `push.Notiyication.hot_file_generate_notify`。二者均由 Celery 执行，**结果异步落库**，前端需刷新列表读 `result.url`，不能假定同步返回。
+
+> 三仓库为 1:1:1 协作：`web.hottol.com`（触发/展示）↔ `apigate.hottol.com`（API/投递 MQ）↔ `com.alaikis.task`（Celery 消费/生成执行）。改动任一环的 cmd、cmd 参数、`/admin/file-cloud/generate/*` 接口签名时，须同步评估另外两环；分布式客户端以 `E:\workspace\com.alaikis.task` 为独立工作区处理，勿在前端或 apigate 仓库内改动 Python 客户端代码。

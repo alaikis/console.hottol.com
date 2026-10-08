@@ -133,7 +133,7 @@ export default class OrgDept extends React.Component {
                 ? that.renderTree(item.children)
                 : null;
             return (
-                <UI.TreeNode title={
+                <UI.Tree.Node title={
                     <span>
                         <span style={{ marginRight: 8 }}>{item.name}</span>
                         <UI.Tag size="small" color="blue">{item.id}</UI.Tag>
@@ -142,7 +142,7 @@ export default class OrgDept extends React.Component {
                     </span>
                 } key={item.id} treeKey={item.id}>
                     {children}
-                </UI.TreeNode>
+                </UI.Tree.Node>
             );
         });
     }

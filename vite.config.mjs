@@ -78,14 +78,13 @@ export default defineConfig({
     port: 3000,
     host: true,
     proxy: {
-      '/iam': {
-        target: 'http://127.0.0.1:6688',
-        changeOrigin: true,
-      },
-      '/api': {
-        target: 'https://api.hottol.com',
-        changeOrigin: true,
-      },
+      // 本地开发：所有 API 路径直接代理到后端 6688
+      '/tenant': { target: 'http://127.0.0.1:6688', changeOrigin: true },
+      '/system': { target: 'http://127.0.0.1:6688', changeOrigin: true },
+      '/quota': { target: 'http://127.0.0.1:6688', changeOrigin: true },
+      '/billing': { target: 'http://127.0.0.1:6688', changeOrigin: true },
+      '/op': { target: 'http://127.0.0.1:6688', changeOrigin: true },
+      '/api': { target: 'https://api.hottol.com', changeOrigin: true },
     }
   },
   test: {

@@ -150,7 +150,7 @@ export default class Layout extends Component{
         var currentTenant = that.state.currentTenant
         var icon = <FontAwesomeIcon icon={fas.faBuilding} style={{marginRight: '6px', color: '#FFFFFF'}}/>
         if (!currentTenant || !currentTenant.tenantId) {
-            return <span style={{color: '#FFFFFF', fontSize: '13px'}}>{icon}租户加载中...</span>
+            return null
         }
         var tenantName = currentTenant.tenantName || ''
         if (tenantList.length === 0) {

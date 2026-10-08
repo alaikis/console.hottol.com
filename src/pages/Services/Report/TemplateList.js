@@ -541,8 +541,8 @@ export default class TemplateList extends Component {
         <TemplateDesigner
           template={that.state.designerTemplate}
           open={that.state.designerShow}
-          onClose={that.handleCloseDesigner}
-          onSave={that.handleDesignerSave}
+          onClose={() => that.handleCloseDesigner()}
+          onSave={(template) => that.handleDesignerSave(template)}
         />
       </div>
     )

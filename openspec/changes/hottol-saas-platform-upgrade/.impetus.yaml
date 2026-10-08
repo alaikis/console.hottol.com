@@ -1,5 +1,5 @@
 workflow: full
-phase: build
+phase: archive
 issue_id: null
 issue_type: story
 design_doc: docs/superpowers/specs/2026-09-10-hottol-saas-platform-upgrade-design.md
@@ -16,8 +16,8 @@ verify_strategy: standard
 review_profile: standard
 verify_result: pass
 verification_report: openspec/changes/hottol-saas-platform-upgrade/.impetus/review/run-20260914-verify/report.md
-branch_status: pushed_to_remote
+branch_status: handled
 created_at: 2026-09-10
 verified_at: 2026-09-14
-archived: false
+archived: true
 subagent_dispatch: confirmed

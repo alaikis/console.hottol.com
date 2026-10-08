@@ -2,8 +2,8 @@ import axios from 'axios';
 
 const isDev = import.meta.env.DEV;
 const ssoUrl = import.meta.env.VITE_SSO_URL || "https://graph.hottol.com/sign";
-const apiUrl = false
-    ? "http://127.0.0.1:6688"
+const apiUrl = isDev
+    ? ""
     : (import.meta.env.VITE_API_URL || "https://api.hottol.com/iam");
 const GWAPIUrl = import.meta.env.VITE_GW_API_URL || "https://api.hottol.com/op";
 const allowedOrigin = import.meta.env.VITE_APP_ORIGIN || "https://devhub.hottol.com";
@@ -141,7 +141,8 @@ axios.interceptors.response.use(
 const HttpPost = (url, params = null, config = {}) => {
     var api = url;
     if (url.indexOf('http') === -1) {
-        api = `${apiUrl}/${url}`
+        // 避免双斜杠：apiUrl 末尾无 /，url 开头可能有 /
+        api = apiUrl.replace(/\/+$/, '') + '/' + url.replace(/^\/+/, '');
     }
     return axios.post(api, params, config)
 }
@@ -149,7 +150,7 @@ const HttpPost = (url, params = null, config = {}) => {
 const HttpPostBlob = (url, params = null) => {
     var api = url;
     if (url.indexOf('http') === -1) {
-        api = `${apiUrl}/${url}`
+        api = apiUrl.replace(/\/+$/, '') + '/' + url.replace(/^\/+/, '');
     }
     return axios.post(api, params, { responseType: 'blob' })
 }
