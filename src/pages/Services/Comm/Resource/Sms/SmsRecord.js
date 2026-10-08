@@ -117,7 +117,7 @@ export default class SmsRecord extends Component {
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <UI.Button shape={"round"} type={"circle"} style={{color:"white", backgroundColor: row.sent ? "darkseagreen" : "tomato", border: "none"}}>{row.sent ? '是' : '否'}</UI.Button>
+                        <UI.Button shape={"circle"} type={"primary"} style={{color:"white", backgroundColor: row.sent ? "darkseagreen" : "tomato", border: "none"}}>{row.sent ? '是' : '否'}</UI.Button>
                     )
                 }
             },

@@ -147,7 +147,7 @@ export default class Client extends Component
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <UI.Button shape={"round"} type={"circle"}>{row.compress ? '是' : '否'}</UI.Button>
+                        <UI.Button shape={"circle"} type={"primary"}>{row.compress ? '是' : '否'}</UI.Button>
                     )
                 }
             },
@@ -156,7 +156,7 @@ export default class Client extends Component
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <UI.Button shape={"round"} type={"circle"}>{row.crypt ? '是' : '否'}</UI.Button>
+                        <UI.Button shape={"circle"} type={"primary"}>{row.crypt ? '是' : '否'}</UI.Button>
                     )
                 }
             },
@@ -165,7 +165,7 @@ export default class Client extends Component
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <UI.Button shape={"round"} type={"circle"} style={{background: row.state ? "darkseagreen" : "darkred", color: "#fff"}}>{row.state ? '是' : '否'}</UI.Button>
+                        <UI.Button shape={"circle"} type={"primary"} style={{background: row.state ? "darkseagreen" : "darkred", color: "#fff"}}>{row.state ? '是' : '否'}</UI.Button>
                     )
                 }
             },

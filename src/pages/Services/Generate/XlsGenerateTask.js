@@ -139,7 +139,7 @@ export default class XlsGenerateTask extends Component {
         key: 'id',
         render: function(value, row, index) {
           return (
-            <ui.Button shape={'round'} type={'circle'}>{row.state ? '是' : '否'}</ui.Button>
+            <ui.Button shape={'circle'} type={'primary'}>{row.state ? '是' : '否'}</ui.Button>
           )
         }
       },

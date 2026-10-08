@@ -165,7 +165,7 @@ export default class Job extends Component{
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <UI.Button shape={"round"} type={"circle"}>{row.trigger_status ?　'是' : '否'}</UI.Button>
+                        <UI.Button shape={"circle"} type={"primary"}>{row.trigger_status ? '是' : '否'}</UI.Button>
                     )
                 }
             },

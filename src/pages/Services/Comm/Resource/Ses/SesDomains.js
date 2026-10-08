@@ -272,7 +272,7 @@ export default class SesDomains extends Component{
                 key: "ExpectedValue",
                 render: function (value, row, index) {
                     return (
-                        <UI.Button type={row.Status ? "paimary" : null} danger={!row.Status} shape={"circle"}>
+                        <UI.Button type={row.Status ? "primary" : null} danger={!row.Status} shape={"circle"}>
                             {row.Status ? '是' : '否'}
                         </UI.Button>
                     )

@@ -154,7 +154,7 @@ export default class PortsForwarding extends Component
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <UI.Button shape={"round"} type={"circle"}>{row.state ? '是' : '否'}</UI.Button>
+                        <UI.Button shape={"circle"} type={"primary"}>{row.state ? '是' : '否'}</UI.Button>
                     )
                 }
             },

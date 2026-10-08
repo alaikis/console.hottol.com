@@ -151,7 +151,7 @@ export default class EIamEndpoint extends Component {
                 key: "id",
                 render: function (value, row, index) {
                     return (
-                        <UI.Button shape={"round"} type={"circle"} style={{backgroundColor: row.state ? "green" : "red",color: "white"}}>{row.state ? '是' : '否'}</UI.Button>
+                        <UI.Button shape={"circle"} type={"primary"} style={{backgroundColor: row.state ? "green" : "red",color: "white"}}>{row.state ? '是' : '否'}</UI.Button>
                     )
                 }
             },
