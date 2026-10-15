@@ -27,13 +27,29 @@ export default class Client extends Component
             editShow: false,
             editCurr: {},
             submitting: false,
-            settings: []
+            settings: [],
+            cnameSuffix: ".lrp.1986881.xyz"
         }
     }
     componentDidMount()
     {
         this.settingSync()
+        this.cnameSuffixSync()
         this.tableDataSync(1)
+    }
+
+    /**
+     * 拉取 INP CNAME 后缀（tb_system_config service=INP code=cname_suffix）
+     * 未配置时后端返回空串，前端降级到 .lrp.1986881.xyz
+     */
+    cnameSuffixSync() {
+        var that = this
+        apis.inpCnameSuffix({}).then(function (resp) {
+            var val = resp.data && resp.data.data && resp.data.data.value
+            if (val && val !== "null") {
+                that.setState({ cnameSuffix: val })
+            }
+        }).catch(function () {})
     }
 
     /**
@@ -134,7 +150,7 @@ export default class Client extends Component
                         <div>
                             <p>linux（在 windows下将npc替换为npc.exe）</p>
                             <pre style={{padding:"8px",background:"#f2f2f2"}}>
-                                ./npc install -server={row.endpoint.code}.inp.alai.pub:8024 -vkey={row.vkey} -type=tcp
+                                ./npc install -server={row.endpoint.code}{that.state.cnameSuffix}:8024 -vkey={row.vkey} -type=tcp
                             </pre>
                             <p><b>启动：</b>npc start</p>
                             <p><b>停止：</b>npc stop</p>

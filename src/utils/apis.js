@@ -200,6 +200,14 @@ var apis = {
         return HttpPost("inp/tunnellist", filter)
     },
     /**
+     * 内网穿透 CNAME 后缀（读 tb_system_config service=INP code=cname_suffix）
+     * @param filter
+     * @returns {Promise<AxiosResponse<any>> | Promise<axios.AxiosResponse<any>> | *}
+     */
+    inpCnameSuffix: function (filter) {
+        return HttpPost("inp/cnamesuffix", filter || {})
+    },
+    /**
      * 手动运行任务
      * @param jobId
      * @returns {*}

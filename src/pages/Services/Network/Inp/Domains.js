@@ -27,13 +27,29 @@ export default class Domains extends Component
             editShow: false,
             editCurr: {},
             submitting: false,
-            clients: []
+            clients: [],
+            cnameSuffix: ".lrp.1986881.xyz"
         }
     }
     componentDidMount()
     {
         this.clientSync()
+        this.cnameSuffixSync()
         this.tableDataSync(1)
+    }
+
+    /**
+     * 拉取 INP CNAME 后缀（tb_system_config service=INP code=cname_suffix）
+     * 未配置时后端返回空串，前端降级到 .lrp.1986881.xyz
+     */
+    cnameSuffixSync() {
+        var that = this
+        apis.inpCnameSuffix({}).then(function (resp) {
+            var val = resp.data && resp.data.data && resp.data.data.value
+            if (val && val !== "null") {
+                that.setState({ cnameSuffix: val })
+            }
+        }).catch(function () {})
     }
 
     /**
@@ -146,7 +162,7 @@ export default class Domains extends Component
                 title: "CNAME",
                 key: "id",
                 render: function (value, row, index) {
-                    return `${row.client.endpoint.code}.inp.alai.pub`
+                    return `${row.client.endpoint.code}${that.state.cnameSuffix}`
                 }
             },
             {
