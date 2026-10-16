@@ -2,6 +2,11 @@ import axios from 'axios';
 
 const isDev = import.meta.env.DEV;
 const ssoUrl = import.meta.env.VITE_SSO_URL || "https://graph.hottol.com/sign";
+// 登录页原始地址（graph.hottol.com）：未登录时整页跳转的登录入口，
+// 登录成功后由 graph 回跳 /sso?code=...（由 SSO 页用 code 兑换 appToken）。
+// 与 VITE_SSO_URL 分离——VITE_SSO_URL 指向 devhub 的 /sso 路由页，
+// SSO_GRAPH 永远指向 graph.hottol.com 登录表单页，双保险避免「跳到 /sso 无 code 死循环」。
+const ssoGraphUrl = import.meta.env.VITE_SSO_GRAPH_URL || "https://graph.hottol.com/sign";
 const apiUrl = isDev
     ? ""
     : (import.meta.env.VITE_API_URL || "https://api.hottol.com/iam");
@@ -10,6 +15,7 @@ const allowedOrigin = import.meta.env.VITE_APP_ORIGIN || "https://devhub.hottol.
 
 export var BaseUrl = {
     SSO: ssoUrl,
+    SSO_GRAPH: ssoGraphUrl,
     API: apiUrl
 }
 
@@ -79,8 +85,12 @@ export function getUploadProps() {
 
 function getSignUrl() {
     var queryParams= window.location.search
+    // 未登录整页跳转目标：graph.hottol.com 登录表单页（SSO_GRAPH），
+    // 登录成功后 graph 回跳当前 /sso 路由带 code，由 SSO 页兑换 token。
+    // 不再用 VITE_SSO_URL（devhub /sso 路由页）——它会因无 code 触发死循环。
+    var ssoGraph = (typeof BaseUrl !== "undefined" && BaseUrl.SSO_GRAPH) || "https://graph.hottol.com/sign";
     var redirectPath = `${window.location.pathname}${queryParams ?? ''}`
-    return `${ssoUrl}?redirectUrl=${encodeURI(redirectPath)}`
+    return `${ssoGraph}?redirectUrl=${encodeURI(redirectPath)}`
 }
 
 axios.interceptors.request.use(
