@@ -37,6 +37,8 @@ export default class SSO extends Component {
             return;
         }
 
+        // 兑换端点 = 后端 /graph/exchangetoken（Beego 自动路由：方法名 ExchangeToken，
+        // 且 AuthMiddleware.go OPENPATH 已列入免鉴权开放路径），用 code 兑换 appToken。
         HttpPost("graph/exchangetoken", { code: code })
             .then((res) => {
                 if (res.data.code === 200 && res.data.data) {

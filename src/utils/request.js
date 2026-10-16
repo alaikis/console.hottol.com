@@ -1,12 +1,13 @@
 import axios from 'axios';
 
 const isDev = import.meta.env.DEV;
-const ssoUrl = import.meta.env.VITE_SSO_URL || "https://graph.hottol.com/sign";
 // 登录页原始地址（graph.hottol.com）：未登录时整页跳转的登录入口，
 // 登录成功后由 graph 回跳 /sso?code=...（由 SSO 页用 code 兑换 appToken）。
-// 与 VITE_SSO_URL 分离——VITE_SSO_URL 指向 devhub 的 /sso 路由页，
-// SSO_GRAPH 永远指向 graph.hottol.com 登录表单页，双保险避免「跳到 /sso 无 code 死循环」。
-const ssoGraphUrl = import.meta.env.VITE_SSO_GRAPH_URL || "https://graph.hottol.com/sign";
+// 不依赖 .env（Vite 构建时 VITE_* 已内联、且 .env.production 不入库，打包后丢失），
+// 直接写死，保证任何构建产物未登录都能跳回 graph 登录页。
+const ssoGraphUrl = "https://graph.hottol.com/sign";
+// VITE_SSO_URL 仅作 devhub /sso 兑换页的可选覆盖；缺省同样写死，避免打包后 undefined。
+const ssoUrl = import.meta.env.VITE_SSO_URL || "https://devhub.hottol.com/sso";
 const apiUrl = isDev
     ? ""
     : (import.meta.env.VITE_API_URL || "https://api.hottol.com/iam");
