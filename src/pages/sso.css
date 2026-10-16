@@ -1,40 +1,61 @@
+/* SSO 登录页：全屏柔和渐变背景 + 居中卡片（替代原「黑底白补丁」观感） */
 .sso-page {
     min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #f5f7fa;
-    padding: 24px;
+    padding: 32px 20px;
+    /* 与 antd 主色一致的柔和蓝紫渐变，符合管理控制台品牌调性 */
+    background: linear-gradient(135deg, #e8edf7 0%, #f3f0fa 55%, #eef2fb 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+/* 背景装饰：右上角柔光圆，增加层次不喧宾夺主 */
+.sso-page::before {
+    content: "";
+    position: absolute;
+    top: -120px;
+    right: -80px;
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(102, 126, 234, 0.18) 0%, rgba(102, 126, 234, 0) 70%);
+    pointer-events: none;
 }
 
 .sso-card {
     width: 100%;
-    max-width: 420px;
-    border-radius: 12px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+    max-width: 440px;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 10px 40px rgba(30, 45, 90, 0.10);
+    position: relative;
+    z-index: 1;
 }
 
 .sso-brand {
     text-align: center;
-    padding: 32px 32px 0;
+    padding: 36px 32px 8px;
 }
 
 .sso-logo {
-    width: 56px;
-    height: 56px;
-    border-radius: 14px;
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: #fff;
-    font-size: 26px;
+    font-size: 28px;
     font-weight: 700;
-    line-height: 56px;
-    margin: 0 auto 12px;
+    line-height: 60px;
+    margin: 0 auto 14px;
     text-align: center;
+    box-shadow: 0 6px 18px rgba(102, 126, 234, 0.30);
 }
 
 .sso-content {
-    padding: 32px;
-    min-height: 200px;
+    padding: 28px 32px 40px;
+    min-height: 180px;
     display: flex;
     align-items: center;
     justify-content: center;

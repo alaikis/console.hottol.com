@@ -93,7 +93,7 @@ export default class SSO extends Component {
 
         return (
             <div className="sso-page">
-                <Card className="sso-card" bordered={false}>
+                <Card className="sso-card" bordered={false} bodyStyle={{padding: 0}}>
                     <div className="sso-brand">
                         <div className="sso-logo">H</div>
                         <Title level={3} style={{ margin: 0, color: "#1a1a1a" }}>

@@ -366,11 +366,10 @@ export default class Layout extends Component{
         // T6.3 修复轮次：管理区菜单每次渲染只构建一次，避免在 items 中重复调用 buildAdminMenuItems
         var adminMenuItems = that.buildAdminMenuItems();
         if (currpath === '/sso') {
+            // SSO 登录页：全屏浅色背景由 SSO.js 的 .sso-page 接管（居中卡片设计），
+            // 此处不再叠加黑色遮罩与 25vh 留白，避免「黑底白补丁」的割裂观感。
             return (
-                <div id="sign" style={{height:"100vh",width:"100vw",backgroundColor:"rgba(0,0,0,.7)",textAlign:"center", padding:"25vh"}}>
-                    <Spin size="large" tip="Verifying Your Information..."/>
-                    <SSORouter/>
-                </div>
+                <SSORouter/>
             )
         } else {
             return (
