@@ -86,12 +86,66 @@ export function getUploadProps() {
 
 function getSignUrl() {
     var queryParams= window.location.search
-    // 未登录整页跳转目标：graph.hottol.com 登录表单页（SSO_GRAPH），
-    // 登录成功后 graph 回跳当前 /sso 路由带 code，由 SSO 页兑换 token。
-    // 不再用 VITE_SSO_URL（devhub /sso 路由页）——它会因无 code 触发死循环。
+    // 未登录整页跳转目标：graph.hottol.com 登录表单页（SSO_GRAPH，代码内写死，不依赖 .env），
+    // 登录成功后 graph 回跳 devhub/sso?code=...，由 SSO 页兑换 token。
+    // redirectUrl 只传纯路径（不含查询串）——graph 回跳时自行拼 code 到 /sso，
+    // 若把 location.search（如 &redirectUrl=/）原样带回会二次叠加参数、造成循环。
     var ssoGraph = (typeof BaseUrl !== "undefined" && BaseUrl.SSO_GRAPH) || "https://graph.hottol.com/sign";
-    var redirectPath = `${window.location.pathname}${queryParams ?? ''}`
+    var redirectPath = window.location.pathname;
     return `${ssoGraph}?redirectUrl=${encodeURI(redirectPath)}`
+}
+
+// 循环跳保护：localStorage 计数 + 时间戳窗口。
+// 同一用户 30 秒内跳登录页 ≥3 次说明存在死循环（graph 未正确回跳 /sso?code=、
+// 兑换失败、或部署侧异常），此时停止自动跳转，停在当前页并提示手动处理，
+// 避免「/sso ↔ graph 反复横跳」把用户锁死在循环里。
+const SSO_REDIRECT_GUARD_KEY = "sso_redirect_guard";
+const SSO_REDIRECT_GUARD_WINDOW_MS = 30000;
+const SSO_REDIRECT_GUARD_LIMIT = 3;
+
+// 检查是否应放行本次跳转；返回 false 表示已达循环保护阈值，调用方应放弃跳转。
+function allowSsoRedirect() {
+    var now = Date.now();
+    var rec = {};
+    try {
+        rec = JSON.parse(localStorage.getItem(SSO_REDIRECT_GUARD_KEY) || "{}");
+    } catch (e) {
+        rec = {};
+    }
+    var recent = (Array.isArray(rec.hits) ? rec.hits : []).filter(function (t) {
+        return now - t < SSO_REDIRECT_GUARD_WINDOW_MS;
+    });
+    if (recent.length >= SSO_REDIRECT_GUARD_LIMIT) {
+        return false;
+    }
+    recent.push(now);
+    rec.hits = recent;
+    try {
+        localStorage.setItem(SSO_REDIRECT_GUARD_KEY, JSON.stringify(rec));
+    } catch (e) {
+        // 存储不可用时不阻塞跳转
+    }
+    return true;
+}
+
+// 登录成功（SSO 兑换 token 成功）后调用，清掉循环保护计数。
+function clearSsoRedirectGuard() {
+    try {
+        localStorage.removeItem(SSO_REDIRECT_GUARD_KEY);
+    } catch (e) {
+        // ignore
+    }
+}
+
+// 触达循环保护时的降级提示：停在当前页，提示用户手动点登录（不自动跳，避免锁死）。
+function warnSsoRedirectLoop() {
+    try {
+        var msg = "登录跳转异常（短时间内多次跳转），已停止自动跳转。\n"
+            + "请手动访问登录页：https://graph.hottol.com/sign";
+        window.alert(msg);
+    } catch (e) {
+        // ignore
+    }
 }
 
 axios.interceptors.request.use(
@@ -99,7 +153,12 @@ axios.interceptors.request.use(
         let appToken = localStorage.getItem('appToken')
         let currPath = window.location.pathname
         if (!appToken && currPath!=='/sso') {
-            window.location.href = getSignUrl()
+            // 循环跳保护：短时间多次跳登录页时停止自动跳转，停在当前页提示手动处理
+            if (allowSsoRedirect()) {
+                window.location.href = getSignUrl()
+            } else {
+                warnSsoRedirectLoop()
+            }
         } else {
             // T6.3 修复轮次：管理面 AdminPost 会预置 HMAC 签名头，若此处无条件覆盖会把
             // 管理面请求的 Authorization 错写成 AppToken，导致 AdminAuthFilter 校验失败
@@ -142,7 +201,12 @@ axios.interceptors.response.use(
     response => {
         let currPath = window.location.pathname
         if (response.data.code === 900 && currPath!=='/sso') {
-            window.location.href = getSignUrl()
+            // 循环跳保护（同请求拦截器）：900 认证失败也受 30s/3 次阈值约束
+            if (allowSsoRedirect()) {
+                window.location.href = getSignUrl()
+            } else {
+                warnSsoRedirectLoop()
+            }
         } else {
             return response
         }
@@ -271,4 +335,4 @@ const GWAPI = {
 }
 
 export default HttpPost
-export {GWAPI, HttpPostBlob, AdminPost, getSigure}
+export {GWAPI, HttpPostBlob, AdminPost, getSigure, clearSsoRedirectGuard}

@@ -1,5 +1,5 @@
 import React, { Component, useState, useEffect } from "react";
-import HttpPost, { BaseUrl, decodeJwtClaims, getClaimTenantId } from "../utils/request";
+import HttpPost, { BaseUrl, decodeJwtClaims, getClaimTenantId, clearSsoRedirectGuard } from "../utils/request";
 import * as UI from "antd";
 import "./sso.css";
 
@@ -43,6 +43,8 @@ export default class SSO extends Component {
             .then((res) => {
                 if (res.data.code === 200 && res.data.data) {
                     localStorage.setItem("appToken", res.data.data);
+                    // 登录成功：清掉循环跳保护计数，避免影响下次正常跳转
+                    clearSsoRedirectGuard();
                     // T7.2 平滑迁移（登录态双 claim 兼容）：
                     // 后端 ExchangeToken 现签发 User + tenant_id（新）+ merchant_id（旧）+ session_id。
                     // 前端把 token 视为不透明串（鉴权由 ApiFilter/TenantFilter 完成），此处仅做
