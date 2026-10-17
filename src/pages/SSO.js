@@ -5,7 +5,8 @@ import * as UI from "antd";
 import "./sso.css";
 
 const { Spin, Result, Button, Typography, Space, Countdown, Card } = UI;
-const { Title, Text } = Typography;
+const Title = Typography.Title;
+const Text = Typography.Text;
 
 export default class SSO extends Component {
     constructor(props) {
@@ -28,13 +29,16 @@ export default class SSO extends Component {
         const code = params.get("code");
         const redirectUrl = params.get("redirectUrl") || "/";
 
-        // 如果已有 token，说明已登录，直接跳转目标页
         if (localStorage.getItem('appToken')) {
             window.location.href = redirectUrl;
             return;
         }
 
         if (!code) {
+            // 清除重定向保护计数（正常登录流程触发，不应计入循环）
+            try {
+                localStorage.removeItem("sso_redirect_guard");
+            } catch (e) {}
             var target = SSO_CONFIG.GRAPH_URL;
             var sep = target.indexOf("?") === -1 ? "?" : "&";
             window.location.replace(target + sep + "redirectUrl=" + encodeURIComponent(redirectUrl));
