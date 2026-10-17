@@ -1,13 +1,7 @@
 import axios from 'axios';
+import { SSO_CONFIG } from './ssoConfig';
 
 const isDev = import.meta.env.DEV;
-// 登录页原始地址（graph.hottol.com）：未登录时整页跳转的登录入口，
-// 登录成功后由 graph 回跳 /sso?code=...（由 SSO 页用 code 兑换 appToken）。
-// 不依赖 .env（Vite 构建时 VITE_* 已内联、且 .env.production 不入库，打包后丢失），
-// 直接写死，保证任何构建产物未登录都能跳回 graph 登录页。
-const ssoGraphUrl = "https://graph.hottol.com/sign";
-// VITE_SSO_URL 仅作 devhub /sso 兑换页的可选覆盖；缺省同样写死，避免打包后 undefined。
-const ssoUrl = import.meta.env.VITE_SSO_URL || "https://devhub.hottol.com/sso";
 const apiUrl = isDev
     ? ""
     : (import.meta.env.VITE_API_URL || "https://api.hottol.com/iam");
@@ -15,8 +9,8 @@ const GWAPIUrl = import.meta.env.VITE_GW_API_URL || "https://api.hottol.com/op";
 const allowedOrigin = import.meta.env.VITE_APP_ORIGIN || "https://devhub.hottol.com";
 
 export var BaseUrl = {
-    SSO: ssoUrl,
-    SSO_GRAPH: ssoGraphUrl,
+    SSO: SSO_CONFIG.CALLBACK_URL,
+    SSO_GRAPH: SSO_CONFIG.GRAPH_URL,
     API: apiUrl
 }
 
@@ -85,14 +79,8 @@ export function getUploadProps() {
 }
 
 function getSignUrl() {
-    var queryParams= window.location.search
-    // 未登录整页跳转目标：graph.hottol.com 登录表单页（SSO_GRAPH，代码内写死，不依赖 .env），
-    // 登录成功后 graph 回跳 devhub/sso?code=...，由 SSO 页兑换 token。
-    // redirectUrl 只传纯路径（不含查询串）——graph 回跳时自行拼 code 到 /sso，
-    // 若把 location.search（如 &redirectUrl=/）原样带回会二次叠加参数、造成循环。
-    var ssoGraph = (typeof BaseUrl !== "undefined" && BaseUrl.SSO_GRAPH) || "https://graph.hottol.com/sign";
     var redirectPath = window.location.pathname;
-    return `${ssoGraph}?redirectUrl=${encodeURI(redirectPath)}`
+    return `${SSO_CONFIG.GRAPH_URL}?redirectUrl=${encodeURI(redirectPath)}`
 }
 
 // 循环跳保护：localStorage 计数 + 时间戳窗口。

@@ -1,5 +1,6 @@
-import React, { Component, useState, useEffect } from "react";
+import React, { Component } from "react";
 import HttpPost, { BaseUrl, decodeJwtClaims, getClaimTenantId, clearSsoRedirectGuard } from "../utils/request";
+import { SSO_CONFIG } from "../utils/ssoConfig";
 import * as UI from "antd";
 import "./sso.css";
 
@@ -28,10 +29,7 @@ export default class SSO extends Component {
         const redirectUrl = params.get("redirectUrl") || "/";
 
         if (!code) {
-            // 双保险：未携带 code 落地到 /sso（如 env 误配 VITE_SSO_URL 指向本路由页），
-            // 立即整页跳转 graph.hottol.com 登录表单页，避免「死在 /sso 报错死循环」。
-            // 保留 redirectUrl 透传，graph 登录成功后仍回跳原目标。
-            var target = (BaseUrl.SSO_GRAPH || "https://graph.hottol.com/sign");
+            var target = SSO_CONFIG.GRAPH_URL;
             var sep = target.indexOf("?") === -1 ? "?" : "&";
             window.location.replace(target + sep + "redirectUrl=" + encodeURIComponent(redirectUrl));
             return;
@@ -137,12 +135,12 @@ export default class SSO extends Component {
                                 subTitle={description}
                                 extra={[
                                     <Space key="actions" size="middle">
-                                         <Button
-                                             type="primary"
-                                             onClick={() => {
-                                                 window.location.href = BaseUrl.SSO_GRAPH || "https://graph.hottol.com/sign";
-                                             }}
-                                         >
+<Button
+                                              type="primary"
+                                              onClick={() => {
+                                                  window.location.href = SSO_CONFIG.GRAPH_URL;
+                                              }}
+                                          >
                                              返回登录页
                                          </Button>
                                         <Button
