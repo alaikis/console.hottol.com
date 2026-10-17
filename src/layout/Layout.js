@@ -5,7 +5,7 @@ import fas from "../utils/icons"
 import { resolveMenuIcon } from "../utils/icons"
 import { groupServiceMenus, ADMIN_GROUP_DEFS } from "../utils/fixmenu"
 
-import {Select,Dropdown,Badge,Spin,Menu,Button,Divider} from "antd";
+import {Select,Dropdown,Badge,Menu,Button,Divider} from "antd";
 import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
 import {createBrowserHistory } from "history"
