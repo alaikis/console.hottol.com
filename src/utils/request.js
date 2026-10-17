@@ -141,29 +141,23 @@ axios.interceptors.request.use(
         let appToken = localStorage.getItem('appToken')
         let currPath = window.location.pathname
         if (!appToken && currPath!=='/sso') {
-            // 循环跳保护：短时间多次跳登录页时停止自动跳转，停在当前页提示手动处理
             if (allowSsoRedirect()) {
                 window.location.href = getSignUrl()
             } else {
                 warnSsoRedirectLoop()
             }
+        } else if (appToken && currPath==='/sso') {
+            // 已有 token 且在 /sso 页面，说明是登录成功后回跳，直接跳转目标页
+            var redirectUrl = new URLSearchParams(window.location.search).get('redirectUrl') || '/';
+            window.location.href = redirectUrl;
+        } else if (!appToken && currPath==='/sso') {
+            // /sso 页面且无 token：可能是 OAuth 回跳时 code 已过期或被拒绝
+            // 不触发拦截器重定向（由 SSO 页面 handleExchange 处理）
+            return config
         } else {
-            // T6.3 修复轮次：管理面 AdminPost 会预置 HMAC 签名头，若此处无条件覆盖会把
-            // 管理面请求的 Authorization 错写成 AppToken，导致 AdminAuthFilter 校验失败
-            // （恒 500 "Hint,With incorrect token!"）。仅在未带 Authorization 时才补 AppToken。
             if (appToken && !config.headers.Authorization) {
                 config.headers.Authorization = 'AppToken ' + appToken
             }
-            // T6.5 租户切换：所有请求携带当前租户标识（请求头 X-Tenant-Id）。
-            // 值来自 localStorage.currentTenantId，由 Layout 在 /tenant/switch 成功后写入；
-            // 后端 TenantFilter 读取该头做归属校验（目标租户必须属于当前用户），
-            // 校验失败回退用户默认租户（防越权），未携带时默认租户。
-            // 单租户用户无该键（/tenant/list 为空，不显示切换），请求不带此头，行为与改造前一致。
-            //
-            // T7.2 平滑迁移兜底：若本地尚未写入 currentTenantId（如刚跳转、尚未拉 /tenant/current），
-            // 从 JWT claims 取租户标识——新 claim tenant_id 优先、旧 claim merchant_id 兜底
-            // （迁移期二者等价，均等于后端默认租户，请求头与后端默认租户一致则快速路径放行，
-            // 不会触发越权回退）。两代 token / 两代前端均无需改动即可继续鉴权。
             var currentTenantId = localStorage.getItem('currentTenantId')
             if (!currentTenantId) {
                 var fallbackTenantId = getClaimTenantId(decodeJwtClaims(appToken))
@@ -189,7 +183,6 @@ axios.interceptors.response.use(
     response => {
         let currPath = window.location.pathname
         if (response.data.code === 900 && currPath!=='/sso') {
-            // 循环跳保护（同请求拦截器）：900 认证失败也受 30s/3 次阈值约束
             if (allowSsoRedirect()) {
                 window.location.href = getSignUrl()
             } else {
@@ -198,6 +191,17 @@ axios.interceptors.response.use(
         } else {
             return response
         }
+    },
+    err => {
+        let currPath = window.location.pathname
+        if (err.response && err.response.status === 401 && currPath!=='/sso') {
+            if (allowSsoRedirect()) {
+                window.location.href = getSignUrl()
+            } else {
+                warnSsoRedirectLoop()
+            }
+        }
+        return Promise.reject(err)
     }
 )
 

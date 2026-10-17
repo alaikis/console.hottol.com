@@ -28,6 +28,12 @@ export default class SSO extends Component {
         const code = params.get("code");
         const redirectUrl = params.get("redirectUrl") || "/";
 
+        // 如果已有 token，说明已登录，直接跳转目标页
+        if (localStorage.getItem('appToken')) {
+            window.location.href = redirectUrl;
+            return;
+        }
+
         if (!code) {
             var target = SSO_CONFIG.GRAPH_URL;
             var sep = target.indexOf("?") === -1 ? "?" : "&";
