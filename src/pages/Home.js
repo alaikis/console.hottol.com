@@ -1,8 +1,9 @@
 import React, { Component } from "react";
-import HttpPost, { BaseUrl } from "../utils/request";
+import HttpPost from "../utils/request";
 import apis from '../utils/apis'
 import './home.css';
 import * as UI from 'antd'
+import { PageHeader } from '@ant-design/pro-layout'
 import {
     ThunderboltOutlined,
     AppstoreOutlined,
@@ -779,22 +780,22 @@ export default class Home extends Component {
 
         return (
             <div className="home-container">
-                {/* 头部：渐变欢迎条 + 用户快捷入口 */}
-                <div className="home-header">
-                    <div className="home-header-left">
-                        <h1>工作台</h1>
-                        <p>欢迎回来，{that.state.staf?.nickName || '用户'}，祝你一天工作顺利</p>
-                    </div>
-                    <div className="home-header-right">
-                        <div className="icon-btn" title="通知"><BellOutlined /></div>
-                        <div className="icon-btn" title="账户信息" onClick={() => { window.location.href = '/corp/info'; }}><UserOutlined /></div>
-                        <div className="icon-btn" title="退出登录" onClick={() => {
-                            localStorage.removeItem("appToken");
-                            localStorage.removeItem("currentTenantId");
-                            window.location.reload();
-                        }}><LogoutOutlined /></div>
-                    </div>
-                </div>
+                {/* 页头：与其他页面统一的 PageHeader 风格 */}
+                <PageHeader
+                    title="工作台"
+                    subTitle={'欢迎回来，' + (that.state.staf?.nickName || '用户') + '，祝你一天工作顺利'}
+                    extra={[
+                        <div className="home-header-right" key="actions">
+                            <div className="icon-btn" title="通知"><BellOutlined /></div>
+                            <div className="icon-btn" title="账户信息" onClick={() => { window.location.href = '/corp/info'; }}><UserOutlined /></div>
+                            <div className="icon-btn" title="退出登录" onClick={() => {
+                                localStorage.removeItem("appToken");
+                                localStorage.removeItem("currentTenantId");
+                                window.location.reload();
+                            }}><LogoutOutlined /></div>
+                        </div>
+                    ]}
+                />
 
                 {/* 用量概览：配额占用环形进度 + 账户余额 */}
                 {that.renderUsageOverview()}
