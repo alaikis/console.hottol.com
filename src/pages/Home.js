@@ -81,6 +81,7 @@ import {
     UploadOutlined,
     SafetyOutlined,
     UnlockOutlined,
+    LogoutOutlined,
 } from '@ant-design/icons';
 
 const iconMap = {
@@ -767,153 +768,102 @@ export default class Home extends Component {
             { title: '待处理金额', value: that.state.financeStats.pendingAmount.toFixed(2), icon: WalletOutlined, color: '#f093fb', prefix: '¥' },
         ];
 
+        var quickActions = [
+            { href: '/Self/Order/orders', icon: ShoppingCartOutlined, color: '#1677ff', label: '订单管理' },
+            { href: '/Self/Finance/invoice', icon: FileTextOutlined, color: '#52c41a', label: '发票管理' },
+            { href: '/Self/Finance/recharge', icon: WalletOutlined, color: '#fa8c16', label: '充值缴费' },
+            { href: '/report/template/list', icon: FileExcelOutlined, color: '#722ed1', label: '报表模板' },
+            { href: '/Self/corp/info', icon: BuildOutlined, color: '#13c2c2', label: '企业管理' },
+            { href: '/files/generate/task', icon: FileExcelOutlined, color: '#52c41a', label: '生成任务' },
+        ];
+
         return (
-            <div style={{ padding: '0 4px' }}>
-                {/* Header Bar */}
-                <div style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    marginBottom: 16,
-                    padding: '0 4px'
-                }}>
-                    <div>
-                        <h2 style={{ fontSize: 21, fontWeight: 600, color: '#1a1a1a', margin: 0, lineHeight: 1.2 }}>
-                            工作台
-                        </h2>
-                        <p style={{ fontSize: 13, color: '#8c8c8c', margin: '4px 0 0' }}>
-                            欢迎回来，{that.state.staf?.nickName || '用户'}
-                        </p>
+            <div className="home-container">
+                {/* 头部：渐变欢迎条 + 用户快捷入口 */}
+                <div className="home-header">
+                    <div className="home-header-left">
+                        <h1>工作台</h1>
+                        <p>欢迎回来，{that.state.staf?.nickName || '用户'}，祝你一天工作顺利</p>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-                        <SearchOutlined style={{ fontSize: 16, color: '#8c8c8c', cursor: 'pointer' }} />
-                        <UI.Badge count={0} showZero size="small" dot style={{ boxShadow: 'none' }}>
-                            <BellOutlined style={{ fontSize: 16, color: '#8c8c8c' }} />
-                        </UI.Badge>
-                        <UI.Dropdown
-                            menu={{
-                                items: [
-                                    { key: 'profile', label: '账户信息', onClick: () => { window.location.href = '/corp/info'; } },
-                                    { key: 'logout', label: '退出登录', onClick: () => { window.location.href = BaseUrl.SSO; } },
-                                ],
-                            }}
-                            trigger={['click']}
-                        >
-                            <UserOutlined style={{ fontSize: 16, color: '#8c8c8c', cursor: 'pointer' }} />
-                        </UI.Dropdown>
+                    <div className="home-header-right">
+                        <div className="icon-btn" title="通知"><BellOutlined /></div>
+                        <div className="icon-btn" title="账户信息" onClick={() => { window.location.href = '/corp/info'; }}><UserOutlined /></div>
+                        <div className="icon-btn" title="退出登录" onClick={() => {
+                            localStorage.removeItem("appToken");
+                            localStorage.removeItem("currentTenantId");
+                            window.location.reload();
+                        }}><LogoutOutlined /></div>
                     </div>
                 </div>
 
-                {/* 用量概览：配额占用环形进度 + 账户余额（T6.1 新增，失败降级不影响其余内容） */}
+                {/* 用量概览：配额占用环形进度 + 账户余额 */}
                 {that.renderUsageOverview()}
 
-                {/* Metrics Row - Golden Ratio: primary span=5, secondary span=3 */}
-                <UI.Row gutter={[12, 12]} style={{ marginBottom: 20 }}>
-                    {metrics.slice(0, 3).map((m, idx) => (
-                        <UI.Col span={5} key={idx}>
-                            <div style={{
-                                background: '#fff',
-                                borderRadius: '12px',
-                                padding: '18px',
-                                border: '1px solid #f0f0f0',
-                                display: 'flex',
-                                alignItems: 'center',
-                                transition: 'all 0.15s ease',
-                                cursor: 'default',
-                                boxShadow: '0 1px 2px rgba(0,0,0,0.02)'
-                            }}>
-                                <div style={primaryMetricIconStyle(m.color)}>
-                                    <m.icon style={{ fontSize: 26, color: m.color }} />
-                                </div>
-                                <div style={{ flex: 1, minWidth: 0 }}>
-                                    <div style={{ fontSize: 14, color: '#8c8c8c', marginBottom: 4 }}>{m.title}</div>
-                                    <div style={{ fontSize: 26, fontWeight: 600, color: '#1a1a1a', lineHeight: 1.2 }}>
-                                        {m.prefix || ''}{m.value}{m.suffix || ''}
-                                    </div>
+                {/* 指标卡（紧凑网格，6 项） */}
+                <div className="metrics-grid">
+                    {metrics.map((m, idx) => (
+                        <div className="metric-card" key={idx}>
+                            <div className="metric-icon" style={{ background: `${m.color}12` }}>
+                                <m.icon style={{ fontSize: 20, color: m.color }} />
+                            </div>
+                            <div className="metric-content">
+                                <div className="metric-label">{m.title}</div>
+                                <div className="metric-value">
+                                    {m.prefix || ''}{m.value}
+                                    {m.suffix && <span className="unit">{m.suffix}</span>}
                                 </div>
                             </div>
-                        </UI.Col>
+                        </div>
                     ))}
-                    {metrics.slice(3, 6).map((m, idx) => (
-                        <UI.Col span={3} key={idx + 3}>
-                            <div style={{
-                                background: '#fff',
-                                borderRadius: '10px',
-                                padding: '12px 14px',
-                                border: '1px solid #f0f0f0',
-                                display: 'flex',
-                                alignItems: 'center',
-                                transition: 'all 0.15s ease',
-                                cursor: 'default',
-                                boxShadow: '0 1px 2px rgba(0,0,0,0.02)'
-                            }}>
-                                <div style={secondaryMetricIconStyle(m.color)}>
-                                    <m.icon style={{ fontSize: 20, color: m.color }} />
-                                </div>
-                                <div style={{ flex: 1, minWidth: 0 }}>
-                                    <div style={{ fontSize: 12, color: '#8c8c8c', marginBottom: 2 }}>{m.title}</div>
-                                    <div style={{ fontSize: 20, fontWeight: 600, color: '#1a1a1a', lineHeight: 1.2 }}>
-                                        {m.prefix || ''}{m.value}{m.suffix || ''}
-                                    </div>
-                                </div>
-                            </div>
-                        </UI.Col>
-                    ))}
-                </UI.Row>
+                </div>
 
-                {/* Main Grid */}
-                <UI.Row gutter={[12, 12]}>
-                 {/* Left Column */}
-                 <UI.Col span={15}>
-                        {/* Service Navigation */}
-                        <UI.Card
-                            title={<span style={{ fontSize: 14, fontWeight: 600 }}><AppstoreOutlined style={{ marginRight: 6, color: '#667eea' }} />服务导航</span>}
-                            style={cardStyle}
-                            styles={{ body: { padding: '12px 16px 16px' } }}
-                        >
+                {/* 快捷操作 */}
+                <div className="quick-actions">
+                    {quickActions.map((item, idx) => (
+                        <a href={item.href} key={idx} style={{ textDecoration: 'none' }}>
+                            <div className="quick-action-item">
+                                <div className="action-icon" style={{ color: item.color }}><item.icon /></div>
+                                <div className="action-label">{item.label}</div>
+                            </div>
+                        </a>
+                    ))}
+                </div>
+
+                {/* 主内容区：服务导航 + 最近订单 | 通知 + 新闻 */}
+                <div className="content-grid">
+                    {/* 左侧 */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                        <div className="content-card">
+                            <div className="content-card-header">
+                                <h3 className="content-card-title"><AppstoreOutlined style={{ marginRight: 6, color: '#667eea' }} />服务导航</h3>
+                                <span className="content-card-more">共 {level2Menus.length} 个服务</span>
+                            </div>
                             {that.renderServiceGroups()}
-                        </UI.Card>
-
-                        {/* Recent Orders */}
-                        <UI.Card
-                            title={<span style={{ fontSize: 14, fontWeight: 600 }}><FileTextOutlined style={{ marginRight: 6, color: '#667eea' }} />最近订单</span>}
-                            styles={{ ...cardStyle, marginTop: 20 }}
-                            styles={{ body: { padding: '12px 16px' } }}
-                        >
+                        </div>
+                        <div className="content-card">
+                            <div className="content-card-header">
+                                <h3 className="content-card-title"><FileTextOutlined style={{ marginRight: 6, color: '#667eea' }} />最近订单</h3>
+                            </div>
                             {that.renderRecentOrders()}
-                        </UI.Card>
-                    </UI.Col>
+                        </div>
+                    </div>
 
-                     {/* Right Column */}
-                     <UI.Col span={9}>
-                        {/* Quick Actions */}
-                        <UI.Card
-                            title={<span style={{ fontSize: 14, fontWeight: 600 }}><ThunderboltOutlined style={{ marginRight: 6, color: '#667eea' }} />快捷操作</span>}
-                            style={cardStyle}
-                            styles={{ body: { padding: '12px 16px 16px' } }}
-                        >
-                            {that.renderQuickActions()}
-                        </UI.Card>
-
-                        {/* Notifications */}
-                        <UI.Card
-                            title={<span style={{ fontSize: 14, fontWeight: 600 }}><BellOutlined style={{ marginRight: 6, color: '#667eea' }} />通知公告</span>}
-                            styles={{ ...cardStyle, marginTop: 20 }}
-                            styles={{ body: { padding: '8px 16px 12px' } }}
-                        >
+                    {/* 右侧 */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                        <div className="content-card">
+                            <div className="content-card-header">
+                                <h3 className="content-card-title"><BellOutlined style={{ marginRight: 6, color: '#fa8c16' }} />通知公告</h3>
+                            </div>
                             {that.renderCompactList(that.state.notifys, 'notify')}
-                        </UI.Card>
-
-                        {/* News */}
-                        <UI.Card
-                            title={<span style={{ fontSize: 14, fontWeight: 600 }}><ReadOutlined style={{ marginRight: 6, color: '#667eea' }} />新闻动态</span>}
-                            styles={{ ...cardStyle, marginTop: 20 }}
-                            styles={{ body: { padding: '8px 16px 12px' } }}
-                        >
+                        </div>
+                        <div className="content-card">
+                            <div className="content-card-header">
+                                <h3 className="content-card-title"><ReadOutlined style={{ marginRight: 6, color: '#52c41a' }} />新闻动态</h3>
+                            </div>
                             {that.renderCompactList(that.state.news, 'news')}
-                        </UI.Card>
-                    </UI.Col>
-                </UI.Row>
+                        </div>
+                    </div>
+                </div>
 
                 {/* News Modal */}
                 <UI.Modal
