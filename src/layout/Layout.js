@@ -5,7 +5,7 @@ import fas from "../utils/icons"
 import { resolveMenuIcon } from "../utils/icons"
 import { groupServiceMenus, ADMIN_GROUP_DEFS } from "../utils/fixmenu"
 
-import {Select,Dropdown,Badge,Menu,Button,Divider} from "antd";
+import {Select,Dropdown,Badge,Menu,Button,Divider,Input,Avatar} from "antd";
 import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
 import {createBrowserHistory } from "history"
@@ -13,9 +13,11 @@ import HttpPost from "../utils/request";
 import apis from "../utils/apis";
 import { Loading } from "../utils/loading";
 import { RouterProvider } from 'react-router-dom'
+import { SearchOutlined, BellOutlined, UserOutlined, LogoutOutlined, SecurityScanOutlined } from '@ant-design/icons'
 const {Option} = Select;
 const history = createBrowserHistory()
 const { SubMenu } = Menu;
+const { Search } = Input;
 export default class Layout extends Component{
     constructor(props) {
         super(props);
@@ -359,15 +361,15 @@ export default class Layout extends Component{
         })
     }
 
-    render() {
+render() {
         var that = this
         var currpath = history.location.pathname;
         var menuList = Array.isArray(this.state.menuList) ? this.state.menuList : [];
-        // T6.3 修复轮次：管理区菜单每次渲染只构建一次，避免在 items 中重复调用 buildAdminMenuItems
         var adminMenuItems = that.buildAdminMenuItems();
+        var userName = that.state.staf?.nickName || '用户';
+        var userInitial = userName.charAt(0).toUpperCase();
+
         if (currpath === '/sso') {
-            // SSO 登录页：全屏浅色背景由 SSO.js 的 .sso-page 接管（居中卡片设计），
-            // 此处不再叠加黑色遮罩与 25vh 留白，避免「黑底白补丁」的割裂观感。
             return (
                 <SSORouter/>
             )
@@ -380,15 +382,18 @@ export default class Layout extends Component{
                                 <FontAwesomeIcon icon={fas.faBars} onClick={this.exchangeCollapsed}/>
                             </li>
                             <li>
-                                <a href="/" style={{textDecoration:'none'}}>
-                                    <span style={{color:'#FFFFFF',fontSize:'18px',fontWeight:'600'}}>HOTTOL 河图洛书</span>
-                                </a>
+                                <div className="header-brand">
+                                    <div className="header-brand-icon">H</div>
+                                    <a href="/" style={{textDecoration:'none'}}>
+                                        <span className="header-brand-text">HOTTOL 河图洛书</span>
+                                    </a>
+                                </div>
                             </li>
                             <li>
-                                <Select defaultValue="中文简体" style={{ width: '160PX',borderRadius:'16px' }} size={"small"} options={[{value: "zh_CN", label: "中文简体"}, {value: "zh_Tw", label: "中文繁体"}, {value: "en", label: "ENGLISH"}]} />
+                                <Select defaultValue="中文简体" style={{ width: '140px', borderRadius:'16px' }} size={"small"} options={[{value: "zh_CN", label: "中文简体"}, {value: "zh_Tw", label: "中文繁体"}, {value: "en", label: "ENGLISH"}]} />
                             </li>
                         </ul>
-                        <div id={"top-center"} style={{flex: 1, display: 'flex', alignItems: 'center', padding: '0 12px'}}>
+                        <div style={{flex: 1, display: 'flex', alignItems: 'center', padding: '0 12px'}}>
                             {that.renderTenantBlock()}
                         </div>
                         <div id={"top-right"}>
@@ -409,27 +414,42 @@ export default class Layout extends Component{
                                     {key: "iamworkorder", label: <a href="/case/workorder" rel="noopener noreferrer">创建工单</a>},
                                     {key: "iamadvance", label: <a href="/case/advance" rel="noopener noreferrer">专家服务</a>},
                                 ]},
-                                {key: "user", label: '您好! ' + (this.state.staf?.nickName || 'User'), children: [
-                                    {key: "iaminfo", label: <a href="/Services/Authorize/IAM/info" rel="noopener noreferrer">基本信息</a>},
-                                    {key: "iamsecurity", label: <a href="/Services/Authorize/IAM/security" rel="noopener noreferrer">安全管理</a>},
-                                    {key: "logout", label: <Button style={{color:'black',padding:'0'}} type="link" onClick={()=>{
-                                        localStorage.removeItem("appToken");
-                                        // T6.5：登出时一并清除租户切换上下文，避免下一位登录用户继承他人租户选择
-                                        localStorage.removeItem("currentTenantId");
-                                        Loading()
-                                        setTimeout(function () {
-                                            window.location.reload()
-                                        }, 5000)
-                                    }}>退出登陆</Button>},
-                                ]},
                                 {key: "notify", label: <Badge count={this.state.NotifyCount} overflowCount={9} dot={true} size="small" showZero>
                                     <FontAwesomeIcon icon={faBell} style={{fontSize:'16px'}}/>
                                 </Badge>},
                             ]} />
+                            <UI.Dropdown
+                                menu={{
+                                    items: [
+                                        {key: "iaminfo", label: (<span><UserOutlined style={{marginRight: 8}}/>基本信息</span>), onClick: () => { window.location.href = "/corp/info"; }},
+                                        {key: "iamsecurity", label: (<span><SecurityScanOutlined style={{marginRight: 8}}/>安全管理</span>), onClick: () => { window.location.href = "/corp/info"; }},
+                                        {type: 'divider'},
+                                        {key: "logout", label: (<span style={{color: '#ff4d4f'}}><LogoutOutlined style={{marginRight: 8}}/>退出登录</span>), onClick: () => {
+                                            localStorage.removeItem("appToken");
+                                            localStorage.removeItem("currentTenantId");
+                                            Loading()
+                                            setTimeout(function () {
+                                                window.location.reload()
+                                            }, 5000)
+                                        }},
+                                    ],
+                                }}
+                                trigger={['click']}
+                                placement="bottomRight"
+                            >
+                                <div className="header-user">
+                                    <div className="header-user-avatar">{userInitial}</div>
+                                    <span className="header-user-name">{userName}</span>
+                                </div>
+                            </UI.Dropdown>
                         </div>
                     </div>
 
                     <div id="sidebar" style={{width: this.state.sidewidth}}>
+                        <div className="sidebar-brand" style={{display: that.state.collapsed ? 'none' : 'flex'}}>
+                            <div className="sidebar-brand-icon">H</div>
+                            <span className="sidebar-brand-text">HOTTOL 河图洛书</span>
+                        </div>
                         <UI.Menu inlineCollapsed={this.state.collapsed}
                                   defaultOpenKeys={that.getDefaultOpenKeys(menuList)}
                                   defaultSelectedKeys={['1']}
