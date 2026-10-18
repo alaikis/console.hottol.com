@@ -249,6 +249,38 @@
     background: transparent !important;
 }
 
+/* 二级菜单（分组下的一级菜单项 + 叶子项）文字与背景修正 */
+#sidebar .ant-menu-submenu .ant-menu-sub .ant-menu-submenu-title,
+#sidebar .ant-menu-submenu .ant-menu-sub .ant-menu-item{
+    background: transparent !important;
+    color: #333;
+    border-radius: 8px;
+}
+
+#sidebar .ant-menu-submenu .ant-menu-sub .ant-menu-submenu-title a,
+#sidebar .ant-menu-submenu .ant-menu-sub .ant-menu-item a{
+    color: #333;
+}
+
+#sidebar .ant-menu-submenu .ant-menu-sub .ant-menu-item:hover,
+#sidebar .ant-menu-submenu .ant-menu-sub .ant-menu-submenu-title:hover{
+    background: rgba(102, 126, 234, 0.08) !important;
+    color: #667eea;
+}
+
+#sidebar .ant-menu-submenu .ant-menu-sub .ant-menu-item:hover a,
+#sidebar .ant-menu-submenu .ant-menu-sub .ant-menu-submenu-title:hover a{
+    color: #667eea;
+}
+
+#sidebar .ant-menu-submenu .ant-menu-sub .ant-menu-item-selected{
+    background: rgba(102, 126, 234, 0.12) !important;
+}
+
+#sidebar .ant-menu-submenu .ant-menu-sub .ant-menu-item-selected a{
+    color: #667eea;
+}
+
 #sidebar .ant-menu-submenu-title .anticon{
     font-size: 17px;
 }
