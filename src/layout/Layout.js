@@ -286,11 +286,13 @@ export default class Layout extends Component{
                         return {
                             key: item.id,
                             icon: <FontAwesomeIcon icon={resolveMenuIcon(item)}/>,
-                            label: that.state.collapsed ? '' : item.name,
+                            title: that.state.collapsed ? '' : item.name,
                             children: subMenus.map(function (sub) {
+                                var href = sub.redirect_url ? sub.redirect_url : sub.router
                                 return {
                                     key: sub.id,
-                                    label: <a href={sub.redirect_url ? sub.redirect_url : sub.router}>{sub.name}</a>
+                                    icon: <FontAwesomeIcon icon={resolveMenuIcon(sub)}/>,
+                                    title: sub.name
                                 }
                             })
                         }
@@ -301,7 +303,7 @@ export default class Layout extends Component{
                     return {
                         key: item.id,
                         icon: <FontAwesomeIcon icon={resolveMenuIcon(item)}/>,
-                        label: leafHref ? <a href={leafHref}>{item.name}</a> : item.name
+                        title: leafHref ? <a href={leafHref} style={{color: 'inherit', textDecoration: 'none'}}>{item.name}</a> : item.name
                     }
                 })
             }
