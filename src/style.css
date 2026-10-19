@@ -171,6 +171,27 @@
     gap: 4px;
 }
 
+/* 隐藏 antd Menu 下拉箭头 */
+#top-right .ant-menu-submenu-arrow{
+    display: none !important;
+}
+
+#top-right .ant-menu-submenu-title{
+    padding: 0 8px !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+#top-right .ant-menu-submenu-title .ant-menu-submenu-icon{
+    display: none !important;
+}
+
+/* 确保 header 整体垂直居中 */
+#pc-web-header > div{
+    display: flex;
+    align-items: center;
+}
+
 .header-search .ant-select{
     width: 100% !important;
 }

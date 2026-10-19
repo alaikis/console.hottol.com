@@ -419,6 +419,7 @@ render() {
                                 {
                                     key: "finance",
                                     icon: <WalletOutlined style={{fontSize: 16}} />,
+                                    label: '费用',
                                     children: [
                                         {key: "iamfinanceinvoice", label: <a href="/user/finance/bills" rel="noopener noreferrer">支付记录</a>},
                                         {key: "iamorderlist", label: <a href="/user/finance/invoice" rel="noopener noreferrer">消费流水</a>},
@@ -428,6 +429,7 @@ render() {
                                 {
                                     key: "corp",
                                     icon: <TeamOutlined style={{fontSize: 16}} />,
+                                    label: '组织',
                                     children: [
                                         {key: "iamcorpinfo", label: <a href="/Self/corp/info" rel="noopener noreferrer">企业管理</a>},
                                         {key: "iamcorpstaf", label: <a href="/Self/corp/staf" rel="noopener noreferrer">员工管理</a>},
@@ -438,6 +440,7 @@ render() {
                                 {
                                     key: "help",
                                     icon: <QuestionCircleOutlined style={{fontSize: 16}} />,
+                                    label: '帮助',
                                     children: [
                                         {key: "iamhelp", label: <a href="https://support.alaikis.com" target="_blank" rel="noopener noreferrer">帮助中心</a>},
                                         {key: "iamworkorder", label: <a href="/case/workorder" rel="noopener noreferrer">创建工单</a>},
