@@ -68,6 +68,7 @@ const AsyncBillingList = asyncComponent(() => import('../pages/Manage/BillingLis
 const AsyncStatementList = asyncComponent(() => import('../pages/Manage/StatementList'));
 const AsyncDeveloperList = asyncComponent(() => import('../pages/Manage/DeveloperList'));
 const AsyncRbacList = asyncComponent(() => import('../pages/Manage/RbacList'));
+const AsyncWorkOrder = asyncComponent(() => import('../pages/Case/WorkOrder'));
 
 const routers = [
     {
@@ -123,6 +124,17 @@ const routers = [
                         element: <AsyncEIamEndpoint />,
                     }
                 ]
+            }
+        ]
+    },
+    {
+        path: '/case',
+        exact: false,
+        children: [
+            {
+                path: '/case/workorder',
+                element: <AsyncWorkOrder />,
+                exact: true
             }
         ]
     },
