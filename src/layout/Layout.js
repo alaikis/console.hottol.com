@@ -13,7 +13,7 @@ import HttpPost from "../utils/request";
 import apis from "../utils/apis";
 import { Loading } from "../utils/loading";
 import { RouterProvider } from 'react-router-dom'
-import { SearchOutlined, BellOutlined, UserOutlined, LogoutOutlined, SecurityScanOutlined } from '@ant-design/icons'
+import { SearchOutlined, BellOutlined, UserOutlined, LogoutOutlined, SecurityScanOutlined, WalletOutlined, TeamOutlined, QuestionCircleOutlined, GlobalOutlined } from '@ant-design/icons'
 const {Option} = Select;
 const history = createBrowserHistory()
 const { SubMenu } = Menu;
@@ -377,25 +377,18 @@ render() {
             return (
                 <div id="app">
                     <div id="pc-web-header">
-                        <ul id={"pc-web-header-left"}>
-                            <li>
-                                <FontAwesomeIcon icon={fas.faBars} onClick={this.exchangeCollapsed}/>
-                            </li>
-                            <li>
-                                <div className="header-brand">
-                                    <a href="/" style={{textDecoration:'none'}}>
-                                        <span className="header-brand-text">HOTTOL 河图洛书</span>
-                                    </a>
-                                </div>
-                            </li>
-                            <li>
-                                <Select defaultValue="中文简体" style={{ width: '140px', borderRadius:'16px' }} size={"small"} options={[{value: "zh_CN", label: "中文简体"}, {value: "zh_Tw", label: "中文繁体"}, {value: "en", label: "ENGLISH"}]} />
-                            </li>
-                        </ul>
-                        <div className="header-search" style={{flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 16px'}}>
+                        <div className="header-left">
+                            <FontAwesomeIcon icon={fas.faBars} onClick={this.exchangeCollapsed} style={{fontSize: 20, color: 'white', cursor: 'pointer', padding: '8px', borderRadius: '8px', transition: 'all 0.2s'}} />
+                            <div className="header-brand">
+                                <a href="/" style={{textDecoration:'none'}}>
+                                    <span className="header-brand-text">HOTTOL 河图洛书</span>
+                                </a>
+                            </div>
+                        </div>
+                        <div className="header-search">
                             <UI.Select
                                 showSearch
-                                style={{ width: 320 }}
+                                style={{ width: '100%' }}
                                 placeholder="搜索菜单并跳转..."
                                 optionFilterOnInput={(input, option) => {
                                     var label = (option && option.children) || '';
@@ -421,30 +414,45 @@ render() {
                             />
                         </div>
                         <div id={"top-right"}>
-                            <div style={{flex: 1, display: 'flex', alignItems: 'center', padding: '0 12px'}}>
-                                {that.renderTenantBlock()}
-                            </div>
-                            <Menu mode="horizontal" style={{backgroundColor:'rgba(250,250,250, 0)',borderBottom:'none',color:'#FFFFFF'}} items={[
-                                {key: "finance", label: "费用与成本", children: [
-                                    {key: "iamfinanceinvoice", label: <a href="/user/finance/bills" rel="noopener noreferrer">支付记录</a>},
-                                    {key: "iamorderlist", label: <a href="/user/finance/invoice" rel="noopener noreferrer">消费流水</a>},
-                                    {key: "iamfinancerecharge", label: <a href="/user/finance/recharge" rel="noopener noreferrer">在线充值</a>},
-                                ]},
-                                {key: "corp", label: "企业与组织", children: [
-                                    {key: "iamcorpinfo", label: <a href="/Self/corp/info" rel="noopener noreferrer">企业管理</a>},
-                                    {key: "iamcorpstaf", label: <a href="/Self/corp/staf" rel="noopener noreferrer">员工管理</a>},
-                                    {key: "corpbu", label: <a href="/Self/corp/bu" rel="noopener noreferrer">组织管理</a>},
-                                ]},
+                            {that.renderTenantBlock()}
+                            <Menu mode="horizontal" style={{backgroundColor:'transparent',borderBottom:'none',color:'#FFFFFF',display:'flex',alignItems:'center',gap:'8px'}} items={[
+                                {
+                                    key: "finance",
+                                    icon: <WalletOutlined style={{fontSize: 16}} />,
+                                    children: [
+                                        {key: "iamfinanceinvoice", label: <a href="/user/finance/bills" rel="noopener noreferrer">支付记录</a>},
+                                        {key: "iamorderlist", label: <a href="/user/finance/invoice" rel="noopener noreferrer">消费流水</a>},
+                                        {key: "iamfinancerecharge", label: <a href="/user/finance/recharge" rel="noopener noreferrer">在线充值</a>},
+                                    ]
+                                },
+                                {
+                                    key: "corp",
+                                    icon: <TeamOutlined style={{fontSize: 16}} />,
+                                    children: [
+                                        {key: "iamcorpinfo", label: <a href="/Self/corp/info" rel="noopener noreferrer">企业管理</a>},
+                                        {key: "iamcorpstaf", label: <a href="/Self/corp/staf" rel="noopener noreferrer">员工管理</a>},
+                                        {key: "corpbu", label: <a href="/Self/corp/bu" rel="noopener noreferrer">组织管理</a>},
+                                    ]
+                                },
                                 ...(adminMenuItems ? adminMenuItems : []),
-                                {key: "help", label: "帮助", children: [
-                                    {key: "iamhelp", label: <a href="https://support.alaikis.com" target="_blank" rel="noopener noreferrer">帮助中心</a>},
-                                    {key: "iamworkorder", label: <a href="/case/workorder" rel="noopener noreferrer">创建工单</a>},
-                                    {key: "iamadvance", label: <a href="/case/advance" rel="noopener noreferrer">专家服务</a>},
-                                ]},
-                                {key: "notify", label: <Badge count={this.state.NotifyCount} overflowCount={9} dot={true} size="small" showZero>
-                                    <FontAwesomeIcon icon={faBell} style={{fontSize:'16px'}}/>
-                                </Badge>},
+                                {
+                                    key: "help",
+                                    icon: <QuestionCircleOutlined style={{fontSize: 16}} />,
+                                    children: [
+                                        {key: "iamhelp", label: <a href="https://support.alaikis.com" target="_blank" rel="noopener noreferrer">帮助中心</a>},
+                                        {key: "iamworkorder", label: <a href="/case/workorder" rel="noopener noreferrer">创建工单</a>},
+                                        {key: "iamadvance", label: <a href="/case/advance" rel="noopener noreferrer">专家服务</a>},
+                                    ]
+                                },
                             ]} />
+                            <div className="header-icon-btn" title="语言" onClick={() => {/* 切换语言 */}}>
+                                <GlobalOutlined style={{fontSize: 16}} />
+                            </div>
+                            <div className="header-icon-btn" title="通知">
+                                <Badge count={this.state.NotifyCount} overflowCount={9} dot size="small">
+                                    <BellOutlined style={{fontSize: 16}} />
+                                </Badge>
+                            </div>
                             <UI.Dropdown
                                 menu={{
                                     items: [

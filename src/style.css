@@ -53,13 +53,122 @@
     white-space: nowrap;
 }
 
+.header-left{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
 .header-search{
     flex: 1;
     max-width: 420px;
     min-width: 260px;
-    margin: 0 24px;
+    margin: 0 20px;
     display: flex;
     align-items: center;
+}
+
+.header-search .ant-select{
+    width: 100% !important;
+}
+
+.header-search .ant-select-selector{
+    background: rgba(255,255,255,0.18) !important;
+    border: 1px solid rgba(255,255,255,0.25) !important;
+    border-radius: 22px !important;
+    box-shadow: none !important;
+    height: 36px !important;
+    line-height: 34px !important;
+}
+
+.header-search .ant-select-selection-placeholder{
+    color: rgba(255,255,255,0.65) !important;
+}
+
+.header-search .ant-select-selection-item{
+    color: #fff !important;
+}
+
+.header-search .ant-select-arrow{
+    color: rgba(255,255,255,0.7) !important;
+}
+
+.header-search .ant-select-dropdown{
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.15);
+    margin-top: 6px;
+    overflow: hidden;
+}
+
+.header-search .ant-select-item{
+    color: #333;
+    padding: 0 12px;
+    height: 36px;
+    line-height: 36px;
+}
+
+.header-search .ant-select-item:hover{
+    background: rgba(102, 126, 234, 0.08);
+    color: #667eea;
+}
+
+.header-search .ant-select-item-option-selected{
+    background: rgba(102, 126, 234, 0.12);
+    color: #667eea;
+    font-weight: 500;
+}
+
+.header-right{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.header-icon-btn{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    color: rgba(255,255,255,0.85);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.header-icon-btn:hover{
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+}
+
+#top-right .ant-menu{
+    background: transparent !important;
+    border: none !important;
+    display: flex !important;
+    align-items: center;
+    gap: 4px !important;
+}
+
+#top-right .ant-menu-item,
+#top-right .ant-menu-submenu{
+    height: 36px !important;
+    line-height: 36px !important;
+}
+
+#top-right .ant-menu-item:hover,
+#top-right .ant-menu-submenu-title:hover{
+    background: rgba(255,255,255,0.15) !important;
+}
+
+#top-right .ant-menu-item > *,
+#top-right .ant-menu-submenu-title > *{
+    color: #fff !important;
+    display: flex !important;
+    align-items: center;
+    gap: 4px;
 }
 
 .header-search .ant-select{
