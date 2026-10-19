@@ -60,6 +60,20 @@
     flex-shrink: 0;
 }
 
+.header-left svg{
+    font-size: 20px !important;
+    color: white;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+
+.header-left svg:hover{
+    background: rgba(255,255,255,0.2);
+    transform: scale(1.05);
+}
+
 .header-search{
     flex: 1;
     max-width: 420px;
