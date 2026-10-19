@@ -118,32 +118,19 @@
     display: flex;
     align-items: center;
     gap: 16px;
+    flex-wrap: nowrap;
 }
 
-.header-right-item{
-    color: rgba(255,255,255,0.9);
-    font-size: 18px;
-    cursor: pointer;
-    padding: 8px;
-    border-radius: 8px;
-    transition: all 0.2s;
+#top-right{
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 16px;
+    flex-wrap: nowrap;
+    max-width: 100%;
 }
 
-.header-right-item:hover{
-    background: rgba(255,255,255,0.2);
-    color: #fff;
-}
-
-.header-right-item .ant-badge-count{
-    background: #ff4d4f;
-    font-size: 10px;
-    min-width: 16px;
-    height: 16px;
-    line-height: 16px;
-    padding: 0 4px;
+#top-right .ant-menu{
+    flex-wrap: nowrap !important;
 }
 
 .header-user{
@@ -156,6 +143,7 @@
     cursor: pointer;
     transition: all 0.2s;
     height: 40px;
+    flex-shrink: 0;
 }
 
 .header-user:hover{
