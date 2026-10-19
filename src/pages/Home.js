@@ -18,6 +18,7 @@ import {
     BarChartOutlined,
     ShoppingCartOutlined,
     WalletOutlined,
+    WarningOutlined,
     BuildOutlined,
     ScanOutlined,
     TeamOutlined,
@@ -458,47 +459,56 @@ export default class Home extends Component {
                         </UI.Card>
                     </UI.Col>
 
-                    {/* 配额占用（环形进度） */}
-                    <UI.Col span={18}>
-                        <UI.Card
-                            title={<span style={{ fontSize: 14, fontWeight: 600 }}><PieChartOutlined style={{ marginRight: 6, color: '#667eea' }} />配额占用</span>}
-                            style={{ ...cardStyle, height: '100%' }}
-                            styles={{ body: { padding: '16px 12px' } }}
-                        >
-                            {that.state.quotaState === 'loading' ? (
-                                <UI.Skeleton active paragraph={{ rows: 3 }} />
-                            ) : that.state.quotaState === 'fail' ? (
-                                failContent('配额加载失败')
-                            ) : that.state.quotaUsage.length === 0 ? (
-                                <div style={{ textAlign: 'center', padding: '20px', color: '#8c8c8c', fontSize: 13 }}>暂无配额数据</div>
-                            ) : (
-                                <UI.Row gutter={[8, 8]}>
-                                    {that.state.quotaUsage.map(function (item) {
-                                        var meta = that.resourceMetaFor(item.resource);
-                                        var pct = that.quotaPercent(item);
-                                        var color = quotaColors[item.resource] || '#8c8c8c';
-                                        return (
-                                            <UI.Col span={6} key={item.resource}>
-                                                <div style={{ textAlign: 'center' }}>
-                                                    <UI.Progress
-                                                        type="dashboard"
-                                                        percent={item.unlimited ? 100 : pct}
-                                                        size={84}
-                                                        strokeColor={item.unlimited ? '#d9d9d9' : color}
-                                                        format={() => (item.unlimited ? '∞' : pct + '%')}
-                                                    />
-                                                    <div style={{ fontSize: 12, color: '#333', fontWeight: 500, marginTop: 4 }}>{meta.label}</div>
-                                                    <div style={{ fontSize: 11, color: '#8c8c8c' }}>
-                                                        {item.unlimited ? '不限量' : '已用 ' + item.used + ' / ' + item.limit + ' ' + meta.unit}
-                                                    </div>
-                                                </div>
-                                            </UI.Col>
-                                        );
-                                    })}
-                                </UI.Row>
-                            )}
-                        </UI.Card>
-                    </UI.Col>
+                     {/* 配额占用（环形进度） */}
+                     <UI.Col span={18}>
+                         <UI.Card
+                             title={<span style={{ fontSize: 14, fontWeight: 600 }}><PieChartOutlined style={{ marginRight: 6, color: '#667eea' }} />配额占用</span>}
+                             style={{ ...cardStyle, height: '100%' }}
+                             styles={{ body: { padding: '16px 12px' } }}
+                         >
+                             {that.state.quotaState === 'loading' ? (
+                                 <UI.Skeleton active paragraph={{ rows: 3 }} />
+                             ) : that.state.quotaState === 'fail' ? (
+                                 <div style={{ textAlign: 'center', padding: '20px', color: '#8c8c8c', fontSize: 13 }}>
+                                     <WarningOutlined style={{ fontSize: 24, color: '#faad14', marginBottom: 8 }} />
+                                     <div>配额加载失败</div>
+                                 </div>
+                             ) : that.state.quotaUsage.length === 0 ? (
+                                 <div style={{ textAlign: 'center', padding: '24px' }}>
+                                     <SettingOutlined style={{ fontSize: 32, color: '#d9d9d9', marginBottom: 12 }} />
+                                     <div style={{ fontSize: 13, color: '#8c8c8c', marginBottom: 12 }}>暂无配额数据</div>
+                                     <UI.Button type="primary" size="small" onClick={() => { window.location.href = '/manage/quota'; }}>
+                                         去管理面配置配额
+                                     </UI.Button>
+                                 </div>
+                             ) : (
+                                 <UI.Row gutter={[8, 8]}>
+                                     {that.state.quotaUsage.map(function (item) {
+                                         var meta = that.resourceMetaFor(item.resource);
+                                         var pct = that.quotaPercent(item);
+                                         var color = quotaColors[item.resource] || '#8c8c8c';
+                                         return (
+                                             <UI.Col span={6} key={item.resource}>
+                                                 <div style={{ textAlign: 'center' }}>
+                                                     <UI.Progress
+                                                         type="dashboard"
+                                                         percent={item.unlimited ? 100 : pct}
+                                                         size={84}
+                                                         strokeColor={item.unlimited ? '#d9d9d9' : color}
+                                                         format={() => (item.unlimited ? '∞' : pct + '%')}
+                                                     />
+                                                     <div style={{ fontSize: 12, color: '#333', fontWeight: 500, marginTop: 4 }}>{meta.label}</div>
+                                                     <div style={{ fontSize: 11, color: '#8c8c8c' }}>
+                                                         {item.unlimited ? '不限量' : '已用 ' + item.used + ' / ' + item.limit + ' ' + meta.unit}
+                                                     </div>
+                                                 </div>
+                                             </UI.Col>
+                                         );
+                                     })}
+                                 </UI.Row>
+                             )}
+                         </UI.Card>
+                     </UI.Col>
                 </UI.Row>
             </div>
         );
