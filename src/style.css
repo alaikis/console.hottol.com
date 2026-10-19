@@ -12,7 +12,7 @@
     height: var(--primary-head-height);
     background: var(--header-gradient);
     display: flex;
-    justify-content: flex-start;
+    justify-content: space-between;
     align-items: center;
     padding: 0 16px;
     box-shadow: 0 2px 12px rgba(102, 126, 234, 0.35);
@@ -57,7 +57,7 @@
     flex: 1;
     max-width: 420px;
     min-width: 260px;
-    margin: 0 16px;
+    margin: 0 24px;
     display: flex;
     align-items: center;
 }
@@ -132,6 +132,7 @@
     gap: 16px;
     flex-wrap: nowrap;
     max-width: 100%;
+    margin-left: auto;
 }
 
 #top-right .ant-menu{
@@ -259,15 +260,22 @@
 #sidebar .ant-menu-submenu .ant-menu-sub .ant-menu-submenu-title,
 #sidebar .ant-menu-submenu .ant-menu-sub .ant-menu-item{
     background: transparent !important;
-    color: #333;
+    color: #333 !important;
     border-radius: 8px;
     height: 38px;
     line-height: 38px;
+    font-size: 14px;
+}
+
+#sidebar .ant-menu-submenu .ant-menu-sub .ant-menu-submenu-title .ant-menu-title-content,
+#sidebar .ant-menu-submenu .ant-menu-sub .ant-menu-item .ant-menu-title-content{
+    color: #333 !important;
+    opacity: 1 !important;
 }
 
 #sidebar .ant-menu-submenu .ant-menu-sub .ant-menu-submenu-title a,
 #sidebar .ant-menu-submenu .ant-menu-sub .ant-menu-item a{
-    color: #333;
+    color: #333 !important;
 }
 
 #sidebar .ant-menu-submenu .ant-menu-sub .ant-menu-item:hover,
@@ -454,6 +462,28 @@ ul[id$="all-full-menu-popup"]{width: 40vw!important; display: flex; flex-directi
 
 .ant-dropdown-menu-item:hover{
     background: rgba(102, 126, 234, 0.08) !important;
+}
+
+/* Sidebar collapsed popup submenu */
+#sidebar .ant-menu-submenu-popup{
+    background: #fff !important;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12) !important;
+}
+
+#sidebar .ant-menu-submenu-popup .ant-menu-item{
+    color: #333 !important;
+    height: 36px !important;
+    line-height: 36px !important;
+}
+
+#sidebar .ant-menu-submenu-popup .ant-menu-item a{
+    color: #333 !important;
+}
+
+#sidebar .ant-menu-submenu-popup .ant-menu-item:hover{
+    background: rgba(102, 126, 234, 0.08) !important;
+    color: #667eea !important;
 }
 
 /* Scrollbar */
