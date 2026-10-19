@@ -13,7 +13,7 @@ import HttpPost from "../utils/request";
 import apis from "../utils/apis";
 import { Loading } from "../utils/loading";
 import { RouterProvider } from 'react-router-dom'
-import { SearchOutlined, BellOutlined, UserOutlined, LogoutOutlined, SecurityScanOutlined, WalletOutlined, TeamOutlined, QuestionCircleOutlined, GlobalOutlined } from '@ant-design/icons'
+import { SearchOutlined, BellOutlined, UserOutlined, LogoutOutlined, SecurityScanOutlined, WalletOutlined, TeamOutlined, QuestionCircleOutlined, GlobalOutlined, MenuOutlined } from '@ant-design/icons'
 const {Option} = Select;
 const history = createBrowserHistory()
 const { SubMenu } = Menu;
@@ -378,7 +378,7 @@ render() {
                 <div id="app">
                     <div id="pc-web-header">
                         <div className="header-left">
-                            <FontAwesomeIcon icon={fas.faBars} onClick={this.exchangeCollapsed} style={{fontSize: 20, color: 'white', cursor: 'pointer', padding: '8px', borderRadius: '8px', transition: 'all 0.2s'}} />
+                            <MenuOutlined onClick={this.exchangeCollapsed} style={{fontSize: 20, color: 'white', cursor: 'pointer', padding: '8px', borderRadius: '8px', transition: 'all 0.2s'}} />
                             <div className="header-brand">
                                 <a href="/" style={{textDecoration:'none'}}>
                                     <span className="header-brand-text">HOTTOL 河图洛书</span>
