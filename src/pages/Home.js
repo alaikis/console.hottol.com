@@ -298,8 +298,8 @@ export default class Home extends Component {
         HttpPost('system/transaction/list', { pageNumber: 1, pageSize: 1000 }).then(function (resp) {
             if (resp.data.code === 200 && resp.data.data && resp.data.data.data) {
                 var transactions = resp.data.data.data || [];
-                var totalAmount = transactions.reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
-                var pendingAmount = transactions.filter(t => !t.effected).reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
+                var totalAmount = transactions.reduce((sum, t) => sum + Math.abs(parseFloat(t.amount) || 0), 0);
+                var pendingAmount = transactions.filter(t => !t.effected).reduce((sum, t) => sum + Math.abs(parseFloat(t.amount) || 0), 0);
                 that.setState({
                     financeStats: { totalAmount, pendingAmount }
                 });
