@@ -74,42 +74,44 @@
     margin: 0 20px;
 }
 
-.header-search .ant-input-affix-wrapper{
-    background: rgba(255,255,255,0.15);
-    border: 1px solid rgba(255,255,255,0.2);
-    border-radius: 20px;
-    box-shadow: none;
-}
-
-.header-search .ant-input-affix-wrapper:hover,
-.header-search .ant-input-affix-wrapper:focus,
-.header-search .ant-input-affix-wrapper-focused{
-    background: rgba(255,255,255,0.25);
-    border-color: rgba(255,255,255,0.3);
-    box-shadow: 0 0 0 2px rgba(255,255,255,0.1);
-}
-
-.header-search .ant-input{
-    background: transparent;
-    color: #fff;
-}
-
-.header-search .ant-input::placeholder{
-    color: rgba(255,255,255,0.7);
-}
-
-.header-search .ant-input-prefix{
-    color: rgba(255,255,255,0.7);
+.header-search .ant-select{
+    width: 100% !important;
 }
 
 .header-search .ant-select-selector{
-    background: transparent !important;
-    border: none !important;
-    color: #fff;
+    background: rgba(255,255,255,0.15) !important;
+    border: 1px solid rgba(255,255,255,0.2) !important;
+    border-radius: 20px !important;
+    box-shadow: none !important;
 }
 
 .header-search .ant-select-selection-item{
     color: #fff !important;
+}
+
+.header-search .ant-select-arrow{
+    color: rgba(255,255,255,0.7) !important;
+}
+
+.header-search .ant-select-dropdown{
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.header-search .ant-select-item{
+    color: #333;
+}
+
+.header-search .ant-select-item:hover{
+    background: rgba(102, 126, 234, 0.08);
+    color: #667eea;
+}
+
+.header-search .ant-select-item-option-selected{
+    background: rgba(102, 126, 234, 0.12);
+    color: #667eea;
+    font-weight: 600;
 }
 
 .header-right{
