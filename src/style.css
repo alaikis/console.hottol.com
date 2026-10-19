@@ -34,30 +34,14 @@
 #pc-web-header-left{display: flex; justify-content: flex-start; align-items: center; list-style: none; padding: 0; margin: 0;}
 #pc-web-header-left svg{font-size: 18px; color: white; margin-right: 8px; cursor: pointer; transition: all 0.2s; padding: 8px; border-radius: 8px;}
 #pc-web-header-left svg:hover{background: rgba(255,255,255,0.2); transform: scale(1.05);}
-#pc-web-header-left li:after{content: "|"; margin: 0 12px; color: rgba(255,255,255,0.4);}
-#pc-web-header-left li:last-child:after{content:""}
+#pc-web-header-left li{display: flex; align-items: center; height: 100%;}
+#pc-web-header-left .header-sep{color: rgba(255,255,255,0.3); margin: 0 14px; font-size: 13px;}
 
 .header-brand{
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-right: 20px;
-    height: var(--primary-head-height);
-}
-
-.header-brand-icon{
-    width: 32px;
-    height: 32px;
-    background: linear-gradient(135deg, #fff 0%, #e8eaf6 100%);
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 16px;
-    font-weight: 700;
-    color: #667eea;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-    flex-shrink: 0;
+    height: 100%;
+    padding: 0 12px;
 }
 
 .header-brand-text{
@@ -66,12 +50,16 @@
     color: #fff;
     text-shadow: 0 1px 2px rgba(0,0,0,0.1);
     letter-spacing: 0.5px;
+    white-space: nowrap;
 }
 
 .header-search{
     flex: 1;
-    max-width: 400px;
-    margin: 0 20px;
+    max-width: 420px;
+    min-width: 260px;
+    margin: 0 16px;
+    display: flex;
+    align-items: center;
 }
 
 .header-search .ant-select{
@@ -79,10 +67,16 @@
 }
 
 .header-search .ant-select-selector{
-    background: rgba(255,255,255,0.15) !important;
-    border: 1px solid rgba(255,255,255,0.2) !important;
-    border-radius: 20px !important;
+    background: rgba(255,255,255,0.18) !important;
+    border: 1px solid rgba(255,255,255,0.25) !important;
+    border-radius: 22px !important;
     box-shadow: none !important;
+    height: 34px !important;
+    line-height: 32px !important;
+}
+
+.header-search .ant-select-selection-placeholder{
+    color: rgba(255,255,255,0.65) !important;
 }
 
 .header-search .ant-select-selection-item{
@@ -95,17 +89,28 @@
 
 .header-search .ant-select-dropdown{
     background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    border-radius: 10px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.15);
+    margin-top: 6px;
+    overflow: hidden;
 }
 
 .header-search .ant-select-item{
     color: #333;
+    padding: 0 12px;
+    height: 36px;
+    line-height: 36px;
 }
 
 .header-search .ant-select-item:hover{
     background: rgba(102, 126, 234, 0.08);
     color: #667eea;
+}
+
+.header-search .ant-select-item-option-selected{
+    background: rgba(102, 126, 234, 0.12);
+    color: #667eea;
+    font-weight: 500;
 }
 
 .header-search .ant-select-item-option-selected{
@@ -301,27 +306,8 @@
     justify-content: center;
     padding: 22px 16px 18px;
     background: linear-gradient(135deg, rgba(102, 126, 234, 0.06) 0%, rgba(118, 75, 162, 0.04) 100%);
-    border-bottom: 1px solid #f0f0f0;
+    border-bottom: 1px solid rgba(102, 126, 234, 0.12);
     margin-bottom: 8px;
-}
-
-.sidebar-brand-icon{
-    width: 44px;
-    height: 44px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    font-size: 22px;
-    font-weight: 700;
-    box-shadow: 0 4px 14px rgba(102, 126, 234, 0.4);
-    transition: transform 0.3s ease;
-}
-
-.sidebar-brand:hover .sidebar-brand-icon{
-    transform: scale(1.05) rotate(-3deg);
 }
 
 .sidebar-brand-text{
@@ -331,22 +317,13 @@
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
-    margin-left: 12px;
     letter-spacing: 0.5px;
 }
 
 /* Collapsed sidebar */
-#sidebar.ant-menu-inline-collapsed .sidebar-brand-text{
-    display: none;
-}
-
 #sidebar.ant-menu-inline-collapsed .sidebar-brand{
     padding: 22px 12px 18px;
     justify-content: center;
-}
-
-#sidebar.ant-menu-inline-collapsed .sidebar-brand-icon{
-    margin: 0;
 }
 
 /* Sub-service */

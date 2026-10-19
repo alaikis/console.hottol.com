@@ -383,50 +383,47 @@ render() {
                             </li>
                             <li>
                                 <div className="header-brand">
-                                    <div className="header-brand-icon">H</div>
                                     <a href="/" style={{textDecoration:'none'}}>
                                         <span className="header-brand-text">HOTTOL 河图洛书</span>
                                     </a>
                                 </div>
                             </li>
                             <li>
-                                <div className="header-search">
-                                    <UI.Select
-                                        showSearch
-                                        style={{ width: 220 }}
-                                        placeholder="搜索菜单并跳转..."
-                                        optionFilterOnInput={(input, option) => {
-                                            var label = (option && option.children) || '';
-                                            return String(label).toLowerCase().indexOf(input.toLowerCase()) >= 0;
-                                        }}
-                                        notFoundContent={null}
-                                        filterOption={false}
-                                        size="small"
-                                        dropdownMatchSelectWidth={false}
-                                        options={that.state.menuList.map(function (item) {
-                                            return {
-                                                value: String(item.id),
-                                                children: item.name,
-                                                router: item.router || item.redirect_url
-                                            };
-                                        })}
-                                        onSelect={(value, option) => {
-                                            var target = option && option.router;
-                                            if (target) {
-                                                window.location.href = target;
-                                            }
-                                        }}
-                                    />
-                                </div>
-                            </li>
-                            <li>
                                 <Select defaultValue="中文简体" style={{ width: '140px', borderRadius:'16px' }} size={"small"} options={[{value: "zh_CN", label: "中文简体"}, {value: "zh_Tw", label: "中文繁体"}, {value: "en", label: "ENGLISH"}]} />
                             </li>
                         </ul>
-                        <div style={{flex: 1, display: 'flex', alignItems: 'center', padding: '0 12px'}}>
-                            {that.renderTenantBlock()}
+                        <div className="header-search" style={{flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 16px'}}>
+                            <UI.Select
+                                showSearch
+                                style={{ width: 320 }}
+                                placeholder="搜索菜单并跳转..."
+                                optionFilterOnInput={(input, option) => {
+                                    var label = (option && option.children) || '';
+                                    return String(label).toLowerCase().indexOf(input.toLowerCase()) >= 0;
+                                }}
+                                notFoundContent={null}
+                                filterOption={false}
+                                size="middle"
+                                dropdownMatchSelectWidth={false}
+                                options={that.state.menuList.map(function (item) {
+                                    return {
+                                        value: String(item.id),
+                                        children: item.name,
+                                        router: item.router || item.redirect_url
+                                    };
+                                })}
+                                onSelect={(value, option) => {
+                                    var target = option && option.router;
+                                    if (target) {
+                                        window.location.href = target;
+                                    }
+                                }}
+                            />
                         </div>
                         <div id={"top-right"}>
+                            <div style={{flex: 1, display: 'flex', alignItems: 'center', padding: '0 12px'}}>
+                                {that.renderTenantBlock()}
+                            </div>
                             <Menu mode="horizontal" style={{backgroundColor:'rgba(250,250,250, 0)',borderBottom:'none',color:'#FFFFFF'}} items={[
                                 {key: "finance", label: "费用与成本", children: [
                                     {key: "iamfinanceinvoice", label: <a href="/user/finance/bills" rel="noopener noreferrer">支付记录</a>},
