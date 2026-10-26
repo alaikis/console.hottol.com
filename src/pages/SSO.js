@@ -77,7 +77,7 @@ export default class SSO extends Component {
                         status: "error",
                         message: "登录失败",
                         description: res.data.msg || "Token 兑换失败，请返回重新登录。",
-                        redirectUrl: BaseUrl.SSO,
+                        redirectUrl: SSO_CONFIG.GRAPH_URL,
                     });
                 }
             })
@@ -86,7 +86,7 @@ export default class SSO extends Component {
                     status: "error",
                     message: "网络错误",
                     description: err?.message || "请求异常，请检查网络后重试。",
-                    redirectUrl: BaseUrl.SSO,
+                    redirectUrl: SSO_CONFIG.GRAPH_URL,
                 });
             });
     };
@@ -96,7 +96,7 @@ export default class SSO extends Component {
         window.location.href = redirectUrl;
     };
 
-    render() {
+render() {
         const { status, message, description, countdown } = this.state;
 
         return (
@@ -107,7 +107,7 @@ export default class SSO extends Component {
                         <Title level={3} style={{ margin: 0, color: "#1a1a1a" }}>
                             HOTTOL
                         </Title>
-                        <Text type="secondary">河图洛书 · 云平台管理控制台</Text>
+                        <Text type="secondary" className="brand-name">河图洛书 · 云平台管理控制台</Text>
                     </div>
 
                     <div className="sso-content">
@@ -145,14 +145,14 @@ export default class SSO extends Component {
                                 subTitle={description}
                                 extra={[
                                     <Space key="actions" size="middle">
-<Button
-                                              type="primary"
-                                              onClick={() => {
-                                                  window.location.href = SSO_CONFIG.GRAPH_URL;
-                                              }}
-                                          >
-                                             返回登录页
-                                         </Button>
+                                        <Button
+                                            type="primary"
+                                            onClick={() => {
+                                                window.location.href = SSO_CONFIG.GRAPH_URL;
+                                            }}
+                                        >
+                                            返回登录页
+                                        </Button>
                                         <Button
                                             onClick={() => {
                                                 window.location.href = "/";

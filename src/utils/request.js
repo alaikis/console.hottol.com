@@ -136,10 +136,17 @@ function warnSsoRedirectLoop() {
     }
 }
 
+// 模块级标志：拦截器内 /sso + 已有 token 时只跳转一次，防止与 countdown 竞争导致多次跳转。
+var ssoRedirected = false;
+
 axios.interceptors.request.use(
     config => {
         let appToken = localStorage.getItem('appToken')
         let currPath = window.location.pathname
+        // 离开 /sso 时重置标志，允许下次登录流程再次跳转
+        if (currPath !== '/sso') {
+            ssoRedirected = false;
+        }
         if (!appToken && currPath!=='/sso') {
             if (allowSsoRedirect()) {
                 window.location.href = getSignUrl()
@@ -147,9 +154,15 @@ axios.interceptors.request.use(
                 warnSsoRedirectLoop()
             }
         } else if (appToken && currPath==='/sso') {
-            // 已有 token 且在 /sso 页面，说明是登录成功后回跳，直接跳转目标页
-            var redirectUrl = new URLSearchParams(window.location.search).get('redirectUrl') || '/';
-            window.location.href = redirectUrl;
+            // 已有 token 且在 /sso 页面：登录成功回跳后直接跳转目标页。
+            // 用模块级标志确保只跳转一次，避免与 SSO 页面 countdown 自动跳转竞争
+            // 导致「短时间内多次跳转」错误。
+            if (!ssoRedirected) {
+                ssoRedirected = true;
+                var redirectUrl = new URLSearchParams(window.location.search).get('redirectUrl') || '/';
+                window.location.href = redirectUrl;
+            }
+            return config;
         } else if (!appToken && currPath==='/sso') {
             // /sso 页面且无 token：可能是 OAuth 回跳时 code 已过期或被拒绝
             // 不触发拦截器重定向（由 SSO 页面 handleExchange 处理）
