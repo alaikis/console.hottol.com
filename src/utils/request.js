@@ -84,12 +84,14 @@ function getSignUrl() {
 }
 
 // 循环跳保护：localStorage 计数 + 时间戳窗口。
-// 同一用户 30 秒内跳登录页 ≥3 次说明存在死循环（graph 未正确回跳 /sso?code=、
+// 同一用户 30 秒内跳登录页 ≥5 次说明存在死循环（graph 未正确回跳 /sso?code=、
 // 兑换失败、或部署侧异常），此时停止自动跳转，停在当前页并提示手动处理，
 // 避免「/sso ↔ graph 反复横跳」把用户锁死在循环里。
+// 阈值取 5 而非 3：单页并发请求已由 ssoRedirecting 去重，此处只需兜底
+// 真正的跨页死循环；3 次过紧，用户快速切换 3 个未登录页面即误触。
 const SSO_REDIRECT_GUARD_KEY = "sso_redirect_guard";
 const SSO_REDIRECT_GUARD_WINDOW_MS = 30000;
-const SSO_REDIRECT_GUARD_LIMIT = 3;
+const SSO_REDIRECT_GUARD_LIMIT = 5;
 
 // 检查是否应放行本次跳转；返回 false 表示已达循环保护阈值，调用方应放弃跳转。
 function allowSsoRedirect() {
@@ -138,6 +140,10 @@ function warnSsoRedirectLoop() {
 
 // 模块级标志：拦截器内 /sso + 已有 token 时只跳转一次，防止与 countdown 竞争导致多次跳转。
 var ssoRedirected = false;
+// 模块级标志：同一次页面加载中，未登录跳登录页只触发一次。
+// 否则页面并发发起多个请求时，每个请求都会调用 allowSsoRedirect() 计数，
+// 3 个请求即耗尽配额，误触发「短时间内多次跳转」保护。
+var ssoRedirecting = false;
 
 axios.interceptors.request.use(
     config => {
@@ -147,12 +153,22 @@ axios.interceptors.request.use(
         if (currPath !== '/sso') {
             ssoRedirected = false;
         }
+        // 已登录（有 token 且不在 /sso）：说明登录流程已走完，重置跳转中标志，
+        // 避免登录成功后 SPA 内导航的请求仍被静默拒绝导致页面无数据。
+        if (appToken && currPath !== '/sso') {
+            ssoRedirecting = false;
+        }
         if (!appToken && currPath!=='/sso') {
-            if (allowSsoRedirect()) {
-                window.location.href = getSignUrl()
-            } else {
-                warnSsoRedirectLoop()
+            // 同页仅首次请求触发跳转，后续请求静默拒绝，不重复计数
+            if (!ssoRedirecting) {
+                ssoRedirecting = true;
+                if (allowSsoRedirect()) {
+                    window.location.href = getSignUrl()
+                } else {
+                    warnSsoRedirectLoop()
+                }
             }
+            return Promise.reject({ __ssoRedirect: true, message: 'Redirecting to SSO login' })
         } else if (appToken && currPath==='/sso') {
             // 已有 token 且在 /sso 页面：登录成功回跳后直接跳转目标页。
             // 用模块级标志确保只跳转一次，避免与 SSO 页面 countdown 自动跳转竞争
@@ -196,11 +212,16 @@ axios.interceptors.response.use(
     response => {
         let currPath = window.location.pathname
         if (response.data.code === 900 && currPath!=='/sso') {
-            if (allowSsoRedirect()) {
-                window.location.href = getSignUrl()
-            } else {
-                warnSsoRedirectLoop()
+            // 同页仅首次触发跳转，避免并发 900 响应重复计数误触保护
+            if (!ssoRedirecting) {
+                ssoRedirecting = true;
+                if (allowSsoRedirect()) {
+                    window.location.href = getSignUrl()
+                } else {
+                    warnSsoRedirectLoop()
+                }
             }
+            return response
         } else {
             return response
         }
@@ -208,10 +229,13 @@ axios.interceptors.response.use(
     err => {
         let currPath = window.location.pathname
         if (err.response && err.response.status === 401 && currPath!=='/sso') {
-            if (allowSsoRedirect()) {
-                window.location.href = getSignUrl()
-            } else {
-                warnSsoRedirectLoop()
+            if (!ssoRedirecting) {
+                ssoRedirecting = true;
+                if (allowSsoRedirect()) {
+                    window.location.href = getSignUrl()
+                } else {
+                    warnSsoRedirectLoop()
+                }
             }
         }
         return Promise.reject(err)
