@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import HttpPost, { BaseUrl, decodeJwtClaims, getClaimTenantId, clearSsoRedirectGuard } from "../utils/request";
-import { SSO_CONFIG } from "../utils/ssoConfig";
+import { SSO_CONFIG, appendSsoCode } from "../utils/ssoConfig";
 import * as UI from "antd";
 import "./sso.css";
 
@@ -77,6 +77,7 @@ export default class SSO extends Component {
                         message: "登录成功",
                         description: "正在跳转至目标页面...",
                         redirectUrl: redirectUrl,
+                        code: code,
                         countdown: 3,
                     });
                     // 倒计时跳转（用 setTimeout 替代 antd Countdown，
@@ -102,8 +103,8 @@ export default class SSO extends Component {
     };
 
     handleRedirect = () => {
-        const { redirectUrl } = this.state;
-        window.location.href = redirectUrl;
+        const { redirectUrl, code } = this.state;
+        window.location.href = appendSsoCode(redirectUrl, code);
     };
 
 render() {

@@ -44,6 +44,7 @@ const map = {
   faFile: L.File,
   faFileAlt: L.FileText,
   faFileExcel: L.FileSpreadsheet,
+  faFileExcelO: L.FileSpreadsheet, // FA4 outline 变体（DB 实际取值 fa-file-excel-o）
   faFileInvoiceDollar: L.FilePlus2,
   faFilePdf: L.FileText,
   faFileWord: L.FileText,
@@ -118,7 +119,11 @@ const toPascal = (name) => {
   let plain = name
   if (plain.startsWith('fa-')) plain = plain.slice(3)
   else if (plain.startsWith('fa')) plain = plain.slice(2)
-  return 'fa' + plain.split('-').map(seg => seg.charAt(0).toUpperCase() + seg.slice(1)).join('')
+  const segs = plain.split('-')
+  // FA4 outline 变体归一化：丢弃结尾 -o 段（file-excel-o → FileExcel，
+  // 兼容 FontAwesome 4 的 -o 后缀命名族，DB 实际取值 fa-file-excel-o）
+  if (segs.length > 1 && segs[segs.length - 1] === 'o') segs.pop()
+  return 'fa' + segs.map(seg => seg.charAt(0).toUpperCase() + seg.slice(1)).join('')
 }
 
 const resolveMenuIcon = (menu) => {
@@ -134,6 +139,7 @@ const resolveMenuIcon = (menu) => {
 
   if (name.includes('报表') || name.includes('report') || name.includes('模板')) return L.FileSpreadsheet
   if (name.includes('记录') || name.includes('record') || name.includes('日志')) return L.List
+  if (name.includes('订阅') || name.includes('subscribe')) return L.Bell
   if (name.includes('用户') || name.includes('user') || name.includes('人员')) return L.Users
   if (name.includes('授权') || name.includes('grant') || name.includes('oauth')) return L.Key
   if (name.includes('应用') || name.includes('app') || name.includes('开发')) return L.Code
@@ -153,6 +159,54 @@ const resolveMenuIcon = (menu) => {
   if (name.includes('备份') || name.includes('backup')) return L.Archive
   if (name.includes('安全') || name.includes('security')) return L.Shield
   if (name.includes('仪表')) return L.Gauge
+
+  // ── 新增规则（由 tb_menus 83 条实测的 22 个问号菜单名驱动）──
+  // 顺序敏感点（全库推演过）：订阅已在用户之前；计划在任务之前；
+  // 采集在模型之前；工作流在节点之前；邮件在域名之前；记录在发信之前；
+  // 备份在文件之前；生成在文件之前。
+  if (name.includes('内网') || name.includes('穿透')) return L.Network
+  if (name.includes('域名')) return L.Globe
+  if (name.includes('端口')) return L.Plug
+  if (name.includes('客户端') || name.includes('终端')) return L.Monitor
+  if (name.includes('发信')) return L.Send
+  if (name.includes('帐户') || name.includes('账号')) return L.User
+  if (name.includes('计划')) return L.Clock
+  if (name.includes('生成')) return L.FilePlus2
+  if (name.includes('任务')) return L.ListTodo
+  if (name.includes('执行')) return L.Cpu
+  if (name.includes('节点')) return L.Share2
+  if (name.includes('权限')) return L.Shield
+  if (name.includes('字典')) return L.Book
+  if (name.includes('模型')) return L.Box
+  if (name.includes('同步')) return L.RefreshCw
+  if (name.includes('服务')) return L.Server
+  if (name.includes('小程序')) return L.Smartphone
+  if (name.includes('公众号')) return L.MessageSquare
+  if (name.includes('eiam')) return L.Key
+  if (name.includes('文件') || name.includes('文档')) return L.File
+
+  // menu.code 兜底提示（名称未命中时；DB code 字段富含线索，
+  // 防未来新增菜单再落问号）。顺序：generate 先于 task（文件生成任务）、
+  // report 先于 task，与名称链语义一致。
+  var code = (menu.code || '').toLowerCase()
+  if (code) {
+    if (code.includes('inp')) return L.Network
+    if (code.includes('scheduler')) return L.Clock
+    if (code.includes('sms')) return L.MessageSquare
+    if (code.includes('ses') || code.includes('email')) return L.Send
+    if (code.includes('eiam')) return L.Key
+    if (code.includes('crawler')) return L.Bug
+    if (code.includes('generate')) return L.FilePlus2
+    if (code.includes('subscribe')) return L.Bell
+    if (code.includes('model')) return L.Box
+    if (code.includes('client')) return L.Monitor
+    if (code.includes('miniprogram') || code.includes('mp') || code.includes('wxa')) return L.Smartphone
+    if (code.includes('sync')) return L.RefreshCw
+    if (code.includes('logis') || code.includes('service')) return L.Server
+    if (code.includes('report')) return L.FileSpreadsheet
+    if (code.includes('task')) return L.ListTodo
+    if (code.includes('file')) return L.File
+  }
 
   return L.HelpCircle
 }
