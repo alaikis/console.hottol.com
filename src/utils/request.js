@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { SSO_CONFIG } from './ssoConfig';
+import { SSO_CONFIG, appendSsoCode } from './ssoConfig';
 
 const isDev = import.meta.env.DEV;
 const apiUrl = isDev
@@ -176,7 +176,8 @@ axios.interceptors.request.use(
             if (!ssoRedirected) {
                 ssoRedirected = true;
                 var redirectUrl = new URLSearchParams(window.location.search).get('redirectUrl') || '/';
-                window.location.href = redirectUrl;
+                var ssoCode = new URLSearchParams(window.location.search).get('code');
+                window.location.href = appendSsoCode(redirectUrl, ssoCode);
             }
             return config;
         } else if (!appToken && currPath==='/sso') {

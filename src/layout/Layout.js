@@ -9,7 +9,7 @@ import {Select,Badge} from "antd";
 import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
 import {createBrowserHistory } from "history"
-import HttpPost from "../utils/request";
+import HttpPost, { clearSsoRedirectGuard } from "../utils/request";
 import apis from "../utils/apis";
 import { Loading } from "../utils/loading";
 import { RouterProvider } from 'react-router-dom'
@@ -472,6 +472,7 @@ render() {
                                         {key: "logout", label: (<span style={{color: '#ff4d4f'}}><LogoutOutlined style={{marginRight: 8}}/>退出登录</span>), onClick: () => {
                                             localStorage.removeItem("appToken");
                                             localStorage.removeItem("currentTenantId");
+                                            clearSsoRedirectGuard();
                                             Loading()
                                             setTimeout(function () {
                                                 window.location.reload()
