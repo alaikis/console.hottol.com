@@ -4,7 +4,7 @@ import { SSO_CONFIG } from "../utils/ssoConfig";
 import * as UI from "antd";
 import "./sso.css";
 
-const { Spin, Result, Button, Typography, Space, Countdown, Card } = UI;
+const { Spin, Result, Button, Typography, Space, Card } = UI;
 const Title = Typography.Title;
 const Text = Typography.Text;
 
@@ -22,6 +22,13 @@ export default class SSO extends Component {
 
     componentDidMount() {
         this.handleExchange();
+    }
+
+    componentWillUnmount() {
+        if (this.redirectTimer) {
+            clearTimeout(this.redirectTimer);
+            this.redirectTimer = null;
+        }
     }
 
     handleExchange = () => {
@@ -72,6 +79,9 @@ export default class SSO extends Component {
                         redirectUrl: redirectUrl,
                         countdown: 3,
                     });
+                    // 倒计时跳转（用 setTimeout 替代 antd Countdown，
+                    // 后者非 antd 顶层导出，解构得 undefined 会抛 React #130）
+                    this.redirectTimer = setTimeout(this.handleRedirect, 3000);
                 } else {
                     this.setState({
                         status: "error",
@@ -124,12 +134,7 @@ render() {
                                 subTitle={description}
                                 extra={[
                                     <Space key="actions" direction="vertical" size="small">
-                                        <Countdown
-                                            className="sso-countdown"
-                                            value={Date.now() + countdown * 1000}
-                                            format="ss"
-                                            onFinish={this.handleRedirect}
-                                        />
+                                        <span className="sso-countdown">3 秒后自动跳转...</span>
                                         <Button type="link" onClick={this.handleRedirect}>
                                             立即跳转
                                         </Button>
