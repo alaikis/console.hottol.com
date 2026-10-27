@@ -5,7 +5,7 @@ import fas from "../utils/icons"
 import { resolveMenuIcon } from "../utils/icons"
 import { groupServiceMenus, ADMIN_GROUP_DEFS } from "../utils/fixmenu"
 
-import {Select,Dropdown,Badge,Menu,Button,Divider,Input,Avatar} from "antd";
+import {Select,Badge} from "antd";
 import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
 import {createBrowserHistory } from "history"
@@ -13,11 +13,9 @@ import HttpPost from "../utils/request";
 import apis from "../utils/apis";
 import { Loading } from "../utils/loading";
 import { RouterProvider } from 'react-router-dom'
-import { SearchOutlined, BellOutlined, UserOutlined, LogoutOutlined, SecurityScanOutlined, WalletOutlined, TeamOutlined, QuestionCircleOutlined, GlobalOutlined, MenuOutlined } from '@ant-design/icons'
+import { SearchOutlined, BellOutlined, UserOutlined, LogoutOutlined, SecurityScanOutlined, WalletOutlined, TeamOutlined, QuestionCircleOutlined, AppstoreOutlined, SettingOutlined, MenuOutlined } from '@ant-design/icons'
 const {Option} = Select;
 const history = createBrowserHistory()
-const { SubMenu } = Menu;
-const { Search } = Input;
 export default class Layout extends Component{
     constructor(props) {
         super(props);
@@ -282,17 +280,18 @@ export default class Layout extends Component{
                 children: group.items.map(function (item) {
                     var subMenus = menuList.filter(function (sub) { return sub.top === item.id; })
                     // 一级菜单含子菜单：渲染为子菜单（保持原 key 与叶子链接不变）
+                    // 注意：antd Menu items 必须用 label 渲染可见文字，title 仅作 tooltip
                     if (subMenus.length > 0) {
                         return {
                             key: item.id,
                             icon: <FontAwesomeIcon icon={resolveMenuIcon(item)}/>,
-                            title: that.state.collapsed ? '' : item.name,
+                            label: that.state.collapsed ? '' : item.name,
                             children: subMenus.map(function (sub) {
                                 var href = sub.redirect_url ? sub.redirect_url : sub.router
                                 return {
                                     key: sub.id,
                                     icon: <FontAwesomeIcon icon={resolveMenuIcon(sub)}/>,
-                                    title: sub.name
+                                    label: href ? <a href={href} style={{color: 'inherit', textDecoration: 'none'}}>{sub.name}</a> : sub.name
                                 }
                             })
                         }
@@ -303,7 +302,7 @@ export default class Layout extends Component{
                     return {
                         key: item.id,
                         icon: <FontAwesomeIcon icon={resolveMenuIcon(item)}/>,
-                        title: leafHref ? <a href={leafHref} style={{color: 'inherit', textDecoration: 'none'}}>{item.name}</a> : item.name
+                        label: that.state.collapsed ? '' : (leafHref ? <a href={leafHref} style={{color: 'inherit', textDecoration: 'none'}}>{item.name}</a> : item.name)
                     }
                 })
             }
@@ -335,13 +334,11 @@ export default class Layout extends Component{
     }
 
     /**
-     * 管理区入口菜单（T6.3）
-     * 仅超级管理员可见：system/user/current 返回的用户对象 superUser 字段
-     * （后端 Base.User.Superuser，json:"superUser"）为 true 时渲染顶栏「管理区」。
-     * 分组定义见 src/utils/fixmenu.js ADMIN_GROUP_DEFS（组织与成员/套餐与用量/费用中心/开放平台/系统设置）。
-     * 注意：此权限判断仅为前端 UI 收敛；后端 /admin/* 接口另有 AdminAuthFilter HMAC 签名保护，
-     * 非管理员即使直达路由也无法取得数据（T6.6 权限路由守卫将进一步拦截）。
-     * @returns {Array|null} antd Menu items；非管理员返回 null
+     * 管理区入口下拉项（T6.3）
+     * 仅超级管理员可见：system/user/current 返回的用户对象 superUser 字段为 true。
+     * 返回扁平下拉项（label 为链接），供 Header 右侧「管理区」图标下拉使用。
+     * 注意：此权限判断仅为前端 UI 收敛；后端 /admin/* 接口另有 AdminAuthFilter HMAC 签名保护。
+     * @returns {Array|null} 下拉 items；非管理员返回 null
      */
     buildAdminMenuItems() {
         var that = this
@@ -349,18 +346,17 @@ export default class Layout extends Component{
         if (!staf.superUser) {
             return null
         }
-        return ADMIN_GROUP_DEFS.map(function (group) {
-            return {
-                key: 'manage-' + group.key,
-                label: group.name,
-                children: group.items.map(function (item) {
-                    return {
-                        key: 'manage-' + item.key,
-                        label: <a href={item.path} rel="noopener noreferrer">{item.name}</a>
-                    }
+        var items = []
+        ADMIN_GROUP_DEFS.forEach(function (group) {
+            items.push({key: 'grp-' + group.key, type: 'group', label: group.name})
+            group.items.forEach(function (item) {
+                items.push({
+                    key: 'manage-' + item.key,
+                    label: <a href={item.path} rel="noopener noreferrer">{item.name}</a>
                 })
-            }
+            })
         })
+        return items
     }
 
 render() {
@@ -417,42 +413,51 @@ render() {
                         </div>
                         <div id={"top-right"}>
                             {that.renderTenantBlock()}
-                            <Menu mode="horizontal" style={{backgroundColor:'transparent',borderBottom:'none',color:'#FFFFFF',display:'flex',alignItems:'center',gap:'8px'}} items={[
-                                {
-                                    key: "finance",
-                                    icon: <WalletOutlined style={{fontSize: 16}} />,
-                                    label: '费用',
-                                    children: [
-                                        {key: "iamfinanceinvoice", label: <a href="/user/finance/bills" rel="noopener noreferrer">支付记录</a>},
-                                        {key: "iamorderlist", label: <a href="/user/finance/invoice" rel="noopener noreferrer">消费流水</a>},
-                                        {key: "iamfinancerecharge", label: <a href="/user/finance/recharge" rel="noopener noreferrer">在线充值</a>},
-                                    ]
-                                },
-                                {
-                                    key: "corp",
-                                    icon: <TeamOutlined style={{fontSize: 16}} />,
-                                    label: '组织',
-                                    children: [
-                                        {key: "iamcorpinfo", label: <a href="/Self/corp/info" rel="noopener noreferrer">企业管理</a>},
-                                        {key: "iamcorpstaf", label: <a href="/Self/corp/staf" rel="noopener noreferrer">员工管理</a>},
-                                        {key: "corpbu", label: <a href="/Self/corp/bu" rel="noopener noreferrer">组织管理</a>},
-                                    ]
-                                },
-                                ...(adminMenuItems ? adminMenuItems : []),
-                                {
-                                    key: "help",
-                                    icon: <QuestionCircleOutlined style={{fontSize: 16}} />,
-                                    label: '帮助',
-                                    children: [
-                                        {key: "iamhelp", label: <a href="https://support.alaikis.com" target="_blank" rel="noopener noreferrer">帮助中心</a>},
-                                        {key: "iamworkorder", label: <a href="/case/workorder" rel="noopener noreferrer">创建工单</a>},
-                                        {key: "iamadvance", label: <a href="/case/advance" rel="noopener noreferrer">专家服务</a>},
-                                    ]
-                                },
-                            ]} />
-                            <div className="header-icon-btn" title="语言" onClick={() => {/* 切换语言 */}}>
-                                <GlobalOutlined style={{fontSize: 16}} />
-                            </div>
+                            <UI.Dropdown
+                                menu={{
+                                    items: [
+                                        {key: "iamfinanceinvoice", label: (<span><WalletOutlined style={{marginRight: 8}}/>支付记录</span>), onClick: () => { window.location.href = "/user/finance/bills"; }},
+                                        {key: "iamorderlist", label: (<span><WalletOutlined style={{marginRight: 8}}/>消费流水</span>), onClick: () => { window.location.href = "/user/finance/invoice"; }},
+                                        {key: "iamfinancerecharge", label: (<span><WalletOutlined style={{marginRight: 8}}/>在线充值</span>), onClick: () => { window.location.href = "/user/finance/recharge"; }},
+                                        {type: 'divider'},
+                                        {key: "iamcorpinfo", label: (<span><TeamOutlined style={{marginRight: 8}}/>企业管理</span>), onClick: () => { window.location.href = "/Self/corp/info"; }},
+                                        {key: "iamcorpstaf", label: (<span><TeamOutlined style={{marginRight: 8}}/>员工管理</span>), onClick: () => { window.location.href = "/Self/corp/staf"; }},
+                                        {key: "corpbu", label: (<span><TeamOutlined style={{marginRight: 8}}/>组织管理</span>), onClick: () => { window.location.href = "/Self/corp/bu"; }},
+                                    ],
+                                }}
+                                trigger={['click']}
+                                placement="bottomRight"
+                            >
+                                <div className="header-icon-btn" title="费用与组织">
+                                    <AppstoreOutlined style={{fontSize: 16}} />
+                                </div>
+                            </UI.Dropdown>
+                            <UI.Dropdown
+                                menu={{
+                                    items: [
+                                        {key: "iamhelp", label: (<span><QuestionCircleOutlined style={{marginRight: 8}}/>帮助中心</span>), onClick: () => { window.open("https://support.alaikis.com", "_blank"); }},
+                                        {key: "iamworkorder", label: (<span><QuestionCircleOutlined style={{marginRight: 8}}/>创建工单</span>), onClick: () => { window.location.href = "/case/workorder"; }},
+                                        {key: "iamadvance", label: (<span><QuestionCircleOutlined style={{marginRight: 8}}/>专家服务</span>), onClick: () => { window.location.href = "/case/advance"; }},
+                                    ],
+                                }}
+                                trigger={['click']}
+                                placement="bottomRight"
+                            >
+                                <div className="header-icon-btn" title="帮助">
+                                    <QuestionCircleOutlined style={{fontSize: 16}} />
+                                </div>
+                            </UI.Dropdown>
+                            {adminMenuItems && (
+                                <UI.Dropdown
+                                    menu={{items: adminMenuItems}}
+                                    trigger={['click']}
+                                    placement="bottomRight"
+                                >
+                                    <div className="header-icon-btn" title="管理区">
+                                        <SettingOutlined style={{fontSize: 16}} />
+                                    </div>
+                                </UI.Dropdown>
+                            )}
                             <div className="header-icon-btn" title="通知">
                                 <Badge count={this.state.NotifyCount} overflowCount={9} dot size="small">
                                     <BellOutlined style={{fontSize: 16}} />
