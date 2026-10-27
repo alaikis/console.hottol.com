@@ -84,6 +84,8 @@ web.hottol.com/
 │   │   ├── FormUtils.js          # 动态表单字段渲染
 │   │   ├── globalData.js         # React Context
 │   │   ├── loading.js            # 全屏 loading 遮罩
+│   │   ├── icons.js              # ★ 侧栏菜单图标解析（resolveMenuIcon 四层解析链）
+│   │   ├── ssoConfig.js          # ★ SSO 配置 + appendSsoCode 回跳补带 code
 │   │   └── tools.js              # 日期格式化
 │   ├── index.jsx                 # 入口（createRoot，注意是 .jsx 非 .js）
 │   └── style.css                 # 全局样式 + CSS 自定义属性（--primary-head-height 等）
@@ -128,7 +130,36 @@ web.hottol.com/
 - **Axios 实例配置**：可在 `request.js` 只改 API 域名（dev 可用 `http://127.0.0.1:6688`），生产域名 `https://api.hottol.com/iam`；Vite 代理见 `vite.config.mjs server.proxy`。
 - 不加与本项目风格不符的新依赖；确需引入时走 pnpm。
 
-### 6.1 向后兼容约束（全局规范）——必须遵守
+### 6.1 侧边栏菜单图标解析规范（`src/utils/icons.js`）
+
+侧栏菜单图标由 `resolveMenuIcon(menu)` 按以下四层解析链确定（优先级从高到低）：
+
+1. **显式映射**：`menu.icon` 非空时查 FA→lucide `map` 精确命中（如 `faKey` → `Key`）；
+2. **归一化映射**：`map[toPascal(icon)]` 命中；`toPascal` 将连字符 FA 名转驼峰（`fa-paint-brush` → `faPaintBrush`），并丢弃 FA4 轮廓变体结尾 `-o`（`fa-file-excel-o` → `faFileExcel`）；
+3. **中文名启发式**：`icon` 为空或占位值时，按菜单名称关键词短路匹配（有序，如「订阅」先于「用户」、「计划」先于「任务」）；
+4. **code 兜底**：名称未命中时按 `menu.code` 小写包含判断（如 `inp` → `Network`、`scheduler` → `Clock`），防未来新菜单再落问号；
+5. 最终兜底返回 `HelpCircle`。
+
+**新增菜单图标规则**：后端 `tb_menus` 新增菜单时，若 `icon` 字段为空且名称不在启发式规则内，优先在后端补全 `icon` 字段（连字符 FA 名，如 `fa-new-icon`）；前端侧仅在 `menu.code` 兜底规则覆盖不到时追加名称启发式条目。修改解析链时**必须保证既有菜单解析结果逐条不变**（运行 `src/__tests__/icons.test.js` 的 DB 全量回归断言验证）。
+
+### 6.2 SSO 回跳外部系统补带 code 规范（`src/utils/ssoConfig.js`）
+
+外部系统经 graph 登录回跳至 devhub `/sso?code=xxx&redirectUrl=<外部绝对URL>` 时，前端兑换 token 后跳转 `redirectUrl` 必须携带 `code` 参数（`appendSsoCode(url, code)`），否则外部系统无法完成登录。规范：
+
+- **`appendSsoCode(url, code)`**（`ssoConfig.js` 导出纯函数）：仅对绝对 URL（`https?://` 开头）补带 `?code=`/`&code=`；相对路径（门户 SPA 内部落地）原样返回；`code` 为空原样返回；
+- **接入点**：`SSO.js` 的 `handleRedirect` 出口 + `request.js` 的 `/sso`+token 拦截器分支，两处统一经 `appendSsoCode`；
+- **主路径**：后端 apigate `GraphController` 识别绝对 URL 主机非门户自身时直跳 `redirectUrl?code=xxx`（不经 devhub 中间页），前端兜底覆盖仍经中间页的流量；
+- **新增 SSO 回跳出口**时必须过 `appendSsoCode`，不可裸赋 `window.location.href = redirectUrl`。
+
+### 6.3 登出跳转保护清理规范
+
+`request.js` 的 `sso_redirect_guard` 实现 30 秒窗口内 ≥5 次跳转则停止自动跳转（防死循环）。登出时必须补调 `clearSsoRedirectGuard()`（已从 `request.js` 导出），清除残留计数，避免退出→重登周期中累计计数误触「登录跳转异常」保护弹窗。规范：
+
+- **登出处理**：`Layout.js` 登出 onClick 在 `localStorage.removeItem("appToken")` / `removeItem("currentTenantId")` 之后立即调用 `clearSsoRedirectGuard()`；
+- **SSO 兑换成功**：`SSO.js` 的 `handleExchange` 成功分支已调 `clearSsoRedirectGuard()`（登录成功即清零，后续正常请求不计入循环）；
+- **新增登出/退出入口**时必须补调 `clearSsoRedirectGuard()`。
+
+### 6.4 向后兼容约束（全局规范）——必须遵守
 
 **存量功能持续可用是全局硬性规范**。新增能力一律是「增量」：
 
