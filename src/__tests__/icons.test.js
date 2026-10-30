@@ -72,9 +72,11 @@ describe('resolveMenuIcon — code 兜底（名称未命中时）', () => {
 describe('resolveMenuIcon — tb_menus 全量回归锁定（2026-10-30 实测，已删除跨境专线/云仓/应用市场/微应用/软件即应用）', () => {
     // [id, name, code, icon, 期望 lucide 组件]
     // 覆盖：22 个图标取值菜单 + 空图标既有解析语义 + 1 个定向改进（id=92 用户订阅 Users→Bell）
-    // 已删除：跨境专线(id=10)/云仓(id=11)/应用市场(id=26)/微应用(id=30)/软件即应用(id=39)
+    // 已删除：跨境专线(id=10)/云仓(id=11)/应用市场(id=26)/微应用(id=30)/
+    //         软件即应用(id=39) + 其子菜单 服务列表(id=27)/应用列表(id=69)/应用采购(id=70) +
+    //         父级 解决方案(id=4，删除后无子菜单一并删除）
   const DB_SNAPSHOT = [
-    // ── 图标取值菜单（22，已删除跨境专线/云仓）──
+    // ── 图标取值菜单（21，已删除跨境专线/云仓/解决方案）──
     [1, '授权', 'grant', 'faKey', L.Key],
     [84, '大数据', 'bigdata', 'faTable', L.Table],
     [5, '短信通知', 'sms', 'faSms', L.MessageSquare],
@@ -94,11 +96,10 @@ describe('resolveMenuIcon — tb_menus 全量回归锁定（2026-10-30 实测，
     [43, '网络', 'network', 'faShare', L.Share2],
     [94, '文件文档', 'file-service', 'faFileAlt', L.FileText],
     [3, '存储服务', 'storage', 'faBox', L.Box],
-    [4, '解决方案', 'suitcase', 'faRocket', L.Rocket],
     [100, '模板设计', 'report-template-design', 'fa-paint-brush', L.Paintbrush],
     [101, '数据生成', 'report-data-generate', 'fa-cogs', L.Settings],
     [99, '报表管理', 'report-management', 'fa-file-excel-o', L.FileSpreadsheet],
-    // ── 空图标菜单（已删除应用市场/微应用/软件即应用）──
+    // ── 空图标菜单（已删除应用市场/微应用/软件即应用/服务列表/应用列表/应用采购）──
     [42, '工作流引擎', 'workflow', '', L.Workflow],
     [44, '内网穿透', 'inp', '', L.Network],
     [47, '工作流管理', 'workflowAdmin', '', L.Workflow],
@@ -122,8 +123,6 @@ describe('resolveMenuIcon — tb_menus 全量回归锁定（2026-10-30 实测，
     [66, '执行器', 'schedulerExecute', '', L.Cpu],
     [67, '翻译场景', 'translateScene', '', L.Languages],
     [68, '翻译记录', 'translateRecord', '', L.List],
-    [69, '应用列表', 'saasApps', '', L.Code],
-    [70, '应用采购', 'saasPortal', '', L.Code],
     [71, '存储桶', 'ofsBuckets', '', L.Database],
     [72, '存储节点', 'ofsEndpoint', '', L.Database],
     [73, '节点管理', 'eiamEndpoint', '', L.Share2],
@@ -147,7 +146,6 @@ describe('resolveMenuIcon — tb_menus 全量回归锁定（2026-10-30 实测，
     [23, '应用管理', 'apps', '', L.Code],
     [24, '终端管理', 'clients', '', L.Monitor],
     [25, '计划任务', 'scheduler', '', L.Clock],
-    [27, '服务列表', 'logissystem', '', L.Server],
     [29, '开发者', 'developer', '', L.Code],
     [32, '智能翻译', 'corpusgroup', '', L.Languages],
     [33, '数据库同步', 'dataSync', '', L.RefreshCw],
