@@ -98,7 +98,11 @@ const routers = [
                         element: <AsyncOrders />,
                     },
                     {
-                        path: '/user/finance/recharge/:orderId?',
+                        path: '/user/finance/recharge',
+                        element: <Navigate to="/user/finance/invoice" replace />,
+                    },
+                    {
+                        path: '/user/finance/recharge/:orderId',
                         element: <AsyncRecharge />,
                     }
                 ]

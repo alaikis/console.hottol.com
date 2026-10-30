@@ -71,7 +71,10 @@ export default class Recharge extends React.Component{
     }
 
     getOrderId = () =>{
-        return window.location.pathname.split('/').pop();
+        var segments = window.location.pathname.split('/');
+        var last = segments.pop();
+        if (!last || last === 'recharge') return null;
+        return last;
     }
 
     GetOrderInformation = () =>{

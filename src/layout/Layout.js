@@ -418,11 +418,9 @@ render() {
                                     items: [
                                         {key: "iamfinanceinvoice", label: (<span><WalletOutlined style={{marginRight: 8}}/>支付记录</span>), onClick: () => { window.location.href = "/user/finance/bills"; }},
                                         {key: "iamorderlist", label: (<span><WalletOutlined style={{marginRight: 8}}/>消费流水</span>), onClick: () => { window.location.href = "/user/finance/invoice"; }},
-                                        {key: "iamfinancerecharge", label: (<span><WalletOutlined style={{marginRight: 8}}/>在线充值</span>), onClick: () => { window.location.href = "/user/finance/recharge"; }},
+                                        {key: "iamfinancerecharge", label: (<span><WalletOutlined style={{marginRight: 8}}/>在线充值</span>), onClick: () => { window.location.href = "/user/finance/invoice"; }},
                                         {type: 'divider'},
-                                        {key: "iamcorpinfo", label: (<span><TeamOutlined style={{marginRight: 8}}/>企业管理</span>), onClick: () => { window.location.href = "/Self/corp/info"; }},
-                                        {key: "iamcorpstaf", label: (<span><TeamOutlined style={{marginRight: 8}}/>员工管理</span>), onClick: () => { window.location.href = "/Self/corp/staf"; }},
-                                        {key: "corpbu", label: (<span><TeamOutlined style={{marginRight: 8}}/>组织管理</span>), onClick: () => { window.location.href = "/Self/corp/bu"; }},
+                                        {key: "iamcorpinfo", label: (<span><TeamOutlined style={{marginRight: 8}}/>企业管理</span>), onClick: () => { window.location.href = "/corp/info"; }},
                                     ],
                                 }}
                                 trigger={['click']}
@@ -437,7 +435,6 @@ render() {
                                     items: [
                                         {key: "iamhelp", label: (<span><QuestionCircleOutlined style={{marginRight: 8}}/>帮助中心</span>), onClick: () => { window.open("https://support.alaikis.com", "_blank"); }},
                                         {key: "iamworkorder", label: (<span><QuestionCircleOutlined style={{marginRight: 8}}/>创建工单</span>), onClick: () => { window.location.href = "/case/workorder"; }},
-                                        {key: "iamadvance", label: (<span><QuestionCircleOutlined style={{marginRight: 8}}/>专家服务</span>), onClick: () => { window.location.href = "/case/advance"; }},
                                     ],
                                 }}
                                 trigger={['click']}
