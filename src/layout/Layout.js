@@ -276,7 +276,7 @@ export default class Layout extends Component{
             return {
                 key: 'grp-' + group.key,
                 icon: <FontAwesomeIcon icon={gicon}/>,
-                label: that.state.collapsed ? '' : group.name,
+                label: group.name,
                 children: group.items.map(function (item) {
                     var subMenus = menuList.filter(function (sub) { return sub.top === item.id; })
                     // 一级菜单含子菜单：渲染为子菜单（保持原 key 与叶子链接不变）
@@ -285,7 +285,7 @@ export default class Layout extends Component{
                         return {
                             key: item.id,
                             icon: <FontAwesomeIcon icon={resolveMenuIcon(item)}/>,
-                            label: that.state.collapsed ? '' : item.name,
+                            label: item.name,
                             children: subMenus.map(function (sub) {
                                 var href = sub.redirect_url ? sub.redirect_url : sub.router
                                 return {
@@ -302,7 +302,7 @@ export default class Layout extends Component{
                     return {
                         key: item.id,
                         icon: <FontAwesomeIcon icon={resolveMenuIcon(item)}/>,
-                        label: that.state.collapsed ? '' : (leafHref ? <a href={leafHref} style={{color: 'inherit', textDecoration: 'none'}}>{item.name}</a> : item.name)
+                        label: leafHref ? <a href={leafHref} style={{color: 'inherit', textDecoration: 'none'}}>{item.name}</a> : item.name
                     }
                 })
             }

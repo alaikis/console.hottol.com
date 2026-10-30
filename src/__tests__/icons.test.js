@@ -69,11 +69,12 @@ describe('resolveMenuIcon — code 兜底（名称未命中时）', () => {
   })
 })
 
-describe('resolveMenuIcon — tb_menus 83 条全量回归锁定（2026-10-27 实测）', () => {
-  // [id, name, code, icon, 期望 lucide 组件]
-  // 覆盖：24 个图标取值菜单 + 59 个空图标既有解析语义 + 1 个定向改进（id=92 用户订阅 Users→Bell）
+describe('resolveMenuIcon — tb_menus 全量回归锁定（2026-10-30 实测，已删除跨境专线/云仓/应用市场/微应用/软件即应用）', () => {
+    // [id, name, code, icon, 期望 lucide 组件]
+    // 覆盖：22 个图标取值菜单 + 空图标既有解析语义 + 1 个定向改进（id=92 用户订阅 Users→Bell）
+    // 已删除：跨境专线(id=10)/云仓(id=11)/应用市场(id=26)/微应用(id=30)/软件即应用(id=39)
   const DB_SNAPSHOT = [
-    // ── 图标取值菜单（24）──
+    // ── 图标取值菜单（22，已删除跨境专线/云仓）──
     [1, '授权', 'grant', 'faKey', L.Key],
     [84, '大数据', 'bigdata', 'faTable', L.Table],
     [5, '短信通知', 'sms', 'faSms', L.MessageSquare],
@@ -82,8 +83,6 @@ describe('resolveMenuIcon — tb_menus 83 条全量回归锁定（2026-10-27 实
     [8, '授权列表', 'grouplist', 'faList', L.List],
     [9, '用户管理', 'usermanage', 'faUser', L.User],
     [2, '用户', 'user', 'faUser', L.User],
-    [10, '跨境专线', 'logistic', 'faNetworkWired', L.Network],
-    [11, '云仓', 'fbb', 'faWarehouse', L.Warehouse],
     [14, '计算', 'calc', 'faCloud', L.Cloud],
     [46, '商业服务', 'busniess', 'faSuitcase', L.Briefcase],
     [76, '通信服务', 'comm', 'faCommentAlt', L.MessageSquare],
@@ -99,7 +98,7 @@ describe('resolveMenuIcon — tb_menus 83 条全量回归锁定（2026-10-27 实
     [100, '模板设计', 'report-template-design', 'fa-paint-brush', L.Paintbrush],
     [101, '数据生成', 'report-data-generate', 'fa-cogs', L.Settings],
     [99, '报表管理', 'report-management', 'fa-file-excel-o', L.FileSpreadsheet],
-    // ── 空图标菜单（59 不变 + 1 定向改进 + 22 修复）──
+    // ── 空图标菜单（已删除应用市场/微应用/软件即应用）──
     [42, '工作流引擎', 'workflow', '', L.Workflow],
     [44, '内网穿透', 'inp', '', L.Network],
     [47, '工作流管理', 'workflowAdmin', '', L.Workflow],
@@ -148,15 +147,12 @@ describe('resolveMenuIcon — tb_menus 83 条全量回归锁定（2026-10-27 实
     [23, '应用管理', 'apps', '', L.Code],
     [24, '终端管理', 'clients', '', L.Monitor],
     [25, '计划任务', 'scheduler', '', L.Clock],
-    [26, '应用市场', 'miniprogram', '', L.Code],
     [27, '服务列表', 'logissystem', '', L.Server],
     [29, '开发者', 'developer', '', L.Code],
-    [30, '微应用', 'miniapps', '', L.Code],
     [32, '智能翻译', 'corpusgroup', '', L.Languages],
     [33, '数据库同步', 'dataSync', '', L.RefreshCw],
     [35, '小程序', 'miniprogram', '', L.Smartphone],
     [36, '公众号', 'mp', '', L.MessageSquare],
-    [39, '软件即应用', 'saas', '', L.Code],
     [40, '对像存储', 'ofs', '', L.Database],
     [45, 'EIAM', 'EIAM', '', L.Key],
     [78, '推送通道', 'pushChannel', '', L.Bell],
