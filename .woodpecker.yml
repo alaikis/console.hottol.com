@@ -1,0 +1,34 @@
+# Migrated from Jenkins job: iamapp
+# Repository: alaikis/iam.hottol.com
+# Detected: node
+#
+# The controller runs Woodpecker's `local` backend: `image` is the SHELL
+# that runs `commands` (bash/sh/pwsh), not a container image. Everything
+# below executes on the CI host, so required toolchains must be installed.
+#
+# Deploy steps are intentionally commented out: a trigger must not ship to
+# production until the mapping has been verified.
+
+when:
+  event: [push, manual]
+steps:
+  - name: install
+    image: bash
+    commands:
+      - pnpm install --frozen-lockfile
+  - name: build
+    image: bash
+    depends_on: [install]
+    commands:
+      - npm run build
+  - name: test
+    image: bash
+    depends_on: [build]
+    commands:
+      - npm test --silent
+
+  # Uncomment once the build steps are green and the deploy target is known.
+  # - name: deploy
+  #   image: bash
+  #   commands:
+  #     - echo "add the deploy command here"
