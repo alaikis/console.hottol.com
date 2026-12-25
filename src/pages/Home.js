@@ -3,6 +3,7 @@ import HttpPost from "../utils/request";
 import apis from '../utils/apis'
 import './home.css';
 import * as UI from 'antd'
+import { motion } from 'framer-motion'
 import { PageHeader } from '@ant-design/pro-layout'
 import {
     ThunderboltOutlined,
@@ -816,7 +817,13 @@ export default class Home extends Component {
                 {/* 指标卡（紧凑网格，6 项） */}
                 <div className="metrics-grid">
                     {metrics.map((m, idx) => (
-                        <div className="metric-card" key={idx}>
+                        <motion.div
+                            className="card-breathe metric-card"
+                            key={idx}
+                            whileHover={{ scale: 1.02, y: -4 }}
+                            whileTap={{ scale: 0.98 }}
+                            transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                        >
                             <div className="metric-icon" style={{ background: `${m.color}12` }}>
                                 <m.icon style={{ fontSize: 20, color: m.color }} />
                             </div>
@@ -827,7 +834,7 @@ export default class Home extends Component {
                                     {m.suffix && <span className="unit">{m.suffix}</span>}
                                 </div>
                             </div>
-                        </div>
+                        </motion.div>
                     ))}
                 </div>
 
