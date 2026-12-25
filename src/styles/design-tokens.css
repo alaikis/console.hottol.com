@@ -1,0 +1,102 @@
+:root {
+  /* === 多巴胺色板 === */
+  --dopamine-pink: #ff2d78;
+  --dopamine-blue: #00d4ff;
+  --dopamine-lime: #b8ff00;
+  --dopamine-purple: #a855f7;
+  --dopamine-orange: #ff8c00;
+
+  /* === 语义色映射 === */
+  --color-primary: var(--dopamine-blue);
+  --color-primary-hover: #00b8e0;
+  --color-success: var(--dopamine-lime);
+  --color-warning: var(--dopamine-orange);
+  --color-error: var(--dopamine-pink);
+  --color-info: var(--dopamine-purple);
+
+  /* === 圆角系统 === */
+  --radius-card: 16px;
+  --radius-button: 12px;
+  --radius-input: 12px;
+  --radius-badge: 8px;
+
+  /* === 阴影系统 === */
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.06);
+  --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-glow-pink: 0 4px 20px rgba(255, 45, 120, 0.15);
+  --shadow-glow-blue: 0 4px 20px rgba(0, 212, 255, 0.15);
+  --shadow-glow-lime: 0 4px 20px rgba(184, 255, 0, 0.12);
+
+  /* === 呼吸动画 === */
+  --breathe-duration: 3s;
+  --breathe-scale: 1.01;
+}
+
+/* === 呼吸律动 === */
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(var(--breathe-scale, 1.01)); }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 8px rgba(255, 45, 120, 0.2); }
+  50% { box-shadow: 0 0 20px rgba(255, 45, 120, 0.4); }
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes spin-breathe {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* === 工具类 === */
+.card-breathe {
+  animation: breathe var(--breathe-duration) ease-in-out infinite;
+}
+
+.glow-pink {
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+
+.fade-in-up {
+  animation: fade-in-up 0.5s ease-out forwards;
+}
+
+/* === Ant Design 全局覆盖 === */
+:where(.ant-btn) {
+  border-radius: var(--radius-button) !important;
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+:where(.ant-btn):hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-glow-blue);
+}
+
+:where(.ant-card) {
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--shadow-card) !important;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+:where(.ant-card):hover {
+  box-shadow: var(--shadow-card-hover) !important;
+  transform: translateY(-2px);
+}
+
+:where(.ant-input) {
+  border-radius: var(--radius-input) !important;
+}
+
+:where(.ant-modal-content) {
+  border-radius: var(--radius-card) !important;
+}
+
+:where(.ant-table-wrapper) {
+  border-radius: var(--radius-card) !important;
+  overflow: hidden;
+}
