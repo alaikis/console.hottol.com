@@ -67,36 +67,36 @@
 }
 
 /* === Ant Design 全局覆盖 === */
-:where(.ant-btn) {
-  border-radius: var(--radius-button) !important;
-  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+.ant-btn {
+  border-radius: var(--radius-button);
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-:where(.ant-btn):hover {
+.ant-btn:hover {
   transform: translateY(-1px);
   box-shadow: var(--shadow-glow-blue);
 }
 
-:where(.ant-card) {
-  border-radius: var(--radius-card) !important;
-  box-shadow: var(--shadow-card) !important;
-  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+.ant-card {
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-:where(.ant-card):hover {
-  box-shadow: var(--shadow-card-hover) !important;
+.ant-card:hover {
+  box-shadow: var(--shadow-card-hover);
   transform: translateY(-2px);
 }
 
-:where(.ant-input) {
-  border-radius: var(--radius-input) !important;
+.ant-input {
+  border-radius: var(--radius-input);
 }
 
-:where(.ant-modal-content) {
-  border-radius: var(--radius-card) !important;
+.ant-modal-content {
+  border-radius: var(--radius-card);
 }
 
-:where(.ant-table-wrapper) {
-  border-radius: var(--radius-card) !important;
+.ant-table-wrapper {
+  border-radius: var(--radius-card);
   overflow: hidden;
 }
