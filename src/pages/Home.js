@@ -196,15 +196,15 @@ const gradientColors = [
 ]
 
 const cardStyle = {
-    borderRadius: '10px',
-    border: '1px solid #f0f0f0',
-    boxShadow: '0 1px 2px rgba(0,0,0,0.04)'
+    borderRadius: 'var(--radius-md)',
+    border: '1px solid var(--border)',
+    boxShadow: 'var(--shadow-sm)'
 }
 
 const primaryMetricIconStyle = (color) => ({
     width: 40,
     height: 40,
-    borderRadius: '10px',
+    borderRadius: 'var(--radius-md)',
     background: `${color}12`,
     display: 'flex',
     alignItems: 'center',
@@ -216,7 +216,7 @@ const primaryMetricIconStyle = (color) => ({
 const secondaryMetricIconStyle = (color) => ({
     width: 32,
     height: 32,
-    borderRadius: '8px',
+    borderRadius: 'var(--radius-md)',
     background: `${color}12`,
     display: 'flex',
     alignItems: 'center',
@@ -854,11 +854,8 @@ export default class Home extends Component {
                         <motion.div
                             key={idx}
                             className="metric-card"
-                            whileHover={{ scale: 1.02, y: -4, boxShadow: "0 4px 16px rgba(0,0,0,0.1)" }}
-                            whileTap={{ scale: 0.98 }}
-                            animate={{ scale: [1, 1.01, 1] }}
+                            whileHover={{ scale: 1.01 }}
                             transition={{
-                                scale: { duration: 3, repeat: Infinity, ease: "easeInOut" },
                                 type: "spring",
                                 stiffness: 400,
                                 damping: 17

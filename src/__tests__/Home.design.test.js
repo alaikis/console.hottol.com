@@ -81,7 +81,7 @@ describe('Home metric cards - framer-motion', () => {
         localStorage.setItem('currentTenantId', '1');
     });
 
-    test('metric cards render with motion.div and have whileHover, whileTap, animate, and transition props', async () => {
+    test('metric cards render with motion.div and have minimal whileHover (no whileTap, no animate)', async () => {
         render(<Home />);
 
         await waitFor(() => {
@@ -93,18 +93,13 @@ describe('Home metric cards - framer-motion', () => {
 
         const firstCard = metricCards[0];
         const whileHover = JSON.parse(firstCard.getAttribute('data-while-hover'));
-        expect(whileHover.scale).toBe(1.02);
-        expect(whileHover.y).toBe(-4);
-        expect(whileHover.boxShadow).toBe('0 4px 16px rgba(0,0,0,0.1)');
+        expect(whileHover.scale).toBe(1.01);
 
-        const whileTap = JSON.parse(firstCard.getAttribute('data-while-tap'));
-        expect(whileTap.scale).toBe(0.98);
+        expect(firstCard.hasAttribute('data-while-tap')).toBe(false);
 
-        const animate = JSON.parse(firstCard.getAttribute('data-animate'));
-        expect(animate.scale).toEqual([1, 1.01, 1]);
+        expect(firstCard.hasAttribute('data-animate')).toBe(false);
 
         const transition = JSON.parse(firstCard.getAttribute('data-transition'));
-        expect(transition.scale).toMatchObject({ duration: 3, ease: 'easeInOut' });
         expect(transition.type).toBe('spring');
         expect(transition.stiffness).toBe(400);
         expect(transition.damping).toBe(17);
