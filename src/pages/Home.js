@@ -234,11 +234,6 @@ export default class Home extends Component {
         }
     };
 
-    itemVariants = {
-        hidden: { opacity: 0, y: 16 },
-        show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 400, damping: 17 } }
-    };
-
     constructor(props) {
         super(props);
         this.state = {
@@ -775,6 +770,8 @@ export default class Home extends Component {
         );
     }
 
+    // renderMetricCard returns the inner content only; the motion.div wrapper
+    // is kept in render() so the parent containerVariants staggerChildren controls entry order.
     renderMetricCard(m) {
         return (
             <>
@@ -857,7 +854,6 @@ export default class Home extends Component {
                         <motion.div
                             key={idx}
                             className="metric-card"
-                            variants={this.itemVariants}
                             whileHover={{ scale: 1.02, y: -4, boxShadow: "0 4px 16px rgba(0,0,0,0.1)" }}
                             whileTap={{ scale: 0.98 }}
                             animate={{ scale: [1, 1.01, 1] }}

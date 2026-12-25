@@ -8,6 +8,8 @@ import { resolveMenuIcon } from "../utils/icons"
 import "./style/servicemenu.css"
 
 const { SubMenu } = UI.Menu;
+const springTransition = { type: "spring", stiffness: 400, damping: 17 };
+
 export default class Menus extends React.Component{
     constructor(props) {
         super(props)
@@ -38,7 +40,7 @@ export default class Menus extends React.Component{
                         <motion.div
                             whileHover={{ x: 4 }}
                             whileTap={{ scale: 0.98 }}
-                            transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                            transition={springTransition}
                         >
                             服务导航
                         </motion.div>
@@ -52,7 +54,7 @@ export default class Menus extends React.Component{
                                 <motion.div
                                     whileHover={{ x: 4 }}
                                     whileTap={{ scale: 0.98 }}
-                                    transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                                    transition={springTransition}
                                 >
                                     <a href={mnn.router}>{mnn.name}</a>
                                 </motion.div>
@@ -66,7 +68,7 @@ export default class Menus extends React.Component{
                             <motion.div
                                 whileHover={{ x: 4 }}
                                 whileTap={{ scale: 0.98 }}
-                                transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                                transition={springTransition}
                             >
                                 <a href={item.redirect_url || item.router}>{item.name}</a>
                             </motion.div>
