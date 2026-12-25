@@ -4,6 +4,7 @@ import apis from '../utils/apis'
 import './home.css';
 import * as UI from 'antd'
 import { motion } from 'framer-motion'
+import { PageTransition, FadeInUp } from '../components/MotionWrapper'
 import { PageHeader } from '@ant-design/pro-layout'
 import {
     ThunderboltOutlined,
@@ -823,7 +824,8 @@ export default class Home extends Component {
         ];
 
         return (
-            <div className="home-container">
+            <PageTransition>
+                <div className="home-container">
                 {/* 页头：与其他页面统一的 PageHeader 风格 */}
                 <PageHeader
                     title="工作台"
@@ -936,6 +938,7 @@ export default class Home extends Component {
                     <div style={{ fontSize: 14, lineHeight: 1.8, color: '#333' }} dangerouslySetInnerHTML={{__html: that.state.newsCurr?.content ? that.sanitizeHtml(that.state.newsCurr.content) : that.state.newsCurr?.Content ? that.sanitizeHtml(that.state.newsCurr.Content) : ''}} />
                 </UI.Modal>
             </div>
+            </PageTransition>
         );
     }
 }
