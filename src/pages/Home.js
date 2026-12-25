@@ -252,14 +252,17 @@ export default class Home extends Component {
         this.getFinanceStats();
         this.getUserInfo();
         this.getRecentOrders();
-        this.getDashboardOverview();
     }
 
     getUserInfo = () => {
         var that = this;
         HttpPost("system/user/current").then(function (res) {
             if (res.data.code === 200 && res.data.data) {
-                that.setState({ staf: res.data.data });
+                that.setState({ staf: res.data.data }, function () {
+                    if (that.state.staf && that.state.staf.superUser) {
+                        that.getDashboardOverview();
+                    }
+                });
             }
         }).catch(() => {});
     }
@@ -808,7 +811,7 @@ export default class Home extends Component {
                 />
 
                 {/* 用量概览：配额占用环形进度 + 账户余额 */}
-                {that.renderUsageOverview()}
+                {that.state.staf && that.state.staf.superUser && that.renderUsageOverview()}
 
                 {/* 指标卡（紧凑网格，6 项） */}
                 <div className="metrics-grid">
