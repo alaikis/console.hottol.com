@@ -276,7 +276,6 @@
 
 #sidebar .ant-menu-item-selected{
     background: var(--primary-light) !important;
-    border-radius: 10px;
     border-left: 3px solid var(--primary);
 }
 
@@ -389,7 +388,6 @@
     background-color: #fff;
     height: calc(100% - var(--primary-head-height));
     overflow-y: auto;
-    box-shadow: -2px 0 12px rgba(0,0,0,0.05);
 }
 
 #sub-service h2{

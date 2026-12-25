@@ -49,14 +49,14 @@ export default class Menus extends React.Component{
                         key: mn.id,
                         children: this.props.menus.filter(mnn => mnn.top === mn.id).map(mnn => ({
                             key: mnn.id,
-                            label: (
+                        label: (
                             <motion.div
                                 whileTap={{ scale: 0.98 }}
                                 transition={springTransition}
                             >
                                 <a href={mnn.router}>{mnn.name}</a>
                             </motion.div>
-                            )
+                        )
                         }))
                     }))},
                     ...this.props.menus.filter(item => item.top === 0).map(item => ({
