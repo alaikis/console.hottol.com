@@ -19,6 +19,7 @@
     "@univerjs/sheets": "^0.25.1",
     "@univerjs/sheets-ui": "^0.25.1",
     "@univerjs/ui": "^0.25.1",
+    "@vitest/utils": "^5.1.2",
     "ajv": "8.17.1",
     "ajv-keywords": "5.1.0",
     "antd": "^6.6.0",
@@ -45,10 +46,6 @@
     "moment": "^2.30.1",
     "pg": "^8.23.0",
     "postcss": "8.5.26",
-    "postcss-flexbugs-fixes": "^5.0.2",
-    "postcss-loader": "^8.2.1",
-    "postcss-normalize": "^13.0.1",
-    "postcss-preset-env": "^10.1.3",
     "prompts": "^2.4.2",
     "query-string": "^9.5.0",
     "react": "^19.2.8",
@@ -87,6 +84,7 @@
     ]
   },
   "devDependencies": {
+    "@csstools/color-helpers": "^6.1.3",
     "@vitejs/plugin-react": "4.7.0",
     "esbuild": "^0.21",
     "eslint-plugin-flowtype": "^8.0.3",
@@ -153,11 +151,5 @@
     "presets": [
       "react-app"
     ]
-  },
-  "pnpm": {
-    "overrides": {
-      "fork-ts-checker-webpack-plugin": "^7.3.0",
-      "schema-utils": "^4.0.0"
-    }
   }
 }

@@ -92,6 +92,7 @@ export default defineConfig({
     // 排除 src/App.test.js 等历史 CRA 脚手架残留（随 vite 迁移后已与 createBrowserRouter 冲突，
     // 渲染整应用需真实后端），避免其破坏整包验收运行。
     include: ['src/__tests__/**/*.test.{js,jsx}'],
+    environment: 'jsdom',
     watch: false,
   },
   build: {

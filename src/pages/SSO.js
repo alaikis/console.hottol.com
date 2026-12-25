@@ -1,10 +1,11 @@
 import React, { Component } from "react";
 import HttpPost, { BaseUrl, decodeJwtClaims, getClaimTenantId, clearSsoRedirectGuard } from "../utils/request";
 import { SSO_CONFIG, appendSsoCode } from "../utils/ssoConfig";
+import SlideCaptcha from "../components/Verify/SlideCaptcha";
 import * as UI from "antd";
 import "./sso.css";
 
-const { Spin, Result, Button, Typography, Space, Card } = UI;
+const { Spin, Result, Button, Typography, Space, Card, Input, Form } = UI;
 const Title = Typography.Title;
 const Text = Typography.Text;
 
@@ -12,16 +13,35 @@ export default class SSO extends Component {
     constructor(props) {
         super(props);
         this.state = {
-            status: "loading", // loading | success | error
+            status: "loading",
             message: "",
             description: "",
             redirectUrl: "/",
             countdown: 3,
+            verifyType: "none",
+            verifyRequired: false,
+            captchaValue: "",
+            captchaLoading: false,
         };
     }
 
     componentDidMount() {
-        this.handleExchange();
+        var that = this;
+        var params = new URLSearchParams(window.location.search);
+        var verifyType = params.get("verify_type") || "none";
+        var redirectUrl = params.get("redirectUrl") || "/";
+
+        that.setState({ verifyType: verifyType, redirectUrl: redirectUrl, verifyRequired: true });
+
+        if (verifyType === "none") {
+            that.handleExchange();
+        } else {
+            that.setState({
+                status: "loading",
+                message: "安全验证",
+                description: verifyType === "slide" ? "请完成滑动拼图验证" : "请输入验证码",
+            });
+        }
     }
 
     componentWillUnmount() {
@@ -32,9 +52,10 @@ export default class SSO extends Component {
     }
 
     handleExchange = () => {
-        const params = new URLSearchParams(window.location.search);
-        const code = params.get("code");
-        const redirectUrl = params.get("redirectUrl") || "/";
+        var that = this;
+        var params = new URLSearchParams(window.location.search);
+        var code = params.get("code");
+        var redirectUrl = that.state.redirectUrl || "/";
 
         if (localStorage.getItem('appToken')) {
             window.location.href = redirectUrl;
@@ -42,7 +63,6 @@ export default class SSO extends Component {
         }
 
         if (!code) {
-            // 清除重定向保护计数（正常登录流程触发，不应计入循环）
             try {
                 localStorage.removeItem("sso_redirect_guard");
             } catch (e) {}
@@ -52,27 +72,18 @@ export default class SSO extends Component {
             return;
         }
 
-        // 兑换端点 = 后端 /graph/exchangetoken（Beego 自动路由：方法名 ExchangeToken，
-        // 且 AuthMiddleware.go OPENPATH 已列入免鉴权开放路径），用 code 兑换 appToken。
         HttpPost("graph/exchangetoken", { code: code })
             .then((res) => {
                 if (res.data.code === 200 && res.data.data) {
                     localStorage.setItem("appToken", res.data.data);
-                    // 登录成功：清掉循环跳保护计数，避免影响下次正常跳转
                     clearSsoRedirectGuard();
-                    // T7.2 平滑迁移（登录态双 claim 兼容）：
-                    // 后端 ExchangeToken 现签发 User + tenant_id（新）+ merchant_id（旧）+ session_id。
-                    // 前端把 token 视为不透明串（鉴权由 ApiFilter/TenantFilter 完成），此处仅做
-                    // 租户上下文的轻量落地：若本地尚无 currentTenantId（旧会话/首次登录），
-                    // 从 claims 取默认租户标识（tenant_id 优先、merchant_id 兜底，迁移期相等），
-                    // 使切换前的早期请求即可携带正确的 X-Tenant-Id；已有切换值则不覆盖（尊重用户切换选择）。
                     if (!localStorage.getItem("currentTenantId")) {
                         var claimTenantId = getClaimTenantId(decodeJwtClaims(res.data.data));
                         if (claimTenantId) {
                             localStorage.setItem("currentTenantId", claimTenantId);
                         }
                     }
-                    this.setState({
+                    that.setState({
                         status: "success",
                         message: "登录成功",
                         description: "正在跳转至目标页面...",
@@ -80,11 +91,9 @@ export default class SSO extends Component {
                         code: code,
                         countdown: 3,
                     });
-                    // 倒计时跳转（用 setTimeout 替代 antd Countdown，
-                    // 后者非 antd 顶层导出，解构得 undefined 会抛 React #130）
-                    this.redirectTimer = setTimeout(this.handleRedirect, 3000);
+                    that.redirectTimer = setTimeout(that.handleRedirect, 3000);
                 } else {
-                    this.setState({
+                    that.setState({
                         status: "error",
                         message: "登录失败",
                         description: res.data.msg || "Token 兑换失败，请返回重新登录。",
@@ -93,7 +102,7 @@ export default class SSO extends Component {
                 }
             })
             .catch((err) => {
-                this.setState({
+                that.setState({
                     status: "error",
                     message: "网络错误",
                     description: err?.message || "请求异常，请检查网络后重试。",
@@ -103,12 +112,107 @@ export default class SSO extends Component {
     };
 
     handleRedirect = () => {
-        const { redirectUrl, code } = this.state;
+        var that = this;
+        var redirectUrl = that.state.redirectUrl;
+        var code = that.state.code;
         window.location.href = appendSsoCode(redirectUrl, code);
     };
 
-render() {
-        const { status, message, description, countdown } = this.state;
+    onSlideVerify = (success) => {
+        var that = this;
+        if (success) {
+            that.setState({ status: "loading", message: "验证通过，正在登录..." }, function() {
+                that.handleExchange();
+            });
+        } else {
+            that.setState({
+                status: "error",
+                message: "验证失败",
+                description: "滑动拼图验证未通过，请重试。",
+                redirectUrl: "",
+            });
+        }
+    };
+
+    onCaptchaSubmit = () => {
+        var that = this;
+        var captchaValue = that.state.captchaValue.trim();
+        if (!captchaValue) {
+            that.setState({ description: "请输入验证码" });
+            return;
+        }
+        that.setState({ captchaLoading: true });
+        HttpPost("system/verifycaptcha", { captcha: captchaValue })
+            .then((res) => {
+                that.setState({ captchaLoading: false });
+                if (res.data.code === 200 && res.data.data === true) {
+                    that.setState({ status: "loading", message: "验证通过，正在登录..." }, function() {
+                        that.handleExchange();
+                    });
+                } else {
+                    that.setState({
+                        status: "error",
+                        message: "验证失败",
+                        description: res.data.msg || "验证码错误，请重试。",
+                        redirectUrl: "",
+                    });
+                }
+            })
+            .catch((err) => {
+                that.setState({ captchaLoading: false });
+                that.setState({
+                    status: "error",
+                    message: "网络错误",
+                    description: err?.message || "验证请求异常，请重试。",
+                    redirectUrl: "",
+                });
+            });
+    };
+
+    renderVerifyComponent() {
+        var that = this;
+        var verifyType = that.state.verifyType;
+
+        if (verifyType === "slide") {
+            return (
+                <div className="sso-verify">
+                    <SlideCaptcha onVerify={that.onSlideVerify} />
+                </div>
+            );
+        }
+
+        if (verifyType === "captcha") {
+            return (
+                <div className="sso-verify">
+                    <Form layout="vertical" onFinish={that.onCaptchaSubmit}>
+                        <Form.Item label="验证码">
+                            <Input
+                                placeholder="请输入图形验证码"
+                                maxLength={6}
+                                value={that.state.captchaValue}
+                                onChange={(e) => that.setState({ captchaValue: e.target.value })}
+                            />
+                        </Form.Item>
+                        <Form.Item>
+                            <Button type="primary" htmlType="submit" loading={that.state.captchaLoading} block>
+                                验证并登录
+                            </Button>
+                        </Form.Item>
+                    </Form>
+                </div>
+            );
+        }
+
+        return null;
+    }
+
+    render() {
+        var that = this;
+        var status = that.state.status;
+        var message = that.state.message;
+        var description = that.state.description;
+        var verifyType = that.state.verifyType;
+        var verifyRequired = that.state.verifyRequired;
 
         return (
             <div className="sso-page">
@@ -122,9 +226,16 @@ render() {
                     </div>
 
                     <div className="sso-content">
-                        {status === "loading" && (
+                        {status === "loading" && !verifyRequired && (
                             <div className="sso-state">
                                 <Spin size="large" tip="正在验证登录信息..." />
+                            </div>
+                        )}
+
+                        {verifyRequired && verifyType !== "none" && (
+                            <div className="sso-state">
+                                <Spin size="large" tip={message || "安全验证中..."} />
+                                {that.renderVerifyComponent()}
                             </div>
                         )}
 
@@ -136,7 +247,7 @@ render() {
                                 extra={[
                                     <Space key="actions" direction="vertical" size="small">
                                         <span className="sso-countdown">3 秒后自动跳转...</span>
-                                        <Button type="link" onClick={this.handleRedirect}>
+                                        <Button type="link" onClick={that.handleRedirect}>
                                             立即跳转
                                         </Button>
                                     </Space>,

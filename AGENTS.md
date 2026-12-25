@@ -223,3 +223,55 @@ com.alaikis.task  Celery worker (main.appGate)
 - **重新生成路径**：前端「重新生成」→ `re-execute`（`work_code=generate`）→ 重新分发 `task.generate.hotFileGenerate`；「手动推送」→ `work_code=notify` → 分发 `push.Notiyication.hot_file_generate_notify`。二者均由 Celery 执行，**结果异步落库**，前端需刷新列表读 `result.url`，不能假定同步返回。
 
 > 三仓库为 1:1:1 协作：`web.hottol.com`（触发/展示）↔ `apigate.hottol.com`（API/投递 MQ）↔ `com.alaikis.task`（Celery 消费/生成执行）。改动任一环的 cmd、cmd 参数、`/admin/file-cloud/generate/*` 接口签名时，须同步评估另外两环；分布式客户端以 `E:\workspace\com.alaikis.task` 为独立工作区处理，勿在前端或 apigate 仓库内改动 Python 客户端代码。
+
+## 9. 上下文压缩规范（Context Compression）
+
+> 本节为 Impetus 开发流程的强制规范，防止长会话中上下文丢失导致开发规范执行不一致。
+
+### 9.1 触发时机
+
+以下场景**必须**执行上下文压缩：
+
+- 单次会话上下文接近模型限制时
+- 长任务中途保存或暂停时
+- 任务/阶段切换前（如 open → design、design → build）
+- 主动触发上下文压缩时（如用户要求压缩、平台自动压缩）
+
+### 9.2 压缩输出
+
+上下文压缩 MUST 生成以下两个文件（由 `impetus-handoff.sh` 自动生成，禁止手工编写）：
+
+```
+openspec/changes/<name>/.impetus/handoff/
+├── spec-context.json    # 机器索引：change、phase、canonical spec、source paths、hash
+└── spec-context.md      # 供阅读的确定性摘录：source path、line range、sha256、摘录内容
+```
+
+- `spec-context.json` 包含结构化元数据，供工具链解析
+- `spec-context.md` 包含带来源标记的摘录，超出预算时标记 `[TRUNCATED]` 并保留 Full source 路径
+
+### 9.3 恢复标准动作
+
+上下文压缩后恢复时，**必须**执行：
+
+```bash
+impetus-state check <name> <phase> --recover
+```
+
+脚本输出结构化恢复上下文（阶段、已完成字段、待完成字段、Recovery action），按指示继续。禁止在未运行恢复检查前继续编码。
+
+### 9.4 强制要求
+
+- 任何导致上下文压缩的操作后，**必须在最终回复中注明恢复路径**，格式：
+  ```
+  恢复路径：`impetus-state check <name> <phase> --recover`
+  ```
+- 禁止手工编辑 `.impetus.yaml`；状态更新必须通过 `impetus-state set` 或 `impetus-state init`
+- 压缩输出文件由脚本生成，禁止 agent 临场手写 summary 代替
+- `brainstorm-summary.md` 是 brainstorming 恢复检查点，不是最终 Design Doc；Design Doc 必须保存到 `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
+
+### 9.5 与现有工具链的集成
+
+- OpenSpec change 的 `.impetus.yaml` 中 `handoff_context` 和 `handoff_hash` 由 `impetus-handoff.sh` 自动维护
+- 阶段守卫（`impetus-guard.sh`）会强制校验 `handoff_hash` 与当前 OpenSpec 产物的一致性
+- 上下文压缩失败或 hash 不匹配时，阶段守卫会拒绝流转，必须重新生成 handoff
