@@ -818,11 +818,17 @@ export default class Home extends Component {
                 <div className="metrics-grid">
                     {metrics.map((m, idx) => (
                         <motion.div
-                            className="card-breathe metric-card"
+                            className="metric-card"
                             key={idx}
-                            whileHover={{ scale: 1.02, y: -4 }}
+                            whileHover={{ scale: 1.02, y: -4, boxShadow: "0 4px 16px rgba(0,0,0,0.1)" }}
                             whileTap={{ scale: 0.98 }}
-                            transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                            animate={{ scale: [1, 1.01, 1] }}
+                            transition={{
+                                scale: { duration: 3, repeat: Infinity, ease: "easeInOut" },
+                                type: "spring",
+                                stiffness: 400,
+                                damping: 17
+                            }}
                         >
                             <div className="metric-icon" style={{ background: `${m.color}12` }}>
                                 <m.icon style={{ fontSize: 20, color: m.color }} />
