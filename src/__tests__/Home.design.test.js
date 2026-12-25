@@ -100,14 +100,13 @@ describe('Home metric cards - framer-motion', () => {
         expect(firstCard.hasAttribute('data-animate')).toBe(false);
 
         const transition = JSON.parse(firstCard.getAttribute('data-transition'));
-        expect(transition.type).toBe('spring');
-        expect(transition.stiffness).toBe(400);
-        expect(transition.damping).toBe(17);
+        expect(transition.duration).toBe(0.2);
+        expect(transition.ease).toBe('easeOut');
 
         const metricsGrid = document.querySelector('.metrics-grid');
         expect(metricsGrid).toBeTruthy();
         const gridVariants = JSON.parse(metricsGrid.getAttribute('data-variants'));
-        expect(gridVariants.show.transition.staggerChildren).toBe(0.1);
-        expect(gridVariants.show.transition.delayChildren).toBe(0.2);
+        expect(gridVariants.show.transition.staggerChildren).toBe(0.06);
+        expect(gridVariants.show.transition.delayChildren).toBe(0.1);
     });
 });

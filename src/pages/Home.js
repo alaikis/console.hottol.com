@@ -184,16 +184,7 @@ const getIcon = (name) => {
     return IconComponent || AppstoreOutlined;
 }
 
-const gradientColors = [
-    'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-    'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
-    'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
-    'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
-    'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
-    'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)',
-    'linear-gradient(135deg, #d299c2 0%, #fef9d7 100%)',
-    'linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%)',
-]
+const iconBg = '#f1f5f9';
 
 const cardStyle = {
     borderRadius: 'var(--radius-md)',
@@ -230,7 +221,7 @@ export default class Home extends Component {
         hidden: { opacity: 0 },
         show: {
             opacity: 1,
-            transition: { staggerChildren: 0.1, delayChildren: 0.2 }
+            transition: { staggerChildren: 0.06, delayChildren: 0.1 }
         }
     };
 
@@ -597,7 +588,6 @@ export default class Home extends Component {
                     </div>
                     <UI.Row gutter={[8, 8]}>
                         {group.children.map((child, idx) => {
-                            var color = gradientColors[idx % gradientColors.length];
                             return (
                                 <UI.Col span={6} key={child.id}>
                                     <a href={child.redirect_url || child.router} style={{ textDecoration: 'none' }}>
@@ -615,7 +605,7 @@ export default class Home extends Component {
                                             e.currentTarget.style.borderColor = '#667eea';
                                             e.currentTarget.style.background = '#f6f8ff';
                                             e.currentTarget.style.transform = 'translateY(-1px)';
-                                            e.currentTarget.style.boxShadow = '0 2px 6px rgba(102,126,234,0.1)';
+                                            e.currentTarget.style.boxShadow = '0 2px 6px rgba(0,0,0,0.06)';
                                         }}
                                         onMouseLeave={(e) => {
                                             e.currentTarget.style.borderColor = '#f0f0f0';
@@ -628,13 +618,13 @@ export default class Home extends Component {
                                                  width: 32,
                                                  height: 32,
                                                  borderRadius: '8px',
-                                                 background: color,
+                                                  background: iconBg,
                                                  display: 'flex',
                                                  alignItems: 'center',
                                                  justifyContent: 'center',
                                                  marginRight: 10,
                                                  fontSize: 20,
-                                                 color: '#fff',
+                                                  color: '#667eea',
                                                  flexShrink: 0
                                              }}>
                                                 {React.createElement(getIcon(child.icon))}
@@ -855,11 +845,7 @@ export default class Home extends Component {
                             key={idx}
                             className="metric-card"
                             whileHover={{ scale: 1.01 }}
-                            transition={{
-                                type: "spring",
-                                stiffness: 400,
-                                damping: 17
-                            }}
+                            transition={{ duration: 0.2, ease: "easeOut" }}
                         >
                             {this.renderMetricCard(m)}
                         </motion.div>
