@@ -100,3 +100,45 @@
   border-radius: var(--radius-card);
   overflow: hidden;
 }
+
+/* === Table 圆角 + hover === */
+.ant-table-wrapper {
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.ant-table-thead > tr > th {
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.06), rgba(168, 85, 247, 0.06));
+  font-weight: 600;
+}
+
+.ant-table-tbody > tr:hover > td {
+  background: rgba(0, 212, 255, 0.04);
+}
+
+/* === Modal 入场 spring === */
+.ant-modal-content {
+  border-radius: var(--radius-card);
+  animation: fade-in-up 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* === Form 输入 focus glow === */
+.ant-input:focus, .ant-input-focused {
+  box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.15);
+  border-color: var(--dopamine-blue);
+}
+
+/* === Select dropdown === */
+.ant-select-dropdown {
+  border-radius: var(--radius-card);
+}
+
+/* === Message 提示 === */
+.ant-message {
+  border-radius: var(--radius-card);
+}
+
+/* === Tag 标签 === */
+.ant-tag {
+  border-radius: var(--radius-badge);
+}
