@@ -38,7 +38,6 @@ export default class Menus extends React.Component{
                 <UI.Menu inlineCollapsed={this.state.collapsed} mode="inline" items={[
                     {key: "service-nav", icon: <FontAwesomeIcon icon={fas.faCubes}/>, label: (
                         <motion.div
-                            whileHover={{ x: 4 }}
                             whileTap={{ scale: 0.98 }}
                             transition={springTransition}
                         >
@@ -51,13 +50,12 @@ export default class Menus extends React.Component{
                         children: this.props.menus.filter(mnn => mnn.top === mn.id).map(mnn => ({
                             key: mnn.id,
                             label: (
-                                <motion.div
-                                    whileHover={{ x: 4 }}
-                                    whileTap={{ scale: 0.98 }}
-                                    transition={springTransition}
-                                >
-                                    <a href={mnn.router}>{mnn.name}</a>
-                                </motion.div>
+                            <motion.div
+                                whileTap={{ scale: 0.98 }}
+                                transition={springTransition}
+                            >
+                                <a href={mnn.router}>{mnn.name}</a>
+                            </motion.div>
                             )
                         }))
                     }))},
@@ -66,7 +64,6 @@ export default class Menus extends React.Component{
                          icon: <FontAwesomeIcon icon={resolveMenuIcon(item)}/>,
                         label: (
                             <motion.div
-                                whileHover={{ x: 4 }}
                                 whileTap={{ scale: 0.98 }}
                                 transition={springTransition}
                             >
