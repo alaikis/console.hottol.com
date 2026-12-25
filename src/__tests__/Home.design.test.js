@@ -4,13 +4,14 @@ import React from 'react';
 
 const mockMotionDiv = (props) => {
     const { animate, whileHover, whileTap, transition, children, ...rest } = props;
+    const isMetricCard = rest.className === 'metric-card' || whileHover !== undefined || whileTap !== undefined;
     return React.createElement('div', {
         ...rest,
-        'data-testid': 'metric-card',
-        'data-animate': animate ? JSON.stringify(animate) : undefined,
-        'data-while-hover': whileHover ? JSON.stringify(whileHover) : undefined,
-        'data-while-tap': whileTap ? JSON.stringify(whileTap) : undefined,
-        'data-transition': transition ? JSON.stringify(transition) : undefined,
+        ...(isMetricCard ? { 'data-testid': 'metric-card' } : {}),
+        ...(animate && typeof animate === 'object' ? { 'data-animate': JSON.stringify(animate) } : {}),
+        ...(whileHover ? { 'data-while-hover': JSON.stringify(whileHover) } : {}),
+        ...(whileTap ? { 'data-while-tap': JSON.stringify(whileTap) } : {}),
+        ...(transition ? { 'data-transition': JSON.stringify(transition) } : {}),
     }, children);
 };
 

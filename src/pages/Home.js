@@ -225,6 +225,19 @@ const secondaryMetricIconStyle = (color) => ({
 })
 
 export default class Home extends Component {
+    containerVariants = {
+        hidden: { opacity: 0 },
+        show: {
+            opacity: 1,
+            transition: { staggerChildren: 0.1, delayChildren: 0.2 }
+        }
+    };
+
+    itemVariants = {
+        hidden: { opacity: 0, y: 16 },
+        show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 400, damping: 17 } }
+    };
+
     constructor(props) {
         super(props);
         this.state = {
@@ -761,6 +774,23 @@ export default class Home extends Component {
         );
     }
 
+    renderMetricCard(m) {
+        return (
+            <>
+                <div className="metric-icon" style={{ background: `${m.color}12` }}>
+                    <m.icon style={{ fontSize: 20, color: m.color }} />
+                </div>
+                <div className="metric-content">
+                    <div className="metric-label">{m.title}</div>
+                    <div className="metric-value">
+                        {m.prefix || ''}{m.value}
+                        {m.suffix && <span className="unit">{m.suffix}</span>}
+                    </div>
+                </div>
+            </>
+        );
+    }
+
     render() {
         var that = this;
         var menuList = Array.isArray(that.state.menuList) ? that.state.menuList : [];
@@ -815,11 +845,17 @@ export default class Home extends Component {
                 {that.state.staf && that.state.staf.superUser && that.renderUsageOverview()}
 
                 {/* 指标卡（紧凑网格，6 项） */}
-                <div className="metrics-grid">
+                <motion.div
+                    className="metrics-grid"
+                    variants={this.containerVariants}
+                    initial="hidden"
+                    animate="show"
+                >
                     {metrics.map((m, idx) => (
                         <motion.div
-                            className="metric-card"
                             key={idx}
+                            className="metric-card"
+                            variants={this.itemVariants}
                             whileHover={{ scale: 1.02, y: -4, boxShadow: "0 4px 16px rgba(0,0,0,0.1)" }}
                             whileTap={{ scale: 0.98 }}
                             animate={{ scale: [1, 1.01, 1] }}
@@ -830,19 +866,10 @@ export default class Home extends Component {
                                 damping: 17
                             }}
                         >
-                            <div className="metric-icon" style={{ background: `${m.color}12` }}>
-                                <m.icon style={{ fontSize: 20, color: m.color }} />
-                            </div>
-                            <div className="metric-content">
-                                <div className="metric-label">{m.title}</div>
-                                <div className="metric-value">
-                                    {m.prefix || ''}{m.value}
-                                    {m.suffix && <span className="unit">{m.suffix}</span>}
-                                </div>
-                            </div>
+                            {this.renderMetricCard(m)}
                         </motion.div>
                     ))}
-                </div>
+                </motion.div>
 
                 {/* 快捷操作 */}
                 <div className="quick-actions">
