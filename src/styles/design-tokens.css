@@ -101,12 +101,6 @@
   overflow: hidden;
 }
 
-/* === Table 圆角 + hover === */
-.ant-table-wrapper {
-  border-radius: var(--radius-card);
-  overflow: hidden;
-}
-
 .ant-table-thead > tr > th {
   background: linear-gradient(135deg, rgba(0, 212, 255, 0.06), rgba(168, 85, 247, 0.06));
   font-weight: 600;
@@ -118,7 +112,6 @@
 
 /* === Modal 入场 spring === */
 .ant-modal-content {
-  border-radius: var(--radius-card);
   animation: fade-in-up 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
