@@ -1,6 +1,7 @@
 import * as UI from 'antd'
 import { PageHeader } from '@ant-design/pro-layout'
 import React from "react"
+import { motion } from 'framer-motion'
 import {FontAwesomeIcon} from "../utils/icons"
 import fas from "../utils/icons"
 import { resolveMenuIcon } from "../utils/icons"
@@ -33,19 +34,43 @@ export default class Menus extends React.Component{
                 </div>
                 <UI.Divider/>
                 <UI.Menu inlineCollapsed={this.state.collapsed} mode="inline" items={[
-                    {key: "service-nav", icon: <FontAwesomeIcon icon={fas.faCubes}/>, label: "服务导航", popupClassName: "sidepopup", children: this.props.menus.filter(mn => mn.top === 0).map(mn => ({
+                    {key: "service-nav", icon: <FontAwesomeIcon icon={fas.faCubes}/>, label: (
+                        <motion.div
+                            whileHover={{ x: 4 }}
+                            whileTap={{ scale: 0.98 }}
+                            transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                        >
+                            服务导航
+                        </motion.div>
+                    ), popupClassName: "sidepopup", children: this.props.menus.filter(mn => mn.top === 0).map(mn => ({
                         type: "group",
                         label: mn.name,
                         key: mn.id,
                         children: this.props.menus.filter(mnn => mnn.top === mn.id).map(mnn => ({
                             key: mnn.id,
-                            label: <a href={mnn.router}>{mnn.name}</a>
+                            label: (
+                                <motion.div
+                                    whileHover={{ x: 4 }}
+                                    whileTap={{ scale: 0.98 }}
+                                    transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                                >
+                                    <a href={mnn.router}>{mnn.name}</a>
+                                </motion.div>
+                            )
                         }))
                     }))},
                     ...this.props.menus.filter(item => item.top === 0).map(item => ({
                         key: item.id,
                          icon: <FontAwesomeIcon icon={resolveMenuIcon(item)}/>,
-                        label: <a href={item.redirect_url || item.router}>{item.name}</a>
+                        label: (
+                            <motion.div
+                                whileHover={{ x: 4 }}
+                                whileTap={{ scale: 0.98 }}
+                                transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                            >
+                                <a href={item.redirect_url || item.router}>{item.name}</a>
+                            </motion.div>
+                        )
                     }))
                 ]} />
             </div>

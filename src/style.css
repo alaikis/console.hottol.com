@@ -242,7 +242,7 @@
     margin: 3px 0;
     height: 42px;
     line-height: 42px;
-    transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
     font-weight: 500;
 }
 
@@ -250,7 +250,6 @@
 #sidebar .ant-menu-submenu-title:hover{
     background: linear-gradient(135deg, rgba(0, 212, 255, 0.10) 0%, rgba(168, 85, 247, 0.08) 100%);
     color: var(--dopamine-blue);
-    transform: translateX(4px);
 }
 
 #sidebar .ant-menu-item:hover a,
@@ -262,7 +261,7 @@
     background: linear-gradient(135deg, rgba(0, 212, 255, 0.14) 0%, rgba(168, 85, 247, 0.12) 100%) !important;
     border-radius: 10px;
     border-left: 3px solid var(--dopamine-blue);
-    box-shadow: 0 0 16px rgba(0, 212, 255, 0.25);
+    box-shadow: 0 0 12px rgba(0, 212, 255, 0.15);
 }
 
 #sidebar .ant-menu-item-selected::after{
