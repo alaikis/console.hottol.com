@@ -12,7 +12,7 @@
 
 - 包体积增量控制在 50KB 以内（framer-motion ~40KB gzipped）
 - 不破坏现有功能，vitest 测试全部通过
-- 使用 CSS `:where(.ant-*)` 覆盖 antd 样式，避免 `!important`
+- 使用 CSS `.ant-*` 类选择器覆盖 antd 样式，通过源码顺序保证优先级，不使用 `!important`
 - 类组件为主，新增动画组件可用函数式组件 + hooks
 - 所有新增文件放在 `src/styles/` 目录
 

@@ -192,7 +192,7 @@ const itemVariants = {
 ## 7. 风险与回退
 
 - **风险 1**：`framer-motion` 与 React 19 兼容性 — v11+ 已支持 React 19，无已知问题
-- **风险 2**：antd 样式覆盖脆弱 — 使用 `:where(.ant-*)` 提高优先级，避免 `!important`
+- **风险 2**：antd 样式覆盖脆弱 — 使用 `.ant-*` 类选择器，通过源码顺序覆盖，不使用 `!important` 和 `:where()`
 - **风险 3**：首页性能 — `breathe` 动画仅作用于卡片容器，不涉及重排；`will-change: transform` 优化
 
 **回退策略**：`design-tokens.css` 独立文件，删除引入即可回退；`framer-motion` 包裹在独立组件内，可逐文件移除。
