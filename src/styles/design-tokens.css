@@ -30,6 +30,10 @@
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06);
   --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.08);
 
+  /* === 滚动条 === */
+  --scrollbar-thumb: rgba(0, 102, 255, 0.2);
+  --scrollbar-thumb-hover: rgba(0, 102, 255, 0.35);
+
   /* === 向后兼容别名（style.css 仍引用旧变量） === */
   --dopamine-blue: var(--primary);
   --dopamine-purple: var(--info);

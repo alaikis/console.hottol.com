@@ -546,12 +546,12 @@ ul[id$="all-full-menu-popup"]{width: 40vw!important; display: flex; flex-directi
 #sidebar::-webkit-scrollbar-thumb,
 #sub-service::-webkit-scrollbar-thumb,
 #webapp-body::-webkit-scrollbar-thumb{
-    background: rgba(0, 102, 255, 0.2);
+    background: var(--scrollbar-thumb);
     border-radius: 3px;
 }
 
 #sidebar::-webkit-scrollbar-thumb:hover,
 #sub-service::-webkit-scrollbar-thumb:hover,
 #webapp-body::-webkit-scrollbar-thumb:hover{
-    background: rgba(0, 102, 255, 0.35);
+    background: var(--scrollbar-thumb-hover);
 }
