@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 
 const mockMotionDiv = (props) => {
-    const { animate, whileHover, whileTap, transition, children, ...rest } = props;
+    const { animate, whileHover, whileTap, transition, variants, children, ...rest } = props;
     const isMetricCard = rest.className === 'metric-card' || whileHover !== undefined || whileTap !== undefined;
     return React.createElement('div', {
         ...rest,
@@ -12,6 +12,7 @@ const mockMotionDiv = (props) => {
         ...(whileHover ? { 'data-while-hover': JSON.stringify(whileHover) } : {}),
         ...(whileTap ? { 'data-while-tap': JSON.stringify(whileTap) } : {}),
         ...(transition ? { 'data-transition': JSON.stringify(transition) } : {}),
+        ...(variants ? { 'data-variants': JSON.stringify(variants) } : {}),
     }, children);
 };
 
@@ -107,5 +108,11 @@ describe('Home metric cards - framer-motion', () => {
         expect(transition.type).toBe('spring');
         expect(transition.stiffness).toBe(400);
         expect(transition.damping).toBe(17);
+
+        const metricsGrid = document.querySelector('.metrics-grid');
+        expect(metricsGrid).toBeTruthy();
+        const gridVariants = JSON.parse(metricsGrid.getAttribute('data-variants'));
+        expect(gridVariants.show.transition.staggerChildren).toBe(0.1);
+        expect(gridVariants.show.transition.delayChildren).toBe(0.2);
     });
 });
