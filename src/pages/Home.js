@@ -4,7 +4,7 @@ import apis from '../utils/apis'
 import './home.css';
 import * as UI from 'antd'
 import { motion } from 'framer-motion'
-import { PageTransition, FadeInUp } from '../components/MotionWrapper'
+import { PageTransition } from '../components/MotionWrapper'
 import { PageHeader } from '@ant-design/pro-layout'
 import {
     ThunderboltOutlined,
