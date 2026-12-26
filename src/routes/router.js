@@ -27,11 +27,6 @@ const AsyncMerchant = asyncComponent(() => import('../pages/Self/corp/Merchant')
 const AsyncDomains = asyncComponent(() => import('../pages/Services/Network/Inp/Domains'));
 const AsyncPortsForwarding = asyncComponent(() => import('../pages/Services/Network/Inp/PortsForwarding'));
 const AsyncClient = asyncComponent(() => import('../pages/Services/Network/Inp/Client'));
-const AsyncCorpus = asyncComponent(() => import('../pages/Services/Translate/Corpus'));
-const AsyncCorpusGroup = asyncComponent(() => import('../pages/Services/Translate/CorpusGroup'));
-const AsyncWorkflowManage = asyncComponent(() => import('../pages/Services/Workflow/Workflow'));
-const AsyncWorkflowNodes = asyncComponent(() => import('../pages/Services/Workflow/Nodes'));
-const AsyncWorkflowForms = asyncComponent(() => import('../pages/Services/Workflow/Forms'));
 const AsyncJob = asyncComponent(() => import('../pages/Services/Calc/Scheduler/Job'));
 const AsyncRegistry = asyncComponent(() => import('../pages/Services/Calc/Scheduler/Registry'));
 const AsyncExecuteGroup = asyncComponent(() => import('../pages/Services/Calc/Scheduler/ExecuteGroup'));
@@ -311,30 +306,6 @@ const routers = [
         ]
     },
     {
-        path:  '/biz',
-        exact: false,
-        children: [
-            {
-                path: '/biz/flow',
-                exact: false,
-                children: [
-                    {
-                        path: '/biz/flow/admin',
-                        element: <AsyncWorkflowManage />,
-                    },
-                    {
-                        path: '/biz/flow/nodes',
-                        element: <AsyncWorkflowNodes />,
-                    },
-                    {
-                        path: '/biz/flow/forms',
-                        element: <AsyncWorkflowForms />,
-                    }
-                ]
-            }
-        ]
-    },
-    {
         path: '/comm',
         exact: false,
         children: [
@@ -353,25 +324,6 @@ const routers = [
                     {
                         path: '/comm/msg-push/record',
                         element: <AsyncRecord />,
-                    }
-                ]
-            }
-        ]
-    },
-    {
-        path: '/ai',
-        children:[
-            {
-                path: '/ai/translate',
-                children: [
-                    {
-                        path: '/ai/translate/list',
-                        element: <AsyncCorpus />,
-                        exact: false,
-                    },
-                    {
-                        path: '/ai/translate/group',
-                        element: <AsyncCorpusGroup />,
                     }
                 ]
             }

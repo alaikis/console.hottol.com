@@ -44,9 +44,7 @@ export const SERVICE_GROUP_DEFS = [
     { key: 'messaging', name: '消息服务',     icon: 'fa-sms',             matchers: ['通信服务', '短信', '邮件', '推送', '公众号'] },
     { key: 'file',      name: '文件与存储',   icon: 'fa-database',        matchers: ['存储服务', '文件文档', '文件', '云盘'] },
     { key: 'report',    name: '报表与统计',   icon: 'fa-chart-bar',       matchers: ['报表', '统计'] },
-    { key: 'translate', name: '翻译服务',     icon: 'fa-language',        matchers: ['人工智能', '翻译', '语料'] },
     { key: 'scheduler', name: '计算与调度',   icon: 'fa-clock',           matchers: ['计算', '调度', '计划任务'] },
-    { key: 'workflow',  name: '工作流与运维', icon: 'fa-project-diagram', matchers: ['商业服务', '工作流', '流程', '备份', '同步'] },
     { key: 'inp',       name: '网络与INP',    icon: 'fa-network-wired',   matchers: ['网络', '内网穿透'] },
 ]
 

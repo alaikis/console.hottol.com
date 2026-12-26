@@ -1,4 +1,4 @@
-const isDev = import.meta.env.DEV;
+const isDev = process.env.NODE_ENV === 'development';
 
 // 外部系统回跳补带 code：仅绝对 URL 处理；
 // 相对路径（/Self/corp/info 等门户内部落地）保持现状，不经此函数。
@@ -14,9 +14,9 @@ export function appendSsoCode(url, code) {
 
 export const SSO_CONFIG = {
   GRAPH_URL: isDev
-    ? (import.meta.env.VITE_SSO_GRAPH_URL || "https://graph.hottol.com/sign")
+    ? (process.env.NEXT_PUBLIC_SSO_GRAPH_URL || "https://graph.hottol.com/sign")
     : "https://graph.hottol.com/sign",
   CALLBACK_URL: isDev
-    ? (import.meta.env.VITE_SSO_URL || "https://devhub.hottol.com/sso")
+    ? (process.env.NEXT_PUBLIC_SSO_URL || "https://devhub.hottol.com/sso")
     : "https://devhub.hottol.com/sso",
 };

@@ -1,12 +1,12 @@
 import axios from 'axios';
 import { SSO_CONFIG, appendSsoCode } from './ssoConfig';
 
-const isDev = import.meta.env.DEV;
+const isDev = process.env.NODE_ENV === 'development';
 const apiUrl = isDev
     ? ""
-    : (import.meta.env.VITE_API_URL || "https://api.hottol.com/iam");
-const GWAPIUrl = import.meta.env.VITE_GW_API_URL || "https://api.hottol.com/op";
-const allowedOrigin = import.meta.env.VITE_APP_ORIGIN || "https://devhub.hottol.com";
+    : (process.env.NEXT_PUBLIC_API_URL || "https://api.hottol.com/iam");
+const GWAPIUrl = process.env.NEXT_PUBLIC_GW_API_URL || "https://api.hottol.com/op";
+const allowedOrigin = process.env.NEXT_PUBLIC_APP_ORIGIN || "https://devhub.hottol.com";
 
 export var BaseUrl = {
     SSO: SSO_CONFIG.CALLBACK_URL,
