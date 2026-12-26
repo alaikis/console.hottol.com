@@ -159,11 +159,13 @@ export default class Layout extends Component{
         }
         // 多租户：切换下拉（数据源 = 用户所属租户，value = 当前生效租户）
         return (
-            <div style={{display: 'flex', alignItems: 'center'}}>
+            <div className="header-tenant" style={{display: 'flex', alignItems: 'center', gap: '6px'}}>
                 {icon}
                 <UI.Select
+                    className="header-tenant-select"
                     size="small"
-                    style={{width: 220}}
+                    style={{width: 180}}
+                    popupClassName="header-tenant-dropdown"
                     value={currentTenant.tenantId}
                     onChange={that.handleSwitchTenant}
                     options={tenantList.map(function (t) {
