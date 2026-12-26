@@ -1,25 +1,23 @@
 :root{
     --primary-head-height: 56px;
-    --dark-bg-color: #667eea;
+    --dark-bg-color: #1a1a1a;
     --sidebar-bg-color: #fff;
     --sub-service-width: 230px;
-    --header-gradient: linear-gradient(135deg, var(--dopamine-blue), var(--dopamine-purple));
+    --header-gradient: var(--bg-primary);
     --sidebar-width: 220px;
     --sidebar-collapsed-width: 64px;
 }
 
-/* Header */
+/* Header（墨黑商务：白底改墨黑底，文字/图标反白） */
 .app-header {
-  background: var(--bg-primary) !important;
-  border-bottom: 1px solid var(--border) !important;
-  box-shadow: var(--shadow-sm) !important;
+  background: var(--bg-inverse) !important;
+  border-bottom: 1px solid #000 !important;
 }
 
 #pc-web-header{
     height: var(--primary-head-height);
-    background: var(--bg-primary) !important;
-    border-bottom: 1px solid var(--border) !important;
-    box-shadow: var(--shadow-sm) !important;
+    background: var(--bg-inverse) !important;
+    border-bottom: 1px solid #000 !important;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -28,22 +26,12 @@
     z-index: 100;
 }
 
-/* Header */
-#pc-web-header::before{
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    pointer-events: none;
-}
-
+/* Header 左侧图标：墨黑底白图标 */
 #pc-web-header-left{display: flex; justify-content: flex-start; align-items: center; list-style: none; padding: 0; margin: 0;}
-#pc-web-header-left svg{font-size: 18px; color: var(--text-primary); margin-right: 8px; cursor: pointer; transition: all 0.2s; padding: 8px; border-radius: 8px;}
-#pc-web-header-left svg:hover{background: var(--bg-tertiary); transform: scale(1.05);}
+#pc-web-header-left svg{font-size: 18px; color: #fff; margin-right: 8px; cursor: pointer; transition: all 0.18s; padding: 8px; border-radius: var(--radius-md);}
+#pc-web-header-left svg:hover{background: rgba(255,255,255,0.12);}
 #pc-web-header-left li{display: flex; align-items: center; height: 100%;}
-#pc-web-header-left .header-sep{color: var(--text-tertiary); margin: 0 14px; font-size: 13px;}
+#pc-web-header-left .header-sep{color: rgba(255,255,255,0.4); margin: 0 14px; font-size: 13px;}
 
 .header-brand{
     display: flex;
@@ -54,9 +42,9 @@
 
 .header-brand-text{
     font-size: 18px;
-    font-weight: 700;
-    color: var(--text-primary);
-    letter-spacing: 0.5px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 1px;
     white-space: nowrap;
 }
 
@@ -71,16 +59,15 @@
     font-size: 20px !important;
     width: 2em !important;
     height: 2em !important;
-    color: var(--text-primary);
+    color: #fff;
     cursor: pointer;
     padding: 8px;
-    border-radius: 8px;
-    transition: all 0.2s;
+    border-radius: var(--radius-md);
+    transition: all 0.18s;
 }
 
 .header-left svg:hover{
-    background: var(--bg-tertiary);
-    transform: scale(1.05);
+    background: rgba(255,255,255,0.12);
 }
 
 .header-search{
@@ -97,8 +84,8 @@
 }
 
 .header-search .ant-select-selector{
-    background: var(--bg-primary) !important;
-    border: 1px solid var(--border) !important;
+    background: rgba(255,255,255,0.08) !important;
+    border: 1px solid rgba(255,255,255,0.18) !important;
     border-radius: 22px !important;
     box-shadow: none !important;
     height: 36px !important;
@@ -106,15 +93,15 @@
 }
 
 .header-search .ant-select-selection-placeholder{
-    color: var(--text-tertiary) !important;
+    color: rgba(255,255,255,0.5) !important;
 }
 
 .header-search .ant-select-selection-item{
-    color: var(--text-primary) !important;
+    color: #fff !important;
 }
 
 .header-search .ant-select-arrow{
-    color: var(--text-secondary) !important;
+    color: rgba(255,255,255,0.6) !important;
 }
 
 .header-search .ant-select-dropdown{
@@ -126,21 +113,21 @@
 }
 
 .header-search .ant-select-item{
-    color: #333;
+    color: var(--text-primary);
     padding: 0 12px;
     height: 36px;
     line-height: 36px;
 }
 
 .header-search .ant-select-item:hover{
-    background: var(--primary-light);
-    color: var(--primary);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
 }
 
 .header-search .ant-select-item-option-selected{
     background: var(--primary-light);
-    color: var(--primary);
-    font-weight: 500;
+    color: var(--text-primary);
+    font-weight: 600;
 }
 
 .header-right{
@@ -166,51 +153,51 @@
     justify-content: center;
     width: 36px;
     height: 36px;
-    border-radius: 8px;
-    color: var(--text-secondary);
+    border-radius: var(--radius-md);
+    color: rgba(255,255,255,0.75);
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all 0.18s;
     flex-shrink: 0;
 }
 
 .header-icon-btn:hover{
-    background: var(--bg-tertiary);
-    color: var(--primary);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
 }
 
-/* 用户头像块 */
+/* 用户头像块（墨黑底） */
 .header-user{
     display: flex;
     align-items: center;
     gap: 8px;
     padding: 4px 10px 4px 4px;
-    background: var(--bg-tertiary);
+    background: rgba(255,255,255,0.08);
     border-radius: 24px;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all 0.18s;
     height: 40px;
     flex-shrink: 0;
 }
 
 .header-user:hover{
-    background: var(--border);
+    background: rgba(255,255,255,0.14);
 }
 
 .header-user-avatar{
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--primary) 0%, #6366f1 100%);
+    background: rgba(255,255,255,0.92);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #fff;
+    color: var(--text-primary);
     font-size: 14px;
     font-weight: 600;
 }
 
 .header-user-name{
-    color: var(--text-primary);
+    color: #fff;
     font-size: 13px;
     max-width: 80px;
     overflow: hidden;
@@ -356,25 +343,22 @@
     transition: all 0.2s;
 }
 
-/* Sidebar Brand */
+/* Sidebar Brand（商务墨黑：去渐变文字，纯墨黑粗体） */
 .sidebar-brand{
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 22px 16px 18px;
-    background: linear-gradient(135deg, rgba(0, 212, 255, 0.06) 0%, rgba(168, 85, 247, 0.04) 100%);
-    border-bottom: 1px solid rgba(0, 212, 255, 0.12);
+    background: var(--bg-primary);
+    border-bottom: 1px solid var(--border-light);
     margin-bottom: 8px;
 }
 
 .sidebar-brand-text{
     font-size: 17px;
-    font-weight: 700;
-    background: linear-gradient(135deg, var(--dopamine-blue) 0%, var(--dopamine-purple) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    letter-spacing: 0.5px;
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: 1px;
 }
 
 /* Collapsed sidebar */
@@ -393,7 +377,7 @@
 #sub-service h2{
     padding: 14px 16px 10px 22px;
     font-size: 13px;
-    color: var(--dopamine-blue);
+    color: var(--text-tertiary);
     font-weight: 600;
     letter-spacing: 0.5px;
     text-transform: uppercase;
@@ -408,31 +392,31 @@
     height: 36px;
     line-height: 36px;
     font-size: 13px;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     margin: 2px 0;
-    transition: all 0.2s ease;
+    transition: all 0.18s ease;
 }
 
 #sub-service .ant-menu-item:hover{
-    background: rgba(0, 212, 255, 0.06);
-    color: var(--dopamine-blue);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
 }
 
 #sub-service .ant-menu-item-selected{
-    background: rgba(0, 212, 255, 0.10) !important;
-    color: var(--dopamine-blue);
-    font-weight: 500;
+    background: var(--primary-light) !important;
+    color: var(--text-primary);
+    font-weight: 600;
 }
 
 #sub-service .ant-menu-item-selected::after{
-    border-right: 3px solid var(--dopamine-blue);
+    border-right: 3px solid var(--primary);
 }
 
 /* Main content area */
 #webapp-body{
     max-height: calc(100vh - var(--primary-head-height));
     overflow-y: auto;
-    background: #f5f7fa;
+    background: var(--bg-secondary);
 }
 
 #webapp-body .ant-page-header{
@@ -485,16 +469,16 @@ ul[id$="all-full-menu-popup"]{width: 40vw!important; display: flex; flex-directi
 #toolbar{position: sticky; top: 0; z-index: 202410; filter: alpha(opacity=100);}
 #hot-top-toolbar{position: sticky; top: 0; z-index: 202410; filter: alpha(opacity=100);}
 #webapp-body .ant-page-header + .ant-card{position: sticky; top: 0; z-index: 202410; filter: alpha(opacity=100);}
-#pc-web-header .ant-menu-submenu-title{color: white;}
-#pc-web-header .ant-menu-item{color: white !important;}
-#pc-web-header .ant-menu-item a{color: white !important;}
-#pc-web-header .ant-menu-submenu-title:hover{background: var(--bg-tertiary) !important;}
-#pc-web-header .ant-menu-item:hover{background: var(--bg-tertiary) !important;}
+#pc-web-header .ant-menu-submenu-title{color: #fff;}
+#pc-web-header .ant-menu-item{color: #fff !important;}
+#pc-web-header .ant-menu-item a{color: #fff !important;}
+#pc-web-header .ant-menu-submenu-title:hover{background: rgba(255,255,255,0.12) !important;}
+#pc-web-header .ant-menu-item:hover{background: rgba(255,255,255,0.12) !important;}
 #pc-web-header .ant-menu{background: transparent !important; border: none !important;}
-#pc-web-header .ant-menu-submenu > .ant-menu{background: #fff !important; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.15) !important;}
-#pc-web-header .ant-menu-submenu > .ant-menu .ant-menu-item{color: #333 !important;}
-#pc-web-header .ant-menu-submenu > .ant-menu .ant-menu-item a{color: #333 !important;}
-#pc-web-header .ant-menu-submenu > .ant-menu .ant-menu-item:hover{background: #f5f7fa !important;}
+#pc-web-header .ant-menu-submenu > .ant-menu{background: #fff !important; border-radius: var(--radius-md); box-shadow: var(--shadow-md) !important;}
+#pc-web-header .ant-menu-submenu > .ant-menu .ant-menu-item{color: var(--text-primary) !important;}
+#pc-web-header .ant-menu-submenu > .ant-menu .ant-menu-item a{color: var(--text-primary) !important;}
+#pc-web-header .ant-menu-submenu > .ant-menu .ant-menu-item:hover{background: var(--bg-tertiary) !important;}
 
 /* Dropdown overrides */
 .ant-dropdown-menu{
@@ -510,6 +494,13 @@ ul[id$="all-full-menu-popup"]{width: 40vw!important; display: flex; flex-directi
 
 .ant-dropdown-menu-item:hover{
     background: var(--primary-light) !important;
+}
+
+/* 侧栏选中态：墨黑指示条 + 浅黑底，商务克制 */
+#sidebar .ant-menu-item-selected,
+.sidebar-menu-item.active {
+    color: var(--text-primary) !important;
+    font-weight: 600;
 }
 
 /* Sidebar collapsed popup submenu */

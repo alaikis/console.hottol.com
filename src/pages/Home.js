@@ -184,37 +184,21 @@ const getIcon = (name) => {
     return IconComponent || AppstoreOutlined;
 }
 
-const iconBg = '#f1f5f9';
+/* ============================================================
+   墨黑商务风：统一中性配色常量（无彩色变化）
+   图标/强调 = 墨黑 #1a1a1a；中性灰阶用于次级文字
+   ============================================================ */
+const INK = '#1a1a1a';        // 墨黑主色（图标/强调）
+const INK_BG = '#f5f5f5';     // 图标底色（中性浅灰）
+const TEXT_PRI = '#1a1a1a';   // 主文字
+const TEXT_SEC = '#5c5c5c';   // 次级文字
+const TEXT_TERT = '#8c8c8c';  // 三级文字
 
 const cardStyle = {
     borderRadius: 'var(--radius-md)',
     border: '1px solid var(--border)',
     boxShadow: 'var(--shadow-sm)'
 }
-
-const primaryMetricIconStyle = (color) => ({
-    width: 40,
-    height: 40,
-    borderRadius: 'var(--radius-md)',
-    background: `${color}12`,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 16,
-    flexShrink: 0
-})
-
-const secondaryMetricIconStyle = (color) => ({
-    width: 32,
-    height: 32,
-    borderRadius: 'var(--radius-md)',
-    background: `${color}12`,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 10,
-    flexShrink: 0
-})
 
 export default class Home extends Component {
     containerVariants = {
@@ -398,19 +382,13 @@ export default class Home extends Component {
     // 用量概览区域：配额占用环形进度 + 账户余额/单价概览（失败降级不阻塞首页）
     renderUsageOverview() {
         var that = this;
-        var quotaColors = {
-            sms: '#667eea',
-            email: '#fa8c16',
-            storage: '#52c41a',
-            api_call: '#722ed1',
-        };
         var balance = that.state.balanceInfo || {};
         var billed = (Array.isArray(balance.resources) ? balance.resources : []).filter(function (r) {
             return r.billed;
         });
         var failContent = function (tip) {
             return (
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', padding: '18px 0', color: '#8c8c8c', fontSize: 13 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', padding: '18px 0', color: TEXT_TERT, fontSize: 13 }}>
                     <span style={{ marginBottom: 8 }}>{tip}</span>
                     <UI.Button type="link" size="small" style={{ fontSize: 12 }} onClick={() => { that.getDashboardOverview(); }}>
                         <ReloadOutlined style={{ marginRight: 4 }} />重新加载
@@ -421,14 +399,14 @@ export default class Home extends Component {
         return (
             <div style={{ marginBottom: 20 }}>
                 <div style={{ display: 'flex', alignItems: 'center', marginBottom: 12, padding: '0 4px' }}>
-                    <LineChartOutlined style={{ fontSize: 15, color: '#667eea', marginRight: 6 }} />
-                    <span style={{ fontSize: 15, fontWeight: 600, color: '#1a1a1a' }}>用量概览</span>
+                    <LineChartOutlined style={{ fontSize: 15, color: INK, marginRight: 6 }} />
+                    <span style={{ fontSize: 15, fontWeight: 600, color: TEXT_PRI }}>用量概览</span>
                 </div>
                 <UI.Row gutter={[12, 12]} align="stretch">
                     {/* 账户余额 + 单价概览 */}
                     <UI.Col span={6}>
                         <UI.Card
-                            title={<span style={{ fontSize: 14, fontWeight: 600 }}><WalletOutlined style={{ marginRight: 6, color: '#fa8c16' }} />账户余额</span>}
+                            title={<span style={{ fontSize: 14, fontWeight: 600, color: TEXT_PRI }}><WalletOutlined style={{ marginRight: 6, color: INK }} />账户余额</span>}
                             style={{ ...cardStyle, height: '100%' }}
                             styles={{ body: { padding: '16px' } }}
                         >
@@ -438,19 +416,19 @@ export default class Home extends Component {
                                 failContent('余额加载失败')
                             ) : (
                                 <div>
-                                    <div style={{ fontSize: 13, color: '#8c8c8c' }}>当前余额（元）</div>
-                                    <div style={{ fontSize: 30, fontWeight: 600, color: '#1a1a1a', lineHeight: 1.2, margin: '6px 0 10px' }}>
+                                    <div style={{ fontSize: 13, color: TEXT_TERT }}>当前余额（元）</div>
+                                    <div style={{ fontSize: 30, fontWeight: 700, color: TEXT_PRI, lineHeight: 1.2, margin: '6px 0 10px', fontVariantNumeric: 'tabular-nums' }}>
                                         ¥{Number(balance.balance || 0).toFixed(2)}
                                     </div>
-                                    <a href="/user/finance/recharge" style={{ fontSize: 13, color: '#1677ff' }}>
+                                    <a href="/user/finance/recharge" style={{ fontSize: 13, color: TEXT_SEC }}>
                                         去充值 <ExportOutlined style={{ fontSize: 11 }} />
                                     </a>
                                     <UI.Divider style={{ margin: '12px 0' }} />
-                                    <div style={{ fontSize: 12, color: '#8c8c8c', marginBottom: 6 }}>单价概览</div>
+                                    <div style={{ fontSize: 12, color: TEXT_TERT, marginBottom: 6 }}>单价概览</div>
                                     {billed.length > 0 ? billed.map(function (r) {
                                         var meta = that.resourceMetaFor(r.resource);
                                         return (
-                                            <div key={r.resource} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, padding: '3px 0', color: '#595959' }}>
+                                            <div key={r.resource} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, padding: '3px 0', color: TEXT_SEC }}>
                                                 <span>{meta.label}</span>
                                                 <span style={{ fontFamily: 'monospace' }}>¥{Number(r.unitPrice).toFixed(4)}/{meta.unit}</span>
                                             </div>
@@ -463,56 +441,55 @@ export default class Home extends Component {
                         </UI.Card>
                     </UI.Col>
 
-                     {/* 配额占用（环形进度） */}
-                     <UI.Col span={18}>
-                         <UI.Card
-                             title={<span style={{ fontSize: 14, fontWeight: 600 }}><PieChartOutlined style={{ marginRight: 6, color: '#667eea' }} />配额占用</span>}
-                             style={{ ...cardStyle, height: '100%' }}
-                             styles={{ body: { padding: '16px 12px' } }}
-                         >
-                             {that.state.quotaState === 'loading' ? (
-                                 <UI.Skeleton active paragraph={{ rows: 3 }} />
-                             ) : that.state.quotaState === 'fail' ? (
-                                 <div style={{ textAlign: 'center', padding: '20px', color: '#8c8c8c', fontSize: 13 }}>
-                                     <WarningOutlined style={{ fontSize: 24, color: '#faad14', marginBottom: 8 }} />
-                                     <div>配额加载失败</div>
-                                 </div>
-                             ) : that.state.quotaUsage.length === 0 ? (
-                                 <div style={{ textAlign: 'center', padding: '24px' }}>
-                                     <SettingOutlined style={{ fontSize: 32, color: '#d9d9d9', marginBottom: 12 }} />
-                                     <div style={{ fontSize: 13, color: '#8c8c8c', marginBottom: 12 }}>暂无配额数据</div>
-                                     <UI.Button type="primary" size="small" onClick={() => { window.location.href = '/manage/quota'; }}>
-                                         去管理面配置配额
-                                     </UI.Button>
-                                 </div>
-                             ) : (
-                                 <UI.Row gutter={[8, 8]}>
-                                     {that.state.quotaUsage.map(function (item) {
-                                         var meta = that.resourceMetaFor(item.resource);
-                                         var pct = that.quotaPercent(item);
-                                         var color = quotaColors[item.resource] || '#8c8c8c';
-                                         return (
-                                             <UI.Col span={6} key={item.resource}>
-                                                 <div style={{ textAlign: 'center' }}>
-                                                     <UI.Progress
-                                                         type="dashboard"
-                                                         percent={item.unlimited ? 100 : pct}
-                                                         size={84}
-                                                         strokeColor={item.unlimited ? '#d9d9d9' : color}
-                                                         format={() => (item.unlimited ? '∞' : pct + '%')}
-                                                     />
-                                                     <div style={{ fontSize: 12, color: '#333', fontWeight: 500, marginTop: 4 }}>{meta.label}</div>
-                                                     <div style={{ fontSize: 11, color: '#8c8c8c' }}>
-                                                         {item.unlimited ? '不限量' : '已用 ' + item.used + ' / ' + item.limit + ' ' + meta.unit}
-                                                     </div>
-                                                 </div>
-                                             </UI.Col>
-                                         );
-                                     })}
-                                 </UI.Row>
-                             )}
-                         </UI.Card>
-                     </UI.Col>
+                    {/* 配额占用（环形进度：统一墨黑描边，不限量=灰） */}
+                    <UI.Col span={18}>
+                        <UI.Card
+                            title={<span style={{ fontSize: 14, fontWeight: 600, color: TEXT_PRI }}><PieChartOutlined style={{ marginRight: 6, color: INK }} />配额占用</span>}
+                            style={{ ...cardStyle, height: '100%' }}
+                            styles={{ body: { padding: '16px 12px' } }}
+                        >
+                            {that.state.quotaState === 'loading' ? (
+                                <UI.Skeleton active paragraph={{ rows: 3 }} />
+                            ) : that.state.quotaState === 'fail' ? (
+                                <div style={{ textAlign: 'center', padding: '20px', color: TEXT_TERT, fontSize: 13 }}>
+                                    <WarningOutlined style={{ fontSize: 24, color: '#bfbfbf', marginBottom: 8 }} />
+                                    <div>配额加载失败</div>
+                                </div>
+                            ) : that.state.quotaUsage.length === 0 ? (
+                                <div style={{ textAlign: 'center', padding: '24px' }}>
+                                    <SettingOutlined style={{ fontSize: 32, color: '#d9d9d9', marginBottom: 12 }} />
+                                    <div style={{ fontSize: 13, color: TEXT_TERT, marginBottom: 12 }}>暂无配额数据</div>
+                                    <UI.Button type="primary" size="small" onClick={() => { window.location.href = '/manage/quota'; }}>
+                                        去管理面配置配额
+                                    </UI.Button>
+                                </div>
+                            ) : (
+                                <UI.Row gutter={[8, 8]}>
+                                    {that.state.quotaUsage.map(function (item) {
+                                        var meta = that.resourceMetaFor(item.resource);
+                                        var pct = that.quotaPercent(item);
+                                        return (
+                                            <UI.Col span={6} key={item.resource}>
+                                                <div style={{ textAlign: 'center' }}>
+                                                    <UI.Progress
+                                                        type="dashboard"
+                                                        percent={item.unlimited ? 100 : pct}
+                                                        size={84}
+                                                        strokeColor={item.unlimited ? '#d9d9d9' : INK}
+                                                        format={() => (item.unlimited ? '∞' : pct + '%')}
+                                                    />
+                                                    <div style={{ fontSize: 12, color: TEXT_PRI, fontWeight: 500, marginTop: 4 }}>{meta.label}</div>
+                                                    <div style={{ fontSize: 11, color: TEXT_TERT }}>
+                                                        {item.unlimited ? '不限量' : '已用 ' + item.used + ' / ' + item.limit + ' ' + meta.unit}
+                                                    </div>
+                                                </div>
+                                            </UI.Col>
+                                        );
+                                    })}
+                                </UI.Row>
+                            )}
+                        </UI.Card>
+                    </UI.Col>
                 </UI.Row>
             </div>
         );
@@ -564,7 +541,7 @@ export default class Home extends Component {
 
         if (groups.length === 0) {
             return (
-                <div style={{ textAlign: 'center', padding: '48px 24px', color: '#999' }}>
+                <div style={{ textAlign: 'center', padding: '48px 24px', color: TEXT_TERT }}>
                     <AppstoreOutlined style={{ fontSize: '48px', marginBottom: '16px', opacity: 0.3 }} />
                     <p style={{ fontSize: '14px', margin: 0 }}>暂无可用服务</p>
                 </div>
@@ -580,11 +557,11 @@ export default class Home extends Component {
                         alignItems: 'center',
                         marginBottom: 8,
                         paddingBottom: 6,
-                        borderBottom: '1px solid #f5f5f5'
+                        borderBottom: '1px solid var(--border-light)'
                     }}>
-                        <GroupIcon style={{ fontSize: 14, color: '#667eea', marginRight: 6 }} />
-                        <span style={{ fontSize: 13, fontWeight: 600, color: '#1a1a1a' }}>{group.parent.name}</span>
-                        <span style={{ fontSize: 11, color: '#8c8c8c', marginLeft: 6 }}>{group.children.length} 个服务</span>
+                        <GroupIcon style={{ fontSize: 14, color: INK, marginRight: 6 }} />
+                        <span style={{ fontSize: 13, fontWeight: 600, color: TEXT_PRI }}>{group.parent.name}</span>
+                        <span style={{ fontSize: 11, color: TEXT_TERT, marginLeft: 6 }}>{group.children.length} 个服务</span>
                     </div>
                     <UI.Row gutter={[8, 8]}>
                         {group.children.map((child, idx) => {
@@ -595,20 +572,20 @@ export default class Home extends Component {
                                             display: 'flex',
                                             alignItems: 'center',
                                             padding: '8px 10px',
-                                            borderRadius: '6px',
+                                            borderRadius: 'var(--radius-md)',
                                             background: '#fff',
-                                            border: '1px solid #f0f0f0',
+                                            border: '1px solid var(--border)',
                                             cursor: 'pointer',
                                             transition: 'all 0.15s ease',
                                         }}
                                         onMouseEnter={(e) => {
-                                            e.currentTarget.style.borderColor = '#667eea';
-                                            e.currentTarget.style.background = '#f6f8ff';
+                                            e.currentTarget.style.borderColor = INK;
+                                            e.currentTarget.style.background = '#fafafa';
                                             e.currentTarget.style.transform = 'translateY(-1px)';
-                                            e.currentTarget.style.boxShadow = '0 2px 6px rgba(0,0,0,0.06)';
+                                            e.currentTarget.style.boxShadow = 'var(--shadow-md)';
                                         }}
                                         onMouseLeave={(e) => {
-                                            e.currentTarget.style.borderColor = '#f0f0f0';
+                                            e.currentTarget.style.borderColor = 'var(--border)';
                                             e.currentTarget.style.background = '#fff';
                                             e.currentTarget.style.transform = 'translateY(0)';
                                             e.currentTarget.style.boxShadow = 'none';
@@ -617,21 +594,21 @@ export default class Home extends Component {
                                              <div style={{
                                                  width: 32,
                                                  height: 32,
-                                                 borderRadius: '8px',
-                                                  background: iconBg,
-                                                 display: 'flex',
-                                                 alignItems: 'center',
-                                                 justifyContent: 'center',
-                                                 marginRight: 10,
-                                                 fontSize: 20,
-                                                  color: '#667eea',
-                                                 flexShrink: 0
+                                                 borderRadius: 'var(--radius-md)',
+                                                background: INK_BG,
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                marginRight: 10,
+                                                fontSize: 20,
+                                                color: INK,
+                                                flexShrink: 0
                                              }}>
                                                 {React.createElement(getIcon(child.icon))}
-                                            </div>
-                                            <span style={{ fontSize: 12, color: '#333', fontWeight: 500, lineHeight: '1.3', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                                {child.name}
-                                            </span>
+                                             </div>
+                                             <span style={{ fontSize: 12, color: TEXT_PRI, fontWeight: 500, lineHeight: '1.3', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                                 {child.name}
+                                             </span>
                                         </div>
                                     </a>
                                 </UI.Col>
@@ -645,11 +622,11 @@ export default class Home extends Component {
 
     renderQuickActions() {
         var actions = [
-            { href: '/Self/Order/orders', icon: ShoppingCartOutlined, color: '#1677ff', label: '订单管理' },
-            { href: '/Self/Finance/invoice', icon: FileTextOutlined, color: '#52c41a', label: '发票管理' },
-            { href: '/Self/Finance/recharge', icon: WalletOutlined, color: '#fa8c16', label: '充值缴费' },
-            { href: '/report/template/list', icon: FileExcelOutlined, color: '#722ed1', label: '报表模板' },
-            { href: '/Self/corp/info', icon: BuildOutlined, color: '#13c2c2', label: '企业管理' },
+            { href: '/Self/Order/orders', icon: ShoppingCartOutlined, label: '订单管理' },
+            { href: '/Self/Finance/invoice', icon: FileTextOutlined, label: '发票管理' },
+            { href: '/Self/Finance/recharge', icon: WalletOutlined, label: '充值缴费' },
+            { href: '/report/template/list', icon: FileExcelOutlined, label: '报表模板' },
+            { href: '/Self/corp/info', icon: BuildOutlined, label: '企业管理' },
         ];
         return (
             <UI.Row gutter={[8, 8]}>
@@ -660,27 +637,27 @@ export default class Home extends Component {
                                 display: 'flex',
                                 alignItems: 'center',
                                 padding: '8px 10px',
-                                borderRadius: '6px',
+                                borderRadius: 'var(--radius-md)',
                                 background: '#fff',
-                                border: '1px solid #f0f0f0',
+                                border: '1px solid var(--border)',
                                 cursor: 'pointer',
                                 transition: 'all 0.15s ease',
                             }}
                             onMouseEnter={(e) => {
-                                e.currentTarget.style.borderColor = item.color;
-                                e.currentTarget.style.background = `${item.color}06`;
+                                e.currentTarget.style.borderColor = INK;
+                                e.currentTarget.style.background = '#fafafa';
                                 e.currentTarget.style.transform = 'translateY(-1px)';
-                                e.currentTarget.style.boxShadow = '0 2px 6px rgba(0,0,0,0.06)';
+                                e.currentTarget.style.boxShadow = 'var(--shadow-md)';
                             }}
                             onMouseLeave={(e) => {
-                                e.currentTarget.style.borderColor = '#f0f0f0';
+                                e.currentTarget.style.borderColor = 'var(--border)';
                                 e.currentTarget.style.background = '#fff';
                                 e.currentTarget.style.transform = 'translateY(0)';
                                 e.currentTarget.style.boxShadow = 'none';
                             }}
                             >
-                                 <item.icon style={{ fontSize: 20, color: item.color, marginRight: 6, flexShrink: 0 }} />
-                                <span style={{ fontSize: 12, color: '#333', fontWeight: 500 }}>{item.label}</span>
+                                 <item.icon style={{ fontSize: 20, color: INK, marginRight: 6, flexShrink: 0 }} />
+                                <span style={{ fontSize: 12, color: TEXT_PRI, fontWeight: 500 }}>{item.label}</span>
                             </div>
                         </a>
                     </UI.Col>
@@ -692,7 +669,7 @@ export default class Home extends Component {
     renderCompactList(data, type) {
         if (!Array.isArray(data) || data.length === 0) {
             return (
-                <div style={{ textAlign: 'center', padding: '20px', color: '#8c8c8c', fontSize: 13 }}>
+                <div style={{ textAlign: 'center', padding: '20px', color: TEXT_TERT, fontSize: 13 }}>
                     <QuestionCircleOutlined style={{ marginRight: 6, opacity: 0.4 }} />
                     暂无{type === 'news' ? '新闻' : '通知'}
                 </div>
@@ -709,11 +686,11 @@ export default class Home extends Component {
                         style={{
                             cursor: 'pointer',
                             padding: '6px 0',
-                            borderBottom: index < data.length - 1 ? '1px solid #f5f5f5' : 'none'
+                            borderBottom: index < data.length - 1 ? '1px solid var(--border-light)' : 'none'
                         }}
                     >
-                        <div style={{ fontSize: 13, color: '#333', lineHeight: '1.4' }}>{item.title || item.Title}</div>
-                        <small style={{ fontSize: 11, color: '#8c8c8c' }}>{item.publishAt || item.PublishAt || ''}</small>
+                        <div style={{ fontSize: 13, color: TEXT_PRI, lineHeight: '1.4' }}>{item.title || item.Title}</div>
+                        <small style={{ fontSize: 11, color: TEXT_TERT }}>{item.publishAt || item.PublishAt || ''}</small>
                     </div>
                 ))}
             </div>
@@ -728,7 +705,7 @@ export default class Home extends Component {
                 dataIndex: 'orderId',
                 key: 'orderId',
                 ellipsis: true,
-                render: (text) => <span style={{ fontSize: 13, fontFamily: 'monospace' }}>{text}</span>
+                render: (text) => <span style={{ fontSize: 13, fontFamily: 'monospace', color: TEXT_PRI }}>{text}</span>
             },
             {
                 title: '状态',
@@ -744,7 +721,7 @@ export default class Home extends Component {
                 dataIndex: 'create_at',
                 key: 'create_at',
                 width: 180,
-                render: (text) => <span style={{ fontSize: 12, color: '#8c8c8c' }}>{text || '-'}</span>
+                render: (text) => <span style={{ fontSize: 12, color: TEXT_TERT }}>{text || '-'}</span>
             },
         ];
         return (
@@ -760,13 +737,12 @@ export default class Home extends Component {
         );
     }
 
-    // renderMetricCard returns the inner content only; the motion.div wrapper
-    // is kept in render() so the parent containerVariants staggerChildren controls entry order.
+    // 指标卡：统一墨黑中性图标（无彩色），靠数值/标签区分
     renderMetricCard(m) {
         return (
-            <>
-                <div className="metric-icon" style={{ background: `${m.color}12` }}>
-                    <m.icon style={{ fontSize: 20, color: m.color }} />
+            <div className="metric-card">
+                <div className="metric-icon">
+                    <m.icon style={{ fontSize: 20 }} />
                 </div>
                 <div className="metric-content">
                     <div className="metric-label">{m.title}</div>
@@ -775,7 +751,7 @@ export default class Home extends Component {
                         {m.suffix && <span className="unit">{m.suffix}</span>}
                     </div>
                 </div>
-            </>
+            </div>
         );
     }
 
@@ -792,22 +768,24 @@ export default class Home extends Component {
             );
         }
 
+        /* 指标（统一中性，去多色） */
         var metrics = [
-            { title: '可用服务', value: level2Menus.length, icon: AppstoreOutlined, color: '#667eea', suffix: '个' },
-            { title: '总订单', value: that.state.orderStats.total, icon: ShoppingCartOutlined, color: '#1677ff', suffix: '笔' },
-            { title: '待处理订单', value: that.state.orderStats.pending, icon: ClockCircleOutlined, color: '#fa8c16', suffix: '笔' },
-            { title: '已完成订单', value: that.state.orderStats.completed, icon: CheckCircleOutlined, color: '#52c41a', suffix: '笔' },
-            { title: '交易总额', value: that.state.financeStats.totalAmount.toFixed(2), icon: MoneyCollectOutlined, color: '#722ed1', prefix: '¥' },
-            { title: '待处理金额', value: that.state.financeStats.pendingAmount.toFixed(2), icon: WalletOutlined, color: '#f093fb', prefix: '¥' },
+            { title: '可用服务', value: level2Menus.length, icon: AppstoreOutlined, suffix: '个' },
+            { title: '总订单', value: that.state.orderStats.total, icon: ShoppingCartOutlined, suffix: '笔' },
+            { title: '待处理订单', value: that.state.orderStats.pending, icon: ClockCircleOutlined, suffix: '笔' },
+            { title: '已完成订单', value: that.state.orderStats.completed, icon: CheckCircleOutlined, suffix: '笔' },
+            { title: '交易总额', value: that.state.financeStats.totalAmount.toFixed(2), icon: MoneyCollectOutlined, prefix: '¥' },
+            { title: '待处理金额', value: that.state.financeStats.pendingAmount.toFixed(2), icon: WalletOutlined, prefix: '¥' },
         ];
 
+        /* 快捷操作（统一中性） */
         var quickActions = [
-            { href: '/Self/Order/orders', icon: ShoppingCartOutlined, color: '#1677ff', label: '订单管理' },
-            { href: '/Self/Finance/invoice', icon: FileTextOutlined, color: '#52c41a', label: '发票管理' },
-            { href: '/Self/Finance/recharge', icon: WalletOutlined, color: '#fa8c16', label: '充值缴费' },
-            { href: '/report/template/list', icon: FileExcelOutlined, color: '#722ed1', label: '报表模板' },
-            { href: '/Self/corp/info', icon: BuildOutlined, color: '#13c2c2', label: '企业管理' },
-            { href: '/files/generate/task', icon: FileExcelOutlined, color: '#52c41a', label: '生成任务' },
+            { href: '/Self/Order/orders', icon: ShoppingCartOutlined, label: '订单管理' },
+            { href: '/Self/Finance/invoice', icon: FileTextOutlined, label: '发票管理' },
+            { href: '/Self/Finance/recharge', icon: WalletOutlined, label: '充值缴费' },
+            { href: '/report/template/list', icon: FileExcelOutlined, label: '报表模板' },
+            { href: '/Self/corp/info', icon: BuildOutlined, label: '企业管理' },
+            { href: '/files/generate/task', icon: FileExcelOutlined, label: '生成任务' },
         ];
 
         return (
@@ -833,7 +811,7 @@ export default class Home extends Component {
                 {/* 用量概览：配额占用环形进度 + 账户余额 */}
                 {that.state.staf && that.state.staf.superUser && that.renderUsageOverview()}
 
-                {/* 指标卡（紧凑网格，6 项） */}
+                {/* 指标卡（紧凑网格，6 项，统一中性） */}
                 <motion.div
                     className="metrics-grid"
                     variants={this.containerVariants}
@@ -843,7 +821,6 @@ export default class Home extends Component {
                     {metrics.map((m, idx) => (
                         <motion.div
                             key={idx}
-                            className="metric-card"
                             whileHover={{ scale: 1.01 }}
                             transition={{ duration: 0.2, ease: "easeOut" }}
                         >
@@ -857,7 +834,7 @@ export default class Home extends Component {
                     {quickActions.map((item, idx) => (
                         <a href={item.href} key={idx} style={{ textDecoration: 'none' }}>
                             <div className="quick-action-item">
-                                <div className="action-icon" style={{ color: item.color }}><item.icon /></div>
+                                <div className="action-icon"><item.icon /></div>
                                 <div className="action-label">{item.label}</div>
                             </div>
                         </a>
@@ -870,14 +847,14 @@ export default class Home extends Component {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                         <div className="content-card">
                             <div className="content-card-header">
-                                <h3 className="content-card-title"><AppstoreOutlined style={{ marginRight: 6, color: '#667eea' }} />服务导航</h3>
+                                <h3 className="content-card-title"><AppstoreOutlined style={{ marginRight: 6, color: INK }} />服务导航</h3>
                                 <span className="content-card-more">共 {level2Menus.length} 个服务</span>
                             </div>
                             {that.renderServiceGroups()}
                         </div>
                         <div className="content-card">
                             <div className="content-card-header">
-                                <h3 className="content-card-title"><FileTextOutlined style={{ marginRight: 6, color: '#667eea' }} />最近订单</h3>
+                                <h3 className="content-card-title"><FileTextOutlined style={{ marginRight: 6, color: INK }} />最近订单</h3>
                             </div>
                             {that.renderRecentOrders()}
                         </div>
@@ -887,13 +864,13 @@ export default class Home extends Component {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                         <div className="content-card">
                             <div className="content-card-header">
-                                <h3 className="content-card-title"><BellOutlined style={{ marginRight: 6, color: '#fa8c16' }} />通知公告</h3>
+                                <h3 className="content-card-title"><BellOutlined style={{ marginRight: 6, color: INK }} />通知公告</h3>
                             </div>
                             {that.renderCompactList(that.state.notifys, 'notify')}
                         </div>
                         <div className="content-card">
                             <div className="content-card-header">
-                                <h3 className="content-card-title"><ReadOutlined style={{ marginRight: 6, color: '#52c41a' }} />新闻动态</h3>
+                                <h3 className="content-card-title"><ReadOutlined style={{ marginRight: 6, color: INK }} />新闻动态</h3>
                             </div>
                             {that.renderCompactList(that.state.news, 'news')}
                         </div>
@@ -910,11 +887,11 @@ export default class Home extends Component {
                     }}
                     destroyOnHidden
                 >
-                    <h2 style={{ fontSize: 18, fontWeight: 600, marginBottom: 12, color: '#1a1a1a' }}>
+                    <h2 style={{ fontSize: 18, fontWeight: 600, marginBottom: 12, color: TEXT_PRI }}>
                         {that.state.newsCurr?.title || that.state.newsCurr?.Title || '详情'}
                     </h2>
                     <UI.Divider style={{ margin: '0 0 16px' }} />
-                    <div style={{ fontSize: 14, lineHeight: 1.8, color: '#333' }} dangerouslySetInnerHTML={{__html: that.state.newsCurr?.content ? that.sanitizeHtml(that.state.newsCurr.content) : that.state.newsCurr?.Content ? that.sanitizeHtml(that.state.newsCurr.Content) : ''}} />
+                    <div style={{ fontSize: 14, lineHeight: 1.8, color: TEXT_SEC }} dangerouslySetInnerHTML={{__html: that.state.newsCurr?.content ? that.sanitizeHtml(that.state.newsCurr.content) : that.state.newsCurr?.Content ? that.sanitizeHtml(that.state.newsCurr.Content) : ''}} />
                 </UI.Modal>
             </div>
             </PageTransition>
