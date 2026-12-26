@@ -155,17 +155,17 @@ export default class Layout extends Component{
         var tenantName = currentTenant.tenantName || ''
         if (tenantList.length === 0) {
             // 单租户：只显示当前租户名
-            return <span style={{color: '#FFFFFF', fontSize: '13px'}}>{icon}{tenantName}</span>
+            return <span className="hdr-tenant-static">{icon}{tenantName}</span>
         }
         // 多租户：切换下拉（数据源 = 用户所属租户，value = 当前生效租户）
         return (
-            <div className="header-tenant" style={{display: 'flex', alignItems: 'center', gap: '6px'}}>
+            <div className="hdr-tenant">
                 {icon}
                 <UI.Select
-                    className="header-tenant-select"
+                    className="hdr-tenant-select"
                     size="small"
                     style={{width: 180}}
-                    popupClassName="header-tenant-dropdown"
+                    popupClassName="hdr-tenant-dropdown"
                     value={currentTenant.tenantId}
                     onChange={that.handleSwitchTenant}
                     options={tenantList.map(function (t) {
@@ -376,20 +376,30 @@ render() {
         } else {
             return (
                 <div id="app">
-                    <div id="pc-web-header">
-                        <div className="header-left">
-                            <MenuOutlined onClick={this.exchangeCollapsed} style={{fontSize: 20, color: 'white', cursor: 'pointer', padding: '8px', borderRadius: '8px', transition: 'all 0.2s'}} />
-                            <div className="header-brand">
-                                <a href="/" style={{textDecoration:'none'}}>
-                                    <span className="header-brand-text">HOTTOL 河图洛书</span>
-                                </a>
-                            </div>
+                    <div id="hdr" className="hdr">
+                        {/* 左侧：折叠 + 品牌 */}
+                        <div className="hdr-left">
+                            <button
+                                className="hdr-toggle"
+                                aria-label="折叠侧栏"
+                                title="折叠 / 展开侧栏"
+                                onClick={this.exchangeCollapsed}>
+                                <MenuOutlined />
+                            </button>
+                            <a className="hdr-brand" href="/">
+                                <span className="hdr-brand-mark" aria-hidden="true">H</span>
+                                <span className="hdr-brand-text">HOTTOL<span className="hdr-brand-sub">河图洛书</span></span>
+                            </a>
                         </div>
-                        <div className="header-search">
+
+                        {/* 中部：全局菜单搜索 */}
+                        <div className="hdr-search">
                             <UI.Select
+                                className="hdr-search-select"
                                 showSearch
                                 style={{ width: '100%' }}
-                                placeholder="搜索菜单并跳转..."
+                                placeholder="搜索菜单…"
+                                prefix={<SearchOutlined style={{ color: 'rgba(255,255,255,0.45)' }} />}
                                 optionFilterOnInput={(input, option) => {
                                     var label = (option && option.children) || '';
                                     return String(label).toLowerCase().indexOf(input.toLowerCase()) >= 0;
@@ -398,6 +408,7 @@ render() {
                                 filterOption={false}
                                 size="middle"
                                 dropdownMatchSelectWidth={false}
+                                popupClassName="hdr-search-dropdown"
                                 options={that.state.menuList.map(function (item) {
                                     return {
                                         value: String(item.id),
@@ -413,8 +424,11 @@ render() {
                                 }}
                             />
                         </div>
-                        <div id={"top-right"}>
+
+                        {/* 右侧：租户 / 功能图标 / 通知 / 用户 */}
+                        <div className="hdr-right">
                             {that.renderTenantBlock()}
+                            <div className="hdr-sep" aria-hidden="true" />
                             <UI.Dropdown
                                 menu={{
                                     items: [
@@ -427,10 +441,11 @@ render() {
                                 }}
                                 trigger={['click']}
                                 placement="bottomRight"
+                                overlayClassName="hdr-dropdown"
                             >
-                                <div className="header-icon-btn" title="费用与组织">
-                                    <AppstoreOutlined style={{fontSize: 16}} />
-                                </div>
+                                <button className="hdr-ico" title="费用与组织" aria-label="费用与组织">
+                                    <AppstoreOutlined />
+                                </button>
                             </UI.Dropdown>
                             <UI.Dropdown
                                 menu={{
@@ -441,27 +456,29 @@ render() {
                                 }}
                                 trigger={['click']}
                                 placement="bottomRight"
+                                overlayClassName="hdr-dropdown"
                             >
-                                <div className="header-icon-btn" title="帮助">
-                                    <QuestionCircleOutlined style={{fontSize: 16}} />
-                                </div>
+                                <button className="hdr-ico" title="帮助" aria-label="帮助">
+                                    <QuestionCircleOutlined />
+                                </button>
                             </UI.Dropdown>
                             {adminMenuItems && (
                                 <UI.Dropdown
                                     menu={{items: adminMenuItems}}
                                     trigger={['click']}
                                     placement="bottomRight"
+                                    overlayClassName="hdr-dropdown"
                                 >
-                                    <div className="header-icon-btn" title="管理区">
-                                        <SettingOutlined style={{fontSize: 16}} />
-                                    </div>
+                                    <button className="hdr-ico" title="管理区" aria-label="管理区">
+                                        <SettingOutlined />
+                                    </button>
                                 </UI.Dropdown>
                             )}
-                            <div className="header-icon-btn" title="通知">
-                                <Badge count={this.state.NotifyCount} overflowCount={9} dot size="small">
-                                    <BellOutlined style={{fontSize: 16}} />
+                            <button className="hdr-ico hdr-bell" title="通知" aria-label="通知">
+                                <Badge count={this.state.NotifyCount} overflowCount={9} size="small" className="hdr-bell-badge">
+                                    <BellOutlined />
                                 </Badge>
-                            </div>
+                            </button>
                             <UI.Dropdown
                                 menu={{
                                     items: [
@@ -481,10 +498,11 @@ render() {
                                 }}
                                 trigger={['click']}
                                 placement="bottomRight"
+                                overlayClassName="hdr-dropdown"
                             >
-                                <div className="header-user">
-                                    <div className="header-user-avatar">{userInitial}</div>
-                                    <span className="header-user-name">{userName}</span>
+                                <div className="hdr-user">
+                                    <div className="hdr-user-avatar">{userInitial}</div>
+                                    <span className="hdr-user-name">{userName}</span>
                                 </div>
                             </UI.Dropdown>
                         </div>

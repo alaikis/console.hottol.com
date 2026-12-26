@@ -8,271 +8,285 @@
     --sidebar-collapsed-width: 64px;
 }
 
-/* Header（墨黑商务：深黑渐变 + 顶光，制造层次；文字/图标反白） */
-.app-header {
-  background: var(--header-bg) !important;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+/* ============================================================
+   Header —— 全新设计（保留全部功能：折叠 / 品牌 / 搜索 /
+   租户切换 / 费用·帮助·管理区下拉 / 通知 / 用户菜单）
+   三层墨黑：顶光渐变 + 底部投影；控件统一 40px 节奏
+   ============================================================ */
+:root{
+    --primary-head-height: 60px;
+    --hdr-bg: linear-gradient(180deg, #2b2b2b 0%, #1d1d1d 48%, #161616 100%);
+    --hdr-fg: #f5f5f5;
+    --hdr-fg-2: rgba(255,255,255,0.62);
+    --hdr-fg-3: rgba(255,255,255,0.40);
+    --hdr-line: rgba(255,255,255,0.08);
+    --hdr-pill: rgba(255,255,255,0.08);
+    --hdr-pill-hover: rgba(255,255,255,0.16);
+    --hdr-shadow: 0 1px 0 rgba(255,255,255,0.05) inset, 0 10px 24px rgba(0,0,0,0.45);
+    --sidebar-bg-color: #fff;
+    --sub-service-width: 230px;
+    --header-gradient: var(--bg-primary);
+    --sidebar-width: 220px;
+    --sidebar-collapsed-width: 64px;
 }
 
-#pc-web-header{
+#pc-web-header,
+.hdr{
     height: var(--primary-head-height);
-    background: var(--header-bg) !important;
-    border-bottom: 1px solid rgba(255,255,255,0.06);
-    box-shadow: 0 1px 0 rgba(255,255,255,0.04), 0 8px 20px rgba(0,0,0,0.35);
+    background: var(--hdr-bg) !important;
+    border-bottom: 1px solid var(--hdr-line);
+    box-shadow: var(--hdr-shadow);
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0 16px;
+    padding: 0 20px;
     position: relative;
     z-index: 100;
+    gap: 16px;
 }
 
-/* Header 左侧图标：墨黑底白图标 */
-#pc-web-header-left{display: flex; justify-content: flex-start; align-items: center; list-style: none; padding: 0; margin: 0;}
-#pc-web-header-left svg{font-size: 18px; color: rgba(255,255,255,0.85); margin-right: 8px; cursor: pointer; transition: all 0.18s; padding: 8px; border-radius: var(--radius-md);}
-#pc-web-header-left svg:hover{background: rgba(255,255,255,0.14); color:#fff;}
-#pc-web-header-left li{display: flex; align-items: center; height: 100%;}
-#pc-web-header-left .header-sep{color: rgba(255,255,255,0.3); margin: 0 14px; font-size: 13px;}
-
-.header-brand{
-    display: flex;
-    align-items: center;
-    height: 100%;
-    padding: 0 12px;
-}
-
-.header-brand-text{
-    font-size: 17px;
-    font-weight: 700;
-    color: #fff;
-    letter-spacing: 0.5px;
-    white-space: nowrap;
-    background: linear-gradient(180deg, #ffffff 0%, rgba(255,255,255,0.85) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
-
-.header-left{
+/* ---- 左侧：折叠按钮 + 品牌 ---- */
+.hdr-left{
     display: flex;
     align-items: center;
     gap: 12px;
     flex-shrink: 0;
 }
 
-.header-left svg{
-    font-size: 20px !important;
-    width: 2em !important;
-    height: 2em !important;
-    color: #fff;
-    cursor: pointer;
-    padding: 8px;
-    border-radius: var(--radius-md);
-    transition: all 0.18s;
-}
-
-.header-left svg:hover{
-    background: rgba(255,255,255,0.12);
-}
-
-.header-search{
-    flex: 1;
-    max-width: 420px;
-    min-width: 260px;
-    margin: 0 20px;
-    display: flex;
+.hdr-toggle{
+    display: inline-flex;
     align-items: center;
-}
-
-.header-search .ant-select{
-    width: 100% !important;
-}
-
-.header-search .ant-select-selector{
-    background: rgba(255,255,255,0.10) !important;
-    border: 1px solid rgba(255,255,255,0.16) !important;
-    border-radius: 22px !important;
-    box-shadow: none !important;
-    height: 36px !important;
-    line-height: 34px !important;
-    transition: all 0.18s;
-}
-
-.header-search .ant-select:hover .ant-select-selector{
-    background: rgba(255,255,255,0.16) !important;
-    border-color: rgba(255,255,255,0.30) !important;
-}
-
-.header-search .ant-select-focused .ant-select-selector{
-    background: rgba(255,255,255,0.14) !important;
-    border-color: rgba(255,255,255,0.45) !important;
-    box-shadow: 0 0 0 3px rgba(255,255,255,0.10) !important;
-}
-
-.header-search .ant-select-selection-placeholder{
-    color: rgba(255,255,255,0.5) !important;
-}
-
-.header-search .ant-select-selection-item{
-    color: #fff !important;
-}
-
-.header-search .ant-select-arrow{
-    color: rgba(255,255,255,0.6) !important;
-}
-
-.header-search .ant-select-dropdown{
-    background: #fff;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid var(--hdr-line);
     border-radius: 10px;
-    box-shadow: 0 6px 24px rgba(0,0,0,0.15);
-    margin-top: 6px;
-    overflow: hidden;
+    background: var(--hdr-pill);
+    color: var(--hdr-fg);
+    cursor: pointer;
+    font-size: 16px;
+    transition: background .18s ease, border-color .18s ease, transform .12s ease;
+}
+.hdr-toggle:hover{
+    background: var(--hdr-pill-hover);
+    border-color: rgba(255,255,255,0.22);
+}
+.hdr-toggle:active{
+    transform: scale(0.94);
 }
 
-.header-search .ant-select-item{
-    color: var(--text-primary);
-    padding: 0 12px;
-    height: 36px;
-    line-height: 36px;
-}
-
-.header-search .ant-select-item:hover{
-    background: var(--bg-tertiary);
-    color: var(--text-primary);
-}
-
-.header-search .ant-select-item-option-selected{
-    background: var(--primary-light);
-    color: var(--text-primary);
-    font-weight: 600;
-}
-
-.header-right{
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-}
-
-/* 租户切换块（墨黑 Header 内反白） */
-.header-tenant{
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 0 4px;
-}
-
-.header-tenant-select .ant-select-selector{
-    background: rgba(255,255,255,0.10) !important;
-    border: 1px solid rgba(255,255,255,0.16) !important;
-    border-radius: 8px !important;
-    box-shadow: none !important;
-}
-
-.header-tenant-select .ant-select-selection-item,
-.header-tenant-select .ant-select-arrow{
-    color: rgba(255,255,255,0.85) !important;
-}
-
-.header-tenant-select:hover .ant-select-selector{
-    background: rgba(255,255,255,0.16) !important;
-    border-color: rgba(255,255,255,0.30) !important;
-}
-
-.header-tenant-select .ant-select-arrow{
-    color: rgba(255,255,255,0.6) !important;
-}
-
-/* 租户下拉弹层（白底反白，与 Header 深色形成层次） */
-.header-tenant-dropdown{
-    background: #fff !important;
-    border-radius: var(--radius-md) !important;
-    box-shadow: var(--shadow-lg) !important;
-}
-
-.header-tenant-dropdown .ant-select-item{
-    color: var(--text-primary) !important;
-}
-
-.header-tenant-dropdown .ant-select-item:hover{
-    background: var(--bg-tertiary) !important;
-}
-
-.header-tenant-dropdown .ant-select-item-option-selected{
-    background: var(--primary-light) !important;
-    font-weight: 600;
-}
-
-/* Header 右侧：图标按钮组（费用组织/帮助/管理区/通知/用户） */
-#top-right{
+.hdr-brand{
     display: flex;
     align-items: center;
     gap: 10px;
-    flex-wrap: nowrap;
-    max-width: 100%;
-    margin-left: auto;
+    text-decoration: none;
 }
-
-.header-icon-btn{
-    display: flex;
+.hdr-brand-mark{
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
-    border-radius: var(--radius-md);
-    color: rgba(255,255,255,0.75);
-    cursor: pointer;
-    transition: all 0.18s;
-    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: linear-gradient(150deg, #ffffff 0%, #d7d7d7 100%);
+    color: #161616;
+    font-weight: 800;
+    font-size: 17px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.35), 0 1px 0 rgba(255,255,255,0.5) inset;
+}
+.hdr-brand-text{
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    color: var(--hdr-fg);
+    white-space: nowrap;
+}
+.hdr-brand-sub{
+    margin-left: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--hdr-fg-3);
+    letter-spacing: 1px;
 }
 
-.header-icon-btn:hover{
-    background: rgba(255,255,255,0.14);
-    color: #fff;
+/* ---- 中部：搜索 ---- */
+.hdr-search{
+    flex: 1;
+    max-width: 460px;
+    min-width: 220px;
+    margin: 0 8px;
 }
+.hdr-search-select .ant-select-selector{
+    background: var(--hdr-pill) !important;
+    border: 1px solid var(--hdr-line) !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+    height: 40px !important;
+    transition: background .18s, border-color .18s;
+}
+.hdr-search-select:hover .ant-select-selector{
+    background: var(--hdr-pill-hover) !important;
+    border-color: rgba(255,255,255,0.22) !important;
+}
+.hdr-search-select.ant-select-focused .ant-select-selector{
+    background: rgba(255,255,255,0.12) !important;
+    border-color: rgba(255,255,255,0.5) !important;
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.08) !important;
+}
+.hdr-search-select .ant-select-selection-placeholder{ color: var(--hdr-fg-3) !important; }
+.hdr-search-select .ant-select-selection-item{ color: var(--hdr-fg) !important; font-size: 13px; }
+.hdr-search-select .ant-select-arrow{ color: var(--hdr-fg-3) !important; }
 
-/* 用户头像块（墨黑底） */
-.header-user{
+.hdr-search-dropdown{
+    background: #fff !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: var(--shadow-lg) !important;
+    margin-top: 8px;
+    overflow: hidden;
+}
+.hdr-search-dropdown .ant-select-item{ color: var(--text-primary); padding: 0 12px; height: 38px; line-height: 38px; }
+.hdr-search-dropdown .ant-select-item:hover{ background: var(--bg-tertiary); }
+.hdr-search-dropdown .ant-select-item-option-selected{ background: var(--primary-light); font-weight: 600; }
+
+/* ---- 右侧：租户 / 图标组 / 通知 / 用户 ---- */
+.hdr-right{
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 3px 12px 3px 3px;
-    background: rgba(255,255,255,0.10);
-    border: 1px solid rgba(255,255,255,0.14);
-    border-radius: 22px;
-    cursor: pointer;
-    transition: all 0.18s;
-    height: 40px;
     flex-shrink: 0;
 }
-
-.header-user:hover{
-    background: rgba(255,255,255,0.18);
-    border-color: rgba(255,255,255,0.28);
+.hdr-sep{
+    width: 1px;
+    height: 26px;
+    background: var(--hdr-line);
+    margin: 0 4px;
 }
 
-.header-user-avatar{
-    width: 34px;
-    height: 34px;
+/* 图标按钮（统一 40px 节奏） */
+.hdr-ico{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--hdr-fg-2);
+    cursor: pointer;
+    font-size: 17px;
+    transition: background .18s, color .18s, border-color .18s, transform .12s;
+    flex-shrink: 0;
+}
+.hdr-ico:hover{
+    background: var(--hdr-pill);
+    border-color: var(--hdr-line);
+    color: var(--hdr-fg);
+}
+.hdr-ico:active{ transform: scale(0.92); }
+
+/* 通知铃铛（保留 Badge dot/count） */
+.hdr-bell-badge .ant-badge-count{
+    box-shadow: 0 0 0 1px #161616;
+}
+
+/* 用户块 */
+.hdr-user{
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 4px 14px 4px 4px;
+    background: var(--hdr-pill);
+    border: 1px solid var(--hdr-line);
+    border-radius: 24px;
+    cursor: pointer;
+    transition: background .18s, border-color .18s;
+    height: 44px;
+    flex-shrink: 0;
+}
+.hdr-user:hover{
+    background: var(--hdr-pill-hover);
+    border-color: rgba(255,255,255,0.22);
+}
+.hdr-user-avatar{
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     background: linear-gradient(145deg, #4a4a4a 0%, #1a1a1a 100%);
-    border: 1px solid rgba(255,255,255,0.25);
+    border: 1px solid rgba(255,255,255,0.28);
     display: flex;
     align-items: center;
     justify-content: center;
     color: #fff;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
 }
-
-.header-user-name{
-    color: #fff;
+.hdr-user-name{
+    color: var(--hdr-fg);
     font-size: 13px;
     font-weight: 500;
-    max-width: 80px;
+    max-width: 84px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+/* 租户切换块（墨黑 Header 内反白） */
+.hdr-tenant{
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 6px;
+}
+.hdr-tenant-static{
+    display: inline-flex;
+    align-items: center;
+    color: var(--hdr-fg-2);
+    font-size: 13px;
+    white-space: nowrap;
+}
+.hdr-tenant-select .ant-select-selector{
+    background: var(--hdr-pill) !important;
+    border: 1px solid var(--hdr-line) !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+}
+.hdr-tenant-select:hover .ant-select-selector{
+    background: var(--hdr-pill-hover) !important;
+    border-color: rgba(255,255,255,0.24) !important;
+}
+.hdr-tenant-select .ant-select-selection-item{ color: var(--hdr-fg) !important; font-size: 13px; }
+.hdr-tenant-select .ant-select-arrow{ color: var(--hdr-fg-3) !important; }
+.hdr-tenant-dropdown{
+    background: #fff !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: var(--shadow-lg) !important;
+    overflow: hidden;
+}
+.hdr-tenant-dropdown .ant-select-item{ color: var(--text-primary); height: 34px; line-height: 34px; }
+.hdr-tenant-dropdown .ant-select-item:hover{ background: var(--bg-tertiary); }
+.hdr-tenant-dropdown .ant-select-item-option-selected{ background: var(--primary-light); font-weight: 600; }
+
+/* 功能图标下拉弹层（白底反白，与深色 Header 分层） */
+.hdr-dropdown{
+    background: #fff !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: var(--shadow-lg) !important;
+    padding: 6px !important;
+}
+.hdr-dropdown .ant-dropdown-menu{
+    border-radius: var(--radius-md);
+    box-shadow: none !important;
+}
+.hdr-dropdown .ant-dropdown-menu-item{
+    border-radius: var(--radius-sm);
+    padding: 9px 12px !important;
+    color: var(--text-primary);
+}
+.hdr-dropdown .ant-dropdown-menu-item:hover{
+    background: var(--bg-tertiary) !important;
 }
 
 /* Sidebar（白色第二层：顶部接 Header 投影，与深黑 Header 分层） */
@@ -542,16 +556,6 @@ ul[id$="all-full-menu-popup"]{width: 40vw!important; display: flex; flex-directi
 #toolbar{position: sticky; top: 0; z-index: 202410; filter: alpha(opacity=100);}
 #hot-top-toolbar{position: sticky; top: 0; z-index: 202410; filter: alpha(opacity=100);}
 #webapp-body .ant-page-header + .ant-card{position: sticky; top: 0; z-index: 202410; filter: alpha(opacity=100);}
-#pc-web-header .ant-menu-submenu-title{color: #fff;}
-#pc-web-header .ant-menu-item{color: #fff !important;}
-#pc-web-header .ant-menu-item a{color: #fff !important;}
-#pc-web-header .ant-menu-submenu-title:hover{background: rgba(255,255,255,0.12) !important;}
-#pc-web-header .ant-menu-item:hover{background: rgba(255,255,255,0.12) !important;}
-#pc-web-header .ant-menu{background: transparent !important; border: none !important;}
-#pc-web-header .ant-menu-submenu > .ant-menu{background: #fff !important; border-radius: var(--radius-md); box-shadow: var(--shadow-md) !important;}
-#pc-web-header .ant-menu-submenu > .ant-menu .ant-menu-item{color: var(--text-primary) !important;}
-#pc-web-header .ant-menu-submenu > .ant-menu .ant-menu-item a{color: var(--text-primary) !important;}
-#pc-web-header .ant-menu-submenu > .ant-menu .ant-menu-item:hover{background: var(--bg-tertiary) !important;}
 
 /* Dropdown overrides */
 .ant-dropdown-menu{
