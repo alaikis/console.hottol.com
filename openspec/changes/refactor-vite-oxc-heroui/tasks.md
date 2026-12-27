@@ -61,8 +61,8 @@
 
 ## Section 6 — 部署（OpenNext 多平台 + console.hottol.com）
 
-- [ ] 6.1 `opennext.config.mjs`：多平台 adapter 配置（Cloudflare 默认，AWS/Vercel 可选切换）
-- [ ] 6.2 `console.hottol.com` 自定义域配置说明（各平台加域 + CNAME + 自动 HTTPS）
+- [x] 6.1 `opennext.config.mjs`：多平台 adapter 配置（Cloudflare 默认，AWS/Vercel 可选切换，见 opennext.config.mjs 内切换说明）
+- [x] 6.2 `console.hottol.com` 自定义域配置说明（各平台加域 + CNAME + 自动 HTTPS）→ `docs/superpowers/deployment.md`
 - [ ] 6.3 部署验证：全路由 + 刷新不 404 + 登录流（`/sso` 兑换 → 业务路由 → 401/900 跳 SSO）+ middleware 门禁实测
 
 ## Section 7 — 验证
