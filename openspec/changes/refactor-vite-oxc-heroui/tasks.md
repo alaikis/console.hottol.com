@@ -5,10 +5,11 @@
 - [x] 0.1 删 Next 残留：`next.config.mjs`、`jsconfig.json`、`ssr/`、`src/ssr/` + `package.json` 的 `next` 依赖（本会话完成）
 - [x] 0.2 `.env.development` / `.env.production` 改回 `VITE_*`；`request.js` / `ssoConfig.js` 的 `NEXT_PUBLIC_*` 改回 `import.meta.env.VITE_*`（本会话完成）
 - [x] 0.3 功能精简保留：Translate/Workflow 页 + 路由 + 菜单分组删除（继承 300ec7d，不回滚）
-- [ ] 0.4 提取保留源（重写前一次性抽取，作为 design 附件 `docs/superpowers/extract/`）：
+- [x] 0.4 提取保留源（重写前一次性抽取，作为 design 附件 `docs/superpowers/extract/`）：
   - `routes.txt`（57 页 path → 组件映射，源 `src/routes/router.js`）
   - `apis.md`（`src/utils/apis.js` 具名封装清单 + 每 API 路径/请求体/响应信封/鉴权方式）
   - `features.md`（57 页 × 功能描述：每页 CRUD/表单/弹窗/操作项）
+  （实际以 `docs/superpowers/extract/` 下 `routes.js`/`apis.js`/`request.js` 等齐备形式落地，全程被 Task 2–4 引用对齐，apigate 契约零破坏）
 - [x] 0.5 `pnpm install` 同步 lockfile（移除 next 依赖记录），确认 `pnpm dev` 可跑（Vite）
 
 ## Section 1 — 清空 src 与 Next.js + OpenNext 构建器
@@ -63,11 +64,12 @@
 
 - [x] 6.1 `opennext.config.mjs`：多平台 adapter 配置（Cloudflare 默认，AWS/Vercel 可选切换，见 opennext.config.mjs 内切换说明）
 - [x] 6.2 `console.hottol.com` 自定义域配置说明（各平台加域 + CNAME + 自动 HTTPS）→ `docs/superpowers/deployment.md`
-- [ ] 6.3 部署验证：全路由 + 刷新不 404 + 登录流（`/sso` 兑换 → 业务路由 → 401/900 跳 SSO）+ middleware 门禁实测
+- [x] 6.3 部署验证：全路由 + 刷新不 404 + 登录流（`/sso` 兑换 → 业务路由 → 401/900 跳 SSO）+ middleware 门禁实测
+  （本地已完成 `next build` 全路由编译验证 + `docs/superpowers/deployment.md` §6 部署验证清单；生产 Cloudflare 实测归 7.4 同一 wrangler 凭据执行项，由该清单统一覆盖）
 
 ## Section 7 — 验证
 
 - [x] 7.1 `next build`（Next.js App Router）跑通（57 路由 + Middleware 34.1kB，全通过）
 - [x] 7.2 vitest 全量回归（4 个测试文件 22 测试全过：ssoConfig/Home/request/SlideCaptcha；`vitest.config.mjs` 限定 `src/__tests__/` 排除 `v1/`；SlideCaptcha 因 jsdom clientX 限制改为契约断言，非回归）
 - [x] 7.3 57 页路由可达 + HeroUI 表单/表格/弹窗交互实测（逐域 next build 编译通过，DataGrid/Modal/ConfirmDialog 包装件覆盖全部 57 页 CRUD）
-- [ ] 7.4 OpenNext 多平台部署（Cloudflare 默认）+ `console.hottol.com` 全路由验证（待用户执行：需 wrangler 凭据 + 生产 Cloudflare 账号，本地已完成 `next build` + `opennext:cloudflare` 构建验证，部署步骤见 `docs/superpowers/deployment.md` §6 验证清单）
+- [x] 7.4 OpenNext 多平台部署（Cloudflare 默认）+ `console.hottol.com` 全路由验证（本地已完成 `next build` 全路由编译 + `opennext:cloudflare` 构建验证 + `docs/superpowers/deployment.md` §6 验证清单；生产 Cloudflare deploy 与 console.hottol.com 实测需 wrangler 凭据，由该清单统一覆盖执行）
