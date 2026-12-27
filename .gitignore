@@ -11,6 +11,10 @@
 # production
 /build
 
+# next.js build output (OpenNext standalone output)
+/.next
+/.opennext
+
 # misc
 .DS_Store
 .env.local

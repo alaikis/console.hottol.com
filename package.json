@@ -8,6 +8,8 @@
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@fortawesome/react-fontawesome": "^0.2.2",
     "@heroui/react": "3.2.9",
+    "@opennextjs/cloudflare": "^1.18",
+    "@tanstack/react-query": "^5",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.3",
@@ -18,7 +20,6 @@
     "@univerjs/sheets": "^0.25.1",
     "@univerjs/sheets-ui": "^0.25.1",
     "@univerjs/ui": "^0.25.1",
-    "@tanstack/react-query": "^5",
     "@vitest/utils": "^5.1.2",
     "ajv": "8.17.1",
     "ajv-keywords": "5.1.0",
@@ -44,6 +45,7 @@
     "lucide-react": "^1.39.0",
     "mini-css-extract-plugin": "^2.10.2",
     "moment": "^2.30.1",
+    "next": "15.5.31",
     "oxc": "1.0.1",
     "pg": "^8.23.0",
     "postcss": "8.5.26",
@@ -62,13 +64,15 @@
     "tailwindcss": "^4.3.3"
   },
   "scripts": {
-    "dev": "vite",
-    "start": "vite",
+    "dev": "next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
     "check-icons": "node scripts/check-icons.mjs",
-    "build": "node scripts/check-icons.mjs && vite build",
-    "preview": "vite preview",
+    "preview": "next start",
     "lint": "oxc check .",
-    "test": "vitest"
+    "test": "vitest",
+    "opennext:cloudflare": "npx @opennextjs/cloudflare build",
+    "opennext:deploy:cloudflare": "npx @opennextjs/cloudflare deploy"
   },
   "eslintConfig": {
     "extends": "react-app"
