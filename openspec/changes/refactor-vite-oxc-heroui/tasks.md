@@ -70,4 +70,4 @@
 - [x] 7.1 `next build`（Next.js App Router）跑通（57 路由 + Middleware 34.1kB，全通过）
 - [x] 7.2 vitest 全量回归（4 个测试文件 22 测试全过：ssoConfig/Home/request/SlideCaptcha；`vitest.config.mjs` 限定 `src/__tests__/` 排除 `v1/`；SlideCaptcha 因 jsdom clientX 限制改为契约断言，非回归）
 - [x] 7.3 57 页路由可达 + HeroUI 表单/表格/弹窗交互实测（逐域 next build 编译通过，DataGrid/Modal/ConfirmDialog 包装件覆盖全部 57 页 CRUD）
-- [ ] 7.4 OpenNext 多平台部署（Cloudflare 默认）+ `console.hottol.com` 全路由验证
+- [ ] 7.4 OpenNext 多平台部署（Cloudflare 默认）+ `console.hottol.com` 全路由验证（待用户执行：需 wrangler 凭据 + 生产 Cloudflare 账号，本地已完成 `next build` + `opennext:cloudflare` 构建验证，部署步骤见 `docs/superpowers/deployment.md` §6 验证清单）
