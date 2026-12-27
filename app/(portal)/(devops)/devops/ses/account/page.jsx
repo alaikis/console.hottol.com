@@ -1,0 +1,269 @@
+'use client';
+
+// /devops/ses/account — 邮件帐户管理（'use client' + React Query + HeroUI）
+// 对齐 v1 SESAccounts：帐户列表 + 搜索 + 分页 + 新增/编辑帐户 + 发送测试邮件
+// API：merchant/ses/account/list / merchant/sesaccountadmin / merchant/sesdomainlist / merchant/sessend
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  Button, Input, Textarea, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
+} from '@heroui/react';
+import { DataGrid } from '@/components/DataGrid';
+import { PageHeader } from '@/components/PageHeader';
+import { useToast } from '@heroui/react';
+import apis from '@/lib/apis';
+
+export default function SesAccountPage() {
+  var queryClient = useQueryClient();
+  var toast = useToast();
+
+  var [keyword, setKeyword] = useState({});
+  var [page, setPage] = useState(1);
+  var [pageSize, setPageSize] = useState(20);
+  var [editShow, setEditShow] = useState(false);
+  var [editCurr, setEditCurr] = useState({});
+  var [form, setForm] = useState({});
+  var [sendShow, setSendShow] = useState(false);
+  var [sendCurr, setSendCurr] = useState({});
+  var [sendForm, setSendForm] = useState({});
+
+  // 域名下拉（对齐 v1 getGraphs → merchant/sesdomainlist）
+  var domainsQuery = useQuery({
+    queryKey: ['sesdomains'],
+    queryFn: function () {
+      return apis.sesDomainList({ pageNumber: 1, pageSize: 10000 });
+    },
+  });
+  var domains = (domainsQuery.data && domainsQuery.data.data && domainsQuery.data.data.data) || [];
+
+  // 帐户列表
+  var listQuery = useQuery({
+    queryKey: ['sesaccounts', keyword, page, pageSize],
+    queryFn: function () {
+      var para = { pageNumber: page, pageSize: pageSize };
+      Object.assign(para, keyword);
+      return apis.sesAccountList(para);
+    },
+  });
+  var accounts = (listQuery.data && listQuery.data.data && listQuery.data.data.data) || [];
+  var total = (listQuery.data && listQuery.data.data && listQuery.data.data.total) || 0;
+
+  // 提交帐户（对齐 v1 handle → merchant/sesaccountadmin）
+  var saveMutation = useMutation({
+    mutationFn: function (payload) {
+      var para = Object.assign({}, payload);
+      if (Object.keys(editCurr).length > 0) para.id = editCurr.id;
+      return apis.sesAccountAdmin(para);
+    },
+    onSuccess: function (res) {
+      if (res.data && res.data.code === 200 && res.data.data && res.data.data.ok) {
+        toast({ title: '邮箱地址申请成功', type: 'success' });
+        setEditShow(false);
+        setEditCurr({});
+        setForm({});
+        queryClient.invalidateQueries({ queryKey: ['sesaccounts'] });
+      } else {
+        toast({ title: (res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '申请失败', type: 'warning' });
+      }
+    },
+    onError: function (err) {
+      toast({ title: (err && err.message) || '申请失败', type: 'error' });
+    },
+  });
+
+  // 发送测试邮件（对齐 v1 → merchant/sessend）
+  var sendMutation = useMutation({
+    mutationFn: function (payload) {
+      var para = Object.assign({}, payload, { account: sendCurr.id });
+      return apis.sesSend(para);
+    },
+    onSuccess: function (res) {
+      if (res.data && res.data.code === 200 && res.data.data && res.data.data.ok) {
+        toast({ title: '邮件发送成功，请查收', type: 'success' });
+        setSendShow(false);
+        setSendCurr({});
+        setSendForm({});
+      } else {
+        toast({ title: (res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '无法发起请求', type: 'error' });
+      }
+    },
+    onError: function (err) {
+      toast({ title: (err && err.message) || '发送失败', type: 'error' });
+    },
+  });
+
+  var onNew = function () {
+    setEditCurr({});
+    setForm({});
+    setEditShow(true);
+  };
+
+  var openSend = function (row) {
+    setSendCurr(row);
+    setSendForm({ subject: '', content: '', destination: '' });
+    setSendShow(true);
+  };
+
+  var setField = function (key, value) {
+    setForm(function (f) { return Object.assign({}, f, { [key]: value }); });
+  };
+
+  var setSendField = function (key, value) {
+    setSendForm(function (f) { return Object.assign({}, f, { [key]: value }); });
+  };
+
+  var columns = [
+    { key: 'id', title: 'ID' },
+    { key: 'name', title: '备注名称' },
+    { key: 'sender', title: '发件人' },
+    { key: 'domain', title: '域名', render: function (v, row) { return row.domain ? row.domain.domain : '-' } },
+    { key: 'email_address', title: '邮件地址' },
+    { key: 'state', title: '审核通过', render: function (v) {
+        return <span style={{ color: v ? 'var(--success, #16a34a)' : 'var(--text-tertiary, #737373)' }}>{v ? '是' : '否'}</span>;
+      } },
+    { key: 'actions', title: '操作', render: function (v, row) {
+        return (
+          <Button size="sm" variant="light" onPress={function () { openSend(row); }}>
+            发送测试
+          </Button>
+        );
+      } },
+  ];
+
+  return (
+    <div>
+      <PageHeader
+        title="邮件帐户"
+        subTitle="发件邮件地址统一管理"
+        actions={
+          <Button size="sm" variant="solid" onPress={onNew}>
+            新增邮箱帐户
+          </Button>
+        }
+      />
+
+      {/* 搜索栏 */}
+      <div style={{ display: 'flex', gap: 12, marginTop: 16, flexWrap: 'wrap' }}>
+        <Input
+          placeholder="帐户名称"
+          style={{ width: 200 }}
+          value={keyword.name__contains || ''}
+          onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { name__contains: v }); }); }}
+        />
+        <SelectRoot
+          placeholder="域名"
+          style={{ width: 200 }}
+          selectedKey={keyword.domain ? String(keyword.domain) : null}
+          onSelectionChange={function (s) { setKeyword(function (k) { var n = Object.assign({}, k); if (s === 'all' || !s) delete n.domain; else n.domain = s; return n; }); }}
+        >
+          <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
+          <SelectPopover>
+            {domains.map(function (d) {
+              return <SelectItem key={d.id} value={d.id}>{d.domain ? d.domain + ' - ' + (d.name || '') : String(d.id)}</SelectItem>;
+            })}
+          </SelectPopover>
+        </SelectRoot>
+        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>搜索</Button>
+      </div>
+
+      {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
+      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || '加载失败'}</Alert>}
+
+      {!listQuery.isLoading && !listQuery.isError && (
+        <DataGrid
+          dataSource={accounts}
+          columns={columns}
+          loading={listQuery.isFetching}
+          pagination={false}
+          pageSize={pageSize}
+        />
+      )}
+
+      {total > pageSize && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0' }}>
+          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>上一页</Button>
+          <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
+            第 {page} 页 / 共 {Math.ceil(total / pageSize)} 页
+          </span>
+          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>下一页</Button>
+        </div>
+      )}
+
+      {/* 新增帐户 Modal */}
+      <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
+        <ModalContent>
+          <ModalHeader>发件人管理</ModalHeader>
+          <ModalBody>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <Input label="发件人名称" placeholder="请输入发件人名称" value={form.name || ''} onValueChange={function (v) { setField('name', v); }} />
+              <SelectRoot
+                label="邮件域名"
+                placeholder="请选择邮件域名"
+                selectedKey={form.domain ? String(form.domain) : null}
+                onSelectionChange={function (s) { setField('domain', s === 'all' ? undefined : s); }}
+              >
+                <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
+                <SelectPopover>
+                  {domains.map(function (d) {
+                    return <SelectItem key={d.id} value={d.id}>{(d.domain ? d.domain : '') + ' - ' + (d.name || '')}</SelectItem>;
+                  })}
+                </SelectPopover>
+              </SelectRoot>
+              <Input label="发件帐户" placeholder="请输入发件帐户" description="不包含 @domain.com" value={form.email_address || ''} onValueChange={function (v) { setField('email_address', v); }} />
+              <Input label="发件人" placeholder="请输入发件人" description="如：洛河集团" value={form.sender || ''} onValueChange={function (v) { setField('sender', v); }} />
+            </div>
+          </ModalBody>
+          <ModalFooter>
+            <Button size="sm" variant="flat" onPress={function () { setEditShow(false); }}>取消</Button>
+            <Button
+              size="sm"
+              variant="solid"
+              isPending={saveMutation.isPending}
+              onPress={function () {
+                if (!form.name) { toast({ title: '请输入发件人名称', type: 'warning' }); return; }
+                if (!form.domain) { toast({ title: '请选择邮件域名', type: 'warning' }); return; }
+                if (!form.email_address) { toast({ title: '请输入发件帐户', type: 'warning' }); return; }
+                if (!form.sender) { toast({ title: '请输入发件人', type: 'warning' }); return; }
+                saveMutation.mutate(form);
+              }}
+            >
+              提交发件人信息
+            </Button>
+          </ModalFooter>
+        </ModalContent>
+      </ModalRoot>
+
+      {/* 发送测试 Modal */}
+      <ModalRoot isOpen={sendShow} onClose={function () { setSendShow(false); setSendCurr({}); }}>
+        <ModalContent>
+          <ModalHeader>发送测试邮件</ModalHeader>
+          <ModalBody>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <Input label="邮件主题" placeholder="请输入邮件主题" value={sendForm.subject || ''} onValueChange={function (v) { setSendField('subject', v); }} />
+              <Textarea label="邮件内容" placeholder="请输入邮件内容" value={sendForm.content || ''} onValueChange={function (v) { setSendField('content', v); }} rows={8} />
+              <Textarea label="收件人" placeholder="请输入收件人" description="多个邮箱使用英文逗号分隔" value={sendForm.destination || ''} onValueChange={function (v) { setSendField('destination', v); }} rows={3} />
+            </div>
+          </ModalBody>
+          <ModalFooter>
+            <Button size="sm" variant="flat" onPress={function () { setSendShow(false); setSendCurr({}); }}>取消</Button>
+            <Button
+              size="sm"
+              variant="solid"
+              isPending={sendMutation.isPending}
+              onPress={function () {
+                if (!sendForm.subject) { toast({ title: '请输入邮件主题', type: 'warning' }); return; }
+                if (!sendForm.content) { toast({ title: '请输入邮件内容', type: 'warning' }); return; }
+                if (!sendForm.destination) { toast({ title: '请输入收件人', type: 'warning' }); return; }
+                sendMutation.mutate(sendForm);
+              }}
+            >
+              发送测试邮件
+            </Button>
+          </ModalFooter>
+        </ModalContent>
+      </ModalRoot>
+    </div>
+  );
+}

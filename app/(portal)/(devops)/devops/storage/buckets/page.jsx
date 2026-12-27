@@ -1,0 +1,203 @@
+'use client';
+
+// /devops/storage/buckets — 存储桶管理（'use client' + React Query + HeroUI）
+// 对齐 v1 Buckets：存储桶列表 + 搜索 + 分页 + 新增存储桶
+// API：/service/storagebucketlist / /service/storagebucketcreate / /service/storageendpointpage
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  Button, Input, Radio, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
+} from '@heroui/react';
+import { DataGrid } from '@/components/DataGrid';
+import { PageHeader } from '@/components/PageHeader';
+import { useToast } from '@heroui/react';
+import apis from '@/lib/apis';
+
+const AUTHORITIES = [
+  { value: 'private', label: '私有读写' },
+  { value: 'public-read', label: '公有读私有写' },
+  { value: 'public-read-write', label: '公有读写' },
+];
+
+export default function StorageBucketsPage() {
+  var queryClient = useQueryClient();
+  var toast = useToast();
+
+  var [keyword, setKeyword] = useState({});
+  var [page, setPage] = useState(1);
+  var [pageSize, setPageSize] = useState(20);
+  var [editShow, setEditShow] = useState(false);
+  var [form, setForm] = useState({});
+
+  // 节点下拉（对齐 v1 loadEndpoints → /service/storageendpointpage）
+  var endpointsQuery = useQuery({
+    queryKey: ['storageEndpointsAll'],
+    queryFn: function () {
+      return apis.storageEndpointPage({ pageNumber: 1, pageSize: 2000 });
+    },
+  });
+  var endpoints = (endpointsQuery.data && endpointsQuery.data.data && endpointsQuery.data.data.data) || [];
+
+  // 存储桶列表
+  var listQuery = useQuery({
+    queryKey: ['storageBuckets', keyword, page, pageSize],
+    queryFn: function () {
+      var para = { pageNumber: page, pageSize: pageSize };
+      Object.assign(para, keyword);
+      return apis.storageBucketList(para);
+    },
+  });
+  var buckets = (listQuery.data && listQuery.data.data && listQuery.data.data.data) || [];
+  var total = (listQuery.data && listQuery.data.data && listQuery.data.data.total) || 0;
+
+  // 提交存储桶（对齐 v1 handle → /service/storagebucketcreate）
+  var saveMutation = useMutation({
+    mutationFn: function (payload) {
+      return apis.storageBucketCreate(payload);
+    },
+    onSuccess: function (res) {
+      if (res.data && res.data.code === 200 && res.data.data && res.data.data.code === 200) {
+        toast({ title: '存储桶信息提交成功', type: 'success' });
+        setEditShow(false);
+        setForm({});
+        queryClient.invalidateQueries({ queryKey: ['storageBuckets'] });
+      } else {
+        toast({ title: (res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '提交失败', type: 'warning' });
+      }
+    },
+    onError: function (err) {
+      toast({ title: (err && err.message) || '提交失败', type: 'error' });
+    },
+  });
+
+  var onNew = function () {
+    setForm({});
+    setEditShow(true);
+  };
+
+  var setField = function (key, value) {
+    setForm(function (f) { return Object.assign({}, f, { [key]: value }); });
+  };
+
+  var columns = [
+    { key: 'id', title: 'ID' },
+    { key: 'name', title: '存储桶名称' },
+    { key: 'provider', title: '节点', render: function (v, row) { return row.provider ? row.provider.name : '-' } },
+    { key: 'state', title: '状态', render: function (v) {
+        return <span style={{ color: v ? 'var(--success, #16a34a)' : 'var(--text-tertiary, #737373)' }}>{v ? '是' : '否'}</span>;
+      } },
+    { key: 'actions', title: '操作', render: function () {
+        return (
+          <Button size="sm" variant="light">属性</Button>
+        );
+      } },
+  ];
+
+  return (
+    <div>
+      <PageHeader
+        title="存储桶管理"
+        subTitle="对存储桶进行配置与文件管理"
+        actions={
+          <Button size="sm" variant="solid" onPress={onNew}>
+            新增存储桶
+          </Button>
+        }
+      />
+
+      {/* 搜索栏 */}
+      <div style={{ display: 'flex', gap: 12, marginTop: 16, flexWrap: 'wrap' }}>
+        <Input
+          placeholder="存储桶名称"
+          style={{ width: 220 }}
+          value={keyword.name__contains || ''}
+          onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { name__contains: v }); }); }}
+        />
+        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>搜索</Button>
+      </div>
+
+      {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
+      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || '加载失败'}</Alert>}
+
+      {!listQuery.isLoading && !listQuery.isError && (
+        <DataGrid
+          dataSource={buckets}
+          columns={columns}
+          loading={listQuery.isFetching}
+          pagination={false}
+          pageSize={pageSize}
+        />
+      )}
+
+      {total > pageSize && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0' }}>
+          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>上一页</Button>
+          <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
+            第 {page} 页 / 共 {Math.ceil(total / pageSize)} 页
+          </span>
+          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>下一页</Button>
+        </div>
+      )}
+
+      {/* 新增存储桶 Modal */}
+      <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
+        <ModalContent>
+          <ModalHeader>存储桶管理</ModalHeader>
+          <ModalBody>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <Input
+                label="节点名称"
+                placeholder="请输入节点名称..."
+                description="必须使用英文，若亚马逊需绑定域名，则使用相应绑定域名"
+                value={form.name || ''}
+                onValueChange={function (v) { setField('name', v); }}
+              />
+              <div>
+                <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>访问权限</span>
+                <Radio.Group
+                  value={form.authority || undefined}
+                  onValueChange={function (v) { setField('authority', v); }}
+                >
+                  {AUTHORITIES.map(function (a) {
+                    return <Radio key={a.value} value={a.value}>{a.label}</Radio>;
+                  })}
+                </Radio.Group>
+              </div>
+              <SelectRoot
+                label="节点"
+                placeholder="请选择相应的节点"
+                selectedKey={form.provider ? String(form.provider) : null}
+                onSelectionChange={function (s) { setField('provider', s === 'all' ? undefined : s); }}
+              >
+                <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
+                <SelectPopover>
+                  {endpoints.map(function (e) {
+                    return <SelectItem key={e.id} value={e.id}>{e.name}</SelectItem>;
+                  })}
+                </SelectPopover>
+              </SelectRoot>
+            </div>
+          </ModalBody>
+          <ModalFooter>
+            <Button size="sm" variant="flat" onPress={function () { setEditShow(false); }}>取消</Button>
+            <Button
+              size="sm"
+              variant="solid"
+              isPending={saveMutation.isPending}
+              onPress={function () {
+                if (!form.name) { toast({ title: '请输入节点名称', type: 'warning' }); return; }
+                if (!form.authority) { toast({ title: '请选择合适的权限', type: 'warning' }); return; }
+                if (!form.provider) { toast({ title: '请选择相应的节点', type: 'warning' }); return; }
+                saveMutation.mutate(form);
+              }}
+            >
+              提交存储桶信息
+            </Button>
+          </ModalFooter>
+        </ModalContent>
+      </ModalRoot>
+    </div>
+  );
+}

@@ -86,7 +86,33 @@ var apis = {
             }
             return { quota: pick(results[0]), balance: pick(results[1]) };
         })
-    }
+    },
+    // ==================== /devops 域（sms/ses/storage） ====================
+    // --- SMS ---
+    smsAppList: function (filter) { return HttpPost("merchant/smsapplist", filter) },
+    smsAppAdmin: function (app) { return HttpPost("merchant/smsappadmin", app) },
+    smsSignList: function (filter) { return HttpPost("merchant/smssignlist", filter) },
+    smsSignAdmin: function (sign) { return HttpPost("merchant/smssignadmin", sign) },
+    smsSignState: function (id) { return HttpPost("merchant/smssignstate", { id: id }) },
+    smsTemplateList: function (filter) { return HttpPost("merchant/smstemplatelist", filter) },
+    smsTemplateAdmin: function (tpl) { return HttpPost("merchant/smstemplateadmin", tpl) },
+    smsTemplateState: function (id) { return HttpPost("merchant/smstemplatestate", { id: id }) },
+    // --- SES ---
+    sesDomainList: function (filter) { return HttpPost("merchant/sesdomainlist", filter) },
+    sesDomainAdmin: function (domain) { return HttpPost("merchant/sesdomainadmin", domain) },
+    sesDomainAttributes: function (id) { return HttpPost("merchant/sesdomainattributes", { id: id }) },
+    sesDomainState: function (id) { return HttpPost("merchant/sesdomainstate", { id: id }) },
+    sesAccountList: function (filter) { return HttpPost("merchant/ses/account/list", filter) },
+    sesAccountAdmin: function (acct) { return HttpPost("merchant/sesaccountadmin", acct) },
+    sesSend: function (params) { return HttpPost("merchant/sessend", params) },
+    // --- Storage ---
+    storageEndpointPage: function (filter) { return HttpPost("/service/storageendpointpage", filter) },
+    storageEndpointAdmin: function (ep) { return HttpPost("/service/storageendpointadmin", ep) },
+    storageBucketList: function (filter) { return HttpPost("/service/storagebucketlist", filter) },
+    storageBucketCreate: function (bucket) { return HttpPost("/service/storagebucketcreate", bucket) },
+    storageSystemEndpoints: function () { return HttpPost("system/storage/endpoints", {}) },
+    formFields: function (filter) { return HttpPost("system/form/fields", filter) },
+    specUseAuths: function (filter) { return HttpPost("merchant/specuse/auths", filter) }
 }
 
 // ==================== 管理面 API（AdminPost HMAC 签名） ====================

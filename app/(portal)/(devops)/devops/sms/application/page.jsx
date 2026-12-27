@@ -1,0 +1,263 @@
+'use client';
+
+// /devops/sms/application — 短信应用管理（'use client' + React Query + HeroUI）
+// 对齐 v1 SmsApp：应用列表 + 搜索 + 分页 + 新增/编辑应用（含动态 property 字段）
+// API：merchant/smsapplist / merchant/smsappadmin / merchant/specuse/auths / system/form/fields
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  Button, Input, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContent,
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
+} from '@heroui/react';
+import { DataGrid } from '@/components/DataGrid';
+import { PageHeader } from '@/components/PageHeader';
+import { useToast } from '@heroui/react';
+import apis from '@/lib/apis';
+
+export default function SmsApplicationPage() {
+  var queryClient = useQueryClient();
+  var toast = useToast();
+
+  var [keyword, setKeyword] = useState({});
+  var [page, setPage] = useState(1);
+  var [pageSize, setPageSize] = useState(20);
+  var [editShow, setEditShow] = useState(false);
+  var [editCurr, setEditCurr] = useState({});
+  var [form, setForm] = useState({});
+  var [property, setProperty] = useState({});
+
+  // 授权通道（对齐 v1 getGraphs → merchant/specuse/auths service=SmsChannels）
+  var channelsQuery = useQuery({
+    queryKey: ['specuse', 'SmsChannels'],
+    queryFn: function () {
+      return apis.specUseAuths({ code: 'DevConfig', service: 'SmsChannels', pageNumber: 1, pageSize: 10000 });
+    },
+  });
+  var channels = (channelsQuery.data && channelsQuery.data.data && channelsQuery.data.data.data) || [];
+
+  // 动态表单字段（对齐 v1 getFields → system/form/fields name=SmsChannel）
+  var fieldsQuery = useQuery({
+    queryKey: ['formfields', 'SmsChannel'],
+    queryFn: function () {
+      return apis.formFields({ name: 'SmsChannel' });
+    },
+  });
+  var fields = (fieldsQuery.data && fieldsQuery.data.data) || [];
+
+  // 应用列表
+  var listQuery = useQuery({
+    queryKey: ['smsapps', keyword, page, pageSize],
+    queryFn: function () {
+      var para = { pageNumber: page, pageSize: pageSize };
+      Object.assign(para, keyword);
+      return apis.smsAppList(para);
+    },
+  });
+  var appList = (listQuery.data && listQuery.data.data && listQuery.data.data.data) || [];
+  var total = (listQuery.data && listQuery.data.data && listQuery.data.data.total) || 0;
+
+  // 提交应用（对齐 v1 Handle → merchant/smsappadmin，property 字段序列化）
+  var saveMutation = useMutation({
+    mutationFn: function (payload) {
+      var para = Object.assign({}, payload);
+      var prop = Object.assign({}, property);
+      para.property = JSON.stringify(prop);
+      if (Object.keys(editCurr).length > 0) para.id = editCurr.id;
+      return apis.smsAppAdmin(para);
+    },
+    onSuccess: function (res) {
+      if (res.data && res.data.code === 200 && res.data.data && res.data.data.code === 200) {
+        toast({ title: '短信应用信息提交成功', type: 'success' });
+        setEditShow(false);
+        setEditCurr({});
+        setForm({});
+        setProperty({});
+        queryClient.invalidateQueries({ queryKey: ['smsapps'] });
+      } else {
+        toast({ title: (res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '提交失败', type: 'warning' });
+      }
+    },
+    onError: function (err) {
+      toast({ title: (err && err.message) || '提交失败', type: 'error' });
+    },
+  });
+
+  var onEdit = function (row) {
+    var data = JSON.parse(JSON.stringify(row));
+    var chosen = data.graph ? data.graph.grant ? data.graph.grant.id : null : null;
+    if (data.property) {
+      var tp = JSON.parse(data.property);
+      setProperty(tp);
+    } else {
+      setProperty({});
+    }
+    data.graph = data.graph ? data.graph.id : undefined;
+    setEditCurr(data);
+    setForm({
+      name: data.name,
+      graph: data.graph,
+    });
+    setEditShow(true);
+  };
+
+  var onNew = function () {
+    setEditCurr({});
+    setForm({});
+    setProperty({});
+    setEditShow(true);
+  };
+
+  var setField = function (key, value) {
+    setForm(function (f) { return Object.assign({}, f, { [key]: value }); });
+  };
+
+  var setProp = function (key, value) {
+    setProperty(function (p) { return Object.assign({}, p, { [key]: value }); });
+  };
+
+  // 当前选中的授权通道 ID（用于过滤动态字段）
+  var chosenGrant = form.graph ? (channels.find(function (c) { return c.id === form.graph; }) || {}).grant : null;
+  var chosenChannelId = chosenGrant ? chosenGrant.id : null;
+  var visibleFields = fields.filter(function (f) { return parseInt(f.figure) === chosenChannelId; });
+
+  var columns = [
+    { key: 'id', title: 'ID' },
+    { key: 'name', title: '应用名称' },
+    { key: 'channel', title: '授权通道', render: function (v, row) { return row.graph ? row.graph.name : '-' } },
+    { key: 'platform', title: '授权平台', render: function (v, row) { return row.graph && row.graph.grant ? row.graph.grant.name : '-' } },
+    { key: 'actions', title: '操作', render: function (v, row) {
+        return (
+          <Button size="sm" variant="light" color="primary" onPress={function () { onEdit(row); }}>
+            应用编辑
+          </Button>
+        );
+      } },
+  ];
+
+  return (
+    <div>
+      <PageHeader
+        title="短信应用"
+        subTitle="对平台短信应用的集中管理"
+        actions={
+          <Button size="sm" variant="solid" onPress={onNew}>
+            新增短信应用
+          </Button>
+        }
+      />
+
+      {/* 搜索栏 */}
+      <div style={{ display: 'flex', gap: 12, marginTop: 16, flexWrap: 'wrap' }}>
+        <Input
+          placeholder="请输入应用名称"
+          style={{ width: 200 }}
+          value={keyword.name__contains || ''}
+          onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { name__contains: v }); }); }}
+        />
+        <SelectRoot
+          placeholder="应用通道"
+          style={{ width: 200 }}
+          selectedKey={keyword.Graph__Id ? String(keyword.Graph__Id) : null}
+          onSelectionChange={function (s) { setKeyword(function (k) { var n = Object.assign({}, k); if (s === 'all' || !s) delete n.Graph__Id; else n.Graph__Id = s; return n; }); }}
+        >
+          <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
+          <SelectPopover>
+            {channels.map(function (c) {
+              return <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>;
+            })}
+          </SelectPopover>
+        </SelectRoot>
+        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>搜索</Button>
+      </div>
+
+      {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
+      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || '加载失败'}</Alert>}
+
+      {!listQuery.isLoading && !listQuery.isError && (
+        <DataGrid
+          dataSource={appList}
+          columns={columns}
+          loading={listQuery.isFetching}
+          pagination={false}
+          pageSize={pageSize}
+        />
+      )}
+
+      {total > pageSize && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0' }}>
+          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>上一页</Button>
+          <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
+            第 {page} 页 / 共 {Math.ceil(total / pageSize)} 页
+          </span>
+          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>下一页</Button>
+        </div>
+      )}
+
+      {/* 新增/编辑应用 Modal */}
+      <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
+        <ModalContent>
+          <ModalHeader>短信应用管理</ModalHeader>
+          <ModalBody>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <Input label="应用名称" placeholder="请输入应用名称" value={form.name || ''} onValueChange={function (v) { setField('name', v); }} />
+              <SelectRoot
+                label="应用通道"
+                placeholder="请选择合理的应用通道"
+                selectedKey={form.graph ? String(form.graph) : null}
+                onSelectionChange={function (s) {
+                  var gid = s === 'all' ? null : s;
+                  setField('graph', gid);
+                  setProperty({});
+                }}
+              >
+                <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
+                <SelectPopover>
+                  {channels.map(function (c) {
+                    return <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>;
+                  })}
+                </SelectPopover>
+              </SelectRoot>
+              {visibleFields.length > 0 && (
+                <div style={{ borderLeft: '3px solid var(--border, #e8e8e8)', paddingLeft: 12 }}>
+                  <div style={{ fontSize: 12, color: 'var(--text-tertiary)', marginBottom: 8 }}>通道配置参数</div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    {visibleFields.map(function (f) {
+                      return (
+                        <Input
+                          key={f.id}
+                          label={f.label}
+                          placeholder={'请输入' + f.label}
+                          description={f.help || ''}
+                          value={property[f.prop] || ''}
+                          onValueChange={function (v) { setProp(f.prop, v); }}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          </ModalBody>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '12px 16px', borderTop: '1px solid var(--border, #e8e8e8)' }}>
+            <Button size="sm" variant="flat" onPress={function () { setEditShow(false); }}>取消</Button>
+            <Button
+              size="sm"
+              variant="solid"
+              isPending={saveMutation.isPending}
+              onPress={function () {
+                if (!form.name) { toast({ title: '请输入应用名称', type: 'warning' }); return; }
+                if (!form.graph) { toast({ title: '请选择合理的应用通道', type: 'warning' }); return; }
+                var payload = Object.assign({}, form);
+                payload.graph = form.graph;
+                saveMutation.mutate(payload);
+              }}
+            >
+              提交短信应用信息
+            </Button>
+          </div>
+        </ModalContent>
+      </ModalRoot>
+    </div>
+  );
+}
