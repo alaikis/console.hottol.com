@@ -9,11 +9,13 @@ import { useState } from "react";
 import { Avatar, Dropdown, Menu, Button, useToast } from "@heroui/react";
 import { useAuth } from "@/lib/auth";
 import { clearSsoRedirectGuard } from "@/lib/request";
+import { useLakerI18n } from "@/app/providers";
 
 export function PortalHeader() {
   var auth = useAuth();
   var toast = useToast();
   var router = useRouter();
+  var i18n = useLakerI18n();
   var [userMenuOpen, setUserMenuOpen] = useState(false);
 
   var logout = function () {
@@ -24,6 +26,18 @@ export function PortalHeader() {
       type: "info",
     });
     router.push("/sso");
+  };
+
+  // 语言切换：写 localStorage.lanCode + Laker setLocale（同源 e2c-cms token/senseId）
+  var switchLocale = function (code) {
+    if (i18n && i18n.setLocale) i18n.setLocale(code);
+    else if (typeof window !== "undefined") localStorage.setItem("lanCode", code);
+  };
+
+  var localeLabel = function () {
+    if (!i18n || !i18n.locale) return "中文";
+    var map = { en_US: "English", zh_CN: "中文", zh_TW: "繁體", ja_JP: "日本語", ko_KR: "한국어" };
+    return map[i18n.locale] || i18n.locale;
   };
 
   return (
@@ -60,11 +74,13 @@ export function PortalHeader() {
           size="sm"
           variant="light"
           onClick={function () {
-            // 语言切换入口（Task 2.8 Laker i18n 落地时接 setLocale）
+            // 语言切换入口（Laker i18n：写 lanCode + setLocale）
+            var next = i18n && i18n.locale === "zh_CN" ? "en_US" : "zh_CN";
+            switchLocale(next);
           }}
           style={{ color: "var(--text-secondary, #a3a3a3)" }}
         >
-          中文
+          {localeLabel()}
         </Button>
 
         {auth && auth.isAuthed ? (

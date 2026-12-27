@@ -163,9 +163,8 @@ export const deleteRole = (params) => AdminPost("/admin/rbac/role/delete", param
 export const bindRolePermission = (params) => AdminPost("/admin/rbac/role/permission/bind", params);
 export const assignUserRole = (params) => AdminPost("/admin/rbac/user/role/assign", params);
 export const checkPermission = (params) => AdminPost("/admin/rbac/permission/check", params);
-// Audit
-export const getAuditLogList = (params) => AdminPost("/admin/audit/log/list", params);
-export const getAuditLogStats = (params) => AdminPost("/admin/audit/log/stats", params);
+// Audit（v1 审计页为占位 ManagePlaceholder，无真实 /admin/audit/log/* 端点；
+// 真实审计端点待 apigate T7.x 落地后补充，此处保留占位不引入虚假路径）
 // Template
 export const getTemplateList = (params) => AdminPost("/admin/template/list", params);
 export const createTemplate = (params) => AdminPost("/admin/template/create", params);

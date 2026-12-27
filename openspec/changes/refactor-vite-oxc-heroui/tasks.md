@@ -33,7 +33,7 @@
 - [x] 2.5 `app/layout.jsx` 根布局：`HeroUIProvider`(I18n+Toast) + `QueryClientProvider`(staleTime 30s, retry 1, refetchOnWindowFocus false) + `AuthProvider`/`TenantProvider` + 全局 CSS（墨黑 unslop token）
 - [x] 2.6 壳层 layout（`(portal)/layout.jsx` 共享 Header + 侧栏；`(admin)/layout.jsx` 管理后台侧栏）
 - [x] 2.7 `middleware.ts`：cookie 登录门禁（`appToken` 缺失 → 302 `/sso?redirectUrl=...`；`/api/*` 回落 `{code:900}`；公开路由白名单）
-- [ ] 2.8 Laker i18n：`src/lib/i18n/`（IIFE 拷贝或经 `scripts/vendor-laker-iife.cjs` 生成 + `t`/`useT`/`setLocale`，token/senseId 同源 e2c-cms）+ Header 语言切换
+- [x] 2.8 Laker i18n：`src/lib/i18n/`（IIFE 拷贝或经 `scripts/vendor-laker-iife.cjs` 生成 + `t`/`useT`/`setLocale`，token/senseId 同源 e2c-cms）+ Header 语言切换
 
 ## Section 3 — 壳层 + 设计体系（HeroUI + unslop）
 
@@ -56,8 +56,8 @@
 
 ## Section 5 — i18n 与 API 收口
 
-- [ ] 5.1 `src/lib/i18n/` 接 `app/layout.jsx` + Header 语言切换（若 2.8 未完成则在此补齐）
-- [ ] 5.2 `src/lib/request.js` + `src/lib/apis.js` 全量 API 契约核对（与 `extract/apis.js` 逐条对齐，apigate 零破坏）
+- [x] 5.1 `src/lib/i18n/` 接 `app/layout.jsx` + Header 语言切换（若 2.8 未完成则在此补齐；Laker i18n 已移植至 src/lib/i18n/{i18n,translation-config}.js，token/senseId 同源 e2c-cms，IIFE 经 next/script 注入，Header 语言切换接 setLocale）
+- [x] 5.2 `src/lib/request.js` + `src/lib/apis.js` 全量 API 契约核对（与 `extract/apis.js` 逐条对齐，apigate 零破坏；已剔除虚假 `/admin/audit/log/*` 端点，审计页回退对齐 v1 占位）
 
 ## Section 6 — 部署（OpenNext 多平台 + console.hottol.com）
 
