@@ -1,5 +1,5 @@
 workflow: full
-phase: build
+phase: verify
 issue_id: null
 issue_type: story
 context_compression: beta
@@ -8,7 +8,7 @@ build_pause: null
 subagent_dispatch: confirmed
 tdd_mode: null
 isolation: branch
-verify_mode: null
+verify_mode: full
 verify_strategy: standard
 review_profile: standard
 auto_transition: true
@@ -19,7 +19,7 @@ base_ref: 300ec7d628d0568d326615ee8ab626236831d0b7
 design_doc: docs/superpowers/specs/2026-12-27-refactor-vite-oxc-heroui-design.md
 plan: docs/superpowers/plans/2026-12-27-refactor-vite-oxc-heroui.md
 verify_result: pending
-verification_report: null
+verification_report: docs/superpowers/reports/2026-12-27-refactor-vite-oxc-heroui-verify.md
 branch_status: pending
 created_at: 2026-12-27
 verified_at: null
