@@ -5,8 +5,20 @@
   --sidebar-width: 220px;
   --sidebar-bg: #ffffff;
 
-  /* 主色：墨黑（替代 antd 主色 #1677ff） */
+  /* 主色：墨黑（替代 antd 主色 #1677ff）
+     HeroUI 3.2.9 无 ThemeProvider/createTheme，主题经 CSS variables 覆盖：
+     --primary-* 系列映射到 HeroUI 组件的 primary 色阶 */
   --primary: #1a1a1a;
+  --primary-50: #f5f5f5;
+  --primary-100: #e8e8e8;
+  --primary-200: #cccccc;
+  --primary-300: #999999;
+  --primary-400: #666666;
+  --primary-500: #4d4d4d;
+  --primary-600: #333333;
+  --primary-700: #1a1a1a;
+  --primary-800: #141414;
+  --primary-900: #0a0a0a;
   --primary-hover: #333333;
   --primary-foreground: #fafafa;
 
@@ -25,22 +37,31 @@
   --danger: #dc2626;
   --info: #2563eb;
 
-  /* 间距节奏 */
+  /* 间距节奏（4px 基线，克制） */
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 16px;
   --space-lg: 24px;
   --space-xl: 40px;
 
-  /* 圆角 */
+  /* 圆角（克制，最大 8px） */
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
 
-  /* 阴影 */
+  /* 阴影（克制，避免发光/装饰） */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.08);
   --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+  /* 字体节奏（unslop：层级清晰，避免全篇粗体） */
+  --font-size-sm: 12px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 20px;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
 }
 
 * {

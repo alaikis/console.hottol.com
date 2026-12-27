@@ -37,9 +37,9 @@
 
 ## Section 3 — 壳层 + 设计体系（HeroUI + unslop）
 
-- [ ] 3.1 unslop 设计 token 落地：`app/globals.css` 墨黑商务体系（spacing/type/color/elevation），写 `.unslop/context.md`
-- [ ] 3.2 HeroUI 主题：`createTheme` 覆盖 primary 为墨黑（主按钮/链接墨黑）
-- [ ] 3.3 高频组件映射表：`Button`/`Input`/`Select`/`Modal`/`Tag`/`Table`/`Form` 的 HeroUI 原生 API + 迁移注意事项（HeroUI Form 受控、Table 受控 data、message→Toast）；写 `src/components/` 复用包装件（`DataGrid`/`PageHeader`/表单壳）
+- [x] 3.1 unslop 设计 token 落地：`app/globals.css` 墨黑商务体系（spacing/type/color/elevation），写 `.unslop/context.md`
+- [x] 3.2 HeroUI 主题：`createTheme` 覆盖 primary 为墨黑（主按钮/链接墨黑）
+- [x] 3.3 高频组件映射表：`Button`/`Input`/`Select`/`Modal`/`Tag`/`Table`/`Form` 的 HeroUI 原生 API + 迁移注意事项（HeroUI Form 受控、Table 受控 data、message→Toast）；写 `src/components/` 复用包装件（`DataGrid`/`PageHeader`/表单壳）
 
 ## Section 4 — 业务页按域重写（'use client' 函数组件 + hooks + HeroUI + React Query）
 
