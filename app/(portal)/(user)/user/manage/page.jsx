@@ -1,0 +1,169 @@
+'use client';
+
+// /user/manage — IAM 用户管理（'use client' 函数组件 + HeroUI + React Query）
+// 对齐 extract/Services/Authorize/IAM/Users：用户列表 + 搜索 + 分页 + 重置密码操作
+// API：iam/userlist（HttpPost）+ ResetUserPassword（iam/resetuserpassword）
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Button, Input, Spinner, Alert } from '@heroui/react';
+import { DataGrid } from '@/components/DataGrid';
+import { PageHeader } from '@/components/PageHeader';
+import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
+import { useToast } from '@heroui/react';
+import apis from '@/lib/apis';
+import HttpPost from '@/lib/request';
+
+export default function UserManagePage() {
+  var queryClient = useQueryClient();
+  var toast = useToast();
+  var [keyword, setKeyword] = useState('');
+  var [page, setPage] = useState(1);
+  var [pageSize, setPageSize] = useState(10);
+  var confirm = useConfirm();
+
+  // 用户列表（对齐 extract Users GetTable → iam/userlist）
+  var listQuery = useQuery({
+    queryKey: ['userlist', keyword, page, pageSize],
+    queryFn: function () {
+      return HttpPost('iam/userlist', {
+        keyword: keyword,
+        page: page,
+        pageSize: pageSize,
+      });
+    },
+  });
+
+  var users = (listQuery.data && listQuery.data.data && listQuery.data.data.data) || [];
+  var total = (listQuery.data && listQuery.data.data && listQuery.data.data.total) || 0;
+
+  // 重置密码（对齐 extract Users 重置密码 → iam/resetuserpassword）
+  var resetMutation = useMutation({
+    mutationFn: function (userId) {
+      return apis.ResetUserPassword(userId);
+    },
+    onSuccess: function (res) {
+      if (res.data && res.data.code === 200) {
+        toast({ title: '密码已重置', type: 'success' });
+        queryClient.invalidateQueries({ queryKey: ['userlist'] });
+      } else {
+        toast({ title: (res.data && res.data.msg) || '重置失败', type: 'error' });
+      }
+      confirm.close();
+    },
+    onError: function (err) {
+      toast({ title: (err && err.message) || '重置失败', type: 'error' });
+      confirm.close();
+    },
+  });
+
+  var onSearch = function () {
+    setPage(1);
+  };
+
+  var columns = [
+    { key: 'username', title: '用户名', render: function (v) { return v || '-' } },
+    { key: 'email', title: '邮箱', render: function (v) { return v || '-' } },
+    { key: 'phone', title: '手机号', render: function (v) { return v || '-' } },
+    { key: 'status', title: '状态', render: function (v) {
+        var active = v === 1 || v === 'active' || v === 'enabled';
+        return (
+          <span style={{ color: active ? 'var(--success, #16a34a)' : 'var(--text-tertiary, #737373)' }}>
+            {active ? '启用' : '禁用'}
+          </span>
+        );
+      } },
+    { key: 'created_at', title: '创建时间', render: function (v) { return v ? String(v) : '-' } },
+    { key: 'actions', title: '操作', render: function (v, record) {
+        return (
+          <Button
+            size="sm"
+            variant="light"
+            color="primary"
+            onPress={function () {
+              confirm.open({
+                open: true,
+                title: '重置密码',
+                content: '确定重置用户 "' + (record.username || record.id) + '" 的密码？',
+                danger: false,
+                onOk: function () { resetMutation.mutate(record.id || record.user_id); },
+                onCancel: confirm.close,
+                loading: resetMutation.isPending,
+              });
+            }}
+          >
+            重置密码
+          </Button>
+        );
+      } },
+  ];
+
+  return (
+    <div>
+      <PageHeader
+        title="用户管理"
+        subTitle="IAM 用户列表与密码管理"
+        actions={
+          <Input
+            placeholder="搜索用户名/邮箱"
+            value={keyword}
+            onValueChange={setKeyword}
+            onClear={function () { setKeyword(''); }}
+            style={{ width: 220 }}
+            endContent={
+              <Button size="sm" variant="light" onPress={onSearch}>
+                搜索
+              </Button>
+            }
+          />
+        }
+      />
+
+      {listQuery.isLoading && (
+        <div style={{ textAlign: 'center', padding: 40 }}>
+          <Spinner size="lg" />
+        </div>
+      )}
+
+      {listQuery.isError && (
+        <Alert color="danger" variant="soft">
+          {(listQuery.error && listQuery.error.message) || '加载失败，请重试'}
+        </Alert>
+      )}
+
+      {!listQuery.isLoading && !listQuery.isError && (
+        <DataGrid
+          dataSource={users}
+          columns={columns}
+          loading={listQuery.isFetching}
+          pagination={false}
+          pageSize={pageSize}
+        />
+      )}
+
+      {/* 客户端分页 */}
+      {total > pageSize && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0' }}>
+          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>
+            上一页
+          </Button>
+          <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
+            第 {page} 页 / 共 {Math.ceil(total / pageSize)} 页
+          </span>
+          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>
+            下一页
+          </Button>
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={confirm.state ? confirm.state.open : false}
+        title={confirm.state ? confirm.state.title : ''}
+        content={confirm.state ? confirm.state.content : ''}
+        danger={confirm.state ? confirm.state.danger : false}
+        loading={confirm.state ? confirm.state.loading : false}
+        onOk={confirm.state ? confirm.state.onOk : null}
+        onCancel={confirm.state ? confirm.state.onCancel : confirm.close}
+      />
+    </div>
+  );
+}

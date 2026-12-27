@@ -1,96 +1,275 @@
 'use client';
 
-// /sso — SSO code 兑换页（'use client' 函数组件 + HeroUI）
-// useEffect 读 useSearchParams().get('code') 兑换 → localStorage.appToken
-// 逐行对齐 extract/SSO 兑换 + appendSsoCode + clearSsoRedirectGuard + SlideCaptcha 校验分支
-import { useEffect, useState } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
-import { Spinner, Card, CardBody } from '@heroui/react';
-import { appendSsoCode } from '@/lib/ssoConfig';
+// /sso — SSO code 兑换页（'use client' 函数组件 + HeroUI + React Query）
+// 逐行对齐 extract/SSO.js 兑换逻辑：
+//   - verify_type=none 直接兑换；slide 走滑动拼图；captcha 走图形验证码
+//   - 兑换成功写 localStorage.appToken + cookie 镜像 + currentTenantId（claim 双读）
+//   - 3s 倒计时后回跳 appendSsoCode(redirectUrl, code)（外部系统补带 code）
+//   - 失败回 SSO_CONFIG.GRAPH_URL 重新登录
+// 包装件：HeroUI Card/Spinner/Alert/Button/Input + SlideCaptcha 滑动拼图
+import { useEffect, useState, useRef, useCallback } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Card, Spinner, Alert, Button, Input } from '@heroui/react';
+import { useMutation } from '@tanstack/react-query';
+import HttpPost from '@/lib/request';
+import { SSO_CONFIG, appendSsoCode } from '@/lib/ssoConfig';
 import { clearSsoRedirectGuard } from '@/lib/request';
 import { mirrorAppTokenToCookie, clearAppTokenCookie } from '@/lib/cookieAuth';
+import { decodeJwtClaims, getClaimTenantId } from '@/lib/auth';
+import { SlideCaptcha } from '@/components/Verify/SlideCaptcha';
+
+const STATUS_LOADING = 'loading';
+const STATUS_SUCCESS = 'success';
+const STATUS_ERROR = 'error';
 
 export default function SSOPage() {
   var [searchParams] = useSearchParams();
-  var router = useRouter();
-  var [error, setError] = useState(null);
-  var code = searchParams.get('code');
-  var redirectUrl = searchParams.get('redirectUrl') || '/';
+  var [status, setStatus] = useState(STATUS_LOADING);
+  var [message, setMessage] = useState('');
+  var [description, setDescription] = useState('');
+  var [redirectUrl, setRedirectUrl] = useState('/');
+  var [code, setCode] = useState(null);
+  var [verifyType, setVerifyType] = useState('none');
+  var [verifyRequired, setVerifyRequired] = useState(false);
+  var [countdown, setCountdown] = useState(3);
+  var [captchaValue, setCaptchaValue] = useState('');
+  var [captchaLoading, setCaptchaLoading] = useState(false);
+  var redirectTimerRef = useRef(null);
 
+  // SSO code 兑换（graph/exchangetoken，extract handleExchange 路径）
+  var exchangeMutation = useMutation({
+    mutationFn: function (c) {
+      return HttpPost('graph/exchangetoken', { code: c });
+    },
+    onSuccess: function (res, c) {
+      if (res.data && res.data.code === 200 && res.data.data) {
+        localStorage.setItem('appToken', res.data.data);
+        // 镜像 appToken 到 cookie（SameSite=Lax），供 Next.js middleware 边缘判断登录态
+        mirrorAppTokenToCookie(res.data.data);
+        // 多租户切换：currentTenantId 写 claim.tenant_id（新）或 merchant_id（旧兜底）
+        if (!localStorage.getItem('currentTenantId')) {
+          var claimTenantId = getClaimTenantId(decodeJwtClaims(res.data.data));
+          if (claimTenantId) {
+            localStorage.setItem('currentTenantId', claimTenantId);
+          }
+        }
+        clearSsoRedirectGuard();
+        setCode(c);
+        setStatus(STATUS_SUCCESS);
+        setMessage('登录成功');
+        setDescription('正在跳转至目标页面...');
+        setCountdown(3);
+        // 3s 倒计时后回跳（对齐 extract handleRedirect + appendSsoCode 补带 code）
+        redirectTimerRef.current = setTimeout(function () {
+          var target = appendSsoCode(redirectUrl, c);
+          window.location.href = target;
+        }, 3000);
+      } else {
+        setStatus(STATUS_ERROR);
+        setMessage('登录失败');
+        setDescription((res.data && res.data.msg) || 'Token 兑换失败，请返回重新登录。');
+      }
+    },
+    onError: function (err) {
+      setStatus(STATUS_ERROR);
+      setMessage('网络错误');
+      setDescription((err && err.message) || '请求异常，请检查网络后重试。');
+    },
+  });
+
+  // 页面挂载：解析 verify_type + redirectUrl，按分支（对齐 extract componentDidMount）
   useEffect(function () {
-    // 无 code 时跳转 graph 登录表单页
-    if (!code) {
-      router.replace(redirectUrl);
+    var params = new URLSearchParams(window.location.search);
+    var vt = params.get('verify_type') || 'none';
+    var ru = params.get('redirectUrl') || '/';
+    var c = params.get('code');
+    setVerifyType(vt);
+    setRedirectUrl(ru);
+
+    if (vt === 'none') {
+      setVerifyRequired(false);
+      if (localStorage.getItem('appToken')) {
+        // 已有 token：直接跳目标页（对齐 extract handleExchange 首分支）
+        window.location.href = ru;
+        return;
+      }
+      if (!c) {
+        // 无 code：跳 graph 登录表单页（对齐 extract 无 code 分支）
+        try { localStorage.removeItem('sso_redirect_guard'); } catch (e) {}
+        var sep = SSO_CONFIG.GRAPH_URL.indexOf('?') === -1 ? '?' : '&';
+        window.location.replace(SSO_CONFIG.GRAPH_URL + sep + 'redirectUrl=' + encodeURIComponent(ru));
+        return;
+      }
+      exchangeMutation.mutate(c);
+    } else {
+      setVerifyRequired(true);
+      setStatus(STATUS_LOADING);
+      setMessage('安全验证');
+      setDescription(vt === 'slide' ? '请完成滑动拼图验证' : '请输入验证码');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // 组件卸载清倒计时
+  useEffect(function () {
+    return function () {
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current);
+        redirectTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  // 倒计时归零自动跳转（对齐 extract countdown → handleRedirect）
+  useEffect(function () {
+    if (status === STATUS_SUCCESS && countdown === 0) {
+      var target = appendSsoCode(redirectUrl, code);
+      window.location.href = target;
+    } else if (status === STATUS_SUCCESS && countdown > 0) {
+      var t = setTimeout(function () { setCountdown(function (n) { return n - 1; }); }, 1000);
+      return function () { clearTimeout(t); };
+    }
+  }, [status, countdown, redirectUrl, code]);
+
+  // 滑动拼图验证成功 → 兑换（对齐 extract onSlideVerify）
+  var onSlideVerify = useCallback(function (success) {
+    if (success) {
+      setStatus(STATUS_LOADING);
+      setMessage('验证通过，正在登录...');
+      exchangeMutation.mutate(searchParams.get('code'));
+    } else {
+      setStatus(STATUS_ERROR);
+      setMessage('验证失败');
+      setDescription('滑动拼图验证未通过，请重试。');
+    }
+  }, [exchangeMutation, searchParams]);
+
+  // 图形验证码提交（对齐 extract onCaptchaSubmit → system/verifycaptcha）
+  var onCaptchaSubmit = function () {
+    var val = captchaValue.trim();
+    if (!val) {
+      setDescription('请输入验证码');
       return;
     }
+    setCaptchaLoading(true);
+    HttpPost('system/verifycaptcha', { captcha: val }).then(function (res) {
+      setCaptchaLoading(false);
+      if (res.data && res.data.code === 200 && res.data.data === true) {
+        setStatus(STATUS_LOADING);
+        setMessage('验证通过，正在登录...');
+        exchangeMutation.mutate(searchParams.get('code'));
+      } else {
+        setStatus(STATUS_ERROR);
+        setMessage('验证失败');
+        setDescription((res.data && res.data.msg) || '验证码错误，请重试。');
+      }
+    }).catch(function (err) {
+      setCaptchaLoading(false);
+      setStatus(STATUS_ERROR);
+      setMessage('网络错误');
+      setDescription((err && err.message) || '验证请求异常，请重试。');
+    });
+  };
 
-    // code 兑换逻辑（对齐 extract SSO 兑换）
-    var doExchange = function () {
-      fetch('/api/sso/exchange', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: code }),
-      })
-        .then(function (res) { return res.json(); })
-        .then(function (data) {
-          if (data && data.code === 200 && data.data && data.data.appToken) {
-            localStorage.setItem('appToken', data.data.appToken);
-            // 镜像 appToken 到 cookie（SameSite=Lax），供 Next.js middleware 边缘判断登录态
-            mirrorAppTokenToCookie(data.data.appToken);
-            // 多租户切换：currentTenantId 写 claim.tenant_id（新）或 merchant_id（旧兜底）
-            if (data.data.currentTenantId) {
-              localStorage.setItem('currentTenantId', data.data.currentTenantId);
-            }
-            clearSsoRedirectGuard();
-            // 回跳补带 code（外部系统 SSO 登录，见 ssoConfig.appendSsoCode）
-            var target = appendSsoCode(redirectUrl, code);
-            window.location.href = target;
-          } else {
-            setError('登录失败，请重试');
-            clearSsoRedirectGuard();
-          }
-        })
-        .catch(function () {
-          setError('网络异常，请重试');
-        });
-    };
+  // 立即跳转（对齐 extract handleRedirect）
+  var doRedirect = function () {
+    var target = appendSsoCode(redirectUrl, code);
+    window.location.href = target;
+  };
 
-    doExchange();
-  }, [code, redirectUrl, router]);
+  // 失败回登录页
+  var backToLogin = function () {
+    clearAppTokenCookie();
+    window.location.href = SSO_CONFIG.GRAPH_URL;
+  };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-      <Card style={{ minWidth: 320 }}>
-        <CardBody>
-          {error ? (
-            <div>
-              <p style={{ color: 'var(--danger, #dc2626)', margin: 0 }}>{error}</p>
-              <button
-                onClick={function () {
-                  router.push('/sso');
-                }}
-                style={{
-                  marginTop: 12,
-                  padding: '8px 16px',
-                  background: 'var(--primary, #1a1a1a)',
-                  color: '#fff',
-                  border: 'none',
-                  borderRadius: 6,
-                  cursor: 'pointer',
-                }}
-              >
-                重新登录
-              </button>
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-              <Spinner size="sm" />
-              <span style={{ color: 'var(--text-secondary, #525252)', fontSize: 14 }}>
-                正在兑换 SSO 凭证，请稍候
-              </span>
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, background: 'var(--bg-secondary, #fafafa)' }}>
+      <Card style={{ minWidth: 360, maxWidth: 420 }}>
+        {/* 品牌区（对齐 extract sso-brand） */}
+        <div style={{ textAlign: 'center', padding: 'var(--space-lg, 24px) var(--space-lg, 24px) 0' }}>
+          <div style={{ width: 48, height: 48, borderRadius: 10, background: 'var(--primary, #1a1a1a)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 700, margin: '0 auto var(--space-sm, 8px)' }}>H</div>
+          <h1 style={{ margin: 0, fontSize: 'var(--font-size-xl, 20px)', color: 'var(--text-primary, #171717)' }}>HOTTOL</h1>
+          <p style={{ margin: '4px 0 0', fontSize: 'var(--font-size-sm, 12px)', color: 'var(--text-tertiary, #737373)' }}>河图洛书 · 云平台管理控制台</p>
+        </div>
+
+        <div style={{ padding: 'var(--space-lg, 24px)' }}>
+          {/* 加载中（兑换/验证） */}
+          {status === STATUS_LOADING && (
+            <div style={{ textAlign: 'center' }}>
+              <Spinner size="lg" />
+              <p style={{ margin: 'var(--space-md, 16px) 0 0', color: 'var(--text-secondary, #525252)', fontSize: 14 }}>
+                {message || '正在验证登录信息...'}
+              </p>
+
+              {/* 滑动拼图验证分支（verify_type=slide） */}
+              {verifyRequired && verifyType === 'slide' && (
+                <div style={{ marginTop: 'var(--space-md, 16px)', textAlign: 'left' }}>
+                  <p style={{ margin: 0, fontSize: 13, color: 'var(--text-tertiary, #737373)' }}>请完成滑动拼图验证</p>
+                  <SlideCaptcha onVerify={onSlideVerify} />
+                </div>
+              )}
+
+              {/* 图形验证码分支（verify_type=captcha） */}
+              {verifyRequired && verifyType === 'captcha' && (
+                <div style={{ marginTop: 'var(--space-md, 16px)', textAlign: 'left' }}>
+                  <Input
+                    label="验证码"
+                    placeholder="请输入图形验证码"
+                    maxLength={6}
+                    value={captchaValue}
+                    onValueChange={setCaptchaValue}
+                  />
+                  <Button
+                    color="primary"
+                    variant="solid"
+                    fullWidth
+                    isLoading={captchaLoading}
+                    isDisabled={captchaLoading}
+                    onPress={onCaptchaSubmit}
+                    style={{ marginTop: 'var(--space-sm, 8px)' }}
+                  >
+                    验证并登录
+                  </Button>
+                </div>
+              )}
             </div>
           )}
-        </CardBody>
+
+          {/* 成功 + 倒计时（对齐 extract status=success） */}
+          {status === STATUS_SUCCESS && (
+            <div style={{ textAlign: 'center' }}>
+              <Alert color="success" variant="soft" style={{ marginBottom: 'var(--space-md, 16px)' }}>
+                {message}
+              </Alert>
+              <p style={{ margin: 0, color: 'var(--text-secondary, #525252)', fontSize: 14 }}>{description}</p>
+              <p style={{ margin: 'var(--space-sm, 8px) 0', color: 'var(--text-tertiary, #737373)', fontSize: 12 }}>
+                {countdown} 秒后自动跳转...
+              </p>
+              <Button color="primary" variant="link" onPress={doRedirect} isDisabled={countdown > 0}>
+                立即跳转
+              </Button>
+            </div>
+          )}
+
+          {/* 失败（对齐 extract status=error） */}
+          {status === STATUS_ERROR && (
+            <div style={{ textAlign: 'center' }}>
+              <Alert color="danger" variant="soft" style={{ marginBottom: 'var(--space-md, 16px)' }}>
+                {message}
+              </Alert>
+              <p style={{ margin: 0, color: 'var(--text-secondary, #525252)', fontSize: 14 }}>{description}</p>
+              <div style={{ display: 'flex', gap: 'var(--space-sm, 8px)', justifyContent: 'center', marginTop: 'var(--space-md, 16px)' }}>
+                <Button color="primary" variant="solid" size="sm" onPress={backToLogin}>
+                  返回登录页
+                </Button>
+                <Button variant="flat" size="sm" onPress={function () { window.location.href = '/'; }}>
+                  返回首页
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
       </Card>
     </div>
   );

@@ -1,0 +1,115 @@
+'use client';
+
+// /user/eiam/product — EIAM 授权产品管理（'use client' + HeroUI + React Query）
+// 对齐 extract/Services/Authorize/IAM/eiam/EIamProduct：产品列表 + 增删改
+// API：eiamProducts（eiam/productlist）+ eiamProductModify（eiam/productmodify）
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Button, Input, Modal, ModalBody, ModalFooter, Alert } from '@heroui/react';
+import { useToast } from '@heroui/react';
+import { DataGrid } from '@/components/DataGrid';
+import { PageHeader } from '@/components/PageHeader';
+import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
+import HttpPost from '@/lib/request';
+
+export default function EIamProductPage() {
+  var queryClient = useQueryClient();
+  var toast = useToast();
+  var confirm = useConfirm();
+  var [editing, setEditing] = useState(null);
+  var [form, setForm] = useState({});
+
+  var listQuery = useQuery({
+    queryKey: ['eiamProducts'],
+    queryFn: function () {
+      return HttpPost('eiam/productlist', {});
+    },
+  });
+
+  var products = (listQuery.data && listQuery.data.data && listQuery.data.data.data) || [];
+
+  var saveMutation = useMutation({
+    mutationFn: function (payload) {
+      return HttpPost('eiam/productmodify', payload);
+    },
+    onSuccess: function (res) {
+      if (res.data && res.data.code === 200) {
+        toast({ title: '保存成功', type: 'success' });
+        queryClient.invalidateQueries({ queryKey: ['eiamProducts'] });
+      } else {
+        toast({ title: (res.data && res.data.msg) || '保存失败', type: 'error' });
+      }
+      setEditing(null);
+    },
+    onError: function (err) {
+      toast({ title: (err && err.message) || '保存失败', type: 'error' });
+    },
+  });
+
+  var openEdit = function (row) {
+    setEditing(row);
+    setForm({
+      name: row.name || '',
+      code: row.code || '',
+      description: row.description || '',
+      status: row.status !== undefined ? row.status : 1,
+    });
+  };
+
+  var columns = [
+    { key: 'code', title: '编码', render: function (v) { return v || '-' } },
+    { key: 'name', title: '产品名称', render: function (v) { return v || '-' } },
+    { key: 'description', title: '描述', render: function (v) { return v || '-' } },
+    { key: 'status', title: '状态', render: function (v) {
+        var active = v === 1 || v === 'enabled' || v === 'active';
+        return <span style={{ color: active ? 'var(--success, #16a34a)' : 'var(--text-tertiary, #737373)' }}>{active ? '启用' : '禁用'}</span>;
+      } },
+    { key: 'actions', title: '操作', render: function (v, record) {
+        return (
+          <div style={{ display: 'flex', gap: 8 }}>
+            <Button size="sm" variant="light" onPress={function () { openEdit(record); }}>
+              编辑
+            </Button>
+          </div>
+        );
+      } },
+  ];
+
+  return (
+    <div>
+      <PageHeader title="EIAM 授权产品" subTitle="企业 IAM 授权产品管理" />
+
+      {listQuery.isLoading ? (
+        <div style={{ textAlign: 'center', padding: 40, color: 'var(--text-tertiary, #737373)' }}>加载中…</div>
+      ) : (
+        <DataGrid
+          dataSource={products}
+          columns={columns}
+          loading={listQuery.isFetching}
+          pagination={false}
+          title="授权产品列表"
+        />
+      )}
+
+      {/* 编辑弹窗（HeroUI Modal 受控） */}
+      <Modal isOpen={!!editing} onOpenChange={function (o) { if (!o) setEditing(null); }}>
+        <ModalBody>
+          <h3 style={{ margin: '0 0 16px', fontSize: 16 }}>编辑产品</h3>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <Input label="编码" value={form.code} onValueChange={function (v) { setForm(function (f) { return { ...f, code: v }; }); }} />
+            <Input label="产品名称" value={form.name} onValueChange={function (v) { setForm(function (f) { return { ...f, name: v }; }); }} />
+            <Input label="描述" value={form.description} onValueChange={function (v) { setForm(function (f) { return { ...f, description: v }; }); }} />
+          </div>
+        </ModalBody>
+        <ModalFooter>
+          <Button variant="flat" size="sm" onPress={function () { setEditing(null); }}>
+            取消
+          </Button>
+          <Button color="primary" size="sm" isLoading={saveMutation.isPending} onPress={function () { saveMutation.mutate({ ...form, id: editing.id }); }}>
+            保存
+          </Button>
+        </ModalFooter>
+      </Modal>
+    </div>
+  );
+}
