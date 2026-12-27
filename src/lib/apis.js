@@ -112,7 +112,18 @@ var apis = {
     storageBucketCreate: function (bucket) { return HttpPost("/service/storagebucketcreate", bucket) },
     storageSystemEndpoints: function () { return HttpPost("system/storage/endpoints", {}) },
     formFields: function (filter) { return HttpPost("system/form/fields", filter) },
-    specUseAuths: function (filter) { return HttpPost("merchant/specuse/auths", filter) }
+    specUseAuths: function (filter) { return HttpPost("merchant/specuse/auths", filter) },
+    // --- Grant / Developer（/grant + /applications） ---
+    grantGroupList: function (filter) { return HttpPost("grant/group/list", filter) },
+    grantGroupAdmin: function (group) { return HttpPost("grant/group/admin", group) },
+    grantEndpointList: function () { return HttpPost("grant/endpoint/list", {}) },
+    grantEndpointField: function (grantId) { return HttpPost("grant/endpoint/field", { Grants: grantId }) },
+    grantAuthorizeAdmin: function (authorize) { return HttpPost("grant/authorize/admin", authorize) },
+    applicationList: function (filter) { return HttpPost("grant/application/list", filter) },
+    applicationModify: function (app) { return HttpPost("grant/application/modify", app) },
+    clientList: function (filter) { return HttpPost("grant/clientlist", filter) },
+    clientModify: function (client) { return HttpPost("grant/application/client/modify", client) },
+    developerList: function (filter) { return HttpPost("grant/developer/list", filter) }
 }
 
 // ==================== 管理面 API（AdminPost HMAC 签名） ====================
