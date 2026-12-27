@@ -52,7 +52,7 @@
 - [x] 4.5 `/network/inp/*` + `/comm/msg-push/*`：Inp（Domains/Ports/Client）+ Push（Channels/Consumer/Record）
 - [x] 4.6 `/grant/*` + `/applications/*`：Grant（list/group）+ Developer（AppsList/ClientList/Authorizes）
 - [x] 4.7 `/manage/*`（13 页）：OrgDept/OrgMember/TenantList/DeveloperList/RbacList/审计占位/SystemConfig/PackageList/QuotaList/UsageList/AlertList/BillingList/StatementList
-- [ ] 4.8 `/case/workorder` + `/corp/info`：WorkOrder + Merchant
+- [x] 4.8 `/case/workorder` + `/corp/info`：WorkOrder + Merchant
 
 ## Section 5 — i18n 与 API 收口
 

@@ -125,7 +125,16 @@ var apis = {
     clientModify: function (client) { return HttpPost("grant/application/client/modify", client) },
     developerList: function (filter) { return HttpPost("grant/developer/list", filter) },
     // 系统配置（/manage/system/config，AdminPost）
-    adminSystemConfigList: function (filter) { return AdminPost("admin/system/configure/list", filter) }
+    adminSystemConfigList: function (filter) { return AdminPost("admin/system/configure/list", filter) },
+    // --- 工单 /case/workorder（业务面 HttpPost） ---
+    workOrderList: function (filter) { return HttpPost("case/workorder/list", filter) },
+    workOrderCreate: function (order) { return HttpPost("case/workorder/create", order) },
+    workOrderDetail: function (id) { return HttpPost("case/workorder/detail", { id: id }) },
+    // --- 企业信息 /corp/info（业务面 HttpPost） ---
+    userCurrent: function () { return HttpPost("system/user/current", {}) },
+    userPassword: function (pw) { return HttpPost("system/user/password", pw) },
+    merchantInformation: function () { return HttpPost("merchant/information", {}) },
+    merchantUpdate: function (info) { return HttpPost("merchant/update", info) }
 }
 
 // ==================== 管理面 API（AdminPost HMAC 签名） ====================

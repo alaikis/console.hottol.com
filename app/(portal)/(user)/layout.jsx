@@ -11,6 +11,8 @@ var USER_MENU = [
   { key: 'manage', label: '用户管理', href: '/user/manage' },
   { key: 'eiam', label: '授权管理', href: '/user/eiam/product' },
   { key: 'finance', label: '财务中心', href: '/user/finance/bills' },
+  { key: 'workorder', label: '工单管理', href: '/case/workorder' },
+  { key: 'corp', label: '企业信息', href: '/corp/info' },
 ];
 
 function UserSidebar() {
