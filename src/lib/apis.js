@@ -123,7 +123,9 @@ var apis = {
     applicationModify: function (app) { return HttpPost("grant/application/modify", app) },
     clientList: function (filter) { return HttpPost("grant/clientlist", filter) },
     clientModify: function (client) { return HttpPost("grant/application/client/modify", client) },
-    developerList: function (filter) { return HttpPost("grant/developer/list", filter) }
+    developerList: function (filter) { return HttpPost("grant/developer/list", filter) },
+    // 系统配置（/manage/system/config，AdminPost）
+    adminSystemConfigList: function (filter) { return AdminPost("admin/system/configure/list", filter) }
 }
 
 // ==================== 管理面 API（AdminPost HMAC 签名） ====================

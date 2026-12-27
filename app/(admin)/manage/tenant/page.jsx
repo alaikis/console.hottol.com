@@ -1,0 +1,264 @@
+'use client';
+
+// /manage/tenant — 租户管理（'use client' + HeroUI + 管理面 AdminPost）
+// 对齐 v1 TenantList：租户列表 + 搜索 + 分页 + 新增/编辑/删除租户（/admin/tenant/*）
+// 管理面凭据缺失时渲染 AdminCredGuard 引导态，不崩溃（AGENTS.md §6）
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  Button, Input, Textarea, Radio, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
+} from '@heroui/react';
+import { DataGrid } from '@/components/DataGrid';
+import { PageHeader } from '@/components/PageHeader';
+import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
+import { AdminCredGuard } from '@/components/AdminCredGuard';
+import { useAdminCred } from '@/lib/useAdminCred';
+import { useToast } from '@heroui/react';
+import {
+  getAdminTenantList, createAdminTenant, updateAdminTenant, deleteAdminTenant,
+} from '@/lib/apis';
+
+function fmtTime(v) {
+  if (!v) return '-';
+  var dd = new Date(v);
+  function pad(n) { return n < 10 ? '0' + n : String(n); }
+  return dd.getFullYear() + '-' + pad(dd.getMonth() + 1) + '-' + pad(dd.getDate()) + ' ' + pad(dd.getHours()) + ':' + pad(dd.getMinutes()) + ':' + pad(dd.getSeconds());
+}
+
+export default function ManageTenantPage() {
+  var queryClient = useQueryClient();
+  var toast = useToast();
+  var confirm = useConfirm();
+  var { hasCred, missing } = useAdminCred();
+
+  var [keyword, setKeyword] = useState({});
+  var [page, setPage] = useState(1);
+  var [pageSize, setPageSize] = useState(15);
+  var [editShow, setEditShow] = useState(false);
+  var [editCurr, setEditCurr] = useState(null);
+  var [form, setForm] = useState({});
+
+  // 租户列表（对齐 v1 getTablePage → /admin/tenant/list）
+  var listQuery = useQuery({
+    queryKey: ['adminTenants', keyword, page, pageSize],
+    queryFn: function () {
+      var para = { pageNumber: page, pageSize: pageSize };
+      Object.assign(para, keyword);
+      return getAdminTenantList(para);
+    },
+    enabled: hasCred,
+    retry: false,
+  });
+  var tenants = (listQuery.data && listQuery.data.data && listQuery.data.data.data) || [];
+  var total = (listQuery.data && listQuery.data.data && listQuery.data.data.total) || 0;
+
+  // 保存租户（对齐 v1 handleModalOk → /admin/tenant/create|update）
+  var saveMutation = useMutation({
+    mutationFn: function (payload) {
+      if (editCurr && editCurr.id) return updateAdminTenant(payload);
+      return createAdminTenant(payload);
+    },
+    onSuccess: function (res) {
+      if (res.data && res.data.code === 200) {
+        toast({ title: editCurr && editCurr.id ? '更新成功' : '创建成功', type: 'success' });
+        setEditShow(false);
+        setEditCurr(null);
+        setForm({});
+        queryClient.invalidateQueries({ queryKey: ['adminTenants'] });
+      } else {
+        toast({ title: (res.data && res.data.msg) || '操作失败', type: 'error' });
+      }
+    },
+    onError: function (err) {
+      toast({ title: (err && err.message) || '请求失败', type: 'error' });
+    },
+  });
+
+  // 删除租户（对齐 v1 handleDelete → /admin/tenant/delete）
+  var deleteMutation = useMutation({
+    mutationFn: function (id) {
+      return deleteAdminTenant({ id: id });
+    },
+    onSuccess: function (res) {
+      if (res.data && res.data.code === 200) {
+        toast({ title: '删除成功', type: 'success' });
+        queryClient.invalidateQueries({ queryKey: ['adminTenants'] });
+      } else {
+        toast({ title: (res.data && res.data.msg) || '删除失败', type: 'error' });
+      }
+      confirm.close();
+    },
+    onError: function (err) {
+      toast({ title: (err && err.message) || '删除失败', type: 'error' });
+      confirm.close();
+    },
+  });
+
+  var onNew = function () {
+    setEditCurr(null);
+    setForm({ status: 1 });
+    setEditShow(true);
+  };
+
+  var onEdit = function (record) {
+    setEditCurr(record);
+    setForm({
+      tenant_name: record.tenant_name,
+      tenant_code: record.tenant_code,
+      contact_name: record.contact_name,
+      contact_phone: record.contact_phone,
+      status: record.status,
+    });
+    setEditShow(true);
+  };
+
+  var setField = function (key, value) {
+    setForm(function (f) { return Object.assign({}, f, { [key]: value }); });
+  };
+
+  var columns = [
+    { key: 'id', title: 'ID' },
+    { key: 'tenant_name', title: '租户名称' },
+    { key: 'tenant_code', title: '租户编码' },
+    { key: 'contact_name', title: '联系人' },
+    { key: 'status', title: '状态', render: function (v) {
+        var active = v === 1;
+        return <span style={{ color: active ? 'var(--success, #16a34a)' : 'var(--text-tertiary, #737373)' }}>{active ? '启用' : '停用'}</span>;
+      } },
+    { key: 'created_at', title: '创建时间', render: function (v) { return fmtTime(v) } },
+    { key: 'actions', title: '操作', render: function (v, row) {
+        return (
+          <span style={{ display: 'inline-flex', gap: 8 }}>
+            <Button size="sm" variant="light" color="primary" onPress={function () { onEdit(row); }}>编辑</Button>
+            <Button size="sm" variant="light" color="danger" onPress={function () {
+              confirm.open({
+                open: true,
+                title: '确认删除',
+                content: '确定要删除租户「' + (row.tenant_name || row.id) + '」吗？此操作不可恢复。',
+                danger: true,
+                onOk: function () { deleteMutation.mutate(row.id); },
+                onCancel: confirm.close,
+                loading: deleteMutation.isPending && deleteMutation.variables === row.id,
+              });
+            }}>删除</Button>
+          </span>
+        );
+      } },
+  ];
+
+  if (missing) {
+    return (
+      <div>
+        <PageHeader title="租户管理" subTitle="租户管理 · 管理区" />
+        <AdminCredGuard />
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <PageHeader
+        title="租户管理"
+        subTitle="平台级租户管理（调用 /admin/tenant/list）"
+        actions={
+          <Button size="sm" variant="solid" onPress={onNew}>
+            新增租户
+          </Button>
+        }
+      />
+
+      {/* 搜索栏 */}
+      <div
+        style={{
+          display: 'flex', gap: 12, marginTop: 16, flexWrap: 'wrap',
+          padding: 'var(--space-md, 16px)', border: '1px solid var(--border, #e8e8e8)',
+          borderRadius: 'var(--radius, 8px)', background: 'var(--bg-secondary, #fafafa)',
+        }}
+      >
+        <Input
+          placeholder="租户名称"
+          style={{ width: 200 }}
+          value={keyword.tenant_name__contains || ''}
+          onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { tenant_name__contains: v }); }); }}
+        />
+        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>搜索</Button>
+      </div>
+
+      {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
+      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || '加载失败'}</Alert>}
+
+      {!listQuery.isLoading && !listQuery.isError && (
+        <DataGrid
+          dataSource={tenants}
+          columns={columns}
+          loading={listQuery.isFetching}
+          pagination={false}
+          pageSize={pageSize}
+        />
+      )}
+
+      {total > pageSize && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0' }}>
+          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>上一页</Button>
+          <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
+            第 {page} 页 / 共 {Math.ceil(total / pageSize)} 页
+          </span>
+          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>下一页</Button>
+        </div>
+      )}
+
+      {/* 新增/编辑租户 Modal */}
+      <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
+        <ModalContent>
+          <ModalHeader>{editCurr ? '编辑租户' : '新增租户'}</ModalHeader>
+          <ModalBody>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <Input label="租户名称" placeholder="请输入租户名称" value={form.tenant_name || ''} onValueChange={function (v) { setField('tenant_name', v); }} />
+              <Input label="租户编码" placeholder="请输入租户编码" value={form.tenant_code || ''} onValueChange={function (v) { setField('tenant_code', v); }} />
+              <Input label="联系人" placeholder="请输入联系人" value={form.contact_name || ''} onValueChange={function (v) { setField('contact_name', v); }} />
+              <Input label="联系电话" placeholder="请输入联系电话" value={form.contact_phone || ''} onValueChange={function (v) { setField('contact_phone', v); }} />
+              <div>
+                <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>租户状态</span>
+                <Radio.Group
+                  value={form.status === undefined ? undefined : String(form.status)}
+                  onValueChange={function (v) { setField('status', parseInt(v, 10)); }}
+                >
+                  <Radio value="1">启用</Radio>
+                  <Radio value="0">停用</Radio>
+                </Radio.Group>
+              </div>
+            </div>
+          </ModalBody>
+          <ModalFooter>
+            <Button size="sm" variant="flat" onPress={function () { setEditShow(false); }}>取消</Button>
+            <Button
+              size="sm"
+              variant="solid"
+              isPending={saveMutation.isPending}
+              onPress={function () {
+                if (!form.tenant_name) { toast({ title: '请输入租户名称', type: 'warning' }); return; }
+                var payload = Object.assign({}, form);
+                if (editCurr && editCurr.id) payload.id = editCurr.id;
+                saveMutation.mutate(payload);
+              }}
+            >
+              确定
+            </Button>
+          </ModalFooter>
+        </ModalContent>
+      </ModalRoot>
+
+      <ConfirmDialog
+        open={confirm.state ? confirm.state.open : false}
+        title={confirm.state ? confirm.state.title : ''}
+        content={confirm.state ? confirm.state.content : ''}
+        danger={confirm.state ? confirm.state.danger : false}
+        loading={confirm.state ? confirm.state.loading : false}
+        onOk={confirm.state ? confirm.state.onOk : null}
+        onCancel={confirm.state ? confirm.state.onCancel : confirm.close}
+      />
+    </div>
+  );
+}
