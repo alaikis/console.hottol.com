@@ -235,7 +235,12 @@ const HttpPostBlob = (url, params = null) => {
     if (url.indexOf('http') === -1) {
         api = apiUrl.replace(/\/+$/, '') + '/' + url.replace(/^\/+/, '');
     }
-    return axios.post(api, params, { responseType: 'blob' })
+    var appToken = typeof window !== 'undefined' ? localStorage.getItem('appToken') : null;
+    var headers = { responseType: 'blob' };
+    if (appToken) headers.Authorization = 'AppToken ' + appToken;
+    var currentTenantId = typeof window !== 'undefined' ? localStorage.getItem('currentTenantId') : null;
+    if (currentTenantId) headers['X-Tenant-Id'] = currentTenantId;
+    return axios.post(api, params, { headers: headers })
 }
 
 const GWPost = (url, params = null) => {

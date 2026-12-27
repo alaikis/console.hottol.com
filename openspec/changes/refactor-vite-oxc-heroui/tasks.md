@@ -48,7 +48,7 @@
 - [x] 4.1 公开页（4）：`/sso`（SSO 兑换 'use client'）、`/login`（重定向 /sso）、`/no-permission`（NoPermission）、404（not-found）
 - [x] 4.2 `/user/*` 域：IAM（Users）+ eiam（EIamProduct/Group/Endpoint）+ finance（Invs）+ order（Recharge）
 - [x] 4.3 `/devops/*` 域：sms（6 页）+ ses（3 页）+ storage（Endpoints/Buckets）
-- [ ] 4.4 `/calc/*` + `/report/*` + `/files/generate/task`：scheduler（Job/Registry/ExecuteGroup）+ backup + report（TemplateList/RecordList）+ xls 生成
+- [x] 4.4 `/calc/*` + `/report/*` + `/files/generate/task`：scheduler（Job/Registry/ExecuteGroup）+ backup + report（TemplateList/RecordList）+ xls 生成
 - [ ] 4.5 `/network/inp/*` + `/comm/msg-push/*`：Inp（Domains/Ports/Client）+ Push（Channels/Consumer/Record）
 - [ ] 4.6 `/grant/*` + `/applications/*`：Grant（list/group）+ Developer（AppsList/ClientList/Authorizes）
 - [ ] 4.7 `/manage/*`（13 页）：OrgDept/OrgMember/TenantList/DeveloperList/RbacList/审计占位/SystemConfig/PackageList/QuotaList/UsageList/AlertList/BillingList/StatementList
