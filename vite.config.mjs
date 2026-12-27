@@ -84,7 +84,7 @@ export default defineConfig({
       '/quota': { target: 'http://127.0.0.1:6688', changeOrigin: true },
       '/billing': { target: 'http://127.0.0.1:6688', changeOrigin: true },
       '/op': { target: 'http://127.0.0.1:6688', changeOrigin: true },
-      '/api': { target: 'https://api.hottol.com', changeOrigin: true },
+      '/api': { target: 'http://127.0.0.1:6688', changeOrigin: true },
     }
   },
   test: {
@@ -107,19 +107,19 @@ export default defineConfig({
         manualChunks: {
           // Core React runtime
           'react-runtime': ['react', 'react-dom'],
-          // Ant Design - only tree-shake what's used
-          'antd': ['antd'],
+          // HeroUI（唯一 UI 库，antd 已移除）
+          'heroui': ['@heroui/react'],
           // Font Awesome
           'fa-icons': ['@fortawesome/react-fontawesome', '@fortawesome/free-solid-svg-icons'],
           // React Router
           'react-router': ['react-router-dom'],
           // HTTP client
           'axios': ['axios'],
+          // React Query（数据获取层）
+          'react-query': ['@tanstack/react-query'],
           'dayjs': ['dayjs'],
-          // ECharts (workflow only) - lazy loaded
+          // ECharts（workflow only）- lazy loaded
           'echarts': ['echarts'],
-          // Pro Layout
-          'pro-layout': ['@ant-design/pro-layout'],
         },
         assetFileNames: 'assets/[name]-[hash].[ext]',
         chunkFileNames: 'assets/[name]-[hash].js',
