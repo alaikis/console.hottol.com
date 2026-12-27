@@ -1,0 +1,257 @@
+'use client';
+
+// /network/inp/port — 端口转发服务（'use client' + React Query + HeroUI）
+// 对齐 v1 PortsForwarding：转发规则列表 + 搜索 + 分页 + 新增/编辑转发
+// API：inp/tunnellist / inp/tunneladmin / inp/clientlist / inp/cnamesuffix
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  Button, Input, Radio, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
+} from '@heroui/react';
+import { DataGrid } from '@/components/DataGrid';
+import { PageHeader } from '@/components/PageHeader';
+import { useToast } from '@heroui/react';
+import apis from '@/lib/apis';
+
+const CNAME_FALLBACK = '.lrp.1986881.xyz';
+const TUNNEL_TYPES = [
+  { value: 'tcp', label: 'tcp' },
+  { value: 'udp', label: 'udp' },
+  { value: 'httpProx', label: 'httpProx' },
+  { value: 'socks5', label: 'socks5' },
+  { value: 'secret', label: 'secret' },
+  { value: 'p2p', label: 'p2p' },
+];
+
+export default function InpPortPage() {
+  var queryClient = useQueryClient();
+  var toast = useToast();
+
+  var [keyword, setKeyword] = useState({});
+  var [page, setPage] = useState(1);
+  var [pageSize, setPageSize] = useState(20);
+  var [editShow, setEditShow] = useState(false);
+  var [editCurr, setEditCurr] = useState({});
+  var [form, setForm] = useState({});
+
+  // 客户端下拉
+  var clientsQuery = useQuery({
+    queryKey: ['inpClients'],
+    queryFn: function () {
+      return apis.inpClientList({ pageNumber: 1, pageSize: 2000 });
+    },
+  });
+  var clients = (clientsQuery.data && clientsQuery.data.data && clientsQuery.data.data.data) || [];
+
+  // CNAME 后缀
+  var cnameQuery = useQuery({
+    queryKey: ['inpCnameSuffix'],
+    queryFn: function () {
+      return apis.inpCnameSuffix({});
+    },
+  });
+  var cnameSuffix = (cnameQuery.data && cnameQuery.data.data && cnameQuery.data.data.value) || CNAME_FALLBACK;
+
+  // 转发规则列表（对齐 v1 → inp/tunnellist）
+  var listQuery = useQuery({
+    queryKey: ['inpTunnels', keyword, page, pageSize],
+    queryFn: function () {
+      var para = { pageNumber: page, pageSize: pageSize };
+      Object.assign(para, keyword);
+      return apis.inpTunnelList(para);
+    },
+  });
+  var tunnels = (listQuery.data && listQuery.data.data && listQuery.data.data.data) || [];
+  var total = (listQuery.data && listQuery.data.data && listQuery.data.data.total) || 0;
+
+  // 提交转发（对齐 v1 → inp/tunneladmin）
+  var saveMutation = useMutation({
+    mutationFn: function (payload) {
+      var para = Object.assign({}, payload);
+      if (Object.keys(editCurr).length > 0) para.id = editCurr.id;
+      if (para.port) para.port = parseInt(para.port, 10);
+      return apis.inpTunnelAdmin(para);
+    },
+    onSuccess: function (res) {
+      if (res.data && res.data.code === 200 && res.data.data && res.data.data.code === 200) {
+        toast({ title: '提交信息成功', type: 'success' });
+        setEditShow(false);
+        setEditCurr({});
+        setForm({});
+        queryClient.invalidateQueries({ queryKey: ['inpTunnels'] });
+      } else {
+        toast({ title: (res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '提交失败', type: 'error' });
+      }
+    },
+    onError: function (err) {
+      toast({ title: (err && err.message) || '提交失败', type: 'error' });
+    },
+  });
+
+  var onNew = function () {
+    setEditCurr({});
+    setForm({ state: true, type: 'tcp' });
+    setEditShow(true);
+  };
+
+  var onEdit = function (row) {
+    var data = JSON.parse(JSON.stringify(row));
+    data.client = data.client ? data.client.id : undefined;
+    setEditCurr(data);
+    setForm(data);
+    setEditShow(true);
+  };
+
+  var setField = function (key, value) {
+    setForm(function (f) { return Object.assign({}, f, { [key]: value }); });
+  };
+
+  var columns = [
+    { key: 'id', title: 'ID' },
+    { key: 'remark', title: '备注' },
+    { key: 'client', title: '客户端', render: function (v, row) {
+        return row.client ? <span style={{ color: 'var(--primary, #1a1a1a)' }}>{row.client.remark} ({row.client.endpoint ? row.client.endpoint.code : ''})</span> : '-';
+      } },
+    { key: 'port', title: '转发协议', render: function (v, row) { return row.type || '-' } },
+    { key: 'target', title: '本地资源' },
+    { key: 'port', title: '对外端口' },
+    { key: 'address', title: '访问地址', render: function (v, row) {
+        return row.client && row.client.endpoint ? row.client.endpoint.code + cnameSuffix + ':' + row.port : '-';
+      } },
+    { key: 'state', title: '可用', render: function (v) {
+        return <span style={{ color: v ? 'var(--success, #16a34a)' : 'var(--text-tertiary, #737373)' }}>{v ? '是' : '否'}</span>;
+      } },
+    { key: 'actions', title: '操作', render: function (v, row) {
+        return (
+          <Button size="sm" variant="light" color="primary" onPress={function () { onEdit(row); }}>
+            编辑
+          </Button>
+        );
+      } },
+  ];
+
+  return (
+    <div>
+      <PageHeader
+        title="端口转发服务"
+        subTitle="端口转发服务"
+        actions={
+          <Button size="sm" variant="solid" onPress={onNew}>
+            新增端口转发
+          </Button>
+        }
+      />
+
+      {/* 搜索栏 */}
+      <div
+        style={{
+          display: 'flex', gap: 12, marginTop: 16, flexWrap: 'wrap',
+          padding: 'var(--space-md, 16px)', border: '1px solid var(--border, #e8e8e8)',
+          borderRadius: 'var(--radius, 8px)', background: 'var(--bg-secondary, #fafafa)',
+        }}
+      >
+        <Input
+          placeholder="转发备注"
+          style={{ width: 200 }}
+          value={keyword.remark__contains || ''}
+          onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { remark__contains: v }); }); }}
+        />
+        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>快速搜索</Button>
+      </div>
+
+      {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
+      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || '加载失败'}</Alert>}
+
+      {!listQuery.isLoading && !listQuery.isError && (
+        <DataGrid
+          dataSource={tunnels}
+          columns={columns}
+          loading={listQuery.isFetching}
+          pagination={false}
+          pageSize={pageSize}
+        />
+      )}
+
+      {total > pageSize && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0' }}>
+          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>上一页</Button>
+          <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
+            第 {page} 页 / 共 {Math.ceil(total / pageSize)} 页
+          </span>
+          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>下一页</Button>
+        </div>
+      )}
+
+      {/* 新增/编辑转发 Modal */}
+      <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
+        <ModalContent>
+          <ModalHeader>端口转发配置</ModalHeader>
+          <ModalBody>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <Input label="转发备注" placeholder="转发备注" value={form.remark || ''} onValueChange={function (v) { setField('remark', v); }} />
+              <div>
+                <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>隧道类型</span>
+                <Radio.Group value={form.type || undefined} onValueChange={function (v) { setField('type', v); }}>
+                  {TUNNEL_TYPES.map(function (t) {
+                    return <Radio key={t.value} value={t.value}>{t.label}</Radio>;
+                  })}
+                </Radio.Group>
+              </div>
+              <SelectRoot
+                label="绑定客户端"
+                placeholder="绑定客户端"
+                selectedKey={form.client ? String(form.client) : null}
+                onSelectionChange={function (s) { setField('client', s === 'all' ? undefined : s); }}
+              >
+                <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
+                <SelectPopover>
+                  {clients.map(function (c) {
+                    return <SelectItem key={c.id} value={String(c.id)}>{c.remark}</SelectItem>;
+                  })}
+                </SelectPopover>
+              </SelectRoot>
+              <div>
+                <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>规则可用</span>
+                <Radio.Group
+                  value={form.state === undefined ? undefined : String(form.state)}
+                  onValueChange={function (v) { setField('state', v === 'true'); }}
+                >
+                  <Radio value="true">可用</Radio>
+                  <Radio value="false">禁用</Radio>
+                </Radio.Group>
+              </div>
+              <Input label="本地端口" placeholder="例如：127.0.0.1:8080" description="例如：127.0.0.1:8080" value={form.target || ''} onValueChange={function (v) { setField('target', v); }} />
+              <Input
+                label="出口端口"
+                placeholder="例如：8080（1000-99999）"
+                description="例如：8080（1000-99999）"
+                value={form.port ? String(form.port) : ''}
+                onValueChange={function (v) { setField('port', v === '' ? undefined : parseInt(v, 10)); }}
+              />
+            </div>
+          </ModalBody>
+          <ModalFooter>
+            <Button size="sm" variant="flat" onPress={function () { setEditShow(false); }}>取消</Button>
+            <Button
+              size="sm"
+              variant="solid"
+              isPending={saveMutation.isPending}
+              onPress={function () {
+                if (!form.remark) { toast({ title: '请输入转发备注', type: 'warning' }); return; }
+                if (!form.type) { toast({ title: '请选择隧道类型', type: 'warning' }); return; }
+                if (!form.client) { toast({ title: '请选择绑定客户端', type: 'warning' }); return; }
+                if (!form.target) { toast({ title: '请输入本地端口', type: 'warning' }); return; }
+                if (!form.port) { toast({ title: '请输入出口端口', type: 'warning' }); return; }
+                saveMutation.mutate(form);
+              }}
+            >
+              提交转发信息
+            </Button>
+          </ModalFooter>
+        </ModalContent>
+      </ModalRoot>
+    </div>
+  );
+}

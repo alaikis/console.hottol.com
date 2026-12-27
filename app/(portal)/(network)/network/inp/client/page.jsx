@@ -1,0 +1,252 @@
+'use client';
+
+// /network/inp/client — 网络终端管理（'use client' + React Query + HeroUI）
+// 对齐 v1 Client：终端列表 + 搜索 + 分页 + 注册/编辑终端（运行命令展示）
+// API：inp/clientlist / inp/clientadmin / system/settings（INP 节点）/ inp/cnamesuffix
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  Button, Input, Radio, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
+} from '@heroui/react';
+import { DataGrid } from '@/components/DataGrid';
+import { PageHeader } from '@/components/PageHeader';
+import { useToast } from '@heroui/react';
+import apis from '@/lib/apis';
+
+const CNAME_FALLBACK = '.lrp.1986881.xyz';
+
+export default function InpClientPage() {
+  var queryClient = useQueryClient();
+  var toast = useToast();
+
+  var [keyword, setKeyword] = useState({});
+  var [page, setPage] = useState(1);
+  var [pageSize, setPageSize] = useState(20);
+  var [editShow, setEditShow] = useState(false);
+  var [editCurr, setEditCurr] = useState({});
+  var [form, setForm] = useState({});
+
+  // INP 节点（对齐 v1 settingSync → system/settings service=INP）
+  var settingsQuery = useQuery({
+    queryKey: ['inpSettings'],
+    queryFn: function () {
+      return apis.systemSettings({ service: 'INP', pageNumber: 1, pageSize: 2000 });
+    },
+  });
+  var settings = (settingsQuery.data && settingsQuery.data.data && settingsQuery.data.data.data) || [];
+
+  // CNAME 后缀
+  var cnameQuery = useQuery({
+    queryKey: ['inpCnameSuffix'],
+    queryFn: function () {
+      return apis.inpCnameSuffix({});
+    },
+  });
+  var cnameSuffix = (cnameQuery.data && cnameQuery.data.data && cnameQuery.data.data.value) || CNAME_FALLBACK;
+
+  // 终端列表（对齐 v1 → inp/clientlist）
+  var listQuery = useQuery({
+    queryKey: ['inpClients', keyword, page, pageSize],
+    queryFn: function () {
+      var para = { pageNumber: page, pageSize: pageSize };
+      Object.assign(para, keyword);
+      return apis.inpClientList(para);
+    },
+  });
+  var clients = (listQuery.data && listQuery.data.data && listQuery.data.data.data) || [];
+  var total = (listQuery.data && listQuery.data.data && listQuery.data.data.total) || 0;
+
+  // 提交终端（对齐 v1 → inp/clientadmin）
+  var saveMutation = useMutation({
+    mutationFn: function (payload) {
+      var para = Object.assign({}, payload);
+      if (Object.keys(editCurr).length > 0) para.id = editCurr.id;
+      return apis.inpClientAdmin(para);
+    },
+    onSuccess: function (res) {
+      if (res.data && res.data.code === 200 && res.data.data && res.data.data.code === 200) {
+        toast({ title: '提交信息成功', type: 'success' });
+        setEditShow(false);
+        setEditCurr({});
+        setForm({});
+        queryClient.invalidateQueries({ queryKey: ['inpClients'] });
+      } else {
+        toast({ title: (res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '提交失败', type: 'error' });
+      }
+    },
+    onError: function (err) {
+      toast({ title: (err && err.message) || '提交失败', type: 'error' });
+    },
+  });
+
+  var onNew = function () {
+    setEditCurr({});
+    setForm({ state: true });
+    setEditShow(true);
+  };
+
+  var onEdit = function (row) {
+    var data = JSON.parse(JSON.stringify(row));
+    data.endpoint = data.endpoint ? data.endpoint.id : undefined;
+    setEditCurr(data);
+    setForm(data);
+    setEditShow(true);
+  };
+
+  var setField = function (key, value) {
+    setForm(function (f) { return Object.assign({}, f, { [key]: value }); });
+  };
+
+  var columns = [
+    { key: 'id', title: 'ID' },
+    { key: 'endpoint', title: '网络节点', render: function (v, row) { return row.endpoint ? row.endpoint.code : '-' } },
+    { key: 'remark', title: '客户端名称' },
+    { key: 'run', title: '运行命令', render: function (v, row) {
+        return (
+          <div style={{ fontSize: 12 }}>
+            <div style={{ color: 'var(--text-tertiary, #737373)', marginBottom: 4 }}>linux（在 windows 下将 npc 替换为 npc.exe）</div>
+            <pre style={{
+              padding: 8, background: 'var(--bg-tertiary, #f2f2f2)', borderRadius: 4,
+              margin: 0, fontSize: 11, fontFamily: 'var(--font-mono, monospace)',
+              overflowX: 'auto',
+            }}>
+              {'./npc install -server=' + (row.endpoint ? row.endpoint.code : '') + cnameSuffix + ':8024 -vkey=' + (row.vkey || '') + ' -type=tcp'}
+            </pre>
+            <div style={{ fontSize: 12, marginTop: 4 }}>
+              <strong>启动：</strong>npc start　　<strong>停止：</strong>npc stop
+            </div>
+          </div>
+        );
+      } },
+    { key: 'compress', title: '是否压缩', render: function (v) {
+        return <span style={{ color: v ? 'var(--success, #16a34a)' : 'var(--text-tertiary, #737373)' }}>{v ? '是' : '否'}</span>;
+      } },
+    { key: 'crypt', title: '数据加密', render: function (v) {
+        return <span style={{ color: v ? 'var(--success, #16a34a)' : 'var(--text-tertiary, #737373)' }}>{v ? '是' : '否'}</span>;
+      } },
+    { key: 'state', title: '可用', render: function (v) {
+        return <span style={{ color: v ? 'var(--success, #16a34a)' : 'var(--danger, #ef4444)' }}>{v ? '是' : '否'}</span>;
+      } },
+    { key: 'actions', title: '操作', render: function (v, row) {
+        return (
+          <Button size="sm" variant="light" color="primary" onPress={function () { onEdit(row); }}>
+            编辑
+          </Button>
+        );
+      } },
+  ];
+
+  return (
+    <div>
+      <PageHeader
+        title="网络终端管理"
+        subTitle="申请网络终端并绑定服务"
+        actions={
+          <Button size="sm" variant="solid" onPress={onNew}>
+            注册客户端
+          </Button>
+        }
+      />
+
+      {/* 提示 */}
+      <div style={{ color: 'var(--text-tertiary, #737373)', fontSize: 11, marginBottom: 16 }}>
+        免费用户可注册两个执行终端，每天总运行CU为500
+      </div>
+
+      {/* 搜索栏 */}
+      <div
+        style={{
+          display: 'flex', gap: 12, marginTop: 16, flexWrap: 'wrap',
+          padding: 'var(--space-md, 16px)', border: '1px solid var(--border, #e8e8e8)',
+          borderRadius: 'var(--radius, 8px)', background: 'var(--bg-secondary, #fafafa)',
+        }}
+      >
+        <Input
+          placeholder="执行客户端名称"
+          style={{ width: 200 }}
+          value={keyword.name__contains || ''}
+          onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { name__contains: v }); }); }}
+        />
+        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>快速搜索</Button>
+      </div>
+
+      {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
+      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || '加载失败'}</Alert>}
+
+      {!listQuery.isLoading && !listQuery.isError && (
+        <DataGrid
+          dataSource={clients}
+          columns={columns}
+          loading={listQuery.isFetching}
+          pagination={false}
+          pageSize={pageSize}
+        />
+      )}
+
+      {total > pageSize && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0' }}>
+          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>上一页</Button>
+          <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
+            第 {page} 页 / 共 {Math.ceil(total / pageSize)} 页
+          </span>
+          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>下一页</Button>
+        </div>
+      )}
+
+      {/* 注册/编辑终端 Modal */}
+      <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
+        <ModalContent>
+          <ModalHeader>客户端管理</ModalHeader>
+          <ModalBody>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <Input label="客户端名称" placeholder="客户端名称" value={form.remark || ''} onValueChange={function (v) { setField('remark', v); }} />
+              <div>
+                <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>客户端状态</span>
+                <Radio.Group
+                  value={form.state === undefined ? undefined : String(form.state)}
+                  onValueChange={function (v) { setField('state', v === 'true'); }}
+                >
+                  <Radio value="true">可用</Radio>
+                  <Radio value="false">禁用</Radio>
+                </Radio.Group>
+              </div>
+              <SelectRoot
+                label="网络节点"
+                placeholder="先选择你要配置的网络节点"
+                selectedKey={form.endpoint ? String(form.endpoint) : null}
+                onSelectionChange={function (s) { setField('endpoint', s === 'all' ? undefined : s); }}
+              >
+                <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
+                <SelectPopover>
+                  {settings.map(function (s) {
+                    return <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>;
+                  })}
+                </SelectPopover>
+              </SelectRoot>
+              <Input label="认证用户名" placeholder="认证用户名" description="留空则表示不受限制，仅限 Socks5、Web、HTTP 转发代理" value={form.u || ''} onValueChange={function (v) { setField('u', v); }} />
+              <Input label="认证密码" placeholder="认证密码" description="留空则表示不受限制，仅限 Socks5、Web、HTTP 转发代理" value={form.p || ''} onValueChange={function (v) { setField('p', v); }} />
+              <Input label="客户端验证密钥" placeholder="客户端验证密钥" value={form.vkey || ''} onValueChange={function (v) { setField('vkey', v); }} />
+            </div>
+          </ModalBody>
+          <ModalFooter>
+            <Button size="sm" variant="flat" onPress={function () { setEditShow(false); }}>取消</Button>
+            <Button
+              size="sm"
+              variant="solid"
+              isPending={saveMutation.isPending}
+              onPress={function () {
+                if (!form.remark) { toast({ title: '请输入客户端名称', type: 'warning' }); return; }
+                if (!form.endpoint) { toast({ title: '请选择网络节点', type: 'warning' }); return; }
+                saveMutation.mutate(form);
+              }}
+            >
+              立即提交
+            </Button>
+          </ModalFooter>
+        </ModalContent>
+      </ModalRoot>
+    </div>
+  );
+}
