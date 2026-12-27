@@ -70,7 +70,7 @@
     "check-icons": "node scripts/check-icons.mjs",
     "preview": "next start",
     "lint": "oxc check .",
-    "test": "vitest",
+    "test": "vitest run",
     "opennext:cloudflare": "npx @opennextjs/cloudflare build",
     "opennext:deploy:cloudflare": "npx @opennextjs/cloudflare deploy"
   },
