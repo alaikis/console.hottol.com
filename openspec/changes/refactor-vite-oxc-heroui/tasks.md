@@ -45,7 +45,7 @@
 
 > 每页重写：从 `extract/features.md` 取功能事实，`'use client'` 函数组件 + `useState`/`useEffect` + React Query + HeroUI 组件。数据获取 `useQuery` + `lib/apis`；表单 HeroUI 受控；表格 HeroUI 受控 data；弹窗 HeroUI Modal；提示 HeroUI Toast。逐域写 vitest。
 
-- [x] 4.1 公开页（4）：`/sso`（SSO 兑换 'use client'）、`/login`（重定向 /sso）、`/no-permission`（NoPermission）、404（not-found）
+- [x] 4.1 公开页（4）：`/sso`（SSO 兑换 'use client'）、`/login`（重定向 /sso）、`/no-permission`（NoPermission）、404（not-found）+ `/`（Home 工作台，仪表盘统计 + 服务导航 + 用量概览）
 - [x] 4.2 `/user/*` 域：IAM（Users）+ eiam（EIamProduct/Group/Endpoint）+ finance（Invs）+ order（Recharge）
 - [x] 4.3 `/devops/*` 域：sms（6 页）+ ses（3 页）+ storage（Endpoints/Buckets）
 - [x] 4.4 `/calc/*` + `/report/*` + `/files/generate/task`：scheduler（Job/Registry/ExecuteGroup）+ backup + report（TemplateList/RecordList）+ xls 生成
