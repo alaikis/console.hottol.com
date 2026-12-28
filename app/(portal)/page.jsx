@@ -7,11 +7,11 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@/lib/query';
-import { Button, Card, ProgressCircle, Spinner, Alert } from '@heroui/react';
+import { Button, ProgressCircle, Spinner, Alert } from '@heroui/react';
 import { useAuth } from '@/lib/auth';
 import apis from '@/lib/apis';
 import HttpPost from '@/lib/request';
-import { isKnownPortalHref } from '@/lib/portalNav';
+import { PORTAL_NAV } from '@/lib/portalNav';
 import { usePortalMenu } from '@/lib/usePortalMenu';
 
 // 资源中文元信息（对齐 v1 resourceMetaFor）
@@ -49,7 +49,6 @@ export default function HomePage() {
 
   // 用户菜单（与全局侧边栏共用 system/user/menu/list 查询，白名单过滤由 isKnownPortalHref 保证）
   var portalMenu = usePortalMenu();
-  var menuList = portalMenu.menuList;
 
   // 订单统计（对齐 v1 getOrderStats → system/order/list）
   var orderQuery = useQuery({
@@ -102,32 +101,25 @@ export default function HomePage() {
   var quotaState = dashboardQuery.isLoading ? 'loading' : (dashboardQuery.isError ? 'fail' : (isSuper ? 'ok' : 'skip'));
   var balanceState = dashboardQuery.isLoading ? 'loading' : (dashboardQuery.isError ? 'fail' : (isSuper ? 'ok' : 'skip'));
 
-  // 服务分组（对齐 v1 renderServiceGroups：按 group 分组，未分组归「其他服务」）
-  // 仅展示当前前端已实现的路由，过滤后端历史菜单（已删除/未迁移功能），避免死链与 404 prefetch
+  // 服务分组：复用侧边栏的菜单树（top 递归 + group 分组 + 已实现路由白名单），拍平每组叶子用于服务卡片
   var groups = function () {
-    var parentMenus = menuList.filter(function (m) { return m.level === 1; });
-    var level2Menus = menuList.filter(function (m) {
-      if (m.level !== 2) return false;
-      return isKnownPortalHref((m && (m.redirect_url || m.router)) || '');
-    });
-    var groupMap = {};
-    parentMenus.forEach(function (p) { groupMap[p.id] = p; });
-    var groupedServices = {};
-    var ungrouped = [];
-    level2Menus.forEach(function (child) {
-      var gid = child.group || 0;
-      if (gid && groupMap[gid]) {
-        if (!groupedServices[gid]) groupedServices[gid] = { parent: groupMap[gid], children: [] };
-        groupedServices[gid].children.push(child);
-      } else {
-        ungrouped.push(child);
-      }
-    });
-    var result = Object.keys(groupedServices).map(function (k) { return groupedServices[k]; });
-    if (ungrouped.length > 0) {
-      result.push({ parent: { id: 0, name: '其他服务', icon: 'fa-cubes' }, children: ungrouped });
-    }
-    return result;
+    var source = (portalMenu.groups && portalMenu.groups.length) ? portalMenu.groups : PORTAL_NAV;
+    var leavesOf = function (nodes, out) {
+      (nodes || []).forEach(function (n) {
+        if (n.children && n.children.length) leavesOf(n.children, out);
+        else if (n.href) out.push({ id: n.key, name: n.label, router: n.href, redirect_url: n.href, icon: n.icon || '' });
+      });
+      return out;
+    };
+    return source
+      .filter(function (g) { return g.key !== 'overview'; })
+      .map(function (g) {
+        return {
+          parent: { id: g.key, name: g.label, icon: '' },
+          children: leavesOf(g.children, []),
+        };
+      })
+      .filter(function (g) { return g.children.length > 0; });
   };
   var serviceGroups = groups();
 

@@ -1,5 +1,7 @@
-// portalNav.js — 全局侧边导航配置（SaaS 布局）与已实现路由白名单
-// 用途：PortalSidebar 渲染全局菜单；Home 服务导航过滤后端历史菜单中未实现的路由，避免 404 prefetch
+// portalNav.js — 全局侧边导航配置、路由白名单与后端菜单树构建
+// 后端菜单来源：system/user/menu/list（tb_menus）
+// 层级关系：top = 父菜单 ID（0 为根），level 仅作深度参考；group 后端注入的展示分组名（v1 模块名 / v2 中心名）
+
 export var PORTAL_NAV = [
   {
     key: 'overview',
@@ -74,6 +76,7 @@ export var PORTAL_NAV = [
     key: 'manage',
     label: '平台管理',
     children: [
+      { key: 'manage-home', label: '平台概览', href: '/manage' },
       { key: 'org-dept', label: '部门管理', href: '/manage/org/dept' },
       { key: 'org-member', label: '成员管理', href: '/manage/org/member' },
       { key: 'tenant', label: '租户管理', href: '/manage/tenant' },
@@ -92,13 +95,71 @@ export var PORTAL_NAV = [
 ];
 
 var KNOWN_HREFS = {};
+var HREF_GROUP_LABELS = {};
 PORTAL_NAV.forEach(function (group) {
   group.children.forEach(function (item) {
     KNOWN_HREFS[item.href] = true;
+    HREF_GROUP_LABELS[item.href] = group.label;
   });
 });
 // 动态路由（订单充值详情）前缀
 var KNOWN_DYNAMIC_PREFIXES = ['/user/finance/recharge'];
+
+// v1 后端 group 为模块 code；映射为界面分组名
+var MODULE_GROUP_LABELS = {
+  iam: '授权与身份',
+  auth: '授权与身份',
+  message: '消息服务',
+  messaging: '消息服务',
+  comm: '消息服务',
+  file: '文件与存储',
+  storage: '文件与存储',
+  report: '报表与统计',
+  scheduler: '计算与调度',
+  workflow: '工作流与运维',
+  inp: '网络与INP',
+  network: '网络与INP',
+  ai: 'AI 与翻译',
+  translate: '翻译服务',
+  others: '其他服务',
+  other: '其他服务',
+};
+
+// 分组展示顺序
+export var GROUP_ORDER = [
+  'IAM中心',
+  '消息中心',
+  '文件中心',
+  '运营中心',
+  'AI-BI中心',
+  '授权与身份',
+  '用户中心',
+  '消息服务',
+  '云服务',
+  '文件与存储',
+  '报表与统计',
+  '计算与调度',
+  '计算与报表',
+  '工作流与运维',
+  '网络与INP',
+  '网络与消息',
+  '授权与应用',
+  'AI 与翻译',
+  '翻译服务',
+  '其他服务',
+];
+
+// 无 group 字段时的名称关键词兜底（对齐旧版 SERVICE_GROUP_DEFS）
+var GROUP_KEYWORD_RULES = [
+  { label: '授权与身份', keywords: ['授权', '用户', '开发者', 'eiam', 'IAM'] },
+  { label: '消息服务', keywords: ['通讯服务', '短信', '邮件', '推送', '模板', '发送记录'] },
+  { label: '文件与存储', keywords: ['存储', '文件', '云盘', '文档'] },
+  { label: '报表与统计', keywords: ['报表', '统计', '报告'] },
+  { label: '翻译服务', keywords: ['翻译', '语料', '人工智能'] },
+  { label: '计算与调度', keywords: ['计算', '调度', '计划任务', '备份'] },
+  { label: '工作流与运维', keywords: ['商业服务', '工作流', '流程', '运维', '同步'] },
+  { label: '网络与INP', keywords: ['网络', '内网穿透', '穿透', 'INP'] },
+];
 
 export function normalizePortalHref(href) {
   if (!href) return '';
@@ -120,61 +181,186 @@ export function isKnownPortalHref(href) {
   });
 }
 
-// 将后端菜单列表（level 1 分组 + level 2 页面）转换为侧边栏分组：
-// - 保留后端 group/name/router 字段与排序
-// - 仅保留前端已实现路由（isKnownPortalHref 白名单）
-// - 若后端未返回任何可用项，回退到静态 PORTAL_NAV
+function groupLabelFromName(name) {
+  var text = String(name || '');
+  for (var i = 0; i < GROUP_KEYWORD_RULES.length; i++) {
+    var rule = GROUP_KEYWORD_RULES[i];
+    for (var j = 0; j < rule.keywords.length; j++) {
+      if (text.indexOf(rule.keywords[j]) !== -1) return rule.label;
+    }
+  }
+  return '';
+}
+
+function resolveGroupLabel(m, byId) {
+  // 1) 自身 group 字段（v2 中文中心名 / v1 模块 code）
+  var raw = m && m.group;
+  if (typeof raw === 'string' && raw.trim() && !/^\d+$/.test(raw.trim())) {
+    var key = raw.trim();
+    if (MODULE_GROUP_LABELS[key]) return MODULE_GROUP_LABELS[key];
+    return key;
+  }
+  // 2) 父级链上的 group
+  var cur = m;
+  var guard = 0;
+  while (cur && cur.top && byId[cur.top] && guard < 20) {
+    cur = byId[cur.top];
+    guard++;
+    var pg = cur && cur.group;
+    if (typeof pg === 'string' && pg.trim() && !/^\d+$/.test(pg.trim())) {
+      var pkey = pg.trim();
+      return MODULE_GROUP_LABELS[pkey] || pkey;
+    }
+  }
+  // 3) 已实现路由对应的静态分组
+  var href = normalizePortalHref((m && (m.redirect_url || m.router)) || '');
+  if (href && HREF_GROUP_LABELS[href]) return HREF_GROUP_LABELS[href];
+  // 4) 名称关键词兜底
+  var kw = groupLabelFromName(m && m.name);
+  if (kw) return kw;
+  return '其他服务';
+}
+
+// 将后端菜单列表（tb_menus）按 top 构造成树，再按 group 展示分组：
+// - 任意深度递归（top 指向父 id，0 为根）
+// - 保留后端名称/排序/图标；`group` 仅用于展示分组，不参与父子关系
+// - 仅保留已实现路由的叶子（isKnownPortalHref 白名单）；有子级的父节点即使无路由也保留
+// - 若后端无任何可用节点，回退静态 PORTAL_NAV
 export function buildPortalNavGroups(menuList) {
   var list = Array.isArray(menuList) ? menuList : [];
-  var parents = {};
-  var parentOrder = [];
-  list.forEach(function (m) {
-    if (m && m.level === 1 && m.id != null) {
-      parents[m.id] = m;
-      parentOrder.push(m.id);
+  if (list.length === 0) return PORTAL_NAV;
+
+  var byId = {};
+  var orderIndex = {};
+  list.forEach(function (m, idx) {
+    if (m && m.id != null) {
+      byId[m.id] = m;
+      orderIndex[m.id] = idx;
     }
   });
 
-  var grouped = {};
-  var ungrouped = [];
+  var childrenMap = {};
+  list.forEach(function (m) {
+    if (!m || m.id == null) return;
+    var pid = m.top;
+    if (pid && Number(pid) !== 0 && String(pid) !== String(m.id) && byId[pid]) {
+      if (!childrenMap[pid]) childrenMap[pid] = [];
+      childrenMap[pid].push(m);
+    }
+  });
+
+  var sortMenus = function (arr) {
+    return arr.slice().sort(function (a, b) {
+      var sa = Number(a && a.sort != null ? a.sort : 0);
+      var sb = Number(b && b.sort != null ? b.sort : 0);
+      if (sa !== sb) return sa - sb;
+      return (orderIndex[a.id] || 0) - (orderIndex[b.id] || 0);
+    });
+  };
+
   var seenHref = { '/': true };
-  var hasAny = false;
-  list.forEach(function (m) {
-    if (!m || m.level !== 2) return;
+  var seenIds = {};
+
+  var buildNode = function (m) {
+    if (!m || m.id == null || seenIds[m.id]) return null;
+    seenIds[m.id] = true;
+    var childNodes = [];
+    var rawKids = childrenMap[m.id] || [];
+    sortMenus(rawKids).forEach(function (k) {
+      var kn = buildNode(k);
+      if (kn) childNodes.push(kn);
+    });
     var href = normalizePortalHref(m.redirect_url || m.router || '');
-    if (!href || !isKnownPortalHref(href) || seenHref[href]) return;
-    seenHref[href] = true;
-    hasAny = true;
-    var item = {
-      key: m.id != null ? String(m.id) : href,
-      label: m.name || href,
-      href: href,
-    };
-    var gid = m.group || 0;
-    if (gid && parents[gid]) {
-      if (!grouped[gid]) {
-        grouped[gid] = {
-          key: String(gid),
-          label: parents[gid].name || '服务',
-          children: [],
-        };
-      }
-      grouped[gid].children.push(item);
-    } else {
-      ungrouped.push(item);
+    var validHref = '';
+    if (href && href !== '/' && isKnownPortalHref(href) && !seenHref[href]) {
+      validHref = href;
+      seenHref[href] = true;
     }
+    if (childNodes.length === 0 && !validHref) return null;
+    var node = {
+      key: 'm-' + m.id,
+      label: m.name || validHref || '未命名',
+      href: validHref,
+      icon: m.icon || '',
+    };
+    if (childNodes.length) node.children = childNodes;
+    return node;
+  };
+
+  var roots = list
+    .filter(function (m) {
+      if (!m || m.id == null) return false;
+      return !m.top || Number(m.top) === 0 || !byId[m.top];
+    })
+    .slice()
+    .sort(function (a, b) {
+      var sa = Number(a.sort != null ? a.sort : 0);
+      var sb = Number(b.sort != null ? b.sort : 0);
+      if (sa !== sb) return sa - sb;
+      return (orderIndex[a.id] || 0) - (orderIndex[b.id] || 0);
+    });
+
+  var groupMap = {};
+  var groupSeenOrder = [];
+  var anyNode = false;
+
+  roots.forEach(function (r) {
+    var node = buildNode(r);
+    if (!node) return;
+    anyNode = true;
+    var label = resolveGroupLabel(r, byId);
+    if (!groupMap[label]) {
+      groupMap[label] = { key: 'grp-' + label, label: label, children: [] };
+      groupSeenOrder.push(label);
+    }
+    groupMap[label].children.push(node);
   });
 
-  if (!hasAny) return PORTAL_NAV;
+  if (!anyNode) return PORTAL_NAV;
+
+  var orderedLabels = groupSeenOrder.slice().sort(function (a, b) {
+    var ia = GROUP_ORDER.indexOf(a);
+    var ib = GROUP_ORDER.indexOf(b);
+    if (ia < 0) ia = 999;
+    if (ib < 0) ib = 999;
+    if (ia !== ib) return ia - ib;
+    return groupSeenOrder.indexOf(a) - groupSeenOrder.indexOf(b);
+  });
 
   var groups = [
-    { key: 'overview', label: '概览', children: [{ key: 'home', label: '工作台', href: '/' }] },
+    { key: 'overview', label: '概览', children: [{ key: 'home', label: '工作台', href: '/', children: [] }] },
   ];
-  parentOrder.forEach(function (gid) {
-    if (grouped[gid] && grouped[gid].children.length) groups.push(grouped[gid]);
+  orderedLabels.forEach(function (label) {
+    groups.push(groupMap[label]);
   });
-  if (ungrouped.length) {
-    groups.push({ key: 'ungrouped', label: '其他服务', children: ungrouped });
-  }
   return groups;
+}
+
+export function getAdminPortalGroup() {
+  for (var i = 0; i < PORTAL_NAV.length; i++) {
+    if (PORTAL_NAV[i].key === 'manage') return PORTAL_NAV[i];
+  }
+  return null;
+}
+
+// 合并静态管理区（仅超管可见），并去掉与后端菜单重复的 href
+export function appendAdminPortalGroup(groups, includeAdmin) {
+  if (!includeAdmin) return groups;
+  var base = Array.isArray(groups) ? groups.slice() : [];
+  var existing = {};
+  var collect = function (nodes) {
+    (nodes || []).forEach(function (n) {
+      if (n.href) existing[n.href] = true;
+      if (n.children) collect(n.children);
+    });
+  };
+  base.forEach(function (g) { collect(g.children); });
+  var admin = getAdminPortalGroup();
+  if (!admin) return base;
+  var children = (admin.children || []).filter(function (item) {
+    return !existing[item.href];
+  });
+  if (children.length === 0) return base;
+  if (base.some(function (g) { return g.label === admin.label; })) return base;
+  return base.concat([{ key: 'manage', label: admin.label, children: children }]);
 }

@@ -16,7 +16,18 @@ vi.mock('@/lib/request', function () {
         return Promise.resolve({ data: { code: 200, data: { id: 1, nickName: 'tester', superUser: false } }, status: 200, headers: {}, config: {} });
       }
       if (url === 'system/user/menu/list') {
-        return Promise.resolve({ data: { code: 200, data: [{ id: 1, name: '首页', level: 2, router: '/' }] }, status: 200, headers: {}, config: {} });
+        return Promise.resolve({
+          data: {
+            code: 200,
+            data: [
+              { id: 1, name: '用户中心', top: 0, level: 1, group: '用户中心' },
+              { id: 11, name: '用户管理', top: 1, level: 2, group: '用户中心', router: '/user/manage' },
+            ],
+          },
+          status: 200,
+          headers: {},
+          config: {},
+        });
       }
       if (url === 'system/order/list') {
         return Promise.resolve({ data: { code: 200, data: { total: 1, data: [{ id: 1, product_name: '测试商品', amount: 10, fulfill: false }] } }, status: 200, headers: {}, config: {} });
@@ -46,6 +57,6 @@ describe('Home 查询数据读取（分页/单对象解包）', () => {
     });
     expect(utils.container.textContent).toContain('¥5.00');
     expect(utils.container.textContent).toContain('tester');
-    expect(utils.container.textContent).toContain('首页');
+    expect(utils.container.textContent).toContain('用户管理');
   });
 });
