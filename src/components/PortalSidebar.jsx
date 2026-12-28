@@ -5,7 +5,7 @@ import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 // - 菜单来自后台 system/user/menu/list（经 buildPortalNavGroups 按 top 递归建树 + group 分组 + 白名单）
 // - 支持折叠为 56px 图标栏；折叠态 hover/点击弹出 popup 子菜单（flyout）
 // - 展开态支持任意层级菜单节点展开/收起；超管追加静态「平台管理」分组
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -69,6 +69,26 @@ function resolveGroupIcon(group) {
 function FlyoutNavNode({ node, pathname, onNavigate }) { useI18nTick();
   var hasChildren = !!(node.children && node.children.length);
   var [open, setOpen] = useState(false);
+  var closeTimer = useRef(null);
+  var openNow = function () {
+    if (closeTimer.current) {
+      clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+    setOpen(true);
+  };
+  var scheduleClose = function () {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(function () {
+      closeTimer.current = null;
+      setOpen(false);
+    }, 220);
+  };
+  useEffect(function () {
+    return function () {
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+    };
+  }, []);
 
   if (!hasChildren) {
     if (!node.href) return null;
@@ -92,8 +112,8 @@ function FlyoutNavNode({ node, pathname, onNavigate }) { useI18nTick();
   return (
     <li
       className="portal-flyout-node"
-      onMouseEnter={function () { setOpen(true); }}
-      onMouseLeave={function () { setOpen(false); }}
+      onMouseEnter={openNow}
+      onMouseLeave={scheduleClose}
     >
       {node.href ? (
         <div className="portal-nav-row">
@@ -111,7 +131,7 @@ function FlyoutNavNode({ node, pathname, onNavigate }) { useI18nTick();
             className="portal-nav-caret-btn"
             aria-label={open ? t('收起') : t('展开')}
             aria-expanded={open}
-            onFocus={function () { setOpen(true); }}
+            onFocus={openNow}
             onClick={function () { setOpen(!open); }}
           >
             <span className={open ? 'portal-nav-caret is-open' : 'portal-nav-caret'} />
@@ -122,7 +142,7 @@ function FlyoutNavNode({ node, pathname, onNavigate }) { useI18nTick();
           type="button"
           className={'portal-flyout-row' + (open ? ' is-open' : '') + (activeDesc ? ' is-active' : '')}
           aria-expanded={open}
-          onFocus={function () { setOpen(true); }}
+          onFocus={openNow}
           onClick={function () { setOpen(!open); }}
         >
           <span className="portal-nav-row-label">{t(node.label)}</span>
@@ -130,7 +150,11 @@ function FlyoutNavNode({ node, pathname, onNavigate }) { useI18nTick();
         </button>
       )}
       {open && (
-        <div className="portal-flyout-sub">
+        <div
+          className="portal-flyout-sub"
+          onMouseEnter={openNow}
+          onMouseLeave={scheduleClose}
+        >
           <div className="portal-flyout" role="menu" aria-label={t(node.label)}>
             <div className="portal-flyout-title">{t(node.label)}</div>
             <ul className="portal-nav-list portal-flyout-list">
@@ -239,12 +263,34 @@ export function PortalSidebar() { useI18nTick();
   var menu = usePortalMenu();
   var [collapsed, setCollapsed] = useState(false);
   var [flyoutKey, setFlyoutKey] = useState(null);
+  var railTimer = useRef(null);
 
   useEffect(function () {
     try {
       if (localStorage.getItem(COLLAPSE_KEY) === '1') setCollapsed(true);
     } catch (e) {}
   }, []);
+
+  useEffect(function () {
+    return function () {
+      if (railTimer.current) clearTimeout(railTimer.current);
+    };
+  }, []);
+
+  var openRail = function (key) {
+    if (railTimer.current) {
+      clearTimeout(railTimer.current);
+      railTimer.current = null;
+    }
+    setFlyoutKey(key);
+  };
+  var scheduleCloseRail = function (key) {
+    if (railTimer.current) clearTimeout(railTimer.current);
+    railTimer.current = setTimeout(function () {
+      railTimer.current = null;
+      setFlyoutKey(function (cur) { return cur === key ? null : cur; });
+    }, 220);
+  };
 
   // 平台管理菜单已移至 Header 右侧「管理区」Dropdown（仅超管），侧边栏不再展示
   var groups = (menu.groups || PORTAL_NAV).filter(function (g) {
@@ -257,6 +303,10 @@ export function PortalSidebar() { useI18nTick();
   });
 
   var toggleCollapsed = function () {
+    if (railTimer.current) {
+      clearTimeout(railTimer.current);
+      railTimer.current = null;
+    }
     setFlyoutKey(null);
     setCollapsed(function (prev) {
       var next = !prev;
@@ -300,10 +350,8 @@ export function PortalSidebar() { useI18nTick();
               <div
                 key={group.key}
                 className="portal-rail-item"
-                onMouseEnter={function () { setFlyoutKey(group.key); }}
-                onMouseLeave={function () {
-                  setFlyoutKey(function (cur) { return cur === group.key ? null : cur; });
-                }}
+                onMouseEnter={function () { openRail(group.key); }}
+                onMouseLeave={function () { scheduleCloseRail(group.key); }}
               >
                 <button
                   type="button"
@@ -311,15 +359,21 @@ export function PortalSidebar() { useI18nTick();
                   aria-label={t(group.label)}
                   title={t(group.label)}
                   aria-expanded={open}
-                  onFocus={function () { setFlyoutKey(group.key); }}
-                  onClick={function () { setFlyoutKey(open ? null : group.key); }}
+                  onFocus={function () { openRail(group.key); }}
+                  onClick={function () { open ? setFlyoutKey(null) : openRail(group.key); }}
                 >
                   <span className="portal-rail-mark" aria-hidden="true">
                     <GroupIcon size={15} strokeWidth={1.75} />
                   </span>
                 </button>
                 {open && (
-                  <div className="portal-flyout" role="menu" aria-label={t(group.label)}>
+                  <div
+                    className="portal-flyout"
+                    role="menu"
+                    aria-label={t(group.label)}
+                    onMouseEnter={function () { openRail(group.key); }}
+                    onMouseLeave={function () { scheduleCloseRail(group.key); }}
+                  >
                     <div className="portal-flyout-title">
                       <span className="portal-nav-label-icon" aria-hidden="true">
                         <GroupIcon size={13} strokeWidth={1.75} />
@@ -333,7 +387,13 @@ export function PortalSidebar() { useI18nTick();
                             key={item.key}
                             node={item}
                             pathname={pathname}
-                            onNavigate={function () { setFlyoutKey(null); }}
+                            onNavigate={function () {
+                              if (railTimer.current) {
+                                clearTimeout(railTimer.current);
+                                railTimer.current = null;
+                              }
+                              setFlyoutKey(null);
+                            }}
                           />
                         );
                       })}
