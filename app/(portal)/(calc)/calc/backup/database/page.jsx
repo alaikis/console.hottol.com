@@ -6,18 +6,17 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Button, Input, Textarea, Radio, Checkbox, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
-} from '@heroui/react';
+  Button, Input, TextArea, Radio, Checkbox, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 
 export default function DatabaseBackupPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
 
   var [keyword, setKeyword] = useState({});
   var [page, setPage] = useState(1);
@@ -195,7 +194,7 @@ export default function DatabaseBackupPage() {
 
       {/* 新增/编辑备份任务 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>数据库备份任务管理</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -225,7 +224,7 @@ export default function DatabaseBackupPage() {
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
                 <SelectPopover>
                   {auths.map(function (a) {
-                    return <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>;
+                    return <div data-select-item key={a.id}>{a.name}</div>;
                   })}
                 </SelectPopover>
               </SelectRoot>
@@ -265,7 +264,7 @@ export default function DatabaseBackupPage() {
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
                 <SelectPopover>
                   {groups.map(function (g) {
-                    return <SelectItem key={g.id} value={g.id}>{g.title}</SelectItem>;
+                    return <div data-select-item key={g.id}>{g.title}</div>;
                   })}
                 </SelectPopover>
               </SelectRoot>
@@ -277,7 +276,7 @@ export default function DatabaseBackupPage() {
                 onValueChange={function (v) { setField('scheduler_formula', v); }}
                 isDisabled={!!editCurr.id}
               />
-              <Textarea
+              <TextArea
                 label="通道说明"
                 placeholder="通道说明"
                 value={form.brief || ''}
@@ -303,7 +302,7 @@ export default function DatabaseBackupPage() {
               立即提交
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
     </div>
   );

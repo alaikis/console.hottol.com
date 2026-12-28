@@ -7,14 +7,13 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Button, Input, Spinner, Alert,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
-} from '@heroui/react';
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
 import { AdminCredGuard } from '@/components/AdminCredGuard';
 import { useAdminCred } from '@/lib/useAdminCred';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import { getMemberList, moveMember, disableMember } from '@/lib/apis';
 
 function fmtTime(v) {
@@ -26,7 +25,7 @@ function fmtTime(v) {
 
 export default function ManageOrgMemberPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
   var confirm = useConfirm();
   var { hasCred, missing } = useAdminCred();
 

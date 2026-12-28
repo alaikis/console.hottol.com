@@ -6,14 +6,13 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Button, Input, Textarea, Radio, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
-} from '@heroui/react';
+  Button, Input, TextArea, Radio, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContainer,
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 
 const SMS_TYPES = [
@@ -25,7 +24,7 @@ const SMS_TYPES = [
 
 export default function SmsTemplatePage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
   var confirm = useConfirm();
 
   var [keyword, setKeyword] = useState({});
@@ -193,7 +192,7 @@ export default function SmsTemplatePage() {
           <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
           <SelectPopover>
             {apps.map(function (a) {
-              return <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>;
+              return <div data-select-item key={a.id}>{a.name}</div>;
             })}
           </SelectPopover>
         </SelectRoot>
@@ -225,7 +224,7 @@ export default function SmsTemplatePage() {
 
       {/* 新增/编辑模板 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>短信模板管理</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -234,7 +233,7 @@ export default function SmsTemplatePage() {
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
                 <SelectPopover>
                   {apps.map(function (a) {
-                    return <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>;
+                    return <div data-select-item key={a.id}>{a.name}</div>;
                   })}
                 </SelectPopover>
               </SelectRoot>
@@ -249,7 +248,7 @@ export default function SmsTemplatePage() {
                   })}
                 </Radio.Group>
               </div>
-              <Textarea
+              <TextArea
                 label="短信模板"
                 placeholder="请输入短信模板"
                 value={form.template || ''}
@@ -257,7 +256,7 @@ export default function SmsTemplatePage() {
                 rows={8}
                 description='示例：{1}为您的登陆验证码，请于{2}分钟内填写，如非本人操作，请忽略本短信。'
               />
-              <Textarea
+              <TextArea
                 label="模板备注"
                 placeholder="请输入模板备注"
                 value={form.remark || ''}
@@ -282,7 +281,7 @@ export default function SmsTemplatePage() {
               提交短信模板信息
             </Button>
           </div>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
 
       <ConfirmDialog

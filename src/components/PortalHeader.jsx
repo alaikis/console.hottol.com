@@ -6,14 +6,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Avatar, Dropdown, Menu, Button, useToast } from "@heroui/react";
+import { Avatar, Dropdown, Menu, Button, toast } from "@heroui/react";
 import { useAuth } from "@/lib/auth";
 import { clearSsoRedirectGuard } from "@/lib/request";
 import { useLakerI18n } from "@/app/providers";
 
 export function PortalHeader() {
   var auth = useAuth();
-  var toast = useToast();
+
   var router = useRouter();
   var i18n = useLakerI18n();
   var [userMenuOpen, setUserMenuOpen] = useState(false);

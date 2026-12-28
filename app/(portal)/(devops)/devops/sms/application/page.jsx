@@ -7,17 +7,16 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Button, Input, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
-} from '@heroui/react';
+  ModalRoot, ModalBody, ModalHeader, ModalContainer,
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 
 export default function SmsApplicationPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
 
   var [keyword, setKeyword] = useState({});
   var [page, setPage] = useState(1);
@@ -164,7 +163,7 @@ export default function SmsApplicationPage() {
           <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
           <SelectPopover>
             {channels.map(function (c) {
-              return <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>;
+              return <div data-select-item key={c.id}>{c.name}</div>;
             })}
           </SelectPopover>
         </SelectRoot>
@@ -196,7 +195,7 @@ export default function SmsApplicationPage() {
 
       {/* 新增/编辑应用 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>短信应用管理</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -214,7 +213,7 @@ export default function SmsApplicationPage() {
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
                 <SelectPopover>
                   {channels.map(function (c) {
-                    return <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>;
+                    return <div data-select-item key={c.id}>{c.name}</div>;
                   })}
                 </SelectPopover>
               </SelectRoot>
@@ -256,7 +255,7 @@ export default function SmsApplicationPage() {
               提交短信应用信息
             </Button>
           </div>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
     </div>
   );

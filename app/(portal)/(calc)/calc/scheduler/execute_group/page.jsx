@@ -6,17 +6,17 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Button, Input, Textarea, Radio, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
+  Button, Input, TextArea, Radio, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
 } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 
 export default function SchedulerExecuteGroupPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
 
   var [keyword, setKeyword] = useState({});
   var [page, setPage] = useState(1);
@@ -166,7 +166,7 @@ export default function SchedulerExecuteGroupPage() {
 
       {/* 新增/编辑执行组 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>定时任务执行组管理</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -210,7 +210,7 @@ export default function SchedulerExecuteGroupPage() {
                   <Radio value="1">手动配置</Radio>
                 </Radio.Group>
               </div>
-              <Textarea
+              <TextArea
                 label="执行器地址列表"
                 placeholder="执行器地址列表"
                 description="地址样式：http://ip:8999，多个执行器使用英文逗号相隔"
@@ -237,7 +237,7 @@ export default function SchedulerExecuteGroupPage() {
               立即提交
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
     </div>
   );

@@ -8,7 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Button, Input, Spinner, Alert } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 
 // 简易 HTML 净化（对齐 v1 sanitizeHtml：移除 script 标签与 on* 事件处理器）
@@ -21,7 +21,7 @@ function sanitizeHtml(html) {
 }
 
 export default function SesRecordsPage() {
-  var toast = useToast();
+
   var [keyword, setKeyword] = useState({});
   var [page, setPage] = useState(1);
   var [pageSize, setPageSize] = useState(20);

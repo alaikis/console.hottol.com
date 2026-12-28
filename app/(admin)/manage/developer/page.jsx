@@ -5,15 +5,15 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Button, Input, Textarea, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
+  Button, Input, TextArea, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
 } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
 import { AdminCredGuard } from '@/components/AdminCredGuard';
 import { useAdminCred } from '@/lib/useAdminCred';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import {
   getDeveloperAppList, createDeveloperApp, rotateDeveloperSecret, setDeveloperRateLimit,
 } from '@/lib/apis';
@@ -27,7 +27,7 @@ function fmtTime(v) {
 
 export default function ManageDeveloperPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
   var confirm = useConfirm();
   var { hasCred, missing } = useAdminCred();
 
@@ -219,12 +219,12 @@ export default function ManageDeveloperPage() {
 
       {/* 新增应用 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>新增应用</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <Input label="应用名称" placeholder="请输入应用名称" value={form.name || ''} onValueChange={function (v) { setField('name', v); }} />
-              <Textarea label="应用说明" placeholder="请输入应用说明" value={form.description || ''} onValueChange={function (v) { setField('description', v); }} rows={4} />
+              <TextArea label="应用说明" placeholder="请输入应用说明" value={form.description || ''} onValueChange={function (v) { setField('description', v); }} rows={4} />
               <Input label="回调地址" placeholder="如 https://example.com/callback" value={form.redirect_uri || ''} onValueChange={function (v) { setField('redirect_uri', v); }} />
             </div>
           </ModalBody>
@@ -242,12 +242,12 @@ export default function ManageDeveloperPage() {
               创建
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
 
       {/* 密钥轮转 Modal */}
       <ModalRoot isOpen={rotateShow} onClose={function () { setRotateShow(false); setRotateCurr(null); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>密钥轮转：{rotateCurr ? rotateCurr.name : ''}</ModalHeader>
           <ModalBody>
             <div style={{ padding: 12, color: 'var(--text-secondary, #525252)', fontSize: 13 }}>
@@ -266,7 +266,7 @@ export default function ManageDeveloperPage() {
               轮转密钥
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
 
       <ConfirmDialog

@@ -6,18 +6,17 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Button, Input, Textarea, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
-} from '@heroui/react';
+  Button, Input, TextArea, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 
 export default function SesAccountPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
 
   var [keyword, setKeyword] = useState({});
   var [page, setPage] = useState(1);
@@ -161,7 +160,7 @@ export default function SesAccountPage() {
           <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
           <SelectPopover>
             {domains.map(function (d) {
-              return <SelectItem key={d.id} value={d.id}>{d.domain ? d.domain + ' - ' + (d.name || '') : String(d.id)}</SelectItem>;
+              return <div data-select-item key={d.id}>{d.domain ? d.domain + ' - ' + (d.name || '') : String(d.id)}</div>;
             })}
           </SelectPopover>
         </SelectRoot>
@@ -193,7 +192,7 @@ export default function SesAccountPage() {
 
       {/* 新增帐户 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>发件人管理</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -207,7 +206,7 @@ export default function SesAccountPage() {
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
                 <SelectPopover>
                   {domains.map(function (d) {
-                    return <SelectItem key={d.id} value={d.id}>{(d.domain ? d.domain : '') + ' - ' + (d.name || '')}</SelectItem>;
+                    return <div data-select-item key={d.id}>{(d.domain ? d.domain : '') + ' - ' + (d.name || '')}</div>;
                   })}
                 </SelectPopover>
               </SelectRoot>
@@ -232,18 +231,18 @@ export default function SesAccountPage() {
               提交发件人信息
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
 
       {/* 发送测试 Modal */}
       <ModalRoot isOpen={sendShow} onClose={function () { setSendShow(false); setSendCurr({}); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>发送测试邮件</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <Input label="邮件主题" placeholder="请输入邮件主题" value={sendForm.subject || ''} onValueChange={function (v) { setSendField('subject', v); }} />
-              <Textarea label="邮件内容" placeholder="请输入邮件内容" value={sendForm.content || ''} onValueChange={function (v) { setSendField('content', v); }} rows={8} />
-              <Textarea label="收件人" placeholder="请输入收件人" description="多个邮箱使用英文逗号分隔" value={sendForm.destination || ''} onValueChange={function (v) { setSendField('destination', v); }} rows={3} />
+              <TextArea label="邮件内容" placeholder="请输入邮件内容" value={sendForm.content || ''} onValueChange={function (v) { setSendField('content', v); }} rows={8} />
+              <TextArea label="收件人" placeholder="请输入收件人" description="多个邮箱使用英文逗号分隔" value={sendForm.destination || ''} onValueChange={function (v) { setSendField('destination', v); }} rows={3} />
             </div>
           </ModalBody>
           <ModalFooter>
@@ -262,7 +261,7 @@ export default function SesAccountPage() {
               发送测试邮件
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
     </div>
   );

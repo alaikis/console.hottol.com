@@ -10,7 +10,7 @@ import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { AdminCredGuard } from '@/components/AdminCredGuard';
 import { useAdminCred } from '@/lib/useAdminCred';
-import { adminSystemConfigList } from '@/lib/apis';
+import apis from '@/lib/apis';
 
 function fmtTime(v) {
   if (!v) return '-';
@@ -32,7 +32,7 @@ export default function ManageSystemConfigPage() {
     queryFn: function () {
       var para = { pageNumber: page, pageSize: pageSize };
       Object.assign(para, keyword);
-      return adminSystemConfigList(para);
+      return apis.adminSystemConfigList(para);
     },
     enabled: hasCred,
     retry: false,

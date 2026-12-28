@@ -7,17 +7,16 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Button, Input, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
-} from '@heroui/react';
+  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 
 export default function StorageEndpointPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
 
   var [keyword, setKeyword] = useState({});
   var [page, setPage] = useState(1);
@@ -154,7 +153,7 @@ export default function StorageEndpointPage() {
           <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
           <SelectPopover>
             {channels.map(function (c) {
-              return <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>;
+              return <div data-select-item key={c.id}>{c.name}</div>;
             })}
           </SelectPopover>
         </SelectRoot>
@@ -186,7 +185,7 @@ export default function StorageEndpointPage() {
 
       {/* 新增/编辑节点 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>存储节点管理</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -201,7 +200,7 @@ export default function StorageEndpointPage() {
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
                 <SelectPopover>
                   {channels.map(function (c) {
-                    return <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>;
+                    return <div data-select-item key={c.id}>{c.name}</div>;
                   })}
                 </SelectPopover>
               </SelectRoot>
@@ -216,7 +215,7 @@ export default function StorageEndpointPage() {
                   <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
                   <SelectPopover>
                     {visibleSystem.map(function (e) {
-                      return <SelectItem key={e.id} value={e.id}>{e.name + ' - ' + e.code}</SelectItem>;
+                      return <div data-select-item key={e.id}>{e.name + ' - ' + e.code}</div>;
                     })}
                   </SelectPopover>
                 </SelectRoot>
@@ -238,7 +237,7 @@ export default function StorageEndpointPage() {
               提交存储节点信息
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
     </div>
   );

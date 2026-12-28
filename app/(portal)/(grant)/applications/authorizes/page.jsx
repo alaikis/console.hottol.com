@@ -7,12 +7,12 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Button, Input, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
+  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
 } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 
 function fmtTime(v) {
@@ -24,7 +24,7 @@ function fmtTime(v) {
 
 export default function DeveloperAuthorizesPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
   var confirm = useConfirm();
 
   var [keyword, setKeyword] = useState({});
@@ -160,7 +160,7 @@ export default function DeveloperAuthorizesPage() {
 
       {/* 生成开发者 Modal（对齐 v1：终端 ID 输入） */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>生成新的授权</ModalHeader>
           <ModalBody>
             <Input
@@ -183,7 +183,7 @@ export default function DeveloperAuthorizesPage() {
               生成新的授权
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
 
       <ConfirmDialog

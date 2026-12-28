@@ -7,18 +7,17 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Button, Input, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
-} from '@heroui/react';
+  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 
 export default function SesDomainPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
   var confirm = useConfirm();
 
   var [keyword, setKeyword] = useState({});
@@ -181,7 +180,7 @@ export default function SesDomainPage() {
           <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
           <SelectPopover>
             {channels.map(function (c) {
-              return <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>;
+              return <div data-select-item key={c.id}>{c.name}</div>;
             })}
           </SelectPopover>
         </SelectRoot>
@@ -213,7 +212,7 @@ export default function SesDomainPage() {
 
       {/* 新增域名 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>邮件域名管理</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -227,7 +226,7 @@ export default function SesDomainPage() {
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
                 <SelectPopover>
                   {channels.map(function (c) {
-                    return <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>;
+                    return <div data-select-item key={c.id}>{c.name}</div>;
                   })}
                 </SelectPopover>
               </SelectRoot>
@@ -250,12 +249,12 @@ export default function SesDomainPage() {
               提交邮件域名信息
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
 
       {/* 配置参数 Modal（对齐 v1 attrtable） */}
       <ModalRoot isOpen={attrShow} onClose={function () { setAttrShow(false); setAttrRow(null); }} size="lg">
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>域名解析配置参数</ModalHeader>
           <ModalBody>
             {attrsQuery.isLoading ? (
@@ -294,7 +293,7 @@ export default function SesDomainPage() {
           <ModalFooter>
             <Button size="sm" variant="flat" onPress={function () { setAttrShow(false); setAttrRow(null); }}>关闭</Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
 
       <ConfirmDialog

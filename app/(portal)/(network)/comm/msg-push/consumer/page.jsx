@@ -6,13 +6,12 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Button, Input, Textarea, Radio, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
-} from '@heroui/react';
+  Button, Input, TextArea, Radio, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 
 function fmtTime(v) {
@@ -24,7 +23,7 @@ function fmtTime(v) {
 
 export default function MsgPushConsumerPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
 
   var [keyword, setKeyword] = useState({});
   var [page, setPage] = useState(1);
@@ -215,7 +214,7 @@ export default function MsgPushConsumerPage() {
 
       {/* 新增/编辑受众 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>目标受众在线管理</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -241,7 +240,7 @@ export default function MsgPushConsumerPage() {
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
                 <SelectPopover>
                   {channels.map(function (c) {
-                    return <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>;
+                    return <div data-select-item key={c.id}>{c.name}</div>;
                   })}
                 </SelectPopover>
               </SelectRoot>
@@ -273,12 +272,12 @@ export default function MsgPushConsumerPage() {
               立即提交
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
 
       {/* 发送测试 Modal */}
       <ModalRoot isOpen={testShow} onClose={function () { setTestShow(false); setTestCurr(null); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>受众消息发送测试</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -296,7 +295,7 @@ export default function MsgPushConsumerPage() {
                   <Radio value="html">HTML</Radio>
                 </Radio.Group>
               </div>
-              <Textarea
+              <TextArea
                 label="消息内容"
                 placeholder="消息内容"
                 value={testForm.arguments || ''}
@@ -320,7 +319,7 @@ export default function MsgPushConsumerPage() {
               立即推送
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
     </div>
   );

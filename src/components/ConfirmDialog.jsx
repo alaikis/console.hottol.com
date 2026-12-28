@@ -10,6 +10,7 @@ import {
   ModalRoot,
   ModalBody,
   ModalFooter,
+  ModalContainer,
   Button,
 } from '@heroui/react';
 
@@ -31,35 +32,37 @@ export function ConfirmDialog({
       onOpenChange={(isOpen) => { if (!isOpen && onCancel) onCancel(); }}
       {...rest}
     >
-      <ModalBody>
-        <h3 style={{ margin: '0 0 var(--space-md, 16px)', fontSize: 'var(--font-size-lg, 16px)', color: 'var(--text-primary, #171717)' }}>
-          {title}
-        </h3>
-        {content && (
-          <p style={{ margin: 0, color: 'var(--text-secondary, #525252)', fontSize: 'var(--font-size-md, 14px)' }}>
-            {content}
-          </p>
-        )}
-      </ModalBody>
-      <ModalFooter>
-        <Button
-          variant="flat"
-          size="sm"
-          onPress={onCancel}
-          isDisabled={loading}
-          style={{ color: 'var(--text-secondary, #525252)' }}
-        >
-          {cancelText}
-        </Button>
-        <Button
-          color={danger ? 'danger' : 'primary'}
-          size="sm"
-          onPress={onOk}
-          isLoading={loading}
-        >
-          {okText}
-        </Button>
-      </ModalFooter>
+      <ModalContainer>
+        <ModalBody>
+          <h3 style={{ margin: '0 0 var(--space-md, 16px)', fontSize: 'var(--font-size-lg, 16px)', color: 'var(--text-primary, #171717)' }}>
+            {title}
+          </h3>
+          {content && (
+            <p style={{ margin: 0, color: 'var(--text-secondary, #525252)', fontSize: 'var(--font-size-md, 14px)' }}>
+              {content}
+            </p>
+          )}
+        </ModalBody>
+        <ModalFooter>
+          <Button
+            variant="flat"
+            size="sm"
+            onPress={onCancel}
+            isDisabled={loading}
+            style={{ color: 'var(--text-secondary, #525252)' }}
+          >
+            {cancelText}
+          </Button>
+          <Button
+            color={danger ? 'danger' : 'primary'}
+            size="sm"
+            onPress={onOk}
+            isLoading={loading}
+          >
+            {okText}
+          </Button>
+        </ModalFooter>
+      </ModalContainer>
     </ModalRoot>
   );
 }

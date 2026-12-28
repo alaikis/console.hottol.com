@@ -7,12 +7,11 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Button, Input, Radio, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
-} from '@heroui/react';
+  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 
 const CNAME_FALLBACK = '.lrp.1986881.xyz';
@@ -27,7 +26,7 @@ const TUNNEL_TYPES = [
 
 export default function InpPortPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
 
   var [keyword, setKeyword] = useState({});
   var [page, setPage] = useState(1);
@@ -186,7 +185,7 @@ export default function InpPortPage() {
 
       {/* 新增/编辑转发 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>端口转发配置</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -208,7 +207,7 @@ export default function InpPortPage() {
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
                 <SelectPopover>
                   {clients.map(function (c) {
-                    return <SelectItem key={c.id} value={String(c.id)}>{c.remark}</SelectItem>;
+                    return <div data-select-item key={c.id}>{c.remark}</div>;
                   })}
                 </SelectPopover>
               </SelectRoot>
@@ -250,7 +249,7 @@ export default function InpPortPage() {
               提交转发信息
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
     </div>
   );

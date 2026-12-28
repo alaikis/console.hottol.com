@@ -6,14 +6,14 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Button, Input, NumberField, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
+  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
 } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
 import { AdminCredGuard } from '@/components/AdminCredGuard';
 import { useAdminCred } from '@/lib/useAdminCred';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import {
   getStatementList, generateStatement, updateStatementStatus,
 } from '@/lib/apis';
@@ -29,7 +29,7 @@ function fmtTime(v) {
 
 export default function ManageStatementPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
   var confirm = useConfirm();
   var { hasCred, missing } = useAdminCred();
 
@@ -205,7 +205,7 @@ export default function ManageStatementPage() {
 
       {/* 生成账单 Modal */}
       <ModalRoot isOpen={genShow} onClose={function () { setGenShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>生成月度账单</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -228,7 +228,7 @@ export default function ManageStatementPage() {
               生成
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
 
       <ConfirmDialog

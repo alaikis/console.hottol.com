@@ -9,12 +9,12 @@ import {
   Button, Input, Spinner, Alert,
 } from '@heroui/react';
 import { PageHeader } from '@/components/PageHeader';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 
 export default function CorpInfoPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
 
   var [merchantForm, setMerchantForm] = useState({});
   var [pwForm, setPwForm] = useState({});

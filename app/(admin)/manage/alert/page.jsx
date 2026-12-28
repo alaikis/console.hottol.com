@@ -5,15 +5,15 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Button, Input, NumberField, Textarea, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
+  Button, Input, NumberField, TextArea, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
 } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
 import { AdminCredGuard } from '@/components/AdminCredGuard';
 import { useAdminCred } from '@/lib/useAdminCred';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import {
   getAlertRuleList, createAlertRule, updateAlertRule, deleteAlertRule, testAlertRule,
 } from '@/lib/apis';
@@ -27,7 +27,7 @@ function fmtTime(v) {
 
 export default function ManageAlertPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
   var confirm = useConfirm();
   var { hasCred, missing } = useAdminCred();
 
@@ -237,7 +237,7 @@ export default function ManageAlertPage() {
 
       {/* 新增/编辑告警规则 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>{editCurr ? '编辑告警规则' : '新增告警规则'}</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -274,7 +274,7 @@ export default function ManageAlertPage() {
               确定
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
 
       <ConfirmDialog

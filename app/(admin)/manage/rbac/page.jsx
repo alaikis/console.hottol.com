@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Button, Input, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
+  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
   Checkbox,
 } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
@@ -14,7 +14,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
 import { AdminCredGuard } from '@/components/AdminCredGuard';
 import { useAdminCred } from '@/lib/useAdminCred';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import {
   getRoleList, createRole, updateRole, deleteRole, getPermissionList, bindRolePermission,
 } from '@/lib/apis';
@@ -28,7 +28,7 @@ function fmtTime(v) {
 
 export default function ManageRbacPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
   var confirm = useConfirm();
   var { hasCred, missing } = useAdminCred();
 
@@ -241,7 +241,7 @@ export default function ManageRbacPage() {
 
       {/* 新增/编辑角色 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>{editCurr ? '编辑角色' : '新增角色'}</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -265,12 +265,12 @@ export default function ManageRbacPage() {
               确定
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
 
       {/* 分配权限 Modal */}
       <ModalRoot isOpen={bindShow} onClose={function () { setBindShow(false); setBindCurr(null); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>分配权限：{bindCurr ? bindCurr.name : ''}</ModalHeader>
           <ModalBody>
             {permQuery.isLoading ? (
@@ -311,7 +311,7 @@ export default function ManageRbacPage() {
               保存分配
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
 
       <ConfirmDialog

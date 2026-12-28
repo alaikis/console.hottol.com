@@ -6,20 +6,19 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Button, Input, Textarea, Radio, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
-} from '@heroui/react';
+  Button, Input, TextArea, Radio, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 
 const CNAME_FALLBACK = '.lrp.1986881.xyz';
 
 export default function InpDomainPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
 
   var [keyword, setKeyword] = useState({});
   var [page, setPage] = useState(1);
@@ -187,7 +186,7 @@ export default function InpDomainPage() {
 
       {/* 绑定/编辑域名 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>穿透域名管理</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -201,7 +200,7 @@ export default function InpDomainPage() {
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
                 <SelectPopover>
                   {clients.map(function (c) {
-                    return <SelectItem key={c.id} value={String(c.id)}>{c.remark}</SelectItem>;
+                    return <div data-select-item key={c.id}>{c.remark}</div>;
                   })}
                 </SelectPopover>
               </SelectRoot>
@@ -226,7 +225,7 @@ export default function InpDomainPage() {
               </div>
               <Input label="反向代理目录" placeholder="反向代理目录" description="url 路由，空则为不限制" value={form.location || ''} onValueChange={function (v) { setField('location', v); }} />
               <Input label="内网访问地址" placeholder="内网访问地址" description="例如：192.168.1.11:8080，不包含协议" value={form.target || ''} onValueChange={function (v) { setField('target', v); }} />
-              <Textarea label="请求头" placeholder="请求头" description="一行一个" value={form.header || ''} onValueChange={function (v) { setField('header', v); }} rows={4} />
+              <TextArea label="请求头" placeholder="请求头" description="一行一个" value={form.header || ''} onValueChange={function (v) { setField('header', v); }} rows={4} />
               <Input label="请求主机" placeholder="请求主机" description="用于修改真实请求主机" value={form.hostchange || ''} onValueChange={function (v) { setField('hostchange', v); }} />
             </div>
           </ModalBody>
@@ -246,7 +245,7 @@ export default function InpDomainPage() {
               立即提交
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
     </div>
   );

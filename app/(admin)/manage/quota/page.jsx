@@ -10,7 +10,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
 import { AdminCredGuard } from '@/components/AdminCredGuard';
 import { useAdminCred } from '@/lib/useAdminCred';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import { getQuotaList, resetQuotaUsed } from '@/lib/apis';
 
 var RESOURCE_MAP = { sms: '短信', email: '邮件', storage: '存储', api_call: 'API调用' };
@@ -24,7 +24,7 @@ function fmtTime(v) {
 
 export default function ManageQuotaPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
   var confirm = useConfirm();
   var { hasCred, missing } = useAdminCred();
 

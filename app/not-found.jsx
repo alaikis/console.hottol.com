@@ -1,14 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { Card, CardBody, Button } from '@heroui/react';
+import { Card, CardContent, Button } from '@heroui/react';
 
 // 404 兜底页（HeroUI）
 export default function NotFoundPage() {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
       <Card style={{ minWidth: 360 }}>
-        <CardBody>
+        <CardContent>
           <div style={{ textAlign: 'center' }}>
             <p style={{ fontSize: 72, margin: 0, color: 'var(--text-tertiary, #737373)' }}>404</p>
             <h2 style={{ margin: '8px 0', color: 'var(--text-primary, #171717)' }}>页面不存在</h2>
@@ -28,7 +28,7 @@ export default function NotFoundPage() {
               </Button>
             </div>
           </div>
-        </CardBody>
+        </CardContent>
       </Card>
     </div>
   );

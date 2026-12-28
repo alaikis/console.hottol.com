@@ -6,14 +6,13 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Button, Input, Textarea, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
-} from '@heroui/react';
+  Button, Input, TextArea, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 
 function fmtTime(v) {
@@ -24,7 +23,7 @@ function fmtTime(v) {
 
 export default function ClientListPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
   var confirm = useConfirm();
 
   var [keyword, setKeyword] = useState({});
@@ -225,7 +224,7 @@ export default function ClientListPage() {
 
       {/* 新增/编辑客户端 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>客户端管理</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -243,7 +242,7 @@ export default function ClientListPage() {
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
                 <SelectPopover>
                   {groups.map(function (g) {
-                    return <SelectItem key={g.id} value={String(g.id)}>{g.name}</SelectItem>;
+                    return <div data-select-item key={g.id}>{g.name}</div>;
                   })}
                 </SelectPopover>
               </SelectRoot>
@@ -256,14 +255,14 @@ export default function ClientListPage() {
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
                 <SelectPopover>
                   {apps.map(function (a) {
-                    return <SelectItem key={a.id} value={String(a.id)}>{a.name}</SelectItem>;
+                    return <div data-select-item key={a.id}>{a.name}</div>;
                   })}
                 </SelectPopover>
               </SelectRoot>
               <Input label="登陆校检页" placeholder="请输入登陆校检页..." value={form.ssoUrl || ''} onValueChange={function (v) { setField('ssoUrl', v); }} />
               <Input label="应用着陆页" placeholder="请输入应用着陆页..." value={form.homeUrl || ''} onValueChange={function (v) { setField('homeUrl', v); }} />
               <Input label="客户端域名" placeholder="客户端域名..." value={form.host || ''} onValueChange={function (v) { setField('host', v); }} />
-              <Textarea label="客户端介绍" placeholder="客户端介绍..." value={form.intro || ''} onValueChange={function (v) { setField('intro', v); }} rows={4} />
+              <TextArea label="客户端介绍" placeholder="客户端介绍..." value={form.intro || ''} onValueChange={function (v) { setField('intro', v); }} rows={4} />
             </div>
           </ModalBody>
           <ModalFooter>
@@ -283,7 +282,7 @@ export default function ClientListPage() {
               提交客户端信息
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
 
       <ConfirmDialog

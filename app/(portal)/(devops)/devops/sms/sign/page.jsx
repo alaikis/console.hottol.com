@@ -6,14 +6,13 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Button, Input, Textarea, Radio, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
-} from '@heroui/react';
+  Button, Input, TextArea, Radio, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContainer,
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 
 const SIGN_TYPES = [
@@ -37,7 +36,7 @@ const DOC_TYPES = [
 
 export default function SmsSignPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
   var confirm = useConfirm();
 
   var [keyword, setKeyword] = useState({});
@@ -209,7 +208,7 @@ export default function SmsSignPage() {
           <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
           <SelectPopover>
             {apps.map(function (a) {
-              return <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>;
+              return <div data-select-item key={a.id}>{a.name}</div>;
             })}
           </SelectPopover>
         </SelectRoot>
@@ -241,7 +240,7 @@ export default function SmsSignPage() {
 
       {/* 新增/编辑签名 Modal（对齐 v1 destroyOnHidden，每次打开重置 form） */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>短信签名管理</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -260,7 +259,7 @@ export default function SmsSignPage() {
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
                 <SelectPopover>
                   {apps.map(function (a) {
-                    return <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>;
+                    return <div data-select-item key={a.id}>{a.name}</div>;
                   })}
                 </SelectPopover>
               </SelectRoot>
@@ -268,7 +267,7 @@ export default function SmsSignPage() {
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
                 <SelectPopover>
                   {SIGN_TYPES.map(function (t) {
-                    return <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>;
+                    return <div data-select-item key={t.value}>{t.label}</div>;
                   })}
                 </SelectPopover>
               </SelectRoot>
@@ -276,7 +275,7 @@ export default function SmsSignPage() {
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
                 <SelectPopover>
                   {DOC_TYPES.map(function (t) {
-                    return <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>;
+                    return <div data-select-item key={t.value}>{t.label}</div>;
                   })}
                 </SelectPopover>
               </SelectRoot>
@@ -293,7 +292,7 @@ export default function SmsSignPage() {
                 </Radio.Group>
               </div>
               <Input label="委托书" placeholder="请输入委托书图片 URL（选填）" value={form.commission_image || ''} onValueChange={function (v) { setField('commission_image', v); }} />
-              <Textarea label="备注" placeholder="请输入备注（选填）" value={form.remark || ''} onValueChange={function (v) { setField('remark', v); }} rows={3} />
+              <TextArea label="备注" placeholder="请输入备注（选填）" value={form.remark || ''} onValueChange={function (v) { setField('remark', v); }} rows={3} />
             </div>
           </ModalBody>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '12px 16px', borderTop: '1px solid var(--border, #e8e8e8)' }}>
@@ -312,7 +311,7 @@ export default function SmsSignPage() {
               提交签名信息
             </Button>
           </div>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
 
       <ConfirmDialog

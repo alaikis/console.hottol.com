@@ -10,7 +10,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
 import { AdminCredGuard } from '@/components/AdminCredGuard';
 import { useAdminCred } from '@/lib/useAdminCred';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import {
   getBillingPriceList, updateBillingPrice, getBillingBalanceList,
 } from '@/lib/apis';
@@ -24,7 +24,7 @@ function fmtTime(v) {
 
 export default function ManageBillingPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
   var confirm = useConfirm();
   var { hasCred, missing } = useAdminCred();
 

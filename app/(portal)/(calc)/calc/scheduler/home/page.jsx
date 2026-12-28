@@ -6,14 +6,13 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Button, Input, Textarea, Radio, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
-} from '@heroui/react';
+  Button, Input, TextArea, Radio, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 
 const GLUE_TYPES = [
@@ -55,7 +54,7 @@ const MSG_TYPES = {
 
 export default function SchedulerHomePage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
   var confirm = useConfirm();
 
   var [keyword, setKeyword] = useState({});
@@ -313,7 +312,7 @@ export default function SchedulerHomePage() {
 
       {/* 新增/编辑任务 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>计划任务管理</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -327,7 +326,7 @@ export default function SchedulerHomePage() {
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
                 <SelectPopover>
                   {groups.map(function (g) {
-                    return <SelectItem key={g.id} value={g.id}>{g.app_name}</SelectItem>;
+                    return <div data-select-item key={g.id}>{g.app_name}</div>;
                   })}
                 </SelectPopover>
               </SelectRoot>
@@ -341,7 +340,7 @@ export default function SchedulerHomePage() {
                   <Radio value="false">禁用</Radio>
                 </Radio.Group>
               </div>
-              <Textarea label="任务备注" placeholder="任务备注" value={form.remark || ''} onValueChange={function (v) { setField('remark', v); }} rows={4} />
+              <TextArea label="任务备注" placeholder="任务备注" value={form.remark || ''} onValueChange={function (v) { setField('remark', v); }} rows={4} />
               <Input label="任务负责人" placeholder="任务负责人" value={form.author || ''} onValueChange={function (v) { setField('author', v); }} />
               <Input label="通知邮箱" placeholder="通知邮箱" value={form.alarm_email || ''} onValueChange={function (v) { setField('alarm_email', v); }} />
               <div>
@@ -362,7 +361,7 @@ export default function SchedulerHomePage() {
                 onValueChange={function (v) { setField('scheduler_standard', v); }}
               />
               <Input label="执行器任务 handler" description="在运行模式为 BEAN 时填写" value={form.executor_handler || ''} onValueChange={function (v) { setField('executor_handler', v); }} />
-              <Textarea label="任务参数" placeholder="任务参数" value={form.executor_param || ''} onValueChange={function (v) { setField('executor_param', v); }} rows={4} />
+              <TextArea label="任务参数" placeholder="任务参数" value={form.executor_param || ''} onValueChange={function (v) { setField('executor_param', v); }} rows={4} />
               <div>
                 <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>运行模式</span>
                 <Radio.Group value={form.glue_type || undefined} onValueChange={function (v) { setField('glue_type', v); }}>
@@ -425,23 +424,23 @@ export default function SchedulerHomePage() {
               立即提交
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
 
       {/* GLUE 编辑 Modal */}
       <ModalRoot isOpen={glueShow} onClose={function () { setGlueShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>GLUE 脚本编辑</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <Textarea
+              <TextArea
                 label="执行脚本"
                 placeholder="执行脚本"
                 value={glueForm.glue_source || ''}
                 onValueChange={function (v) { setGlueForm(function (f) { return Object.assign({}, f, { glue_source: v }); }); }}
                 rows={10}
               />
-              <Textarea
+              <TextArea
                 label="修改备注"
                 placeholder="修改备注"
                 value={glueForm.glue_remark || ''}
@@ -464,12 +463,12 @@ export default function SchedulerHomePage() {
               立即提交
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
 
       {/* 执行日志 Modal */}
       <ModalRoot isOpen={logShow} onClose={function () { setLogShow(false); setLogJobId(null); }} size="lg">
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>执行日志</ModalHeader>
           <ModalBody>
             {logsQuery.isLoading ? (
@@ -515,7 +514,7 @@ export default function SchedulerHomePage() {
           <ModalFooter>
             <Button size="sm" variant="flat" onPress={function () { setLogShow(false); setLogJobId(null); }}>关闭</Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
 
       {/* 日志详情右侧栏 */}

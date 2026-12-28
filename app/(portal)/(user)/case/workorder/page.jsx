@@ -6,13 +6,12 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Button, Input, Textarea, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
-} from '@heroui/react';
+  Button, Input, TextArea, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 
 var WORKORDER_STATUS = {
@@ -44,7 +43,7 @@ function fmtTime(v) {
 
 export default function CaseWorkOrderPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
 
   var [keyword, setKeyword] = useState({});
   var [filterStatus, setFilterStatus] = useState('all');
@@ -165,9 +164,9 @@ export default function CaseWorkOrderPage() {
         >
           <SelectTrigger><SelectValue placeholder="状态" /></SelectTrigger>
           <SelectPopover>
-            <SelectItem key="all" value="all">全部状态</SelectItem>
+            <div data-select-item>全部状态</div>
             {Object.keys(WORKORDER_STATUS).map(function (k) {
-              return <SelectItem key={k} value={k}>{WORKORDER_STATUS[k].label}</SelectItem>;
+              return <div data-select-item key={k}>{WORKORDER_STATUS[k].label}</div>;
             })}
           </SelectPopover>
         </SelectRoot>
@@ -207,7 +206,7 @@ export default function CaseWorkOrderPage() {
 
       {/* 新建工单 Modal */}
       <ModalRoot isOpen={createShow} onClose={function () { setCreateShow(false); setCreateForm({}); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>新建工单</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -226,11 +225,11 @@ export default function CaseWorkOrderPage() {
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
                 <SelectPopover>
                   {WORKORDER_CATEGORY.map(function (c) {
-                    return <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>;
+                    return <div data-select-item key={c.value}>{c.label}</div>;
                   })}
                 </SelectPopover>
               </SelectRoot>
-              <Textarea
+              <TextArea
                 label="详细描述"
                 placeholder="请详细描述您遇到的问题..."
                 value={createForm.description || ''}
@@ -255,12 +254,12 @@ export default function CaseWorkOrderPage() {
               提交工单
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
 
       {/* 工单详情 Modal */}
       <ModalRoot isOpen={detailShow} onClose={function () { setDetailShow(false); setDetailId(null); }} size="lg">
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>工单详情</ModalHeader>
           <ModalBody>
             {detailQuery.isLoading ? (
@@ -293,7 +292,7 @@ export default function CaseWorkOrderPage() {
           <ModalFooter>
             <Button size="sm" variant="flat" onPress={function () { setDetailShow(false); setDetailId(null); }}>关闭</Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
     </div>
   );

@@ -7,13 +7,13 @@ import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import {
-  Button, Input, Textarea, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
+  Button, Input, TextArea, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
 } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 
 function fmtTime(v) {
@@ -25,7 +25,7 @@ function fmtTime(v) {
 
 export default function ReportTemplatePage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
   var confirm = useConfirm();
   var router = useRouter();
 
@@ -263,13 +263,13 @@ export default function ReportTemplatePage() {
 
       {/* 新建/编辑模板 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>{editCurr.id ? '编辑模板' : '新建模板'}</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <Input label="名称" placeholder="模板名称" value={form.name || ''} onValueChange={function (v) { setField('name', v); }} />
               <Input label="编码" placeholder="如 invoice_report" value={form.code || ''} onValueChange={function (v) { setField('code', v); }} />
-              <Textarea
+              <TextArea
                 label="Header JSON"
                 placeholder='{"rows":[{"cells":[{"value":"标题","style":"title","colspan":3}]}]}'
                 description='{"rows":[{"height":36,"cells":[{"value":"标题","style":"title","colspan":3,"background":"1F4E79","color":"FFFFFF","bold":true,"font_size":16,"align":"center"}]}]}'
@@ -277,7 +277,7 @@ export default function ReportTemplatePage() {
                 onValueChange={function (v) { setField('header_json', v); }}
                 rows={5}
               />
-              <Textarea
+              <TextArea
                 label="Body JSON"
                 placeholder='{"columns":[{"key":"name","label":"名称","width":20,"align":"left"}]}'
                 description='{"columns":[{"key":"name","label":"名称","width":20,"align":"left","header_background":"4472C4","header_color":"FFFFFF","header_bold":true}]}'
@@ -285,7 +285,7 @@ export default function ReportTemplatePage() {
                 onValueChange={function (v) { setField('body_json', v); }}
                 rows={5}
               />
-              <Textarea
+              <TextArea
                 label="Footer JSON"
                 placeholder='{"rows":[{"cells":[{"value":"制单人：{{user}}","style":"footer-label"}]}]}'
                 value={form.footer_json || ''}
@@ -317,12 +317,12 @@ export default function ReportTemplatePage() {
               提交保存
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
 
       {/* 测试生成 Modal（两步：生成 mock → 下载） */}
       <ModalRoot isOpen={testShow} onClose={function () { setTestShow(false); setTestCurr(null); setMockData(null); }} size="lg">
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>测试生成：{testCurr ? testCurr.name : ''}</ModalHeader>
           <ModalBody>
             {!mockData ? (
@@ -333,7 +333,7 @@ export default function ReportTemplatePage() {
                   value={testForm.row_count}
                   onValueChange={function (v) { setTestForm(function (f) { return Object.assign({}, f, { row_count: v }); }); }}
                 />
-                <Textarea
+                <TextArea
                   label="模板变量（JSON）"
                   placeholder='{"user":"管理员","date":"2026-09-07"} 用于头尾和单元格的动态替换'
                   value={testForm.variables}
@@ -343,7 +343,7 @@ export default function ReportTemplatePage() {
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                <Textarea
+                <TextArea
                   label="Mock 数据（JSON，可编辑）"
                   value={mockData.record}
                   onValueChange={function (v) { setMockData(function (m) { return Object.assign({}, m, { record: v }); }); }}
@@ -382,7 +382,7 @@ export default function ReportTemplatePage() {
             )}
             <Button size="sm" variant="flat" onPress={function () { setTestShow(false); setTestCurr(null); setMockData(null); }}>关闭</Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
 
       <ConfirmDialog

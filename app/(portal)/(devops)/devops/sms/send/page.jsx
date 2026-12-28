@@ -6,16 +6,15 @@
 import { useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import {
-  Button, Input, Textarea, Spinner, Alert,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
-} from '@heroui/react';
+  Button, Input, TextArea, Spinner, Alert,
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { PageHeader } from '@/components/PageHeader';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 import { GWAPI } from '@/lib/request';
 
 export default function SmsSendPage() {
-  var toast = useToast();
+
   var [form, setForm] = useState({ itac: '', sign_id: '', template_id: '', mobile: '', args: '' });
 
   // 国家列表（对齐 v1 getCountriesAvaiable → GWAPI.getCountries）
@@ -86,7 +85,7 @@ export default function SmsSendPage() {
             <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
             <SelectPopover>
               {countries.map(function (c) {
-                return <SelectItem key={c.itac} value={c.itac}>{(c.ShowName || c.name || '') + ' (+' + c.itac + ')'}</SelectItem>;
+                return <div data-select-item key={c.itac}>{(c.ShowName || c.name || '') + ' (+' + c.itac + ')'}</div>;
               })}
             </SelectPopover>
           </SelectRoot>
@@ -108,7 +107,7 @@ export default function SmsSendPage() {
             value={form.mobile}
             onValueChange={function (v) { setField('mobile', v); }}
           />
-          <Textarea
+          <TextArea
             label="参数值"
             placeholder="一行一个参数值，出现顺序需与模板中相应的值对应。若为数字参数即直接填入值即可，若为字符参数则以'key:value'为参考样式"
             value={form.args}

@@ -6,17 +6,17 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Button, Input, Textarea, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
+  Button, Input, TextArea, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
 } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 
 export default function GrantGroupPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
 
   var [keyword, setKeyword] = useState({});
   var [page, setPage] = useState(1);
@@ -148,7 +148,7 @@ export default function GrantGroupPage() {
 
       {/* 新增/编辑分组 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); setEditCurr(null); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>{editCurr && editCurr.id ? '编辑授权分组' : '新增授权分组'}</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -158,7 +158,7 @@ export default function GrantGroupPage() {
                 value={form.name || ''}
                 onValueChange={function (v) { setField('name', v); }}
               />
-              <Textarea
+              <TextArea
                 label="分组说明"
                 placeholder="请输入授权分组介绍..."
                 value={form.explain || ''}
@@ -182,7 +182,7 @@ export default function GrantGroupPage() {
               {editCurr && editCurr.id ? '更新分组' : '提交分组'}
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
     </div>
   );

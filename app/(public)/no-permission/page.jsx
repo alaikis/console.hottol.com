@@ -2,13 +2,13 @@
 
 // /no-permission — 无权限页（403 语义，HeroUI）
 import Link from 'next/link';
-import { Card, CardBody, Button } from '@heroui/react';
+import { Card, CardContent, Button } from '@heroui/react';
 
 export default function NoPermissionPage() {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
       <Card style={{ minWidth: 360 }}>
-        <CardBody>
+        <CardContent>
           <div style={{ textAlign: 'center' }}>
             <p style={{ fontSize: 48, margin: 0, color: 'var(--text-tertiary, #737373)' }}>403</p>
             <h2 style={{ margin: '8px 0', color: 'var(--text-primary, #171717)' }}>无访问权限</h2>
@@ -28,7 +28,7 @@ export default function NoPermissionPage() {
               </Button>
             </div>
           </div>
-        </CardBody>
+        </CardContent>
       </Card>
     </div>
   );

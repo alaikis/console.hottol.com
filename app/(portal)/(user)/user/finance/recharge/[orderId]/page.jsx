@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, Button, Input, Alert, Spinner } from '@heroui/react';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
 import HttpPost from '@/lib/request';
@@ -16,7 +16,7 @@ import HttpPost from '@/lib/request';
 export default function FinanceRechargePage() {
   var { orderId } = useParams();
   var queryClient = useQueryClient();
-  var toast = useToast();
+
   var confirm = useConfirm();
   var [amount, setAmount] = useState('');
   var [paying, setPaying] = useState(false);

@@ -6,13 +6,12 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Button, Input, Textarea, Radio, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
-} from '@heroui/react';
+  Button, Input, TextArea, Radio, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 
 // 子通道定义（对齐 v1 subChanenls()，按 grant.code 分组）
@@ -38,7 +37,7 @@ function fmtTime(v) {
 
 export default function MsgPushChannelPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
 
   var [keyword, setKeyword] = useState({});
   var [page, setPage] = useState(1);
@@ -197,7 +196,7 @@ export default function MsgPushChannelPage() {
 
       {/* 注册/编辑通道 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>消息推送通道管理</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -212,7 +211,7 @@ export default function MsgPushChannelPage() {
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
                 <SelectPopover>
                   {auths.map(function (a) {
-                    return <SelectItem key={a.id} value={String(a.id)}>{a.name}</SelectItem>;
+                    return <div data-select-item key={a.id}>{a.name}</div>;
                   })}
                 </SelectPopover>
               </SelectRoot>
@@ -237,12 +236,12 @@ export default function MsgPushChannelPage() {
                   <SelectPopover>
                     {subChannels.map(function (c) {
                       return (
-                        <SelectItem key={c.value} value={c.value}>
+                        <div data-select-item key={c.value}>
                           <div>
                             <strong style={{ fontSize: 13 }}>{'>'} {c.label}</strong>
                             <div style={{ fontSize: 11, color: 'var(--text-tertiary, #737373)' }}>{c.desc}</div>
                           </div>
-                        </SelectItem>
+                        </div>
                       );
                     })}
                   </SelectPopover>
@@ -250,7 +249,7 @@ export default function MsgPushChannelPage() {
               )}
               <Input label="默认推送帐户" placeholder="默认推送帐户" value={form.primary_sender_account || ''} onValueChange={function (v) { setField('primary_sender_account', v); }} />
               <Input label="加友二维码" placeholder="加友二维码" value={form.qrcode || ''} onValueChange={function (v) { setField('qrcode', v); }} />
-              <Textarea label="通道说明" placeholder="通道说明" value={form.brief || ''} onValueChange={function (v) { setField('brief', v); }} rows={5} />
+              <TextArea label="通道说明" placeholder="通道说明" value={form.brief || ''} onValueChange={function (v) { setField('brief', v); }} rows={5} />
             </div>
           </ModalBody>
           <ModalFooter>
@@ -269,7 +268,7 @@ export default function MsgPushChannelPage() {
               立即提交
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
     </div>
   );

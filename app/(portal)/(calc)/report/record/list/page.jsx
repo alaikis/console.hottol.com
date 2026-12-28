@@ -7,13 +7,12 @@ import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams, useRouter } from 'next/navigation';
 import {
-  Button, Input, Textarea, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
-} from '@heroui/react';
+  Button, Input, TextArea, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 
 function fmtTime(v) {
@@ -25,7 +24,7 @@ function fmtTime(v) {
 
 export default function ReportRecordPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
   var router = useRouter();
   var [searchParams, setSearchParams] = useSearchParams();
 
@@ -239,7 +238,7 @@ export default function ReportRecordPage() {
           <SelectTrigger><SelectValue placeholder="请选择模板" /></SelectTrigger>
           <SelectPopover>
             {templates.map(function (t) {
-              return <SelectItem key={t.id} value={String(t.id)}>{t.name}</SelectItem>;
+              return <div data-select-item key={t.id}>{t.name}</div>;
             })}
           </SelectPopover>
         </SelectRoot>
@@ -275,7 +274,7 @@ export default function ReportRecordPage() {
 
       {/* 新增/编辑记录 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>{editCurr.id ? '编辑数据' : '新增数据'}</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -289,11 +288,11 @@ export default function ReportRecordPage() {
                 <SelectTrigger><SelectValue placeholder="请选择模板" /></SelectTrigger>
                 <SelectPopover>
                   {templates.map(function (t) {
-                    return <SelectItem key={t.id} value={String(t.id)}>{t.name}</SelectItem>;
+                    return <div data-select-item key={t.id}>{t.name}</div>;
                   })}
                 </SelectPopover>
               </SelectRoot>
-              <Textarea
+              <TextArea
                 label="数据 JSON"
                 placeholder='{"name":"商品A","qty":100,"price":99.50}'
                 description='{"name":"商品A","qty":100,"price":99.50} 或 [{"name":"A"},{"name":"B"}]'
@@ -301,7 +300,7 @@ export default function ReportRecordPage() {
                 onValueChange={function (v) { setField('record', v); }}
                 rows={8}
               />
-              <Textarea
+              <TextArea
                 label="模板变量"
                 placeholder='{"user":"管理员","date":"2026-09-07"} 用于头尾和单元格的动态替换'
                 value={form.variables || ''}
@@ -359,7 +358,7 @@ export default function ReportRecordPage() {
               提交保存
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
     </div>
   );

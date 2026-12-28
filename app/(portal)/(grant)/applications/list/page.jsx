@@ -6,18 +6,18 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Button, Input, Textarea, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
+  Button, Input, TextArea, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
 } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 
 export default function ApplicationsPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
   var confirm = useConfirm();
 
   var [page, setPage] = useState(1);
@@ -173,7 +173,7 @@ export default function ApplicationsPage() {
 
       {/* 新增/编辑应用 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>新增应用</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -197,7 +197,7 @@ export default function ApplicationsPage() {
                   style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 8, border: '1px solid var(--border, #e8e8e8)' }}
                 />
               )}
-              <Textarea
+              <TextArea
                 label="应用介绍"
                 placeholder="请输入应用介绍..."
                 value={form.intro || ''}
@@ -222,7 +222,7 @@ export default function ApplicationsPage() {
               提交应用信息
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
 
       <ConfirmDialog

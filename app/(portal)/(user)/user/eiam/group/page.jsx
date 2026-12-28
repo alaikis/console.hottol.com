@@ -6,14 +6,14 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button, Input, Modal, ModalBody, ModalFooter, Alert } from '@heroui/react';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import HttpPost from '@/lib/request';
 
 export default function EIamGroupPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
   var [editing, setEditing] = useState(null);
   var [form, setForm] = useState({});
 

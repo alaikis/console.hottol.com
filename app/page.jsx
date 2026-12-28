@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, Progress, Spinner, Alert, Tag } from '@heroui/react';
+import { Button, Card, ProgressCircle, Spinner, Alert, Tag } from '@heroui/react';
 import { useAuth } from '@/lib/auth';
 import apis from '@/lib/apis';
 import HttpPost from '@/lib/request';
@@ -225,7 +225,7 @@ export default function HomePage() {
                     var pct = quotaPercent(item);
                     return (
                       <div key={item.resource} style={{ textAlign: 'center', minWidth: 100 }}>
-                        <Progress
+                        <ProgressCircle
                           variant="circle"
                           size="sm"
                           value={item.unlimited ? 100 : pct}

@@ -9,13 +9,13 @@ import { Button, Input, Spinner, Alert } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 import HttpPost from '@/lib/request';
 
 export default function UserManagePage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
   var [keyword, setKeyword] = useState('');
   var [page, setPage] = useState(1);
   var [pageSize, setPageSize] = useState(10);

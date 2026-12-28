@@ -7,11 +7,11 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Button, Input, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
+  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
 } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 
 // 简易 HTML 净化（移除 script 与 on* 事件处理器）
@@ -31,7 +31,7 @@ function fmtTime(v) {
 
 export default function MsgPushRecordPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
 
   var [keyword, setKeyword] = useState({});
   var [page, setPage] = useState(1);
@@ -174,7 +174,7 @@ export default function MsgPushRecordPage() {
 
       {/* HTML 内容查看 Modal */}
       <ModalRoot isOpen={htmlShow} onClose={function () { setHtmlShow(false); setHtmlContent(''); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>消息内容</ModalHeader>
           <ModalBody>
             <div style={{ padding: 12 }}>
@@ -184,7 +184,7 @@ export default function MsgPushRecordPage() {
           <ModalFooter>
             <Button size="sm" variant="flat" onPress={function () { setHtmlShow(false); setHtmlContent(''); }}>关闭</Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
     </div>
   );

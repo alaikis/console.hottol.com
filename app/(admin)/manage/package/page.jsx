@@ -5,16 +5,15 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Button, Input, Textarea, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
-} from '@heroui/react';
+  Button, Input, TextArea, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
 import { AdminCredGuard } from '@/components/AdminCredGuard';
 import { useAdminCred } from '@/lib/useAdminCred';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import {
   getPackageList, createPackage, updatePackage, deletePackage, assignPackage,
 } from '@/lib/apis';
@@ -28,7 +27,7 @@ function fmtTime(v) {
 
 export default function ManagePackagePage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
   var confirm = useConfirm();
   var { hasCred, missing } = useAdminCred();
 
@@ -237,7 +236,7 @@ export default function ManagePackagePage() {
 
       {/* 新增/编辑套餐 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>{editCurr ? '编辑套餐' : '新增套餐'}</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -245,8 +244,8 @@ export default function ManagePackagePage() {
               <Input label="套餐编码" placeholder="请输入套餐编码" value={form.code || ''} onValueChange={function (v) { setField('code', v); }} />
               <Input label="价格" placeholder="请输入价格" value={form.price !== undefined && form.price !== null ? String(form.price) : ''} onValueChange={function (v) { setField('price', v === '' ? null : parseFloat(v)); }} />
               <Input label="时长(天)" placeholder="请输入时长" value={form.duration_days !== undefined ? String(form.duration_days) : ''} onValueChange={function (v) { setField('duration_days', v === '' ? null : parseInt(v, 10)); }} />
-              <Textarea label="套餐说明" placeholder="请输入套餐说明" value={form.description || ''} onValueChange={function (v) { setField('description', v); }} rows={4} />
-              <Textarea label="配额 JSON" placeholder='{"sms": 1000, "email": 500}' value={form.quota_json || ''} onValueChange={function (v) { setField('quota_json', v); }} rows={4} />
+              <TextArea label="套餐说明" placeholder="请输入套餐说明" value={form.description || ''} onValueChange={function (v) { setField('description', v); }} rows={4} />
+              <TextArea label="配额 JSON" placeholder='{"sms": 1000, "email": 500}' value={form.quota_json || ''} onValueChange={function (v) { setField('quota_json', v); }} rows={4} />
             </div>
           </ModalBody>
           <ModalFooter>
@@ -265,12 +264,12 @@ export default function ManagePackagePage() {
               确定
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
 
       {/* 分配租户 Modal */}
       <ModalRoot isOpen={assignShow} onClose={function () { setAssignShow(false); setAssignCurr(null); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>分配租户：{assignCurr ? assignCurr.name : ''}</ModalHeader>
           <ModalBody>
             <Input
@@ -294,7 +293,7 @@ export default function ManagePackagePage() {
               分配
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
 
       <ConfirmDialog

@@ -6,14 +6,13 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Button, Input, Textarea, Radio, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContent, ModalFooter,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, SelectItem,
-} from '@heroui/react';
+  Button, Input, TextArea, Radio, Spinner, Alert,
+  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
+  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
-import { useToast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 import HttpPost from '@/lib/request';
 
@@ -26,7 +25,7 @@ function fmtTime(v) {
 
 export default function GrantListPage() {
   var queryClient = useQueryClient();
-  var toast = useToast();
+
   var confirm = useConfirm();
 
   var [keyword, setKeyword] = useState({});
@@ -296,7 +295,7 @@ export default function GrantListPage() {
 
       {/* 新增/编辑授权 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
-        <ModalContent>
+        <ModalContainer>
           <ModalHeader>授权管理</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -311,7 +310,7 @@ export default function GrantListPage() {
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
                 <SelectPopover>
                   {endpoints.map(function (e) {
-                    return <SelectItem key={e.id} value={String(e.id)}>{e.name}</SelectItem>;
+                    return <div data-select-item key={e.id}>{e.name}</div>;
                   })}
                 </SelectPopover>
               </SelectRoot>
@@ -325,7 +324,7 @@ export default function GrantListPage() {
                   <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
                   <SelectPopover>
                     {companies.map(function (c) {
-                      return <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>;
+                      return <div data-select-item key={c.id}>{c.name}</div>;
                     })}
                   </SelectPopover>
                 </SelectRoot>
@@ -341,7 +340,7 @@ export default function GrantListPage() {
                   <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
                   <SelectPopover>
                     {refGrantList.map(function (r) {
-                      return <SelectItem key={r.id} value={String(r.id)}>{r.name}</SelectItem>;
+                      return <div data-select-item key={r.id}>{r.name}</div>;
                     })}
                   </SelectPopover>
                 </SelectRoot>
@@ -366,7 +365,7 @@ export default function GrantListPage() {
                       <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
                       <SelectPopover>
                         {fixValues.map(function (v, idx) {
-                          return <SelectItem key={idx} value={String(v.value)}>{v.key}</SelectItem>;
+                          return <div data-select-item key={idx}>{v.key}</div>;
                         })}
                       </SelectPopover>
                     </SelectRoot>
@@ -403,7 +402,7 @@ export default function GrantListPage() {
                 }
                 if (f.formType === 'textarea') {
                   return (
-                    <Textarea
+                    <TextArea
                       key={f.field}
                       label={f.name}
                       placeholder={f.placeHolder || ''}
@@ -434,7 +433,7 @@ export default function GrantListPage() {
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
                 <SelectPopover>
                   {groups.map(function (g) {
-                    return <SelectItem key={g.id} value={String(g.id)}>{g.name}</SelectItem>;
+                    return <div data-select-item key={g.id}>{g.name}</div>;
                   })}
                 </SelectPopover>
               </SelectRoot>
@@ -456,7 +455,7 @@ export default function GrantListPage() {
               提交授权信息
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </ModalContainer>
       </ModalRoot>
 
       <ConfirmDialog
