@@ -2,6 +2,8 @@
 impetus_change: refactor-vite-oxc-heroui
 role: technical-design
 canonical_spec: openspec
+archived-with: 2026-12-28-refactor-vite-oxc-heroui
+status: final
 ---
 
 # Design: refactor-vite-oxc-heroui
