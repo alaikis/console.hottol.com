@@ -17,11 +17,23 @@ import {
 
 // antd column（{title, dataIndex, render}）→ 列定义
 function normalizeColumns(columns = []) {
-  return columns.map((col, idx) => ({
-    key: col.dataIndex || col.key || String(idx),
-    title: col.title || String(col.dataIndex || idx),
-    render: col.render, // antd render(value, record, index) 语义保留
-  }));
+  const usedKeys = {};
+  return columns.map((col, idx) => {
+    const dataIndex = col.dataIndex || col.key || String(idx);
+    let key = String(col.key || col.dataIndex || idx);
+    if (usedKeys[key]) {
+      let n = 2;
+      while (usedKeys[key + '#' + n]) n++;
+      key = key + '#' + n;
+    }
+    usedKeys[key] = true;
+    return {
+      key,
+      dataIndex,
+      title: col.title || String(dataIndex),
+      render: col.render, // antd render(value, record, index) 语义保留
+    };
+  });
 }
 
 export function DataGrid({
@@ -97,7 +109,7 @@ export function DataGrid({
                           style={onRow ? { cursor: 'pointer' } : undefined}
                         >
                           {cols.map((col) => {
-                            const raw = row[col.key];
+                            const raw = row[col.dataIndex];
                             const cellContent = col.render ? col.render(raw, row, rowIdx) : raw;
                             return (
                               <Table.Cell key={col.key}>

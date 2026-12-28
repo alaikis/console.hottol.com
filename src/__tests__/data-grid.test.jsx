@@ -20,4 +20,23 @@ describe('DataGrid（HeroUI v3 Table 复合结构）', () => {
     expect(utils.container.textContent).toContain('短信应用 B');
     expect(utils.container.textContent).toContain('名称');
   });
+
+  it('重复列 key（如两个 port 列）自动生成唯一列 key，单元格数量与列数匹配', () => {
+    var columns = [
+      { key: 'id', title: 'ID' },
+      { key: 'port', title: '转发协议', render: function (v, row) { return row.type; } },
+      { key: 'port', title: '对外端口' },
+    ];
+    var utils = render(
+      React.createElement(DataGrid, {
+        dataSource: [{ id: 1, type: 'tcp', port: 8080 }],
+        columns: columns,
+        pagination: false,
+      })
+    );
+    expect(utils.container.textContent).toContain('tcp');
+    expect(utils.container.textContent).toContain('8080');
+    expect(utils.container.querySelectorAll('[role="columnheader"]').length).toBe(3);
+    expect(utils.container.querySelectorAll('td').length).toBe(3);
+  });
 });
