@@ -4,12 +4,13 @@
 // 右侧：租户/工作区切换 Dropdown + 语言切换 + 用户 Dropdown（个人信息/退出）
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { Avatar, Dropdown, Label, Button, toast } from "@heroui/react";
+import { Fragment, useState } from "react";
+import { Avatar, Dropdown, Label, Button, Header, Separator, toast } from "@heroui/react";
 import { useQuery, useMutation, useQueryClient } from "@/lib/query";
 import { useAuth, useTenant } from "@/lib/auth";
 import apis from "@/lib/apis";
-import { clearSsoRedirectGuard } from "@/lib/request";
+import HttpPost, { clearSsoRedirectGuard } from "@/lib/request";
+import { ADMIN_NAV_GROUPS } from "@/lib/portalNav";
 import { useLakerI18n } from "@/app/providers";
 
 export function PortalHeader() {
@@ -20,6 +21,20 @@ export function PortalHeader() {
   var i18n = useLakerI18n();
   var [userMenuOpen, setUserMenuOpen] = useState(false);
   var [tenantMenuOpen, setTenantMenuOpen] = useState(false);
+  var [adminMenuOpen, setAdminMenuOpen] = useState(false);
+
+  // 当前用户（判断超管：system/user/current.superUser）；与首页共用查询缓存
+  var userQuery = useQuery({
+    queryKey: ["userCurrent"],
+    queryFn: function () {
+      return HttpPost("system/user/current", {});
+    },
+    enabled: !!(auth && auth.isAuthed),
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+  });
+  var currentUser = (userQuery.data && userQuery.data.data) || {};
+  var isSuper = !!(currentUser && currentUser.superUser);
 
   // 可切换租户列表（/tenant/list）；未登录不请求
   var tenantsQuery = useQuery({
@@ -113,8 +128,46 @@ export function PortalHeader() {
         <span className="portal-brand-sub">IAM Portal</span>
       </Link>
 
-      {/* 右侧：租户切换 + 语言 + 用户块 */}
+      {/* 右侧：管理区（超管） + 租户切换 + 语言 + 用户块 */}
       <div className="portal-header-actions">
+        {auth && auth.isAuthed && isSuper && (
+          <Dropdown isOpen={adminMenuOpen} onOpenChange={setAdminMenuOpen}>
+            <Dropdown.Trigger className="portal-header-btn portal-admin-btn" aria-label="管理区" title="管理区">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 5.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Z" stroke="currentColor" strokeWidth="1.4" />
+                <path d="M13.2 9.5l1 .6-.9 1.6-1.1-.4a4.7 4.7 0 0 1-1.1 1l.2 1.2-1.9.4-.5-1.1a4.9 4.9 0 0 1-1.4 0l-.5 1.1-1.9-.4.2-1.2a4.7 4.7 0 0 1-1.1-1l-1.1.4-.9-1.6 1-.6a4.8 4.8 0 0 1 0-1.4l-1-.6.9-1.6 1.1.4a4.7 4.7 0 0 1 1.1-1l-.2-1.2 1.9-.4.5 1.1a4.9 4.9 0 0 1 1.4 0l.5-1.1 1.9.4-.2 1.2a4.7 4.7 0 0 1 1.1 1l1.1-.4.9 1.6-1 .6a4.8 4.8 0 0 1 0 1.4Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
+              </svg>
+              <span>管理区</span>
+            </Dropdown.Trigger>
+            <Dropdown.Popover>
+              <Dropdown.Menu
+                onAction={function (key) {
+                  setAdminMenuOpen(false);
+                  if (typeof key === "string" && key.indexOf("/") === 0) router.push(key);
+                }}
+              >
+                {ADMIN_NAV_GROUPS.map(function (section, idx) {
+                  return (
+                    <Fragment key={section.key}>
+                      {idx > 0 && <Separator />}
+                      <Dropdown.Section>
+                        <Header>{section.label}</Header>
+                        {section.children.map(function (item) {
+                          return (
+                            <Dropdown.Item key={item.href} id={item.href} textValue={item.label}>
+                              <Label>{item.label}</Label>
+                            </Dropdown.Item>
+                          );
+                        })}
+                      </Dropdown.Section>
+                    </Fragment>
+                  );
+                })}
+              </Dropdown.Menu>
+            </Dropdown.Popover>
+          </Dropdown>
+        )}
+
         {auth && auth.isAuthed && tenants.length > 0 && (
           tenants.length > 1 ? (
             <Dropdown isOpen={tenantMenuOpen} onOpenChange={setTenantMenuOpen}>

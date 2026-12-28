@@ -39,14 +39,6 @@ vi.mock('@/lib/usePortalMenu', function () {
     },
   };
 });
-vi.mock('@/lib/request', function () {
-  return {
-    default: function HttpPost() {
-      return Promise.resolve({ data: { code: 200, data: { superUser: false } }, status: 200, headers: {}, config: {} });
-    },
-  };
-});
-
 function wrap(node) {
   var client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(React.createElement(QueryClientProvider, { client: client }, node));

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
-import { render, waitFor } from '@testing-library/react';
+import { render, waitFor, fireEvent } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, TenantProvider } from '../lib/auth';
 import { PortalHeader } from '../components/PortalHeader';
@@ -34,6 +34,17 @@ vi.mock('@/lib/apis', function () {
     },
   };
 });
+vi.mock('@/lib/request', function () {
+  return {
+    default: function HttpPost(url) {
+      if (url === 'system/user/current') {
+        return Promise.resolve({ data: { code: 200, data: { id: 1, nickName: 'admin', superUser: true } }, status: 200, headers: {}, config: {} });
+      }
+      return Promise.resolve({ data: { code: 200, data: null }, status: 200, headers: {}, config: {} });
+    },
+    clearSsoRedirectGuard: function () {},
+  };
+});
 
 function wrap(node) {
   var client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -58,7 +69,13 @@ describe('PortalHeader（租户切换 + 用户菜单 Dropdown）', () => {
     await waitFor(function () {
       expect(utils.getByLabelText('用户菜单')).toBeTruthy();
       expect(utils.getByLabelText('切换租户')).toBeTruthy();
+      expect(utils.getByLabelText('管理区')).toBeTruthy();
     });
     expect(utils.container.textContent).toContain('默认租户');
+    fireEvent.click(utils.getByLabelText('管理区'));
+    await waitFor(function () {
+      expect(document.body.textContent).toContain('组织与成员');
+      expect(document.body.textContent).toContain('部门管理');
+    });
   });
 });

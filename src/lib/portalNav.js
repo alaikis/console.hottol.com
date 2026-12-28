@@ -336,31 +336,50 @@ export function buildPortalNavGroups(menuList) {
   return groups;
 }
 
-export function getAdminPortalGroup() {
-  for (var i = 0; i < PORTAL_NAV.length; i++) {
-    if (PORTAL_NAV[i].key === 'manage') return PORTAL_NAV[i];
-  }
-  return null;
-}
-
-// 合并静态管理区（仅超管可见），并去掉与后端菜单重复的 href
-export function appendAdminPortalGroup(groups, includeAdmin) {
-  if (!includeAdmin) return groups;
-  var base = Array.isArray(groups) ? groups.slice() : [];
-  var existing = {};
-  var collect = function (nodes) {
-    (nodes || []).forEach(function (n) {
-      if (n.href) existing[n.href] = true;
-      if (n.children) collect(n.children);
-    });
-  };
-  base.forEach(function (g) { collect(g.children); });
-  var admin = getAdminPortalGroup();
-  if (!admin) return base;
-  var children = (admin.children || []).filter(function (item) {
-    return !existing[item.href];
-  });
-  if (children.length === 0) return base;
-  if (base.some(function (g) { return g.label === admin.label; })) return base;
-  return base.concat([{ key: 'manage', label: admin.label, children: children }]);
-}
+// 管理区菜单（旧版 ADMIN_GROUP_DEFS）：静态定义，仅超管可见，放在 Header 右侧「管理区」Dropdown
+export var ADMIN_NAV_GROUPS = [
+  {
+    key: 'org',
+    label: '组织与成员',
+    children: [
+      { key: 'manage-home', label: '平台概览', href: '/manage' },
+      { key: 'org-dept', label: '部门管理', href: '/manage/org/dept' },
+      { key: 'org-member', label: '成员管理', href: '/manage/org/member' },
+      { key: 'tenant', label: '租户管理', href: '/manage/tenant' },
+    ],
+  },
+  {
+    key: 'package',
+    label: '套餐与用量',
+    children: [
+      { key: 'package', label: '套餐管理', href: '/manage/package' },
+      { key: 'quota', label: '配额管理', href: '/manage/quota' },
+      { key: 'usage', label: '用量查询', href: '/manage/usage' },
+    ],
+  },
+  {
+    key: 'finance',
+    label: '费用中心',
+    children: [
+      { key: 'alert', label: '告警规则', href: '/manage/alert' },
+      { key: 'billing', label: '计费管理', href: '/manage/billing' },
+      { key: 'statement', label: '账单管理', href: '/manage/statement' },
+    ],
+  },
+  {
+    key: 'open',
+    label: '开放平台',
+    children: [
+      { key: 'developer', label: '开发者应用', href: '/manage/developer' },
+      { key: 'rbac', label: 'RBAC 权限', href: '/manage/rbac' },
+    ],
+  },
+  {
+    key: 'system',
+    label: '系统设置',
+    children: [
+      { key: 'system-config', label: '系统配置', href: '/manage/system/config' },
+      { key: 'system-audit', label: '审计日志', href: '/manage/system/audit' },
+    ],
+  },
+];

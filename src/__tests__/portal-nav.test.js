@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   buildPortalNavGroups,
   isKnownPortalHref,
-  appendAdminPortalGroup,
+  ADMIN_NAV_GROUPS,
   PORTAL_NAV,
 } from '../lib/portalNav';
 
@@ -56,14 +56,19 @@ describe('portalNav（后端菜单树 + 白名单 + 超管管理区）', () => {
     expect(buildPortalNavGroups([])).toBe(PORTAL_NAV);
   });
 
-  it('appendAdminPortalGroup 仅超管追加平台管理并去重', () => {
-    var groups = buildPortalNavGroups([
-      { id: 1, name: '用户管理', top: 0, level: 1, group: '用户中心', router: '/user/manage' },
+  it('ADMIN_NAV_GROUPS 管理区菜单分组完整且路由均已实现', () => {
+    expect(ADMIN_NAV_GROUPS.map(function (g) { return g.label; })).toEqual([
+      '组织与成员',
+      '套餐与用量',
+      '费用中心',
+      '开放平台',
+      '系统设置',
     ]);
-    expect(appendAdminPortalGroup(groups, false)).toBe(groups);
-    var withAdmin = appendAdminPortalGroup(groups, true);
-    expect(withAdmin.some(function (g) { return g.label === '平台管理'; })).toBe(true);
-    var already = groups.concat([PORTAL_NAV.filter(function (g) { return g.key === 'manage'; })[0]]);
-    expect(appendAdminPortalGroup(already, true).length).toBe(already.length);
+    ADMIN_NAV_GROUPS.forEach(function (g) {
+      expect(g.children.length).toBeGreaterThan(0);
+      g.children.forEach(function (item) {
+        expect(isKnownPortalHref(item.href)).toBe(true);
+      });
+    });
   });
 });

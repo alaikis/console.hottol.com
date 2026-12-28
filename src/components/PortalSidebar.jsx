@@ -7,11 +7,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { PORTAL_NAV, appendAdminPortalGroup } from '@/lib/portalNav';
+import { PORTAL_NAV } from '@/lib/portalNav';
 import { usePortalMenu } from '@/lib/usePortalMenu';
-import { useQuery } from '@/lib/query';
-import { useAuth } from '@/lib/auth';
-import HttpPost from '@/lib/request';
 
 var COLLAPSE_KEY = 'portal_sidebar_collapsed';
 
@@ -121,7 +118,6 @@ function PortalNavNode({ node, pathname, depth, onNavigate }) {
 
 export function PortalSidebar() {
   var pathname = usePathname() || '/';
-  var auth = useAuth();
   var menu = usePortalMenu();
   var [collapsed, setCollapsed] = useState(false);
   var [flyoutKey, setFlyoutKey] = useState(null);
@@ -132,18 +128,15 @@ export function PortalSidebar() {
     } catch (e) {}
   }, []);
 
-  var userQuery = useQuery({
-    queryKey: ['userCurrent'],
-    queryFn: function () {
-      return HttpPost('system/user/current', {});
-    },
-    enabled: !!(auth && auth.isAuthed),
-    staleTime: 5 * 60 * 1000,
-    retry: false,
+  // 平台管理菜单已移至 Header 右侧「管理区」Dropdown（仅超管），侧边栏不再展示
+  var groups = (menu.groups || PORTAL_NAV).filter(function (g) {
+    if (!g) return false;
+    if (g.key === 'manage' || g.key === 'admin-manage') return false;
+    if (g.label === '平台管理') return false;
+    var children = g.children || [];
+    if (children.length > 0 && children.every(function (n) { return n.href && n.href.indexOf('/manage') === 0; })) return false;
+    return true;
   });
-  var user = (userQuery.data && userQuery.data.data) || {};
-  var isSuper = !!(user && user.superUser);
-  var groups = appendAdminPortalGroup(menu.groups || PORTAL_NAV, isSuper);
 
   var toggleCollapsed = function () {
     setFlyoutKey(null);

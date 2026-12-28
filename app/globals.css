@@ -292,6 +292,12 @@ button {
   color: var(--text-primary) !important;
 }
 
+.portal-admin-btn {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+}
+
 .portal-body {
   flex: 1;
   min-width: 0;
