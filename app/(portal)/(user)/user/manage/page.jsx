@@ -1,4 +1,5 @@
 'use client';
+import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // /user/manage — IAM 用户管理（'use client' 函数组件 + HeroUI + React Query）
 // 对齐 extract/Services/Authorize/IAM/Users：用户列表 + 搜索 + 分页 + 重置密码操作
@@ -14,7 +15,7 @@ import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 import HttpPost from '@/lib/request';
 
-export default function UserManagePage() {
+export default function UserManagePage() { useI18nTick();
   var queryClient = useQueryClient();
 
   var [keyword, setKeyword] = useState('');
@@ -43,15 +44,15 @@ export default function UserManagePage() {
     onSuccess: function (res) {
       var inner = res && res.data && res.data.data;
       if (res && res.data && res.data.code === 200 && inner && inner.code === 200) {
-        toast(inner.password ? '密码已重置：' + inner.password : '密码已重置', { variant: 'success' });
+        toast(inner.password ? t('密码已重置：') + inner.password : t('密码已重置'), { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['userlist'] });
       } else {
-        toast((inner && inner.msg) || (res && res.data && res.data.msg) || '重置失败', { variant: 'error' });
+        toast((inner && inner.msg) || (res && res.data && res.data.msg) || t('重置失败'), { variant: 'error' });
       }
       confirm.close();
     },
     onError: function (err) {
-      toast((err && err.message) || '重置失败', { variant: 'error' });
+      toast((err && err.message) || t('重置失败'), { variant: 'error' });
       confirm.close();
     },
   });
@@ -61,19 +62,19 @@ export default function UserManagePage() {
   };
 
   var columns = [
-    { key: 'username', title: '用户名', render: function (v) { return v || '-' } },
-    { key: 'email', title: '邮箱', render: function (v) { return v || '-' } },
-    { key: 'phone', title: '手机号', render: function (v) { return v || '-' } },
-    { key: 'status', title: '状态', render: function (v) {
+    { key: 'username', title: t('用户名'), render: function (v) { return v || '-' } },
+    { key: 'email', title: t('邮箱'), render: function (v) { return v || '-' } },
+    { key: 'phone', title: t('手机号'), render: function (v) { return v || '-' } },
+    { key: 'status', title: t('状态'), render: function (v) {
         var active = v === 1 || v === 'active' || v === 'enabled';
         return (
           <span style={{ color: active ? 'var(--success, #16a34a)' : 'var(--text-tertiary, #737373)' }}>
-            {active ? '启用' : '禁用'}
+            {active ? t('启用') : t('禁用')}
           </span>
         );
       } },
-    { key: 'created_at', title: '创建时间', render: function (v) { return v ? String(v) : '-' } },
-    { key: 'actions', title: '操作', render: function (v, record) {
+    { key: 'created_at', title: t('创建时间'), render: function (v) { return v ? String(v) : '-' } },
+    { key: 'actions', title: t('操作'), render: function (v, record) {
         return (
           <Button
             size="sm"
@@ -82,8 +83,8 @@ export default function UserManagePage() {
             onPress={function () {
               confirm.open({
                 open: true,
-                title: '重置密码',
-                content: '确定重置用户 "' + (record.username || record.id) + '" 的密码？',
+                title: t('重置密码'),
+                content: t('确定重置用户 "') + (record.username || record.id) + t('" 的密码？'),
                 danger: false,
                 onOk: function () { resetMutation.mutate(record.id || record.user_id); },
                 onCancel: confirm.close,
@@ -91,7 +92,7 @@ export default function UserManagePage() {
               });
             }}
           >
-            重置密码
+            {t("重置密码")}
           </Button>
         );
       } },
@@ -100,18 +101,18 @@ export default function UserManagePage() {
   return (
     <div>
       <PageHeader
-        title="用户管理"
-        subTitle="IAM 用户列表与密码管理"
+        title={t("用户管理")}
+        subTitle={t("IAM 用户列表与密码管理")}
         actions={
           <Input
-            placeholder="搜索用户名/邮箱"
+            placeholder={t("搜索用户名/邮箱")}
             value={keyword}
             onValueChange={setKeyword}
             onClear={function () { setKeyword(''); }}
             style={{ width: 220 }}
             endContent={
               <Button size="sm" variant="light" onPress={onSearch}>
-                搜索
+                {t("搜索")}
               </Button>
             }
           />
@@ -126,7 +127,7 @@ export default function UserManagePage() {
 
       {listQuery.isError && (
         <Alert color="danger" variant="soft">
-          {(listQuery.error && listQuery.error.message) || '加载失败，请重试'}
+          {(listQuery.error && listQuery.error.message) || t('加载失败，请重试')}
         </Alert>
       )}
 
@@ -144,13 +145,13 @@ export default function UserManagePage() {
       {total > pageSize && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0' }}>
           <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>
-            上一页
+            {t("上一页")}
           </Button>
           <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
-            第 {page} 页 / 共 {Math.ceil(total / pageSize)} 页
+            {t("第")} {page} {t("页 / 共")} {Math.ceil(total / pageSize)} {t("页")}
           </span>
           <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>
-            下一页
+            {t("下一页")}
           </Button>
         </div>
       )}

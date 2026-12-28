@@ -1,4 +1,5 @@
 'use client';
+import { t as i18nText, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // / — 仪表盘 Home（'use client' + React Query + HeroUI）
 // 对齐 v1 Home：用户信息 + 服务导航网格 + 订单统计 + 财务统计 + 近期订单 + 用量概览（配额/余额）
@@ -17,10 +18,10 @@ import { usePortalMenu } from '@/lib/usePortalMenu';
 // 资源中文元信息（对齐 v1 resourceMetaFor）
 function resourceMetaFor(resource) {
   var map = {
-    sms: { label: '短信', unit: '条' },
-    email: { label: '邮件', unit: '封' },
-    storage: { label: '存储', unit: 'MB' },
-    api_call: { label: 'API 调用', unit: '次' },
+    sms: { label: i18nText('短信'), unit: i18nText('条') },
+    email: { label: i18nText('邮件'), unit: i18nText('封') },
+    storage: { label: i18nText('存储'), unit: 'MB' },
+    api_call: { label: i18nText('API 调用'), unit: i18nText('次') },
   };
   return map[resource] || { label: resource, unit: '' };
 }
@@ -32,7 +33,7 @@ function quotaPercent(item) {
   return pct > 100 ? 100 : pct;
 }
 
-export default function HomePage() {
+export default function HomePage() { useI18nTick();
   var auth = useAuth();
   var queryClient = useQueryClient();
   var [reload, setReload] = useState(0);
@@ -131,11 +132,11 @@ export default function HomePage() {
 
   // 统计卡片
   var statCards = [
-    { key: 'orderTotal', label: '订单总数', value: orderTotal, sub: '全部' },
-    { key: 'orderPending', label: '待处理订单', value: orderPending, sub: '未完成' },
-    { key: 'orderCompleted', label: '已完成订单', value: orderCompleted, sub: '已完成' },
-    { key: 'financeTotal', label: '累计交易金额', value: '¥' + financeTotalAmount.toFixed(2), sub: '全部' },
-    { key: 'financePending', label: '待生效金额', value: '¥' + financePendingAmount.toFixed(2), sub: '未生效' },
+    { key: 'orderTotal', label: i18nText('订单总数'), value: orderTotal, sub: i18nText('全部') },
+    { key: 'orderPending', label: i18nText('待处理订单'), value: orderPending, sub: i18nText('未完成') },
+    { key: 'orderCompleted', label: i18nText('已完成订单'), value: orderCompleted, sub: i18nText('已完成') },
+    { key: 'financeTotal', label: i18nText('累计交易金额'), value: '¥' + financeTotalAmount.toFixed(2), sub: i18nText('全部') },
+    { key: 'financePending', label: i18nText('待生效金额'), value: '¥' + financePendingAmount.toFixed(2), sub: i18nText('未生效') },
   ];
 
   return (
@@ -143,11 +144,11 @@ export default function HomePage() {
       {/* 欢迎区 */}
       <div style={{ marginBottom: 24 }}>
         <h1 style={{ fontSize: 22, fontWeight: 600, letterSpacing: '-0.02em', margin: 0, color: 'var(--text-primary)' }}>
-          工作台
+          {i18nText("工作台")}
         </h1>
         <div style={{ marginTop: 6, color: 'var(--text-tertiary)', fontSize: 13 }}>
-          {user.nickName || (auth && auth.claims && auth.claims.User) || '用户'}
-          {isSuper ? ' · 超级管理员' : ''}
+          {user.nickName || (auth && auth.claims && auth.claims.User) || i18nText('用户')}
+          {isSuper ? i18nText(' · 超级管理员') : ''}
         </div>
       </div>
 
@@ -173,23 +174,23 @@ export default function HomePage() {
       {isSuper && (
         <div style={{ marginBottom: 24, padding: 'var(--space-md, 16px)', ...cardStyle }}>
           <h2 style={{ fontSize: 15, fontWeight: 600, margin: '0 0 12px', color: 'var(--text-primary, #171717)' }}>
-            用量概览
+            {i18nText("用量概览")}
           </h2>
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
             {/* 余额 + 单价 */}
             <div style={{ flex: 1, minWidth: 200 }}>
-              <div style={{ fontSize: 13, color: 'var(--text-secondary, #525252)', marginBottom: 6 }}>当前余额（元）</div>
+              <div style={{ fontSize: 13, color: 'var(--text-secondary, #525252)', marginBottom: 6 }}>{i18nText("当前余额（元）")}</div>
               {balanceState === 'loading' ? (
                 <div style={{ textAlign: 'center', padding: 20 }}><Spinner size="md" /></div>
               ) : balanceState === 'fail' ? (
-                <Alert color="warning" variant="soft">余额加载失败</Alert>
+                <Alert color="warning" variant="soft">{i18nText("余额加载失败")}</Alert>
               ) : (
                 <>
                   <div style={{ fontSize: 30, fontWeight: 700, color: 'var(--text-primary, #171717)', lineHeight: 1.2 }}>
                     ¥{Number(balanceInfo.balance || 0).toFixed(2)}
                   </div>
                   <Link href="/user/finance/recharge" style={{ fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
-                    去充值
+                    {i18nText("去充值")}
                   </Link>
                 </>
               )}
@@ -200,14 +201,14 @@ export default function HomePage() {
                 <div style={{ textAlign: 'center', padding: 20 }}><Spinner size="md" /></div>
               ) : quotaState === 'fail' ? (
                 <Alert color="warning" variant="soft">
-                  <span>配额加载失败 <Button size="sm" variant="link" onPress={function () { setReload(function (n) { return n + 1; }); }}>重新加载</Button></span>
+                  <span>{i18nText("配额加载失败")} <Button size="sm" variant="link" onPress={function () { setReload(function (n) { return n + 1; }); }}>{i18nText("重新加载")}</Button></span>
                 </Alert>
               ) : quotaUsage.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: 24, color: 'var(--text-tertiary, #737373)', fontSize: 13 }}>
-                  暂无配额数据
+                  {i18nText("暂无配额数据")}
                   <div style={{ marginTop: 12 }}>
                     <Link href="/manage/quota">
-                      <Button size="sm" color="primary">去管理面配置配额</Button>
+                      <Button size="sm" color="primary">{i18nText("去管理面配置配额")}</Button>
                     </Link>
                   </div>
                 </div>
@@ -227,7 +228,7 @@ export default function HomePage() {
                         />
                         <div style={{ fontSize: 12, color: 'var(--text-primary, #171717)', fontWeight: 500, marginTop: 4 }}>{meta.label}</div>
                         <div style={{ fontSize: 11, color: 'var(--text-tertiary, #737373)' }}>
-                          {item.unlimited ? '不限量' : '已用 ' + item.used + ' / ' + item.limit + ' ' + meta.unit}
+                          {item.unlimited ? i18nText('不限量') : i18nText('已用 ') + item.used + ' / ' + item.limit + ' ' + meta.unit}
                         </div>
                       </div>
                     );
@@ -242,13 +243,13 @@ export default function HomePage() {
       {/* 服务导航 */}
       <div style={{ marginBottom: 24 }}>
         <h2 style={{ fontSize: 15, fontWeight: 600, margin: '0 0 12px', color: 'var(--text-primary, #171717)' }}>
-          服务导航
+          {i18nText("服务导航")}
         </h2>
         {portalMenu.isLoading ? (
           <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>
         ) : serviceGroups.length === 0 ? (
           <div style={{ textAlign: 'center', padding: 48, color: 'var(--text-tertiary, #737373)', fontSize: 14 }}>
-            暂无可用服务
+            {i18nText("暂无可用服务")}
           </div>
         ) : (
           serviceGroups.map(function (group) {
@@ -258,9 +259,9 @@ export default function HomePage() {
                   display: 'flex', alignItems: 'center', marginBottom: 8, paddingBottom: 6,
                   borderBottom: '1px solid var(--border, #e8e8e8)',
                 }}>
-                  <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary, #171717)' }}>{group.parent.name}</span>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary, #171717)' }}>{i18nText(group.parent.name)}</span>
                   <span style={{ fontSize: 11, color: 'var(--text-tertiary, #737373)', marginLeft: 6 }}>
-                    {group.children.length} 个服务
+                    {group.children.length} {i18nText("个服务")}
                   </span>
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -274,7 +275,7 @@ export default function HomePage() {
                           color: 'var(--text-secondary, #525252)', fontSize: 13,
                           transition: 'border-color 0.15s ease, background 0.15s ease',
                         }}>
-                          {child.name}
+                          {i18nText(child.name)}
                         </div>
                       </Link>
                     );
@@ -290,7 +291,7 @@ export default function HomePage() {
       {recentOrders.length > 0 && (
         <div style={{ padding: 'var(--space-md, 16px)', ...cardStyle }}>
           <h2 style={{ fontSize: 15, fontWeight: 600, margin: '0 0 12px', color: 'var(--text-primary, #171717)' }}>
-            近期订单
+            {i18nText("近期订单")}
           </h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {recentOrders.map(function (o, idx) {
@@ -320,7 +321,7 @@ export default function HomePage() {
                         border: '1px solid ' + (o.fulfill ? 'rgba(52, 211, 153, 0.28)' : 'rgba(251, 191, 36, 0.28)'),
                       }}
                     >
-                      {o.fulfill ? '已完成' : '待处理'}
+                      {o.fulfill ? i18nText('已完成') : i18nText('待处理')}
                     </span>
                   </span>
                 </div>

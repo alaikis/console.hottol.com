@@ -1,4 +1,5 @@
 'use client';
+import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // /manage/alert — 告警规则（'use client' + HeroUI + 管理面 AdminPost）
 // 对齐 v1 AlertList：阈值告警与超额策略配置（/admin/alert/rule/*）
@@ -25,7 +26,7 @@ function fmtTime(v) {
   return dd.getFullYear() + '-' + pad(dd.getMonth() + 1) + '-' + pad(dd.getDate()) + ' ' + pad(dd.getHours()) + ':' + pad(dd.getMinutes()) + ':' + pad(dd.getSeconds());
 }
 
-export default function ManageAlertPage() {
+export default function ManageAlertPage() { useI18nTick();
   var queryClient = useQueryClient();
 
   var confirm = useConfirm();
@@ -60,17 +61,17 @@ export default function ManageAlertPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast(editCurr && editCurr.id ? '更新成功' : '创建成功', { variant: 'success' });
+        toast(editCurr && editCurr.id ? t('更新成功') : t('创建成功'), { variant: 'success' });
         setEditShow(false);
         setEditCurr(null);
         setForm({});
         queryClient.invalidateQueries({ queryKey: ['adminAlerts'] });
       } else {
-        toast((res.data && res.data.msg) || '操作失败', { variant: 'error' });
+        toast((res.data && res.data.msg) || t('操作失败'), { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast((err && err.message) || '请求失败', { variant: 'error' });
+      toast((err && err.message) || t('请求失败'), { variant: 'error' });
     },
   });
 
@@ -81,15 +82,15 @@ export default function ManageAlertPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast('删除成功', { variant: 'success' });
+        toast(t('删除成功'), { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['adminAlerts'] });
       } else {
-        toast((res.data && res.data.msg) || '删除失败', { variant: 'error' });
+        toast((res.data && res.data.msg) || t('删除失败'), { variant: 'error' });
       }
       confirm.close();
     },
     onError: function (err) {
-      toast((err && err.message) || '删除失败', { variant: 'error' });
+      toast((err && err.message) || t('删除失败'), { variant: 'error' });
       confirm.close();
     },
   });
@@ -101,14 +102,14 @@ export default function ManageAlertPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast('测试推送成功', { variant: 'success' });
+        toast(t('测试推送成功'), { variant: 'success' });
       } else {
-        toast((res.data && res.data.msg) || '测试失败', { variant: 'error' });
+        toast((res.data && res.data.msg) || t('测试失败'), { variant: 'error' });
       }
       confirm.close();
     },
     onError: function (err) {
-      toast((err && err.message) || '测试失败', { variant: 'error' });
+      toast((err && err.message) || t('测试失败'), { variant: 'error' });
       confirm.close();
     },
   });
@@ -137,38 +138,38 @@ export default function ManageAlertPage() {
 
   var columns = [
     { key: 'id', title: 'ID' },
-    { key: 'name', title: '规则名称' },
-    { key: 'resource', title: '资源类型' },
-    { key: 'threshold', title: '阈值' },
-    { key: 'period_minutes', title: '周期(分钟)' },
-    { key: 'action', title: '超额策略' },
-    { key: 'created_at', title: '创建时间', render: function (v) { return fmtTime(v) } },
-    { key: 'actions', title: '操作', render: function (v, row) {
+    { key: 'name', title: t('规则名称') },
+    { key: 'resource', title: t('资源类型') },
+    { key: 'threshold', title: t('阈值') },
+    { key: 'period_minutes', title: t('周期(分钟)') },
+    { key: 'action', title: t('超额策略') },
+    { key: 'created_at', title: t('创建时间'), render: function (v) { return fmtTime(v) } },
+    { key: 'actions', title: t('操作'), render: function (v, row) {
         return (
           <span style={{ display: 'inline-flex', gap: 8 }}>
-            <Button size="sm" variant="light" color="primary" onPress={function () { onEdit(row); }}>编辑</Button>
+            <Button size="sm" variant="light" color="primary" onPress={function () { onEdit(row); }}>{t("编辑")}</Button>
             <Button size="sm" variant="light" onPress={function () {
               confirm.open({
                 open: true,
-                title: '测试告警规则',
-                content: '确认对规则「' + row.name + '」发起测试推送？',
+                title: t('测试告警规则'),
+                content: t('确认对规则「') + row.name + t('」发起测试推送？'),
                 danger: false,
                 onOk: function () { testMutation.mutate(row); },
                 onCancel: confirm.close,
                 loading: testMutation.isPending && testMutation.variables === row,
               });
-            }}>测试</Button>
+            }}>{t("测试")}</Button>
             <Button size="sm" variant="light" color="danger" onPress={function () {
               confirm.open({
                 open: true,
-                title: '确认删除',
-                content: '确定要删除告警规则「' + row.name + '」吗？',
+                title: t('确认删除'),
+                content: t('确定要删除告警规则「') + row.name + t('」吗？'),
                 danger: true,
                 onOk: function () { deleteMutation.mutate(row.id); },
                 onCancel: confirm.close,
                 loading: deleteMutation.isPending && deleteMutation.variables === row.id,
               });
-            }}>删除</Button>
+            }}>{t("删除")}</Button>
           </span>
         );
       } },
@@ -177,7 +178,7 @@ export default function ManageAlertPage() {
   if (missing) {
     return (
       <div>
-        <PageHeader title="告警规则" subTitle="告警规则 · 管理区" />
+        <PageHeader title={t("告警规则")} subTitle={t("告警规则 · 管理区")} />
         <AdminCredGuard />
       </div>
     );
@@ -186,11 +187,11 @@ export default function ManageAlertPage() {
   return (
     <div>
       <PageHeader
-        title="告警规则"
-        subTitle="阈值告警与超额策略配置（调用 /admin/alert/rule/list）"
+        title={t("告警规则")}
+        subTitle={t("阈值告警与超额策略配置（调用 /admin/alert/rule/list）")}
         actions={
           <Button size="sm" variant="solid" onPress={onNew}>
-            新增告警规则
+            {t("新增告警规则")}
           </Button>
         }
       />
@@ -204,16 +205,16 @@ export default function ManageAlertPage() {
         }}
       >
         <Input
-          placeholder="规则名称"
+          placeholder={t("规则名称")}
           style={{ width: 200 }}
           value={keyword.name__contains || ''}
           onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { name__contains: v }); }); }}
         />
-        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>搜索</Button>
+        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>{t("搜索")}</Button>
       </div>
 
       {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
-      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || '加载失败'}</Alert>}
+      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || t('加载失败')}</Alert>}
 
       {!listQuery.isLoading && !listQuery.isError && (
         <DataGrid
@@ -227,51 +228,51 @@ export default function ManageAlertPage() {
 
       {total > pageSize && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0' }}>
-          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>上一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>{t("上一页")}</Button>
           <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
-            第 {page} 页 / 共 {Math.ceil(total / pageSize)} 页
+            {t("第")} {page} {t("页 / 共")} {Math.ceil(total / pageSize)} {t("页")}
           </span>
-          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>下一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>{t("下一页")}</Button>
         </div>
       )}
 
       {/* 新增/编辑告警规则 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
         <ModalContainer>
-          <ModalHeader>{editCurr ? '编辑告警规则' : '新增告警规则'}</ModalHeader>
+          <ModalHeader>{editCurr ? t('编辑告警规则') : t('新增告警规则')}</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <Input label="规则名称" placeholder="请输入规则名称" value={form.name || ''} onValueChange={function (v) { setField('name', v); }} />
-              <Input label="资源类型" placeholder="如 sms / email / storage / api_call" value={form.resource || ''} onValueChange={function (v) { setField('resource', v); }} />
+              <Input label={t("规则名称")} placeholder={t("请输入规则名称")} value={form.name || ''} onValueChange={function (v) { setField('name', v); }} />
+              <Input label={t("资源类型")} placeholder={t("如 sms / email / storage / api_call")} value={form.resource || ''} onValueChange={function (v) { setField('resource', v); }} />
               <NumberField
-                label="阈值"
-                placeholder="请输入阈值"
+                label={t("阈值")}
+                placeholder={t("请输入阈值")}
                 value={form.threshold !== undefined ? Number(form.threshold) : 0}
                 onValueChange={function (v) { setField('threshold', v); }}
               />
               <NumberField
-                label="周期(分钟)"
-                placeholder="请输入周期"
+                label={t("周期(分钟)")}
+                placeholder={t("请输入周期")}
                 value={form.period_minutes !== undefined ? Number(form.period_minutes) : 0}
                 onValueChange={function (v) { setField('period_minutes', v); }}
               />
-              <Input label="超额策略" placeholder="如 block / alert / throttle" value={form.action || ''} onValueChange={function (v) { setField('action', v); }} />
+              <Input label={t("超额策略")} placeholder={t("如 block / alert / throttle")} value={form.action || ''} onValueChange={function (v) { setField('action', v); }} />
             </div>
           </ModalBody>
           <ModalFooter>
-            <Button size="sm" variant="flat" onPress={function () { setEditShow(false); }}>取消</Button>
+            <Button size="sm" variant="flat" onPress={function () { setEditShow(false); }}>{t("取消")}</Button>
             <Button
               size="sm"
               variant="solid"
               isPending={saveMutation.isPending}
               onPress={function () {
-                if (!form.name) { toast('请输入规则名称', { variant: 'warning' }); return; }
+                if (!form.name) { toast(t('请输入规则名称'), { variant: 'warning' }); return; }
                 var payload = Object.assign({}, form);
                 if (editCurr && editCurr.id) payload.id = editCurr.id;
                 saveMutation.mutate(payload);
               }}
             >
-              确定
+              {t("确定")}
             </Button>
           </ModalFooter>
         </ModalContainer>

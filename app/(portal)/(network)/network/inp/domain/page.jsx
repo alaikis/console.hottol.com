@@ -1,4 +1,5 @@
 'use client';
+import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // /network/inp/domain — 穿透域名管理（'use client' + React Query + HeroUI）
 // 对齐 v1 Domains：域名列表 + 搜索 + 分页 + 绑定/编辑域名（CNAME 后缀联动）
@@ -15,7 +16,7 @@ import apis from '@/lib/apis';
 
 const CNAME_FALLBACK = '.lrp.1986881.xyz';
 
-export default function InpDomainPage() {
+export default function InpDomainPage() { useI18nTick();
   var queryClient = useQueryClient();
 
 
@@ -65,17 +66,17 @@ export default function InpDomainPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200 && res.data.data && res.data.data.code === 200) {
-        toast('提交信息成功', { variant: 'success' });
+        toast(t('提交信息成功'), { variant: 'success' });
         setEditShow(false);
         setEditCurr({});
         setForm({});
         queryClient.invalidateQueries({ queryKey: ['inpDomains'] });
       } else {
-        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '提交失败', { variant: 'error' });
+        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || t('提交失败'), { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast((err && err.message) || '提交失败', { variant: 'error' });
+      toast((err && err.message) || t('提交失败'), { variant: 'error' });
     },
   });
 
@@ -99,22 +100,22 @@ export default function InpDomainPage() {
 
   var columns = [
     { key: 'id', title: 'ID' },
-    { key: 'remark', title: '备注', render: function (v) {
+    { key: 'remark', title: t('备注'), render: function (v) {
         return <span style={{ fontSize: 14, color: 'var(--primary, #1a1a1a)' }}>{v || '-'}</span>;
       } },
-    { key: 'endpoint', title: '节点', render: function (v, row) { return row.client && row.client.endpoint ? row.client.endpoint.code : '-' } },
-    { key: 'client', title: '客户端', render: function (v, row) { return row.client ? row.client.remark : '-' } },
-    { key: 'host', title: '域名' },
+    { key: 'endpoint', title: t('节点'), render: function (v, row) { return row.client && row.client.endpoint ? row.client.endpoint.code : '-' } },
+    { key: 'client', title: t('客户端'), render: function (v, row) { return row.client ? row.client.remark : '-' } },
+    { key: 'host', title: t('域名') },
     { key: 'cname', title: 'CNAME', render: function (v, row) {
         return row.client && row.client.endpoint ? row.client.endpoint.code + cnameSuffix : '-';
       } },
-    { key: 'state', title: '可用', render: function (v) {
-        return <span style={{ color: v ? 'var(--success, #16a34a)' : 'var(--text-tertiary, #737373)' }}>{v ? '是' : '否'}</span>;
+    { key: 'state', title: t('可用'), render: function (v) {
+        return <span style={{ color: v ? 'var(--success, #16a34a)' : 'var(--text-tertiary, #737373)' }}>{v ? t('是') : t('否')}</span>;
       } },
-    { key: 'actions', title: '操作', render: function (v, row) {
+    { key: 'actions', title: t('操作'), render: function (v, row) {
         return (
           <Button size="sm" variant="light" color="primary" onPress={function () { onEdit(row); }}>
-            编辑
+            {t("编辑")}
           </Button>
         );
       } },
@@ -123,18 +124,18 @@ export default function InpDomainPage() {
   return (
     <div>
       <PageHeader
-        title="穿透域名管理"
-        subTitle="穿透域名管理"
+        title={t("穿透域名管理")}
+        subTitle={t("穿透域名管理")}
         actions={
           <Button size="sm" variant="solid" onPress={onNew}>
-            绑定域名
+            {t("绑定域名")}
           </Button>
         }
       />
 
       {/* 提示 */}
       <div style={{ color: 'var(--text-tertiary, #737373)', fontSize: 11, marginBottom: 16 }}>
-        免费用户可绑定五个域名
+        {t("免费用户可绑定五个域名")}
       </div>
 
       {/* 搜索栏 */}
@@ -146,22 +147,22 @@ export default function InpDomainPage() {
         }}
       >
         <Input
-          placeholder="备注说明"
+          placeholder={t("备注说明")}
           style={{ width: 180 }}
           value={keyword.remark__contains || ''}
           onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { remark__contains: v }); }); }}
         />
         <Input
-          placeholder="域名"
+          placeholder={t("域名")}
           style={{ width: 180 }}
           value={keyword.host || ''}
           onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { host: v }); }); }}
         />
-        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>快速搜索</Button>
+        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>{t("快速搜索")}</Button>
       </div>
 
       {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
-      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || '加载失败'}</Alert>}
+      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || t('加载失败')}</Alert>}
 
       {!listQuery.isLoading && !listQuery.isError && (
         <DataGrid
@@ -175,73 +176,73 @@ export default function InpDomainPage() {
 
       {total > pageSize && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0' }}>
-          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>上一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>{t("上一页")}</Button>
           <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
-            第 {page} 页 / 共 {Math.ceil(total / pageSize)} 页
+            {t("第")} {page} {t("页 / 共")} {Math.ceil(total / pageSize)} {t("页")}
           </span>
-          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>下一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>{t("下一页")}</Button>
         </div>
       )}
 
       {/* 绑定/编辑域名 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
         <ModalContainer>
-          <ModalHeader>穿透域名管理</ModalHeader>
+          <ModalHeader>{t("穿透域名管理")}</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <Input label="域名备注" placeholder="域名备注" value={form.remark || ''} onValueChange={function (v) { setField('remark', v); }} />
+              <Input label={t("域名备注")} placeholder={t("域名备注")} value={form.remark || ''} onValueChange={function (v) { setField('remark', v); }} />
               <SelectRoot
-                label="绑定客户端"
-                placeholder="绑定客户端"
+                label={t("绑定客户端")}
+                placeholder={t("绑定客户端")}
                 selectedKey={form.client ? String(form.client) : null}
                 onSelectionChange={function (s) { setField('client', s === 'all' ? undefined : s); }}
               >
-                <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                <SelectPopover><ListBox aria-label="选项">
+                <SelectTrigger><SelectValue placeholder={t("请选择")} /></SelectTrigger>
+                <SelectPopover><ListBox aria-label={t("选项")}>
                   {clients.map(function (c) {
                     return <ListBox.Item key={c.id} id={String(c.id)}>{c.remark}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
                 </ListBox></SelectPopover>
               </SelectRoot>
               <div>
-                <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>解析状态</span>
+                <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>{t("解析状态")}</span>
                 <RadioGroup
                   value={form.state === undefined ? undefined : String(form.state)}
                   onValueChange={function (v) { setField('state', v === 'true'); }}
                 >
-                  <Radio value="true"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>可用</Radio.Content></Radio>
-                  <Radio value="false"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>禁用</Radio.Content></Radio>
+                  <Radio value="true"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>{t("可用")}</Radio.Content></Radio>
+                  <Radio value="false"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>{t("禁用")}</Radio.Content></Radio>
                 </RadioGroup>
               </div>
-              <Input label="绑定域名" placeholder="绑定域名" value={form.host || ''} onValueChange={function (v) { setField('host', v); }} />
+              <Input label={t("绑定域名")} placeholder={t("绑定域名")} value={form.host || ''} onValueChange={function (v) { setField('host', v); }} />
               <div>
-                <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>可用协议</span>
+                <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>{t("可用协议")}</span>
                 <RadioGroup value={form.scheme || undefined} onValueChange={function (v) { setField('scheme', v); }}>
-                  <Radio value="all"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>所有 http / https</Radio.Content></Radio>
+                  <Radio value="all"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>{t("所有 http / https")}</Radio.Content></Radio>
                   <Radio value="http"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>http</Radio.Content></Radio>
                   <Radio value="https"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>https</Radio.Content></Radio>
                 </RadioGroup>
               </div>
-              <Input label="反向代理目录" placeholder="反向代理目录" description="url 路由，空则为不限制" value={form.location || ''} onValueChange={function (v) { setField('location', v); }} />
-              <Input label="内网访问地址" placeholder="内网访问地址" description="例如：192.168.1.11:8080，不包含协议" value={form.target || ''} onValueChange={function (v) { setField('target', v); }} />
-              <TextArea label="请求头" placeholder="请求头" description="一行一个" value={form.header || ''} onValueChange={function (v) { setField('header', v); }} rows={4} />
-              <Input label="请求主机" placeholder="请求主机" description="用于修改真实请求主机" value={form.hostchange || ''} onValueChange={function (v) { setField('hostchange', v); }} />
+              <Input label={t("反向代理目录")} placeholder={t("反向代理目录")} description={t("url 路由，空则为不限制")} value={form.location || ''} onValueChange={function (v) { setField('location', v); }} />
+              <Input label={t("内网访问地址")} placeholder={t("内网访问地址")} description={t("例如：192.168.1.11:8080，不包含协议")} value={form.target || ''} onValueChange={function (v) { setField('target', v); }} />
+              <TextArea label={t("请求头")} placeholder={t("请求头")} description={t("一行一个")} value={form.header || ''} onValueChange={function (v) { setField('header', v); }} rows={4} />
+              <Input label={t("请求主机")} placeholder={t("请求主机")} description={t("用于修改真实请求主机")} value={form.hostchange || ''} onValueChange={function (v) { setField('hostchange', v); }} />
             </div>
           </ModalBody>
           <ModalFooter>
-            <Button size="sm" variant="flat" onPress={function () { setEditShow(false); }}>取消</Button>
+            <Button size="sm" variant="flat" onPress={function () { setEditShow(false); }}>{t("取消")}</Button>
             <Button
               size="sm"
               variant="solid"
               isPending={saveMutation.isPending}
               onPress={function () {
-                if (!form.remark) { toast('请输入域名备注', { variant: 'warning' }); return; }
-                if (!form.client) { toast('请选择绑定客户端', { variant: 'warning' }); return; }
-                if (!form.host) { toast('请输入绑定域名', { variant: 'warning' }); return; }
+                if (!form.remark) { toast(t('请输入域名备注'), { variant: 'warning' }); return; }
+                if (!form.client) { toast(t('请选择绑定客户端'), { variant: 'warning' }); return; }
+                if (!form.host) { toast(t('请输入绑定域名'), { variant: 'warning' }); return; }
                 saveMutation.mutate(form);
               }}
             >
-              立即提交
+              {t("立即提交")}
             </Button>
           </ModalFooter>
         </ModalContainer>

@@ -1,4 +1,5 @@
 'use client';
+import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // PortalSidebar — 全局 SaaS 侧边导航
 // - 菜单来自后台 system/user/menu/list（经 buildPortalNavGroups 按 top 递归建树 + group 分组 + 白名单）
@@ -65,7 +66,7 @@ function resolveGroupIcon(group) {
 }
 
 // 折叠态 popup 子菜单节点：多层级联 popup（不在行内缩进）
-function FlyoutNavNode({ node, pathname, onNavigate }) {
+function FlyoutNavNode({ node, pathname, onNavigate }) { useI18nTick();
   var hasChildren = !!(node.children && node.children.length);
   var [open, setOpen] = useState(false);
 
@@ -81,7 +82,7 @@ function FlyoutNavNode({ node, pathname, onNavigate }) {
           className={active ? 'portal-flyout-link is-active' : 'portal-flyout-link'}
           onClick={onNavigate}
         >
-          {node.label}
+          {t(node.label)}
         </Link>
       </li>
     );
@@ -103,12 +104,12 @@ function FlyoutNavNode({ node, pathname, onNavigate }) {
             className={isHrefActive(pathname, node.href) ? 'portal-flyout-link is-active' : 'portal-flyout-link'}
             onClick={onNavigate}
           >
-            {node.label}
+            {t(node.label)}
           </Link>
           <button
             type="button"
             className="portal-nav-caret-btn"
-            aria-label={open ? '收起' : '展开'}
+            aria-label={open ? t('收起') : t('展开')}
             aria-expanded={open}
             onFocus={function () { setOpen(true); }}
             onClick={function () { setOpen(!open); }}
@@ -124,14 +125,14 @@ function FlyoutNavNode({ node, pathname, onNavigate }) {
           onFocus={function () { setOpen(true); }}
           onClick={function () { setOpen(!open); }}
         >
-          <span className="portal-nav-row-label">{node.label}</span>
+          <span className="portal-nav-row-label">{t(node.label)}</span>
           <span className={open ? 'portal-nav-caret is-open' : 'portal-nav-caret'} />
         </button>
       )}
       {open && (
         <div className="portal-flyout-sub">
-          <div className="portal-flyout" role="menu" aria-label={node.label}>
-            <div className="portal-flyout-title">{node.label}</div>
+          <div className="portal-flyout" role="menu" aria-label={t(node.label)}>
+            <div className="portal-flyout-title">{t(node.label)}</div>
             <ul className="portal-nav-list portal-flyout-list">
               {(node.children || []).map(function (child) {
                 return (
@@ -151,7 +152,7 @@ function FlyoutNavNode({ node, pathname, onNavigate }) {
   );
 }
 
-function PortalNavNode({ node, pathname, depth, onNavigate }) {
+function PortalNavNode({ node, pathname, depth, onNavigate }) { useI18nTick();
   var hasChildren = !!(node.children && node.children.length);
   var active = hasChildren ? containsActive(pathname, node) : isHrefActive(pathname, node.href);
   var [open, setOpen] = useState(function () {
@@ -174,7 +175,7 @@ function PortalNavNode({ node, pathname, depth, onNavigate }) {
           className={active ? 'portal-nav-link is-active' : 'portal-nav-link'}
           onClick={onNavigate}
         >
-          {node.label}
+          {t(node.label)}
         </Link>
       </li>
     );
@@ -191,12 +192,12 @@ function PortalNavNode({ node, pathname, depth, onNavigate }) {
             className={isHrefActive(pathname, node.href) ? 'portal-nav-link is-active' : 'portal-nav-link'}
             onClick={onNavigate}
           >
-            {node.label}
+            {t(node.label)}
           </Link>
           <button
             type="button"
             className="portal-nav-caret-btn"
-            aria-label={open ? '收起' : '展开'}
+            aria-label={open ? t('收起') : t('展开')}
             aria-expanded={open}
             onClick={function () { setOpen(!open); }}
           >
@@ -210,7 +211,7 @@ function PortalNavNode({ node, pathname, depth, onNavigate }) {
           aria-expanded={open}
           onClick={function () { setOpen(!open); }}
         >
-          <span className="portal-nav-row-label">{node.label}</span>
+          <span className="portal-nav-row-label">{t(node.label)}</span>
           <span className={open ? 'portal-nav-caret is-open' : 'portal-nav-caret'} />
         </button>
       )}
@@ -233,7 +234,7 @@ function PortalNavNode({ node, pathname, depth, onNavigate }) {
   );
 }
 
-export function PortalSidebar() {
+export function PortalSidebar() { useI18nTick();
   var pathname = usePathname() || '/';
   var menu = usePortalMenu();
   var [collapsed, setCollapsed] = useState(false);
@@ -269,12 +270,12 @@ export function PortalSidebar() {
   return (
     <aside className={'portal-sidebar' + (collapsed ? ' is-collapsed' : '')}>
       <div className="portal-sidebar-head">
-        {!collapsed && <span className="portal-sidebar-title">导航</span>}
+        {!collapsed && <span className="portal-sidebar-title">{t("导航")}</span>}
         <button
           type="button"
           className="portal-collapse-btn"
-          aria-label={collapsed ? '展开侧边栏' : '折叠侧边栏'}
-          title={collapsed ? '展开侧边栏' : '折叠侧边栏'}
+          aria-label={collapsed ? t('展开侧边栏') : t('折叠侧边栏')}
+          title={collapsed ? t('展开侧边栏') : t('折叠侧边栏')}
           onClick={toggleCollapsed}
         >
           {collapsed ? (
@@ -291,7 +292,7 @@ export function PortalSidebar() {
       </div>
 
       {collapsed ? (
-        <nav aria-label="主导航" className="portal-rail">
+        <nav aria-label={t("主导航")} className="portal-rail">
           {groups.map(function (group) {
             var open = flyoutKey === group.key;
             var GroupIcon = resolveGroupIcon(group);
@@ -307,8 +308,8 @@ export function PortalSidebar() {
                 <button
                   type="button"
                   className={'portal-rail-btn' + (open ? ' is-open' : '')}
-                  aria-label={group.label}
-                  title={group.label}
+                  aria-label={t(group.label)}
+                  title={t(group.label)}
                   aria-expanded={open}
                   onFocus={function () { setFlyoutKey(group.key); }}
                   onClick={function () { setFlyoutKey(open ? null : group.key); }}
@@ -318,12 +319,12 @@ export function PortalSidebar() {
                   </span>
                 </button>
                 {open && (
-                  <div className="portal-flyout" role="menu" aria-label={group.label}>
+                  <div className="portal-flyout" role="menu" aria-label={t(group.label)}>
                     <div className="portal-flyout-title">
                       <span className="portal-nav-label-icon" aria-hidden="true">
                         <GroupIcon size={13} strokeWidth={1.75} />
                       </span>
-                      <span>{group.label}</span>
+                      <span>{t(group.label)}</span>
                     </div>
                     <ul className="portal-nav-list portal-flyout-list">
                       {(group.children || []).map(function (item) {
@@ -344,7 +345,7 @@ export function PortalSidebar() {
           })}
         </nav>
       ) : (
-        <nav aria-label="主导航" className="portal-sidebar-nav">
+        <nav aria-label={t("主导航")} className="portal-sidebar-nav">
           {groups.map(function (group) {
             var GroupIcon = resolveGroupIcon(group);
             return (
@@ -353,7 +354,7 @@ export function PortalSidebar() {
                   <span className="portal-nav-label-icon" aria-hidden="true">
                     <GroupIcon size={13} strokeWidth={1.75} />
                   </span>
-                  <span>{group.label}</span>
+                  <span>{t(group.label)}</span>
                 </summary>
                 <ul className="portal-nav-list">
                   {(group.children || []).map(function (item) {

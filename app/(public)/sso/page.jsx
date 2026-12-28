@@ -1,4 +1,5 @@
 'use client';
+import { t as i18nText, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // /sso — SSO code 兑换页（'use client' 函数组件 + HeroUI + React Query）
 // 逐行对齐 extract/SSO.js 兑换逻辑：
@@ -23,7 +24,7 @@ const STATUS_LOADING = 'loading';
 const STATUS_SUCCESS = 'success';
 const STATUS_ERROR = 'error';
 
-export default function SSOPage() {
+export default function SSOPage() { useI18nTick();
   var [searchParams] = useSearchParams();
   var [status, setStatus] = useState(STATUS_LOADING);
   var [message, setMessage] = useState('');
@@ -57,8 +58,8 @@ export default function SSOPage() {
         clearSsoRedirectGuard();
         setCode(c);
         setStatus(STATUS_SUCCESS);
-        setMessage('登录成功');
-        setDescription('正在跳转至目标页面...');
+        setMessage(i18nText('登录成功'));
+        setDescription(i18nText('正在跳转至目标页面...'));
         setCountdown(3);
         // 3s 倒计时后回跳（对齐 extract handleRedirect + appendSsoCode 补带 code）
         redirectTimerRef.current = setTimeout(function () {
@@ -67,14 +68,14 @@ export default function SSOPage() {
         }, 3000);
       } else {
         setStatus(STATUS_ERROR);
-        setMessage('登录失败');
-        setDescription((res.data && res.data.msg) || 'Token 兑换失败，请返回重新登录。');
+        setMessage(i18nText('登录失败'));
+        setDescription((res.data && res.data.msg) || i18nText('Token 兑换失败，请返回重新登录。'));
       }
     },
     onError: function (err) {
       setStatus(STATUS_ERROR);
-      setMessage('网络错误');
-      setDescription((err && err.message) || '请求异常，请检查网络后重试。');
+      setMessage(i18nText('网络错误'));
+      setDescription((err && err.message) || i18nText('请求异常，请检查网络后重试。'));
     },
   });
 
@@ -117,8 +118,8 @@ export default function SSOPage() {
     } else {
       setVerifyRequired(true);
       setStatus(STATUS_LOADING);
-      setMessage('安全验证');
-      setDescription(vt === 'slide' ? '请完成滑动拼图验证' : '请输入验证码');
+      setMessage(i18nText('安全验证'));
+      setDescription(vt === 'slide' ? i18nText('请完成滑动拼图验证') : i18nText('请输入验证码'));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -148,12 +149,12 @@ export default function SSOPage() {
   var onSlideVerify = useCallback(function (success) {
     if (success) {
       setStatus(STATUS_LOADING);
-      setMessage('验证通过，正在登录...');
+      setMessage(i18nText('验证通过，正在登录...'));
       exchangeMutation.mutate(searchParams.get('code'));
     } else {
       setStatus(STATUS_ERROR);
-      setMessage('验证失败');
-      setDescription('滑动拼图验证未通过，请重试。');
+      setMessage(i18nText('验证失败'));
+      setDescription(i18nText('滑动拼图验证未通过，请重试。'));
     }
   }, [exchangeMutation, searchParams]);
 
@@ -161,7 +162,7 @@ export default function SSOPage() {
   var onCaptchaSubmit = function () {
     var val = captchaValue.trim();
     if (!val) {
-      setDescription('请输入验证码');
+      setDescription(i18nText('请输入验证码'));
       return;
     }
     setCaptchaLoading(true);
@@ -169,18 +170,18 @@ export default function SSOPage() {
       setCaptchaLoading(false);
       if (res.data && res.data.code === 200 && res.data.data === true) {
         setStatus(STATUS_LOADING);
-        setMessage('验证通过，正在登录...');
+        setMessage(i18nText('验证通过，正在登录...'));
         exchangeMutation.mutate(searchParams.get('code'));
       } else {
         setStatus(STATUS_ERROR);
-        setMessage('验证失败');
-        setDescription((res.data && res.data.msg) || '验证码错误，请重试。');
+        setMessage(i18nText('验证失败'));
+        setDescription((res.data && res.data.msg) || i18nText('验证码错误，请重试。'));
       }
     }).catch(function (err) {
       setCaptchaLoading(false);
       setStatus(STATUS_ERROR);
-      setMessage('网络错误');
-      setDescription((err && err.message) || '验证请求异常，请重试。');
+      setMessage(i18nText('网络错误'));
+      setDescription((err && err.message) || i18nText('验证请求异常，请重试。'));
     });
   };
 
@@ -203,7 +204,7 @@ export default function SSOPage() {
         <div style={{ textAlign: 'center', padding: 'var(--space-lg, 24px) var(--space-lg, 24px) 0' }}>
           <div style={{ width: 48, height: 48, borderRadius: 10, background: 'var(--primary, #1a1a1a)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 700, margin: '0 auto var(--space-sm, 8px)' }}>H</div>
           <h1 style={{ margin: 0, fontSize: 'var(--font-size-xl, 20px)', color: 'var(--text-primary, #171717)' }}>HOTTOL</h1>
-          <p style={{ margin: '4px 0 0', fontSize: 'var(--font-size-sm, 12px)', color: 'var(--text-tertiary, #737373)' }}>河图洛书 · 云平台管理控制台</p>
+          <p style={{ margin: '4px 0 0', fontSize: 'var(--font-size-sm, 12px)', color: 'var(--text-tertiary, #737373)' }}>{i18nText("河图洛书 · 云平台管理控制台")}</p>
         </div>
 
         <div style={{ padding: 'var(--space-lg, 24px)' }}>
@@ -212,13 +213,13 @@ export default function SSOPage() {
             <div style={{ textAlign: 'center' }}>
               <Spinner size="lg" />
               <p style={{ margin: 'var(--space-md, 16px) 0 0', color: 'var(--text-secondary, #525252)', fontSize: 14 }}>
-                {message || '正在验证登录信息...'}
+                {message || i18nText('正在验证登录信息...')}
               </p>
 
               {/* 滑动拼图验证分支（verify_type=slide） */}
               {verifyRequired && verifyType === 'slide' && (
                 <div style={{ marginTop: 'var(--space-md, 16px)', textAlign: 'left' }}>
-                  <p style={{ margin: 0, fontSize: 13, color: 'var(--text-tertiary, #737373)' }}>请完成滑动拼图验证</p>
+                  <p style={{ margin: 0, fontSize: 13, color: 'var(--text-tertiary, #737373)' }}>{i18nText("请完成滑动拼图验证")}</p>
                   <SlideCaptcha onVerify={onSlideVerify} />
                 </div>
               )}
@@ -227,8 +228,8 @@ export default function SSOPage() {
               {verifyRequired && verifyType === 'captcha' && (
                 <div style={{ marginTop: 'var(--space-md, 16px)', textAlign: 'left' }}>
                   <Input
-                    label="验证码"
-                    placeholder="请输入图形验证码"
+                    label={i18nText("验证码")}
+                    placeholder={i18nText("请输入图形验证码")}
                     maxLength={6}
                     value={captchaValue}
                     onValueChange={setCaptchaValue}
@@ -242,7 +243,7 @@ export default function SSOPage() {
                     onPress={onCaptchaSubmit}
                     style={{ marginTop: 'var(--space-sm, 8px)' }}
                   >
-                    验证并登录
+                    {i18nText("验证并登录")}
                   </Button>
                 </div>
               )}
@@ -257,10 +258,10 @@ export default function SSOPage() {
               </Alert>
               <p style={{ margin: 0, color: 'var(--text-secondary, #525252)', fontSize: 14 }}>{description}</p>
               <p style={{ margin: 'var(--space-sm, 8px) 0', color: 'var(--text-tertiary, #737373)', fontSize: 12 }}>
-                {countdown} 秒后自动跳转...
+                {countdown} {i18nText("秒后自动跳转...")}
               </p>
               <Button color="primary" variant="link" onPress={doRedirect} isDisabled={countdown > 0}>
-                立即跳转
+                {i18nText("立即跳转")}
               </Button>
             </div>
           )}
@@ -274,10 +275,10 @@ export default function SSOPage() {
               <p style={{ margin: 0, color: 'var(--text-secondary, #525252)', fontSize: 14 }}>{description}</p>
               <div style={{ display: 'flex', gap: 'var(--space-sm, 8px)', justifyContent: 'center', marginTop: 'var(--space-md, 16px)' }}>
                 <Button color="primary" variant="solid" size="sm" onPress={backToLogin}>
-                  返回登录页
+                  {i18nText("返回登录页")}
                 </Button>
                 <Button variant="flat" size="sm" onPress={function () { window.location.href = '/'; }}>
-                  返回首页
+                  {i18nText("返回首页")}
                 </Button>
               </div>
             </div>

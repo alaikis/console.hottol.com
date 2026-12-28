@@ -1,4 +1,5 @@
 'use client';
+import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // ConfirmDialog — 确认框包装件（替代 antd Modal.confirm 命令式）
 // 57 页重写时 import ConfirmDialog 替代 antd Modal.confirm({title, content, onOk, onCancel})
@@ -13,14 +14,14 @@ export function ConfirmDialog({
   open = false,
   onOk,
   onCancel,
-  title = '确认操作',
+  title = t('确认操作'),
   content,
-  okText = '确定',
-  cancelText = '取消',
+  okText = t('确定'),
+  cancelText = t('取消'),
   danger = false,
   loading = false,
   ...rest
-}) {
+}) { useI18nTick();
   return (
     <ModalRoot
       isOpen={open}

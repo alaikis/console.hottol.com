@@ -1,4 +1,5 @@
 'use client';
+import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // /manage/tenant — 租户管理（'use client' + HeroUI + 管理面 AdminPost）
 // 对齐 v1 TenantList：租户列表 + 搜索 + 分页 + 新增/编辑/删除租户（/admin/tenant/*）
@@ -26,7 +27,7 @@ function fmtTime(v) {
   return dd.getFullYear() + '-' + pad(dd.getMonth() + 1) + '-' + pad(dd.getDate()) + ' ' + pad(dd.getHours()) + ':' + pad(dd.getMinutes()) + ':' + pad(dd.getSeconds());
 }
 
-export default function ManageTenantPage() {
+export default function ManageTenantPage() { useI18nTick();
   var queryClient = useQueryClient();
 
   var confirm = useConfirm();
@@ -61,17 +62,17 @@ export default function ManageTenantPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast(editCurr && editCurr.id ? '更新成功' : '创建成功', { variant: 'success' });
+        toast(editCurr && editCurr.id ? t('更新成功') : t('创建成功'), { variant: 'success' });
         setEditShow(false);
         setEditCurr(null);
         setForm({});
         queryClient.invalidateQueries({ queryKey: ['adminTenants'] });
       } else {
-        toast((res.data && res.data.msg) || '操作失败', { variant: 'error' });
+        toast((res.data && res.data.msg) || t('操作失败'), { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast((err && err.message) || '请求失败', { variant: 'error' });
+      toast((err && err.message) || t('请求失败'), { variant: 'error' });
     },
   });
 
@@ -82,15 +83,15 @@ export default function ManageTenantPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast('删除成功', { variant: 'success' });
+        toast(t('删除成功'), { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['adminTenants'] });
       } else {
-        toast((res.data && res.data.msg) || '删除失败', { variant: 'error' });
+        toast((res.data && res.data.msg) || t('删除失败'), { variant: 'error' });
       }
       confirm.close();
     },
     onError: function (err) {
-      toast((err && err.message) || '删除失败', { variant: 'error' });
+      toast((err && err.message) || t('删除失败'), { variant: 'error' });
       confirm.close();
     },
   });
@@ -119,29 +120,29 @@ export default function ManageTenantPage() {
 
   var columns = [
     { key: 'id', title: 'ID' },
-    { key: 'tenant_name', title: '租户名称' },
-    { key: 'tenant_code', title: '租户编码' },
-    { key: 'contact_name', title: '联系人' },
-    { key: 'status', title: '状态', render: function (v) {
+    { key: 'tenant_name', title: t('租户名称') },
+    { key: 'tenant_code', title: t('租户编码') },
+    { key: 'contact_name', title: t('联系人') },
+    { key: 'status', title: t('状态'), render: function (v) {
         var active = v === 1;
-        return <span style={{ color: active ? 'var(--success, #16a34a)' : 'var(--text-tertiary, #737373)' }}>{active ? '启用' : '停用'}</span>;
+        return <span style={{ color: active ? 'var(--success, #16a34a)' : 'var(--text-tertiary, #737373)' }}>{active ? t('启用') : t('停用')}</span>;
       } },
-    { key: 'created_at', title: '创建时间', render: function (v) { return fmtTime(v) } },
-    { key: 'actions', title: '操作', render: function (v, row) {
+    { key: 'created_at', title: t('创建时间'), render: function (v) { return fmtTime(v) } },
+    { key: 'actions', title: t('操作'), render: function (v, row) {
         return (
           <span style={{ display: 'inline-flex', gap: 8 }}>
-            <Button size="sm" variant="light" color="primary" onPress={function () { onEdit(row); }}>编辑</Button>
+            <Button size="sm" variant="light" color="primary" onPress={function () { onEdit(row); }}>{t("编辑")}</Button>
             <Button size="sm" variant="light" color="danger" onPress={function () {
               confirm.open({
                 open: true,
-                title: '确认删除',
-                content: '确定要删除租户「' + (row.tenant_name || row.id) + '」吗？此操作不可恢复。',
+                title: t('确认删除'),
+                content: t('确定要删除租户「') + (row.tenant_name || row.id) + t('」吗？此操作不可恢复。'),
                 danger: true,
                 onOk: function () { deleteMutation.mutate(row.id); },
                 onCancel: confirm.close,
                 loading: deleteMutation.isPending && deleteMutation.variables === row.id,
               });
-            }}>删除</Button>
+            }}>{t("删除")}</Button>
           </span>
         );
       } },
@@ -150,7 +151,7 @@ export default function ManageTenantPage() {
   if (missing) {
     return (
       <div>
-        <PageHeader title="租户管理" subTitle="租户管理 · 管理区" />
+        <PageHeader title={t("租户管理")} subTitle={t("租户管理 · 管理区")} />
         <AdminCredGuard />
       </div>
     );
@@ -159,11 +160,11 @@ export default function ManageTenantPage() {
   return (
     <div>
       <PageHeader
-        title="租户管理"
-        subTitle="平台级租户管理（调用 /admin/tenant/list）"
+        title={t("租户管理")}
+        subTitle={t("平台级租户管理（调用 /admin/tenant/list）")}
         actions={
           <Button size="sm" variant="solid" onPress={onNew}>
-            新增租户
+            {t("新增租户")}
           </Button>
         }
       />
@@ -177,16 +178,16 @@ export default function ManageTenantPage() {
         }}
       >
         <Input
-          placeholder="租户名称"
+          placeholder={t("租户名称")}
           style={{ width: 200 }}
           value={keyword.tenant_name__contains || ''}
           onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { tenant_name__contains: v }); }); }}
         />
-        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>搜索</Button>
+        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>{t("搜索")}</Button>
       </div>
 
       {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
-      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || '加载失败'}</Alert>}
+      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || t('加载失败')}</Alert>}
 
       {!listQuery.isLoading && !listQuery.isError && (
         <DataGrid
@@ -200,50 +201,50 @@ export default function ManageTenantPage() {
 
       {total > pageSize && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0' }}>
-          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>上一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>{t("上一页")}</Button>
           <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
-            第 {page} 页 / 共 {Math.ceil(total / pageSize)} 页
+            {t("第")} {page} {t("页 / 共")} {Math.ceil(total / pageSize)} {t("页")}
           </span>
-          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>下一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>{t("下一页")}</Button>
         </div>
       )}
 
       {/* 新增/编辑租户 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
         <ModalContainer>
-          <ModalHeader>{editCurr ? '编辑租户' : '新增租户'}</ModalHeader>
+          <ModalHeader>{editCurr ? t('编辑租户') : t('新增租户')}</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <Input label="租户名称" placeholder="请输入租户名称" value={form.tenant_name || ''} onValueChange={function (v) { setField('tenant_name', v); }} />
-              <Input label="租户编码" placeholder="请输入租户编码" value={form.tenant_code || ''} onValueChange={function (v) { setField('tenant_code', v); }} />
-              <Input label="联系人" placeholder="请输入联系人" value={form.contact_name || ''} onValueChange={function (v) { setField('contact_name', v); }} />
-              <Input label="联系电话" placeholder="请输入联系电话" value={form.contact_phone || ''} onValueChange={function (v) { setField('contact_phone', v); }} />
+              <Input label={t("租户名称")} placeholder={t("请输入租户名称")} value={form.tenant_name || ''} onValueChange={function (v) { setField('tenant_name', v); }} />
+              <Input label={t("租户编码")} placeholder={t("请输入租户编码")} value={form.tenant_code || ''} onValueChange={function (v) { setField('tenant_code', v); }} />
+              <Input label={t("联系人")} placeholder={t("请输入联系人")} value={form.contact_name || ''} onValueChange={function (v) { setField('contact_name', v); }} />
+              <Input label={t("联系电话")} placeholder={t("请输入联系电话")} value={form.contact_phone || ''} onValueChange={function (v) { setField('contact_phone', v); }} />
               <div>
-                <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>租户状态</span>
+                <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>{t("租户状态")}</span>
                 <RadioGroup
                   value={form.status === undefined ? undefined : String(form.status)}
                   onValueChange={function (v) { setField('status', parseInt(v, 10)); }}
                 >
-                  <Radio value="1"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>启用</Radio.Content></Radio>
-                  <Radio value="0"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>停用</Radio.Content></Radio>
+                  <Radio value="1"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>{t("启用")}</Radio.Content></Radio>
+                  <Radio value="0"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>{t("停用")}</Radio.Content></Radio>
                 </RadioGroup>
               </div>
             </div>
           </ModalBody>
           <ModalFooter>
-            <Button size="sm" variant="flat" onPress={function () { setEditShow(false); }}>取消</Button>
+            <Button size="sm" variant="flat" onPress={function () { setEditShow(false); }}>{t("取消")}</Button>
             <Button
               size="sm"
               variant="solid"
               isPending={saveMutation.isPending}
               onPress={function () {
-                if (!form.tenant_name) { toast('请输入租户名称', { variant: 'warning' }); return; }
+                if (!form.tenant_name) { toast(t('请输入租户名称'), { variant: 'warning' }); return; }
                 var payload = Object.assign({}, form);
                 if (editCurr && editCurr.id) payload.id = editCurr.id;
                 saveMutation.mutate(payload);
               }}
             >
-              确定
+              {t("确定")}
             </Button>
           </ModalFooter>
         </ModalContainer>

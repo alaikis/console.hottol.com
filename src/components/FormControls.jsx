@@ -1,4 +1,5 @@
 'use client';
+import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // FormControls — HeroUI v3 表单控件兼容包装（页面按 HeroUI v2 风格 API 编写）
 // 提供 Input / TextArea / NumberField / RadioGroup / Checkbox / Select* 兼容层：
@@ -63,7 +64,7 @@ export function Input({
   startContent,
   onClear,
   ...rest
-}) {
+}) { useI18nTick();
   var autoId = useId();
   var id = rest.id || autoId;
   var dis = !!(isDisabled || disabled);
@@ -100,7 +101,7 @@ export function Input({
       {onClear && text ? (
         <button
           type="button"
-          aria-label="清空"
+          aria-label={t("清空")}
           onClick={function () { if (onValueChange) onValueChange(''); onClear(); }}
           style={{
             width: 24,
@@ -148,7 +149,7 @@ export function TextArea({
   style,
   className,
   ...rest
-}) {
+}) { useI18nTick();
   var autoId = useId();
   var id = rest.id || autoId;
   var dis = !!(isDisabled || disabled);
@@ -197,7 +198,7 @@ export function NumberField({
   style,
   className,
   ...rest
-}) {
+}) { useI18nTick();
   var autoId = useId();
   var id = rest.id || autoId;
   var dis = !!(isDisabled || disabled);
@@ -238,7 +239,7 @@ export function RadioGroup({
   style,
   className,
   ...rest
-}) {
+}) { useI18nTick();
   var props = cleanRest(rest, []);
   return (
     <div
@@ -248,7 +249,7 @@ export function RadioGroup({
       {label && <span style={fieldLabelStyle()}>{label}</span>}
       <HeroRadioGroup
         value={value}
-        aria-label={props['aria-label'] || label || '选项'}
+        aria-label={props['aria-label'] || label || t('选项')}
         onChange={function (v) {
           if (onChange) onChange(v);
           if (onValueChange) onValueChange(v);
@@ -274,7 +275,7 @@ export function Checkbox({
   style,
   className,
   ...rest
-}) {
+}) { useI18nTick();
   var selected = isSelected !== undefined ? isSelected : checked;
   var dis = !!(isDisabled || disabled);
   var props = cleanRest(rest, []);
@@ -303,7 +304,7 @@ export function Checkbox({
   );
 }
 
-export function SelectRoot({ label, children, style, className, ...rest }) {
+export function SelectRoot({ label, children, style, className, ...rest }) { useI18nTick();
   var props = cleanRest(rest, []);
   return (
     <div
@@ -312,7 +313,7 @@ export function SelectRoot({ label, children, style, className, ...rest }) {
     >
       {label && <span style={fieldLabelStyle()}>{label}</span>}
       <HeroSelectRoot
-        aria-label={props['aria-label'] || label || '选项'}
+        aria-label={props['aria-label'] || label || t('选项')}
         {...props}
         style={Object.assign({ width: '100%' }, props.style || {})}
       >

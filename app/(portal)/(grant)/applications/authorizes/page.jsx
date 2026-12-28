@@ -1,4 +1,5 @@
 'use client';
+import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // /applications/authorizes — 开发者集中管理（'use client' + React Query + HeroUI）
 // 对齐 v1 Authorizes：开发者列表 + 搜索 + 分页 + 生成新开发者帐户
@@ -22,7 +23,7 @@ function fmtTime(v) {
   return dd.getFullYear() + '/' + pad(dd.getMonth() + 1) + '/' + pad(dd.getDate()) + ' ' + pad(dd.getHours()) + ':' + pad(dd.getMinutes()) + ':' + pad(dd.getSeconds());
 }
 
-export default function DeveloperAuthorizesPage() {
+export default function DeveloperAuthorizesPage() { useI18nTick();
   var queryClient = useQueryClient();
 
   var confirm = useConfirm();
@@ -55,8 +56,8 @@ export default function DeveloperAuthorizesPage() {
         var dev = res.data.data.dev;
         confirm.open({
           open: true,
-          title: '开发者生成成功',
-          content: '开发者ID：' + (dev.appId || '') + '\n开发者密钥：' + (dev.secret || ''),
+          title: t('开发者生成成功'),
+          content: t('开发者ID：') + (dev.appId || '') + t('\n开发者密钥：') + (dev.secret || ''),
           danger: false,
           onOk: confirm.close,
           onCancel: confirm.close,
@@ -66,41 +67,41 @@ export default function DeveloperAuthorizesPage() {
         setForm({ clientId: '' });
         queryClient.invalidateQueries({ queryKey: ['developers'] });
       } else {
-        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '生成失败', { variant: 'error' });
+        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || t('生成失败'), { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast((err && err.message) || '请求失败', { variant: 'error' });
+      toast((err && err.message) || t('请求失败'), { variant: 'error' });
     },
   });
 
   var columns = [
     { key: 'appId', title: 'key' },
     { key: 'secret', title: 'secret' },
-    { key: 'client', title: '终端名称', render: function (v, row) {
-        return row.client ? row.client.name : '通用开发者';
+    { key: 'client', title: t('终端名称'), render: function (v, row) {
+        return row.client ? row.client.name : t('通用开发者');
       } },
-    { key: 'app', title: '应用名称', render: function (v, row) {
-        return row.client && row.client.app ? row.client.app.name : '通用开发者';
+    { key: 'app', title: t('应用名称'), render: function (v, row) {
+        return row.client && row.client.app ? row.client.app.name : t('通用开发者');
       } },
-    { key: 'state', title: '状态', render: function (v) {
-        return <span style={{ color: v ? 'var(--success, #16a34a)' : 'var(--danger, #ef4444)' }}>{v ? '可用' : '禁用'}</span>;
+    { key: 'state', title: t('状态'), render: function (v) {
+        return <span style={{ color: v ? 'var(--success, #16a34a)' : 'var(--danger, #ef4444)' }}>{v ? t('可用') : t('禁用')}</span>;
       } },
-    { key: 'create_at', title: '创建时间', render: function (v) { return fmtTime(v) } },
-    { key: 'actions', title: '操作', render: function (v, row) {
+    { key: 'create_at', title: t('创建时间'), render: function (v) { return fmtTime(v) } },
+    { key: 'actions', title: t('操作'), render: function (v, row) {
         if (!row.state) return <span style={{ color: 'var(--text-tertiary, #737373)' }}>-</span>;
-        return <span style={{ color: 'var(--danger, #ef4444)', fontSize: 13 }}>禁用</span>;
+        return <span style={{ color: 'var(--danger, #ef4444)', fontSize: 13 }}>{t("禁用")}</span>;
       } },
   ];
 
   return (
     <div>
       <PageHeader
-        title="开发者集中管理"
-        subTitle="终端开发者帐户集中生成与状态管理"
+        title={t("开发者集中管理")}
+        subTitle={t("终端开发者帐户集中生成与状态管理")}
         actions={
           <Button size="sm" variant="solid" onPress={function () { setEditShow(true); }}>
-            生成新的开发者帐户
+            {t("生成新的开发者帐户")}
           </Button>
         }
       />
@@ -120,22 +121,22 @@ export default function DeveloperAuthorizesPage() {
           onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { AppId: v }); }); }}
         />
         <Input
-          placeholder="终端名称"
+          placeholder={t("终端名称")}
           style={{ width: 160 }}
           value={keyword.Client__Name__icontains || ''}
           onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { Client__Name__icontains: v }); }); }}
         />
         <Input
-          placeholder="应用名称"
+          placeholder={t("应用名称")}
           style={{ width: 160 }}
           value={keyword.Client__APP__Name__icontains || ''}
           onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { Client__APP__Name__icontains: v }); }); }}
         />
-        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>开发者搜索</Button>
+        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>{t("开发者搜索")}</Button>
       </div>
 
       {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
-      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || '加载失败'}</Alert>}
+      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || t('加载失败')}</Alert>}
 
       {!listQuery.isLoading && !listQuery.isError && (
         <DataGrid
@@ -150,28 +151,28 @@ export default function DeveloperAuthorizesPage() {
 
       {total > pageSize && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0' }}>
-          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>上一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>{t("上一页")}</Button>
           <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
-            第 {page} 页 / 共 {Math.ceil(total / pageSize)} 页
+            {t("第")} {page} {t("页 / 共")} {Math.ceil(total / pageSize)} {t("页")}
           </span>
-          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>下一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>{t("下一页")}</Button>
         </div>
       )}
 
       {/* 生成开发者 Modal（对齐 v1：终端 ID 输入） */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
         <ModalContainer>
-          <ModalHeader>生成新的授权</ModalHeader>
+          <ModalHeader>{t("生成新的授权")}</ModalHeader>
           <ModalBody>
             <Input
-              label="终端 ID"
-              placeholder="终端 ID（留空则生成通用开发者）"
+              label={t("终端 ID")}
+              placeholder={t("终端 ID（留空则生成通用开发者）")}
               value={form.clientId}
               onValueChange={function (v) { setForm(function (f) { return Object.assign({}, f, { clientId: v }); }); }}
             />
           </ModalBody>
           <ModalFooter>
-            <Button size="sm" variant="flat" onPress={function () { setEditShow(false); }}>取消</Button>
+            <Button size="sm" variant="flat" onPress={function () { setEditShow(false); }}>{t("取消")}</Button>
             <Button
               size="sm"
               variant="solid"
@@ -180,7 +181,7 @@ export default function DeveloperAuthorizesPage() {
                 generatorMutation.mutate({ clientId: form.clientId || undefined });
               }}
             >
-              生成新的授权
+              {t("生成新的授权")}
             </Button>
           </ModalFooter>
         </ModalContainer>

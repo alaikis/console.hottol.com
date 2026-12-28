@@ -1,4 +1,5 @@
 'use client';
+import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // SlideCaptcha — 滑动拼图验证组件（重写 extract ../components/Verify/SlideCaptcha）
 // HeroUI 实现：滑块拖到轨道末端即通过，onVerify(true) 通知父组件兑换
@@ -6,7 +7,7 @@
 import { useRef, useState } from 'react';
 import { Card, CardContent, Button } from '@heroui/react';
 
-export function SlideCaptcha({ onVerify }) {
+export function SlideCaptcha({ onVerify }) { useI18nTick();
   var [pos, setPos] = useState(0); // 滑块位置 0-100（轨道百分比）
   var trackRef = useRef(null);
   var dragging = useRef(false);
@@ -77,11 +78,11 @@ export function SlideCaptcha({ onVerify }) {
         </div>
         {pos < 95 ? (
           <p style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--text-tertiary, #737373)' }}>
-            向右拖动滑块完成验证
+            {t("向右拖动滑块完成验证")}
           </p>
         ) : (
           <p style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--success, #16a34a)' }}>
-            验证通过
+            {t("验证通过")}
           </p>
         )}
       </CardContent>

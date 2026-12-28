@@ -1,4 +1,5 @@
 'use client';
+import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // DataGrid — 列表表格包装件（封装 HeroUI v3 Table 复合组件，props 贴近 antd Table）
 // 57 页列表页重写时 import DataGrid 替代 antd <Table dataSource columns pagination>
@@ -33,9 +34,9 @@ export function DataGrid({
   title,
   toolbar,
   onRow,
-  emptyText = '暂无数据',
+  emptyText = t('暂无数据'),
   ...rest
-}) {
+}) { useI18nTick();
   const [page, setPage] = useState(1);
   const cols = useMemo(() => normalizeColumns(columns), [columns]);
 
@@ -74,7 +75,7 @@ export function DataGrid({
           <>
             <Table>
               <Table.ScrollContainer>
-                <Table.Content aria-label="数据表格">
+                <Table.Content aria-label={t("数据表格")}>
                   <Table.Header>
                     {cols.map((col, idx) => (
                       <Table.Column key={col.key} id={String(col.key)} isRowHeader={idx === 0}>
@@ -121,7 +122,7 @@ export function DataGrid({
                         isDisabled={page <= 1}
                         onPress={() => setPage((p) => Math.max(1, p - 1))}
                       >
-                        上一页
+                        {t("上一页")}
                       </Pagination.Previous>
                     </Pagination.Item>
                     {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
@@ -139,7 +140,7 @@ export function DataGrid({
                         isDisabled={page >= totalPages}
                         onPress={() => setPage((p) => Math.min(totalPages, p + 1))}
                       >
-                        下一页
+                        {t("下一页")}
                       </Pagination.Next>
                     </Pagination.Item>
                   </Pagination.Content>

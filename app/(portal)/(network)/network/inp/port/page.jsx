@@ -1,4 +1,5 @@
 'use client';
+import { t as i18nText, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // /network/inp/port — 端口转发服务（'use client' + React Query + HeroUI）
 // 对齐 v1 PortsForwarding：转发规则列表 + 搜索 + 分页 + 新增/编辑转发
@@ -23,7 +24,7 @@ const TUNNEL_TYPES = [
   { value: 'p2p', label: 'p2p' },
 ];
 
-export default function InpPortPage() {
+export default function InpPortPage() { useI18nTick();
   var queryClient = useQueryClient();
 
 
@@ -74,17 +75,17 @@ export default function InpPortPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200 && res.data.data && res.data.data.code === 200) {
-        toast('提交信息成功', { variant: 'success' });
+        toast(i18nText('提交信息成功'), { variant: 'success' });
         setEditShow(false);
         setEditCurr({});
         setForm({});
         queryClient.invalidateQueries({ queryKey: ['inpTunnels'] });
       } else {
-        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '提交失败', { variant: 'error' });
+        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || i18nText('提交失败'), { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast((err && err.message) || '提交失败', { variant: 'error' });
+      toast((err && err.message) || i18nText('提交失败'), { variant: 'error' });
     },
   });
 
@@ -108,23 +109,23 @@ export default function InpPortPage() {
 
   var columns = [
     { key: 'id', title: 'ID' },
-    { key: 'remark', title: '备注' },
-    { key: 'client', title: '客户端', render: function (v, row) {
+    { key: 'remark', title: i18nText('备注') },
+    { key: 'client', title: i18nText('客户端'), render: function (v, row) {
         return row.client ? <span style={{ color: 'var(--primary, #1a1a1a)' }}>{row.client.remark} ({row.client.endpoint ? row.client.endpoint.code : ''})</span> : '-';
       } },
-    { key: 'port', title: '转发协议', render: function (v, row) { return row.type || '-' } },
-    { key: 'target', title: '本地资源' },
-    { key: 'port', title: '对外端口' },
-    { key: 'address', title: '访问地址', render: function (v, row) {
+    { key: 'port', title: i18nText('转发协议'), render: function (v, row) { return row.type || '-' } },
+    { key: 'target', title: i18nText('本地资源') },
+    { key: 'port', title: i18nText('对外端口') },
+    { key: 'address', title: i18nText('访问地址'), render: function (v, row) {
         return row.client && row.client.endpoint ? row.client.endpoint.code + cnameSuffix + ':' + row.port : '-';
       } },
-    { key: 'state', title: '可用', render: function (v) {
-        return <span style={{ color: v ? 'var(--success, #16a34a)' : 'var(--text-tertiary, #737373)' }}>{v ? '是' : '否'}</span>;
+    { key: 'state', title: i18nText('可用'), render: function (v) {
+        return <span style={{ color: v ? 'var(--success, #16a34a)' : 'var(--text-tertiary, #737373)' }}>{v ? i18nText('是') : i18nText('否')}</span>;
       } },
-    { key: 'actions', title: '操作', render: function (v, row) {
+    { key: 'actions', title: i18nText('操作'), render: function (v, row) {
         return (
           <Button size="sm" variant="light" color="primary" onPress={function () { onEdit(row); }}>
-            编辑
+            {i18nText("编辑")}
           </Button>
         );
       } },
@@ -133,11 +134,11 @@ export default function InpPortPage() {
   return (
     <div>
       <PageHeader
-        title="端口转发服务"
-        subTitle="端口转发服务"
+        title={i18nText("端口转发服务")}
+        subTitle={i18nText("端口转发服务")}
         actions={
           <Button size="sm" variant="solid" onPress={onNew}>
-            新增端口转发
+            {i18nText("新增端口转发")}
           </Button>
         }
       />
@@ -151,16 +152,16 @@ export default function InpPortPage() {
         }}
       >
         <Input
-          placeholder="转发备注"
+          placeholder={i18nText("转发备注")}
           style={{ width: 200 }}
           value={keyword.remark__contains || ''}
           onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { remark__contains: v }); }); }}
         />
-        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>快速搜索</Button>
+        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>{i18nText("快速搜索")}</Button>
       </div>
 
       {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
-      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || '加载失败'}</Alert>}
+      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || i18nText('加载失败')}</Alert>}
 
       {!listQuery.isLoading && !listQuery.isError && (
         <DataGrid
@@ -174,23 +175,23 @@ export default function InpPortPage() {
 
       {total > pageSize && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0' }}>
-          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>上一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>{i18nText("上一页")}</Button>
           <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
-            第 {page} 页 / 共 {Math.ceil(total / pageSize)} 页
+            {i18nText("第")} {page} {i18nText("页 / 共")} {Math.ceil(total / pageSize)} {i18nText("页")}
           </span>
-          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>下一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>{i18nText("下一页")}</Button>
         </div>
       )}
 
       {/* 新增/编辑转发 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
         <ModalContainer>
-          <ModalHeader>端口转发配置</ModalHeader>
+          <ModalHeader>{i18nText("端口转发配置")}</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <Input label="转发备注" placeholder="转发备注" value={form.remark || ''} onValueChange={function (v) { setField('remark', v); }} />
+              <Input label={i18nText("转发备注")} placeholder={i18nText("转发备注")} value={form.remark || ''} onValueChange={function (v) { setField('remark', v); }} />
               <div>
-                <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>隧道类型</span>
+                <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>{i18nText("隧道类型")}</span>
                 <RadioGroup value={form.type || undefined} onValueChange={function (v) { setField('type', v); }}>
                   {TUNNEL_TYPES.map(function (t) {
                     return <Radio key={t.value} value={t.value}><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>{t.label}</Radio.Content></Radio>;
@@ -198,54 +199,54 @@ export default function InpPortPage() {
                 </RadioGroup>
               </div>
               <SelectRoot
-                label="绑定客户端"
-                placeholder="绑定客户端"
+                label={i18nText("绑定客户端")}
+                placeholder={i18nText("绑定客户端")}
                 selectedKey={form.client ? String(form.client) : null}
                 onSelectionChange={function (s) { setField('client', s === 'all' ? undefined : s); }}
               >
-                <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                <SelectPopover><ListBox aria-label="选项">
+                <SelectTrigger><SelectValue placeholder={i18nText("请选择")} /></SelectTrigger>
+                <SelectPopover><ListBox aria-label={i18nText("选项")}>
                   {clients.map(function (c) {
                     return <ListBox.Item key={c.id} id={String(c.id)}>{c.remark}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
                 </ListBox></SelectPopover>
               </SelectRoot>
               <div>
-                <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>规则可用</span>
+                <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>{i18nText("规则可用")}</span>
                 <RadioGroup
                   value={form.state === undefined ? undefined : String(form.state)}
                   onValueChange={function (v) { setField('state', v === 'true'); }}
                 >
-                  <Radio value="true"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>可用</Radio.Content></Radio>
-                  <Radio value="false"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>禁用</Radio.Content></Radio>
+                  <Radio value="true"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>{i18nText("可用")}</Radio.Content></Radio>
+                  <Radio value="false"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>{i18nText("禁用")}</Radio.Content></Radio>
                 </RadioGroup>
               </div>
-              <Input label="本地端口" placeholder="例如：127.0.0.1:8080" description="例如：127.0.0.1:8080" value={form.target || ''} onValueChange={function (v) { setField('target', v); }} />
+              <Input label={i18nText("本地端口")} placeholder={i18nText("例如：127.0.0.1:8080")} description={i18nText("例如：127.0.0.1:8080")} value={form.target || ''} onValueChange={function (v) { setField('target', v); }} />
               <Input
-                label="出口端口"
-                placeholder="例如：8080（1000-99999）"
-                description="例如：8080（1000-99999）"
+                label={i18nText("出口端口")}
+                placeholder={i18nText("例如：8080（1000-99999）")}
+                description={i18nText("例如：8080（1000-99999）")}
                 value={form.port ? String(form.port) : ''}
                 onValueChange={function (v) { setField('port', v === '' ? undefined : parseInt(v, 10)); }}
               />
             </div>
           </ModalBody>
           <ModalFooter>
-            <Button size="sm" variant="flat" onPress={function () { setEditShow(false); }}>取消</Button>
+            <Button size="sm" variant="flat" onPress={function () { setEditShow(false); }}>{i18nText("取消")}</Button>
             <Button
               size="sm"
               variant="solid"
               isPending={saveMutation.isPending}
               onPress={function () {
-                if (!form.remark) { toast('请输入转发备注', { variant: 'warning' }); return; }
-                if (!form.type) { toast('请选择隧道类型', { variant: 'warning' }); return; }
-                if (!form.client) { toast('请选择绑定客户端', { variant: 'warning' }); return; }
-                if (!form.target) { toast('请输入本地端口', { variant: 'warning' }); return; }
-                if (!form.port) { toast('请输入出口端口', { variant: 'warning' }); return; }
+                if (!form.remark) { toast(i18nText('请输入转发备注'), { variant: 'warning' }); return; }
+                if (!form.type) { toast(i18nText('请选择隧道类型'), { variant: 'warning' }); return; }
+                if (!form.client) { toast(i18nText('请选择绑定客户端'), { variant: 'warning' }); return; }
+                if (!form.target) { toast(i18nText('请输入本地端口'), { variant: 'warning' }); return; }
+                if (!form.port) { toast(i18nText('请输入出口端口'), { variant: 'warning' }); return; }
                 saveMutation.mutate(form);
               }}
             >
-              提交转发信息
+              {i18nText("提交转发信息")}
             </Button>
           </ModalFooter>
         </ModalContainer>

@@ -1,4 +1,5 @@
 'use client';
+import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // PageHeader — 页面标题 + 操作区包装件（Linear 科技简约风）
 import { Button } from '@heroui/react';
@@ -10,7 +11,7 @@ export function PageHeader({
   actions,
   children,
   ...rest
-}) {
+}) { useI18nTick();
   return (
     <div className="page-header" {...rest}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm, 8px)' }}>
@@ -21,7 +22,7 @@ export function PageHeader({
             onPress={onBack}
             style={{ color: 'var(--text-secondary)' }}
           >
-            ← 返回
+            {t("← 返回")}
           </Button>
         )}
         <div>

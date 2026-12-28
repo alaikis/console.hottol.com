@@ -1,4 +1,5 @@
 'use client';
+import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // /comm/msg-push/channel — 消息推送通道管理（'use client' + React Query + HeroUI）
 // 对齐 v1 Channels：通道列表 + 搜索 + 分页 + 注册/编辑通道（子通道联动）
@@ -34,7 +35,7 @@ function fmtTime(v) {
   return dd.getFullYear() + '-' + pad(dd.getMonth() + 1) + '-' + pad(dd.getDate()) + ' ' + pad(dd.getHours()) + ':' + pad(dd.getMinutes()) + ':' + pad(dd.getSeconds());
 }
 
-export default function MsgPushChannelPage() {
+export default function MsgPushChannelPage() { useI18nTick();
   var queryClient = useQueryClient();
 
 
@@ -83,17 +84,17 @@ export default function MsgPushChannelPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast('提交信息成功', { variant: 'success' });
+        toast(t('提交信息成功'), { variant: 'success' });
         setEditShow(false);
         setEditCurr({});
         setForm({});
         queryClient.invalidateQueries({ queryKey: ['pushChannels'] });
       } else {
-        toast((res.data && res.data.msg) || '提交失败', { variant: 'error' });
+        toast((res.data && res.data.msg) || t('提交失败'), { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast((err && err.message) || '提交失败', { variant: 'error' });
+      toast((err && err.message) || t('提交失败'), { variant: 'error' });
     },
   });
 
@@ -119,18 +120,18 @@ export default function MsgPushChannelPage() {
 
   var columns = [
     { key: 'id', title: 'ID' },
-    { key: 'name', title: '通道名称' },
-    { key: 'authorize_channel', title: '授权节点', render: function (v, row) {
+    { key: 'name', title: t('通道名称') },
+    { key: 'authorize_channel', title: t('授权节点'), render: function (v, row) {
         return row.authorize_channel ? row.authorize_channel.name : '-';
       } },
-    { key: 'created_time', title: '创建时间', render: function (v) { return fmtTime(v) } },
-    { key: 'state', title: '可用', render: function (v) {
-        return <span style={{ color: v ? 'var(--success, #16a34a)' : 'var(--text-tertiary, #737373)' }}>{v ? '是' : '否'}</span>;
+    { key: 'created_time', title: t('创建时间'), render: function (v) { return fmtTime(v) } },
+    { key: 'state', title: t('可用'), render: function (v) {
+        return <span style={{ color: v ? 'var(--success, #16a34a)' : 'var(--text-tertiary, #737373)' }}>{v ? t('是') : t('否')}</span>;
       } },
-    { key: 'actions', title: '操作', render: function (v, row) {
+    { key: 'actions', title: t('操作'), render: function (v, row) {
         return (
           <Button size="sm" variant="light" color="primary" onPress={function () { onEdit(row); }}>
-            编辑
+            {t("编辑")}
           </Button>
         );
       } },
@@ -139,18 +140,18 @@ export default function MsgPushChannelPage() {
   return (
     <div>
       <PageHeader
-        title="消息推送通道管理"
-        subTitle="配置消息统一推送通道"
+        title={t("消息推送通道管理")}
+        subTitle={t("配置消息统一推送通道")}
         actions={
           <Button size="sm" variant="solid" onPress={onNew}>
-            注册新通道
+            {t("注册新通道")}
           </Button>
         }
       />
 
       {/* 提示 */}
       <div style={{ color: 'var(--text-tertiary, #737373)', fontSize: 11, marginBottom: 16 }}>
-        免费用户可配置两个消息推送通道，付费用户可配置多个消息推送通道
+        {t("免费用户可配置两个消息推送通道，付费用户可配置多个消息推送通道")}
       </div>
 
       {/* 搜索栏 */}
@@ -162,16 +163,16 @@ export default function MsgPushChannelPage() {
         }}
       >
         <Input
-          placeholder="通道名称"
+          placeholder={t("通道名称")}
           style={{ width: 200 }}
           value={keyword.name__contains || ''}
           onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { name__contains: v }); }); }}
         />
-        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>快速搜索</Button>
+        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>{t("快速搜索")}</Button>
       </div>
 
       {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
-      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || '加载失败'}</Alert>}
+      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || t('加载失败')}</Alert>}
 
       {!listQuery.isLoading && !listQuery.isError && (
         <DataGrid
@@ -185,60 +186,60 @@ export default function MsgPushChannelPage() {
 
       {total > pageSize && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0' }}>
-          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>上一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>{t("上一页")}</Button>
           <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
-            第 {page} 页 / 共 {Math.ceil(total / pageSize)} 页
+            {t("第")} {page} {t("页 / 共")} {Math.ceil(total / pageSize)} {t("页")}
           </span>
-          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>下一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>{t("下一页")}</Button>
         </div>
       )}
 
       {/* 注册/编辑通道 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
         <ModalContainer>
-          <ModalHeader>消息推送通道管理</ModalHeader>
+          <ModalHeader>{t("消息推送通道管理")}</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <Input label="推送通道名称" placeholder="推送通道名称" value={form.name || ''} onValueChange={function (v) { setField('name', v); }} />
+              <Input label={t("推送通道名称")} placeholder={t("推送通道名称")} value={form.name || ''} onValueChange={function (v) { setField('name', v); }} />
               <SelectRoot
-                label="授权终端"
-                placeholder="请选择授权终端"
+                label={t("授权终端")}
+                placeholder={t("请选择授权终端")}
                 selectedKey={form.authorize_channel_id ? String(form.authorize_channel_id) : null}
                 isDisabled={!!editCurr.id && !editCurr.authorize_channel_id}
                 onSelectionChange={function (s) { setField('authorize_channel_id', s === 'all' ? undefined : s); setField('sub_channel', undefined); }}
               >
-                <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                <SelectPopover><ListBox aria-label="选项">
+                <SelectTrigger><SelectValue placeholder={t("请选择")} /></SelectTrigger>
+                <SelectPopover><ListBox aria-label={t("选项")}>
                   {auths.map(function (a) {
                     return <ListBox.Item key={a.id} id={String(a.id)}>{a.name}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
                 </ListBox></SelectPopover>
               </SelectRoot>
               <div>
-                <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>推送通道状态</span>
+                <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>{t("推送通道状态")}</span>
                 <RadioGroup
                   value={form.state === undefined ? undefined : String(form.state)}
                   onValueChange={function (v) { setField('state', v === 'true'); }}
                 >
-                  <Radio value="true"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>可用</Radio.Content></Radio>
-                  <Radio value="false"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>禁用</Radio.Content></Radio>
+                  <Radio value="true"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>{t("可用")}</Radio.Content></Radio>
+                  <Radio value="false"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>{t("禁用")}</Radio.Content></Radio>
                 </RadioGroup>
               </div>
               {subChannels && subChannels.length > 0 && (
                 <SelectRoot
-                  label="推送通道"
-                  placeholder="请选择推送通道"
+                  label={t("推送通道")}
+                  placeholder={t("请选择推送通道")}
                   selectedKey={form.sub_channel ? String(form.sub_channel) : null}
                   onSelectionChange={function (s) { setField('sub_channel', s === 'all' ? undefined : s); }}
                 >
-                  <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                  <SelectPopover><ListBox aria-label="选项">
+                  <SelectTrigger><SelectValue placeholder={t("请选择")} /></SelectTrigger>
+                  <SelectPopover><ListBox aria-label={t("选项")}>
                     {subChannels.map(function (c) {
                       return (
-                        <ListBox.Item key={c.value} id={String(c.value)} textValue={c.label}>
+                        <ListBox.Item key={c.value} id={String(c.value)} textValue={t(c.label)}>
                           <div>
-                            <strong style={{ fontSize: 13 }}>{'>'} {c.label}</strong>
-                            <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>{c.desc}</div>
+                            <strong style={{ fontSize: 13 }}>{'>'} {t(c.label)}</strong>
+                            <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>{t(c.desc)}</div>
                           </div>
                           <ListBox.ItemIndicator />
                         </ListBox.Item>
@@ -247,25 +248,25 @@ export default function MsgPushChannelPage() {
                   </ListBox></SelectPopover>
                 </SelectRoot>
               )}
-              <Input label="默认推送帐户" placeholder="默认推送帐户" value={form.primary_sender_account || ''} onValueChange={function (v) { setField('primary_sender_account', v); }} />
-              <Input label="加友二维码" placeholder="加友二维码" value={form.qrcode || ''} onValueChange={function (v) { setField('qrcode', v); }} />
-              <TextArea label="通道说明" placeholder="通道说明" value={form.brief || ''} onValueChange={function (v) { setField('brief', v); }} rows={5} />
+              <Input label={t("默认推送帐户")} placeholder={t("默认推送帐户")} value={form.primary_sender_account || ''} onValueChange={function (v) { setField('primary_sender_account', v); }} />
+              <Input label={t("加友二维码")} placeholder={t("加友二维码")} value={form.qrcode || ''} onValueChange={function (v) { setField('qrcode', v); }} />
+              <TextArea label={t("通道说明")} placeholder={t("通道说明")} value={form.brief || ''} onValueChange={function (v) { setField('brief', v); }} rows={5} />
             </div>
           </ModalBody>
           <ModalFooter>
-            <Button size="sm" variant="flat" onPress={function () { setEditShow(false); }}>取消</Button>
+            <Button size="sm" variant="flat" onPress={function () { setEditShow(false); }}>{t("取消")}</Button>
             <Button
               size="sm"
               variant="solid"
               isPending={saveMutation.isPending}
               onPress={function () {
-                if (!form.name) { toast('请输入推送通道名称', { variant: 'warning' }); return; }
-                if (!form.authorize_channel_id) { toast('请选择授权终端', { variant: 'warning' }); return; }
-                if (!form.brief) { toast('请输入通道说明', { variant: 'warning' }); return; }
+                if (!form.name) { toast(t('请输入推送通道名称'), { variant: 'warning' }); return; }
+                if (!form.authorize_channel_id) { toast(t('请选择授权终端'), { variant: 'warning' }); return; }
+                if (!form.brief) { toast(t('请输入通道说明'), { variant: 'warning' }); return; }
                 saveMutation.mutate(form);
               }}
             >
-              立即提交
+              {t("立即提交")}
             </Button>
           </ModalFooter>
         </ModalContainer>

@@ -3,7 +3,7 @@
 // domTranslator.js — 将 Laker SDK 翻译应用到现有页面的静态/动态 DOM 文本
 // 背景：现有业务页为中文硬编码，先通过统一的 DOM 文本翻译桥接层确保全站文案经过 SDK；
 // 新代码应优先使用 useT()/t()。
-import { t, getLocale, subscribe } from './i18n';
+import { t, getLocale, subscribe, isTranslationOutput } from './i18n';
 
 var SKIP_TAGS = {
   SCRIPT: 1,
@@ -55,6 +55,10 @@ function translateTextNode(node) {
   var core = m[2];
   var trail = m[3];
   if (!core || !LETTER_RE.test(core)) return;
+  if (isTranslationOutput(core)) {
+    textStates.set(node, { original: original, translated: cur, locale: locale });
+    return;
+  }
   var translated = t(core);
   var next = lead + (translated || core) + trail;
   textStates.set(node, { original: original, translated: next, locale: locale });
@@ -84,6 +88,10 @@ function translateAttrs(el) {
     var original = cur;
     if (state && (cur === state.original || cur === state.translated)) original = state.original;
     if (!LETTER_RE.test(original)) continue;
+    if (isTranslationOutput(original)) {
+      map[name] = { original: original, translated: cur, locale: locale };
+      continue;
+    }
     var translated = t(original);
     var next = translated || original;
     map[name] = { original: original, translated: next, locale: locale };

@@ -1,4 +1,5 @@
 'use client';
+import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // /user/finance/recharge/[orderId] — 在线充值（'use client' + HeroUI + React Query）
 // 对齐 extract/Self/Order/Recharge：充值页 + 订单详情
@@ -14,7 +15,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
 import HttpPost from '@/lib/request';
 
-export default function FinanceRechargePage() {
+export default function FinanceRechargePage() { useI18nTick();
   var { orderId } = useParams();
   var queryClient = useQueryClient();
 
@@ -52,16 +53,16 @@ export default function FinanceRechargePage() {
       setPaying(false);
       var inner = res && res.data && res.data.data;
       if (res && res.data && res.data.code === 200 && inner && inner.code === 200) {
-        toast('充值提交成功', { variant: 'success' });
+        toast(t('充值提交成功'), { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['orderDetail'] });
       } else {
-        toast((inner && inner.msg) || (res && res.data && res.data.msg) || '充值失败', { variant: 'error' });
+        toast((inner && inner.msg) || (res && res.data && res.data.msg) || t('充值失败'), { variant: 'error' });
       }
       confirm.close();
     },
     onError: function (err) {
       setPaying(false);
-      toast((err && err.message) || '充值失败', { variant: 'error' });
+      toast((err && err.message) || t('充值失败'), { variant: 'error' });
       confirm.close();
     },
   });
@@ -69,17 +70,17 @@ export default function FinanceRechargePage() {
   var submitRecharge = function () {
     var amt = Number(amount);
     if (!amount || isNaN(amt) || amt <= 0) {
-      toast('请输入有效金额', { variant: 'error' });
+      toast(t('请输入有效金额'), { variant: 'error' });
       return;
     }
     confirm.open({
       open: true,
-      title: '确认充值',
-      content: '确认充值 ' + amt + ' 元？',
+      title: t('确认充值'),
+      content: t('确认充值 ') + amt + t(' 元？'),
       onOk: function () {
         var payId = paymentId || (payments[0] && (payments[0].id || payments[0].Id));
         if (!payId) {
-          toast('请选择支付方式', { variant: 'warning' });
+          toast(t('请选择支付方式'), { variant: 'warning' });
           return;
         }
         setPaying(true);
@@ -92,8 +93,8 @@ export default function FinanceRechargePage() {
   return (
     <div>
       <PageHeader
-        title="在线充值"
-        subTitle={orderId ? '订单号 ' + orderId : '请选择订单'}
+        title={t("在线充值")}
+        subTitle={orderId ? t('订单号 ') + orderId : t('请选择订单')}
         onBack={function () {
           // 返回消费记录页（对齐 extract recharge → invoice 导航）
           window.location.href = '/user/finance/invoice';
@@ -107,16 +108,16 @@ export default function FinanceRechargePage() {
           {/* 订单信息 */}
           <Card>
             <CardContent>
-              <h3 style={{ margin: '0 0 12px', fontSize: 15 }}>订单信息</h3>
+              <h3 style={{ margin: '0 0 12px', fontSize: 15 }}>{t("订单信息")}</h3>
               {detail ? (
                 <div style={{ display: 'grid', gap: 8, fontSize: 14, color: 'var(--text-secondary, #525252)' }}>
-                  <Row label="订单号" value={detail.orderId || orderId} />
-                  <Row label="交易流水" value={detail.transaction ? (detail.transaction.id || '-') : '尚未结算'} />
-                  <Row label="订单交付" value={detail.fulfill ? '已交付' : '未交付'} />
-                  <Row label="下单时间" value={detail.create_at ? new Date(detail.create_at).toLocaleString() : '-'} />
+                  <Row label={t("订单号")} value={detail.orderId || orderId} />
+                  <Row label={t("交易流水")} value={detail.transaction ? (detail.transaction.id || '-') : t('尚未结算')} />
+                  <Row label={t("订单交付")} value={detail.fulfill ? t('已交付') : t('未交付')} />
+                  <Row label={t("下单时间")} value={detail.create_at ? new Date(detail.create_at).toLocaleString() : '-'} />
                 </div>
               ) : (
-                <p style={{ margin: 0, color: 'var(--text-tertiary, #737373)' }}>暂无订单信息</p>
+                <p style={{ margin: 0, color: 'var(--text-tertiary, #737373)' }}>{t("暂无订单信息")}</p>
               )}
             </CardContent>
           </Card>
@@ -124,10 +125,10 @@ export default function FinanceRechargePage() {
           {/* 充值表单 */}
           <Card>
             <CardContent>
-              <h3 style={{ margin: '0 0 12px', fontSize: 15 }}>充值</h3>
+              <h3 style={{ margin: '0 0 12px', fontSize: 15 }}>{t("充值")}</h3>
               <div style={{ marginBottom: 12 }}>
                 <label style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>
-                  支付方式
+                  {t("支付方式")}
                 </label>
                 <select
                   value={paymentId || (payments[0] ? String(payments[0].id || payments[0].Id) : '')}
@@ -143,16 +144,16 @@ export default function FinanceRechargePage() {
                     fontSize: 13,
                   }}
                 >
-                  {payments.length === 0 && <option value="">暂无可用支付方式</option>}
+                  {payments.length === 0 && <option value="">{t("暂无可用支付方式")}</option>}
                   {payments.map(function (p) {
                     var v = String(p.id || p.Id);
-                    return <option key={v} value={v}>{p.name || p.Name || ('支付方式 ' + v)}</option>;
+                    return <option key={v} value={v}>{p.name || p.Name || (t('支付方式 ') + v)}</option>;
                   })}
                 </select>
               </div>
               <Input
-                label="充值金额（元）"
-                placeholder="请输入充值金额"
+                label={t("充值金额（元）")}
+                placeholder={t("请输入充值金额")}
                 value={amount}
                 onValueChange={setAmount}
                 maxLength={10}
@@ -166,7 +167,7 @@ export default function FinanceRechargePage() {
                 style={{ marginTop: 16 }}
                 onPress={submitRecharge}
               >
-                提交充值
+                {t("提交充值")}
               </Button>
             </CardContent>
           </Card>
@@ -185,7 +186,7 @@ export default function FinanceRechargePage() {
   );
 }
 
-function Row({ label, value }) {
+function Row({ label, value }) { useI18nTick();
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
       <span style={{ color: 'var(--text-tertiary, #737373)' }}>{label}</span>

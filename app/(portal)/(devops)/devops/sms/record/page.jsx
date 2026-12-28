@@ -1,4 +1,5 @@
 'use client';
+import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // /devops/sms/record — 短信发送记录（'use client' + React Query + HeroUI）
 // 对齐 v1 SmsRecord：发送记录列表 + 搜索 + 分页 + 状态查询
@@ -12,7 +13,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 
-export default function SmsRecordPage() {
+export default function SmsRecordPage() { useI18nTick();
   var queryClient = useQueryClient();
 
 
@@ -39,13 +40,13 @@ export default function SmsRecordPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200 && res.data.data && res.data.data.code === 200) {
-        toast('当前短信已经发送成功', { variant: 'success' });
+        toast(t('当前短信已经发送成功'), { variant: 'success' });
       } else {
-        toast((res.data && res.data.data && res.data.data.msg) || '当前短信发送失败', { variant: 'error' });
+        toast((res.data && res.data.data && res.data.data.msg) || t('当前短信发送失败'), { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast((err && err.message) || '状态查询失败', { variant: 'error' });
+      toast((err && err.message) || t('状态查询失败'), { variant: 'error' });
     },
   });
 
@@ -56,18 +57,18 @@ export default function SmsRecordPage() {
 
   var columns = [
     { key: 'id', title: 'ID' },
-    { key: 'template', title: '发送模板', render: function (v, row) { return row.template ? row.template.name : '-' } },
-    { key: 'sign', title: '签名', render: function (v, row) { return row.sign ? row.sign.name : '-' } },
-    { key: 'mobile', title: '收信手机' },
-    { key: 'create_at', title: '发送时间', render: function (v) {
+    { key: 'template', title: t('发送模板'), render: function (v, row) { return row.template ? row.template.name : '-' } },
+    { key: 'sign', title: t('签名'), render: function (v, row) { return row.sign ? row.sign.name : '-' } },
+    { key: 'mobile', title: t('收信手机') },
+    { key: 'create_at', title: t('发送时间'), render: function (v) {
         if (!v) return '-';
         var dd = new Date(v);
         return dd.toLocaleDateString() + ' ' + dd.toLocaleTimeString();
       } },
-    { key: 'sent', title: '已发送', render: function (v) {
-        return <span style={{ color: v ? 'var(--success, #16a34a)' : 'var(--danger, #ef4444)' }}>{v ? '是' : '否'}</span>;
+    { key: 'sent', title: t('已发送'), render: function (v) {
+        return <span style={{ color: v ? 'var(--success, #16a34a)' : 'var(--danger, #ef4444)' }}>{v ? t('是') : t('否')}</span>;
       } },
-    { key: 'actions', title: '操作', render: function (v, row) {
+    { key: 'actions', title: t('操作'), render: function (v, row) {
         return (
           <Button
             size="sm"
@@ -75,7 +76,7 @@ export default function SmsRecordPage() {
             isPending={statusMutation.isPending && statusMutation.variables === row.id}
             onPress={function () { statusMutation.mutate(row.id); }}
           >
-            状态查询
+            {t("状态查询")}
           </Button>
         );
       } },
@@ -84,8 +85,8 @@ export default function SmsRecordPage() {
   return (
     <div>
       <PageHeader
-        title="短信发送记录"
-        subTitle="短信发送记录查看，发送失败原因查看"
+        title={t("短信发送记录")}
+        subTitle={t("短信发送记录查看，发送失败原因查看")}
       />
 
       {/* 搜索栏 */}
@@ -97,22 +98,22 @@ export default function SmsRecordPage() {
         }}
       >
         <Input
-          placeholder="收件手机号"
+          placeholder={t("收件手机号")}
           style={{ width: 200 }}
           value={keyword.mobile || ''}
           onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { mobile: v }); }); }}
         />
         <Input
-          placeholder="国际区号"
+          placeholder={t("国际区号")}
           style={{ width: 160 }}
           value={keyword.itac || ''}
           onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { itac: v }); }); }}
         />
-        <Button size="sm" variant="flat" onPress={function () { onSearch(); }}>快速搜索</Button>
+        <Button size="sm" variant="flat" onPress={function () { onSearch(); }}>{t("快速搜索")}</Button>
       </div>
 
       {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
-      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || '加载失败'}</Alert>}
+      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || t('加载失败')}</Alert>}
 
       {!listQuery.isLoading && !listQuery.isError && (
         <DataGrid
@@ -126,11 +127,11 @@ export default function SmsRecordPage() {
 
       {total > pageSize && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0' }}>
-          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>上一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>{t("上一页")}</Button>
           <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
-            第 {page} 页 / 共 {Math.ceil(total / pageSize)} 页
+            {t("第")} {page} {t("页 / 共")} {Math.ceil(total / pageSize)} {t("页")}
           </span>
-          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>下一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>{t("下一页")}</Button>
         </div>
       )}
     </div>

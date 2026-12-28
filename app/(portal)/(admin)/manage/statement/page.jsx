@@ -1,4 +1,5 @@
 'use client';
+import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // /manage/statement — 账单管理（'use client' + HeroUI + 管理面 AdminPost）
 // 对齐 v1 StatementList：月度账单生成、明细查询与状态管理（/admin/billing/statement/*）
@@ -27,7 +28,7 @@ function fmtTime(v) {
   return dd.getFullYear() + '-' + pad(dd.getMonth() + 1) + '-' + pad(dd.getDate()) + ' ' + pad(dd.getHours()) + ':' + pad(dd.getMinutes()) + ':' + pad(dd.getSeconds());
 }
 
-export default function ManageStatementPage() {
+export default function ManageStatementPage() { useI18nTick();
   var queryClient = useQueryClient();
 
   var confirm = useConfirm();
@@ -60,16 +61,16 @@ export default function ManageStatementPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast('账单生成成功', { variant: 'success' });
+        toast(t('账单生成成功'), { variant: 'success' });
         setGenShow(false);
         setGenForm({});
         queryClient.invalidateQueries({ queryKey: ['adminStatements'] });
       } else {
-        toast((res.data && res.data.msg) || '生成失败', { variant: 'error' });
+        toast((res.data && res.data.msg) || t('生成失败'), { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast((err && err.message) || '生成失败', { variant: 'error' });
+      toast((err && err.message) || t('生成失败'), { variant: 'error' });
     },
   });
 
@@ -80,15 +81,15 @@ export default function ManageStatementPage() {
     },
     onSuccess: function (res, vars) {
       if (res.data && res.data.code === 200) {
-        toast(vars.status === 2 ? '确认成功' : '标记成功', { variant: 'success' });
+        toast(vars.status === 2 ? t('确认成功') : t('标记成功'), { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['adminStatements'] });
       } else {
-        toast((res.data && res.data.msg) || '操作失败', { variant: 'error' });
+        toast((res.data && res.data.msg) || t('操作失败'), { variant: 'error' });
       }
       confirm.close();
     },
     onError: function (err) {
-      toast((err && err.message) || '操作失败', { variant: 'error' });
+      toast((err && err.message) || t('操作失败'), { variant: 'error' });
       confirm.close();
     },
   });
@@ -99,43 +100,43 @@ export default function ManageStatementPage() {
 
   var columns = [
     { key: 'id', title: 'ID' },
-    { key: 'tenant_name', title: '租户' },
-    { key: 'period', title: '账期' },
-    { key: 'amount', title: '金额' },
-    { key: 'status', title: '状态', render: function (v) {
-        var label = STATUS_MAP[v] || v;
+    { key: 'tenant_name', title: t('租户') },
+    { key: 'period', title: t('账期') },
+    { key: 'amount', title: t('金额') },
+    { key: 'status', title: t('状态'), render: function (v) {
+        var label = t(STATUS_MAP[v] || v);
         var color = v === 2 ? 'var(--success, #16a34a)' : v === 3 ? 'var(--primary, #1a1a1a)' : 'var(--text-tertiary, #737373)';
         return <span style={{ color: color, fontWeight: 500 }}>{label}</span>;
       } },
-    { key: 'created_at', title: '创建时间', render: function (v) { return fmtTime(v) } },
-    { key: 'actions', title: '操作', render: function (v, row) {
+    { key: 'created_at', title: t('创建时间'), render: function (v) { return fmtTime(v) } },
+    { key: 'actions', title: t('操作'), render: function (v, row) {
         return (
           <span style={{ display: 'inline-flex', gap: 8 }}>
             {row.status === 1 && (
               <Button size="sm" variant="light" color="primary" onPress={function () {
                 confirm.open({
                   open: true,
-                  title: '确认账单',
-                  content: '确定要确认账单「' + (row.period || row.id) + '」吗？确认后账单将发送给租户。',
+                  title: t('确认账单'),
+                  content: t('确定要确认账单「') + (row.period || row.id) + t('」吗？确认后账单将发送给租户。'),
                   danger: false,
                   onOk: function () { statusMutation.mutate({ record: row, status: 2 }); },
                   onCancel: confirm.close,
                   loading: statusMutation.isPending,
                 });
-              }}>确认</Button>
+              }}>{t("确认")}</Button>
             )}
             {row.status === 2 && (
               <Button size="sm" variant="light" onPress={function () {
                 confirm.open({
                   open: true,
-                  title: '标记已发送',
-                  content: '确定要将账单「' + (row.period || row.id) + '」标记为已发送？',
+                  title: t('标记已发送'),
+                  content: t('确定要将账单「') + (row.period || row.id) + t('」标记为已发送？'),
                   danger: false,
                   onOk: function () { statusMutation.mutate({ record: row, status: 3 }); },
                   onCancel: confirm.close,
                   loading: statusMutation.isPending,
                 });
-              }}>标记已发送</Button>
+              }}>{t("标记已发送")}</Button>
             )}
           </span>
         );
@@ -145,7 +146,7 @@ export default function ManageStatementPage() {
   if (missing) {
     return (
       <div>
-        <PageHeader title="账单管理" subTitle="账单管理 · 管理区" />
+        <PageHeader title={t("账单管理")} subTitle={t("账单管理 · 管理区")} />
         <AdminCredGuard />
       </div>
     );
@@ -154,11 +155,11 @@ export default function ManageStatementPage() {
   return (
     <div>
       <PageHeader
-        title="账单管理"
-        subTitle="月度账单生成、明细查询与状态管理（调用 /admin/billing/statement/list）"
+        title={t("账单管理")}
+        subTitle={t("月度账单生成、明细查询与状态管理（调用 /admin/billing/statement/list）")}
         actions={
           <Button size="sm" variant="solid" onPress={function () { setGenShow(true); }}>
-            生成账单
+            {t("生成账单")}
           </Button>
         }
       />
@@ -172,16 +173,16 @@ export default function ManageStatementPage() {
         }}
       >
         <Input
-          placeholder="租户名称"
+          placeholder={t("租户名称")}
           style={{ width: 200 }}
           value={keyword.tenant_name__contains || ''}
           onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { tenant_name__contains: v }); }); }}
         />
-        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>搜索</Button>
+        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>{t("搜索")}</Button>
       </div>
 
       {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
-      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || '加载失败'}</Alert>}
+      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || t('加载失败')}</Alert>}
 
       {!listQuery.isLoading && !listQuery.isError && (
         <DataGrid
@@ -195,37 +196,37 @@ export default function ManageStatementPage() {
 
       {total > pageSize && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0' }}>
-          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>上一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>{t("上一页")}</Button>
           <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
-            第 {page} 页 / 共 {Math.ceil(total / pageSize)} 页
+            {t("第")} {page} {t("页 / 共")} {Math.ceil(total / pageSize)} {t("页")}
           </span>
-          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>下一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>{t("下一页")}</Button>
         </div>
       )}
 
       {/* 生成账单 Modal */}
       <ModalRoot isOpen={genShow} onClose={function () { setGenShow(false); }}>
         <ModalContainer>
-          <ModalHeader>生成月度账单</ModalHeader>
+          <ModalHeader>{t("生成月度账单")}</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <Input label="租户 ID" placeholder="请输入租户 ID" value={genForm.tenant_id || ''} onValueChange={function (v) { setGenField('tenant_id', v === '' ? null : parseInt(v, 10)); }} />
-              <Input label="账期" placeholder="如 2026-12" value={genForm.period || ''} onValueChange={function (v) { setGenField('period', v); }} />
+              <Input label={t("租户 ID")} placeholder={t("请输入租户 ID")} value={genForm.tenant_id || ''} onValueChange={function (v) { setGenField('tenant_id', v === '' ? null : parseInt(v, 10)); }} />
+              <Input label={t("账期")} placeholder={t("如 2026-12")} value={genForm.period || ''} onValueChange={function (v) { setGenField('period', v); }} />
             </div>
           </ModalBody>
           <ModalFooter>
-            <Button size="sm" variant="flat" onPress={function () { setGenShow(false); }}>取消</Button>
+            <Button size="sm" variant="flat" onPress={function () { setGenShow(false); }}>{t("取消")}</Button>
             <Button
               size="sm"
               variant="solid"
               isPending={generateMutation.isPending}
               onPress={function () {
-                if (!genForm.tenant_id) { toast('请输入租户 ID', { variant: 'warning' }); return; }
-                if (!genForm.period) { toast('请输入账期', { variant: 'warning' }); return; }
+                if (!genForm.tenant_id) { toast(t('请输入租户 ID'), { variant: 'warning' }); return; }
+                if (!genForm.period) { toast(t('请输入账期'), { variant: 'warning' }); return; }
                 generateMutation.mutate(genForm);
               }}
             >
-              生成
+              {t("生成")}
             </Button>
           </ModalFooter>
         </ModalContainer>

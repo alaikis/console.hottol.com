@@ -415,6 +415,24 @@ export async function initI18n() {
 
 var pendingTexts = new Set();
 var missBatch = {};
+var translationOutputs = {};
+
+function recordTranslationOutput(lang, text) {
+  if (!lang || !text) return;
+  var set = translationOutputs[lang];
+  if (!set) {
+    set = new Set();
+    translationOutputs[lang] = set;
+  }
+  if (set.size > 3000) set.clear();
+  set.add(text);
+}
+
+export function isTranslationOutput(text) {
+  initStateFromStorage();
+  var set = translationOutputs[currentLang];
+  return !!(set && set.has(text));
+}
 var flushTimer = null;
 
 function hasCjk(text) {
@@ -489,6 +507,7 @@ async function flushMisses() {
               try {
                 if (active.pool && typeof active.pool.addTranslationToFingerprint === 'function') {
                   active.pool.addTranslationToFingerprint(pair[0], pair[1], b.fingerprint, b.toLang);
+                  recordTranslationOutput(b.toLang, pair[1]);
                 }
               } catch (e) {}
             });
@@ -530,10 +549,18 @@ export function t(txt, scope, fromLang) {
   try {
     if (typeof active.lookupSync === 'function') {
       var hit = active.lookupSync(txt, targetLang, sourceLang, fingerprint);
-      if (hit && hit.found) return hit.translation || txt;
+      if (hit && hit.found) {
+        var hitText = hit.translation || txt;
+        recordTranslationOutput(targetLang, hitText);
+        return hitText;
+      }
       if (scope) {
         var fallback = active.lookupSync(txt, targetLang, sourceLang, '');
-        if (fallback && fallback.found) return fallback.translation || txt;
+        if (fallback && fallback.found) {
+          var fbText = fallback.translation || txt;
+          recordTranslationOutput(targetLang, fbText);
+          return fbText;
+        }
       }
     }
   } catch (e) {}
@@ -574,6 +601,7 @@ export function __resetI18nForTest() {
   initializedFromStorage = false;
   pendingTexts = new Set();
   missBatch = {};
+  translationOutputs = {};
   if (flushTimer) clearTimeout(flushTimer);
   flushTimer = null;
 }

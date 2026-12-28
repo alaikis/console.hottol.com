@@ -1,4 +1,5 @@
 'use client';
+import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // /manage/usage — 用量查询（'use client' + HeroUI + 管理面 AdminPost）
 // 对齐 v1 UsageList：按租户+资源+日聚合的用量统计（/admin/usage/aggregate）
@@ -21,7 +22,7 @@ function fmtTime(v) {
   return dd.getFullYear() + '-' + pad(dd.getMonth() + 1) + '-' + pad(dd.getDate()) + ' ' + pad(dd.getHours()) + ':' + pad(dd.getMinutes()) + ':' + pad(dd.getSeconds());
 }
 
-export default function ManageUsagePage() {
+export default function ManageUsagePage() { useI18nTick();
   var { hasCred, missing } = useAdminCred();
 
   var [keyword, setKeyword] = useState({});
@@ -43,20 +44,20 @@ export default function ManageUsagePage() {
   var total = (listQuery.data && listQuery.data.data && listQuery.data.data.total) || 0;
 
   var columns = [
-    { key: 'tenant_id', title: '租户ID' },
-    { key: 'tenant_name', title: '租户名称' },
-    { key: 'resource', title: '资源类型', render: function (v) {
-        return <span style={{ color: 'var(--primary, #1a1a1a)', fontWeight: 500 }}>{RESOURCE_MAP[v] || v}</span>;
+    { key: 'tenant_id', title: t('租户ID') },
+    { key: 'tenant_name', title: t('租户名称') },
+    { key: 'resource', title: t('资源类型'), render: function (v) {
+        return <span style={{ color: 'var(--primary, #1a1a1a)', fontWeight: 500 }}>{t(RESOURCE_MAP[v] || v)}</span>;
       } },
-    { key: 'date', title: '日期' },
-    { key: 'amount', title: '用量' },
-    { key: 'created_at', title: '统计时间', render: function (v) { return fmtTime(v) } },
+    { key: 'date', title: t('日期') },
+    { key: 'amount', title: t('用量') },
+    { key: 'created_at', title: t('统计时间'), render: function (v) { return fmtTime(v) } },
   ];
 
   if (missing) {
     return (
       <div>
-        <PageHeader title="用量查询" subTitle="用量查询 · 管理区" />
+        <PageHeader title={t("用量查询")} subTitle={t("用量查询 · 管理区")} />
         <AdminCredGuard />
       </div>
     );
@@ -65,8 +66,8 @@ export default function ManageUsagePage() {
   return (
     <div>
       <PageHeader
-        title="用量查询"
-        subTitle="按租户+资源+日聚合的用量统计（调用 /admin/usage/aggregate）"
+        title={t("用量查询")}
+        subTitle={t("按租户+资源+日聚合的用量统计（调用 /admin/usage/aggregate）")}
       />
 
       {/* 搜索栏 */}
@@ -78,16 +79,16 @@ export default function ManageUsagePage() {
         }}
       >
         <Input
-          placeholder="租户名称"
+          placeholder={t("租户名称")}
           style={{ width: 200 }}
           value={keyword.tenant_name__contains || ''}
           onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { tenant_name__contains: v }); }); }}
         />
-        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>搜索</Button>
+        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>{t("搜索")}</Button>
       </div>
 
       {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
-      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || '加载失败'}</Alert>}
+      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || t('加载失败')}</Alert>}
 
       {!listQuery.isLoading && !listQuery.isError && (
         <DataGrid
@@ -101,11 +102,11 @@ export default function ManageUsagePage() {
 
       {total > pageSize && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0' }}>
-          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>上一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>{t("上一页")}</Button>
           <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
-            第 {page} 页 / 共 {Math.ceil(total / pageSize)} 页
+            {t("第")} {page} {t("页 / 共")} {Math.ceil(total / pageSize)} {t("页")}
           </span>
-          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>下一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>{t("下一页")}</Button>
         </div>
       )}
     </div>

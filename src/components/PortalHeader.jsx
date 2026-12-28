@@ -12,10 +12,10 @@ import { useAuth, useTenant } from "@/lib/auth";
 import apis from "@/lib/apis";
 import HttpPost, { clearSsoRedirectGuard } from "@/lib/request";
 import { ADMIN_NAV_GROUPS } from "@/lib/portalNav";
-import { getLanguageOptions, normalizeLocaleCode } from "@/lib/i18n/i18n";
+import { getLanguageOptions, normalizeLocaleCode, t as i18nText, useT as useI18nTick } from "@/lib/i18n/i18n";
 import { useLakerI18n } from "@/app/providers";
 
-export function PortalHeader() {
+export function PortalHeader() { useI18nTick();
   var auth = useAuth();
   var tenantCtx = useTenant();
   var queryClient = useQueryClient();
@@ -64,10 +64,10 @@ export function PortalHeader() {
     })[0] ||
     null;
   var tenantLabel = currentTenant
-    ? currentTenant.name || "租户 " + currentTenant.id
+    ? currentTenant.name || i18nText("租户 ") + currentTenant.id
     : currentTenantId
-      ? "租户 #" + currentTenantId
-      : "默认租户";
+      ? i18nText("租户 #") + currentTenantId
+      : i18nText("默认租户");
 
   // 切换租户（/tenant/switch）：写 localStorage.currentTenantId + 刷新所有查询
   var switchTenantMutation = useMutation({
@@ -87,26 +87,26 @@ export function PortalHeader() {
         var target = tenants.filter(function (t) {
           return String(t.id) === String(tid);
         })[0];
-        toast("已切换租户：" + ((target && target.name) || tid), {
+        toast(i18nText("已切换租户：") + ((target && target.name) || tid), {
           variant: "success",
         });
         setTenantMenuOpen(false);
         if (typeof router.refresh === "function") router.refresh();
       } else {
-        toast((res && res.data && res.data.msg) || "切换租户失败", {
+        toast((res && res.data && res.data.msg) || i18nText("切换租户失败"), {
           variant: "error",
         });
       }
     },
     onError: function (err) {
-      toast((err && err.message) || "切换租户失败", { variant: "error" });
+      toast((err && err.message) || i18nText("切换租户失败"), { variant: "error" });
     },
   });
 
   var logout = function () {
     if (auth && auth.logout) auth.logout();
     clearSsoRedirectGuard();
-    toast("已退出登录", { variant: "info" });
+    toast(i18nText("已退出登录"), { variant: "info" });
     router.push("/sso");
   };
 
@@ -126,7 +126,7 @@ export function PortalHeader() {
   };
   var localeLabel = function () {
     if (currentOption) return translateLabel(currentOption.nameEn || currentOption.name);
-    var map = { en: "English", "zh-CN": "中文(简体)", "zh-TW": "中文(繁体)", nl: "Nederlands" };
+    var map = { en: "English", "zh-CN": i18nText("中文(简体)"), "zh-TW": i18nText("中文(繁体)"), nl: "Nederlands" };
     return map[currentLocale] || currentLocale || "English";
   };
 
@@ -143,12 +143,12 @@ export function PortalHeader() {
       <div className="portal-header-actions">
         {auth && auth.isAuthed && isSuper && (
           <Dropdown isOpen={adminMenuOpen} onOpenChange={setAdminMenuOpen}>
-            <Dropdown.Trigger className="portal-header-btn portal-admin-btn" aria-label="管理区" title="管理区">
+            <Dropdown.Trigger className="portal-header-btn portal-admin-btn" aria-label={i18nText("管理区")} title={i18nText("管理区")}>
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M8 5.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Z" stroke="currentColor" strokeWidth="1.4" />
                 <path d="M13.2 9.5l1 .6-.9 1.6-1.1-.4a4.7 4.7 0 0 1-1.1 1l.2 1.2-1.9.4-.5-1.1a4.9 4.9 0 0 1-1.4 0l-.5 1.1-1.9-.4.2-1.2a4.7 4.7 0 0 1-1.1-1l-1.1.4-.9-1.6 1-.6a4.8 4.8 0 0 1 0-1.4l-1-.6.9-1.6 1.1.4a4.7 4.7 0 0 1 1.1-1l-.2-1.2 1.9-.4.5 1.1a4.9 4.9 0 0 1 1.4 0l.5-1.1 1.9.4-.2 1.2a4.7 4.7 0 0 1 1.1 1l1.1-.4.9 1.6-1 .6a4.8 4.8 0 0 1 0 1.4Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
               </svg>
-              <span>管理区</span>
+              <span>{i18nText("管理区")}</span>
             </Dropdown.Trigger>
             <Dropdown.Popover>
               <Dropdown.Menu
@@ -162,11 +162,11 @@ export function PortalHeader() {
                     <Fragment key={section.key}>
                       {idx > 0 && <Separator />}
                       <Dropdown.Section>
-                        <Header>{section.label}</Header>
+                        <Header>{i18nText(section.label)}</Header>
                         {section.children.map(function (item) {
                           return (
                             <Dropdown.Item key={item.href} id={item.href} textValue={item.label}>
-                              <Label>{item.label}</Label>
+                              <Label>{i18nText(item.label)}</Label>
                             </Dropdown.Item>
                           );
                         })}
@@ -182,7 +182,7 @@ export function PortalHeader() {
         {auth && auth.isAuthed && tenants.length > 0 && (
           tenants.length > 1 ? (
             <Dropdown isOpen={tenantMenuOpen} onOpenChange={setTenantMenuOpen}>
-              <Dropdown.Trigger className="portal-tenant-trigger" aria-label="切换租户">
+              <Dropdown.Trigger className="portal-tenant-trigger" aria-label={i18nText("切换租户")}>
                 <span className="portal-tenant-dot" />
                 <span className="portal-tenant-name">{tenantLabel}</span>
                 <span className="portal-tenant-caret" />
@@ -205,10 +205,10 @@ export function PortalHeader() {
                       <Dropdown.Item
                         key={String(t.id)}
                         id={String(t.id)}
-                        textValue={t.name || "租户 " + t.id}
+                        textValue={t.name || i18nText("租户 ") + t.id}
                       >
                         <Label>
-                          {(t.name || "租户 " + t.id) + (isCurrent ? " · 当前" : "")}
+                          {(t.name || i18nText("租户 ") + t.id) + (isCurrent ? i18nText(" · 当前") : "")}
                         </Label>
                       </Dropdown.Item>
                     );
@@ -217,7 +217,7 @@ export function PortalHeader() {
               </Dropdown.Popover>
             </Dropdown>
           ) : (
-            <span className="portal-tenant-pill" title="当前租户">
+            <span className="portal-tenant-pill" title={i18nText("当前租户")}>
               <span className="portal-tenant-dot" />
               <span className="portal-tenant-name">{tenantLabel}</span>
             </span>
@@ -225,7 +225,7 @@ export function PortalHeader() {
         )}
 
         <Dropdown isOpen={langMenuOpen} onOpenChange={setLangMenuOpen}>
-          <Dropdown.Trigger className="portal-header-btn portal-lang-trigger" aria-label="切换语言" title="切换语言">
+          <Dropdown.Trigger className="portal-header-btn portal-lang-trigger" aria-label={i18nText("切换语言")} title={i18nText("切换语言")}>
             <Globe size={14} strokeWidth={1.75} aria-hidden="true" />
             <span>{localeLabel()}</span>
           </Dropdown.Trigger>
@@ -255,13 +255,13 @@ export function PortalHeader() {
                     id={opt.code}
                     textValue={opt.nameEn || opt.name || opt.code}
                   >
-                    <Label>{label + (isCurrent ? " · 当前" : "")}</Label>
+                    <Label>{label + (isCurrent ? i18nText(" · 当前") : "")}</Label>
                   </Dropdown.Item>
                 );
               })}
               <Separator />
-              <Dropdown.Item id="__browser" textValue="跟随浏览器">
-                <Label>跟随浏览器</Label>
+              <Dropdown.Item id="__browser" textValue={i18nText("跟随浏览器")}>
+                <Label>{i18nText("跟随浏览器")}</Label>
               </Dropdown.Item>
             </Dropdown.Menu>
           </Dropdown.Popover>
@@ -269,7 +269,7 @@ export function PortalHeader() {
 
         {auth && auth.isAuthed ? (
           <Dropdown isOpen={userMenuOpen} onOpenChange={setUserMenuOpen}>
-            <Dropdown.Trigger className="rounded-full" aria-label="用户菜单">
+            <Dropdown.Trigger className="rounded-full" aria-label={i18nText("用户菜单")}>
               <Avatar size="sm">
                 <Avatar.Fallback>
                   {auth.claims && auth.claims.User ? String(auth.claims.User).slice(0, 1).toUpperCase() : "U"}
@@ -287,18 +287,18 @@ export function PortalHeader() {
                   }
                 }}
               >
-                <Dropdown.Item id="profile" textValue="个人信息">
-                  <Label>个人信息</Label>
+                <Dropdown.Item id="profile" textValue={i18nText("个人信息")}>
+                  <Label>{i18nText("个人信息")}</Label>
                 </Dropdown.Item>
-                <Dropdown.Item id="logout" textValue="退出登录" variant="danger">
-                  <Label>退出登录</Label>
+                <Dropdown.Item id="logout" textValue={i18nText("退出登录")} variant="danger">
+                  <Label>{i18nText("退出登录")}</Label>
                 </Dropdown.Item>
               </Dropdown.Menu>
             </Dropdown.Popover>
           </Dropdown>
         ) : (
           <Link href="/sso" className="portal-header-btn" style={{ display: 'inline-flex', alignItems: 'center' }}>
-            登录
+            {i18nText("登录")}
           </Link>
         )}
       </div>

@@ -11,7 +11,7 @@ import { useState, useEffect, Suspense } from 'react';
 import { I18nProvider as HeroI18n } from '@heroui/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, TenantProvider } from '@/lib/auth';
-import { initI18n, useT, setLocale, getLocale, getLanguages, followBrowser, subscribe } from '@/lib/i18n/i18n';
+import { initI18n, useT, setLocale, getLocale, getLanguages, followBrowser, subscribe, t } from '@/lib/i18n/i18n';
 import { startDomTranslator } from '@/lib/i18n/domTranslator';
 import { createContext, useContext } from 'react';
 
@@ -60,7 +60,7 @@ function PageSkeleton() {
           fontSize: 13,
         }}
       >
-        加载中…
+        {t('加载中…')}
       </div>
     </div>
   );

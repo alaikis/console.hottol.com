@@ -1,4 +1,5 @@
 'use client';
+import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // /case/workorder — 工单管理（'use client' + React Query + HeroUI）
 // 对齐 v1 WorkOrder：工单列表 + 状态筛选 + 搜索 + 分页 + 新建工单 + 工单详情
@@ -30,7 +31,7 @@ var WORKORDER_CATEGORY = [
 
 function categoryLabel(val) {
   var found = WORKORDER_CATEGORY.find(function (c) { return c.value === val; });
-  return found ? found.label : val;
+  return found ? t(found.label) : val;
 }
 
 function fmtTime(v) {
@@ -40,7 +41,7 @@ function fmtTime(v) {
   return dd.getFullYear() + '-' + pad(dd.getMonth() + 1) + '-' + pad(dd.getDate()) + ' ' + pad(dd.getHours()) + ':' + pad(dd.getMinutes()) + ':' + pad(dd.getSeconds());
 }
 
-export default function CaseWorkOrderPage() {
+export default function CaseWorkOrderPage() { useI18nTick();
   var queryClient = useQueryClient();
 
 
@@ -83,16 +84,16 @@ export default function CaseWorkOrderPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast('工单提交成功', { variant: 'success' });
+        toast(t('工单提交成功'), { variant: 'success' });
         setCreateShow(false);
         setCreateForm({});
         queryClient.invalidateQueries({ queryKey: ['workOrders'] });
       } else {
-        toast((res.data && res.data.msg) || '提交失败', { variant: 'error' });
+        toast((res.data && res.data.msg) || t('提交失败'), { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast((err && err.message) || '提交失败，请稍后重试', { variant: 'error' });
+      toast((err && err.message) || t('提交失败，请稍后重试'), { variant: 'error' });
     },
   });
 
@@ -106,8 +107,8 @@ export default function CaseWorkOrderPage() {
   };
 
   var columns = [
-    { key: 'id', title: '工单编号' },
-    { key: 'title', title: '标题', render: function (v, row) {
+    { key: 'id', title: t('工单编号') },
+    { key: 'title', title: t('标题'), render: function (v, row) {
         return (
           <span
             style={{ color: 'var(--primary, #1a1a1a)', cursor: 'pointer', fontWeight: 500 }}
@@ -117,19 +118,19 @@ export default function CaseWorkOrderPage() {
           </span>
         );
       } },
-    { key: 'category', title: '分类', render: function (v) {
+    { key: 'category', title: t('分类'), render: function (v) {
         return <span style={{ color: 'var(--text-secondary, #525252)' }}>{categoryLabel(v)}</span>;
       } },
-    { key: 'status', title: '状态', render: function (v) {
+    { key: 'status', title: t('状态'), render: function (v) {
         var s = WORKORDER_STATUS[v];
         var color = v === 'resolved' ? 'var(--success, #16a34a)' : v === 'closed' ? 'var(--text-tertiary, #737373)' : 'var(--primary, #1a1a1a)';
-        return <span style={{ color: color, fontWeight: 500 }}>{s ? s.label : v}</span>;
+        return <span style={{ color: color, fontWeight: 500 }}>{s ? t(s.label) : v}</span>;
       } },
-    { key: 'createdAt', title: '创建时间', render: function (v) { return fmtTime(v) } },
-    { key: 'actions', title: '操作', render: function (v, row) {
+    { key: 'createdAt', title: t('创建时间'), render: function (v) { return fmtTime(v) } },
+    { key: 'actions', title: t('操作'), render: function (v, row) {
         return (
           <Button size="sm" variant="light" color="primary" onPress={function () { openDetail(row); }}>
-            详情
+            {t("详情")}
           </Button>
         );
       } },
@@ -138,11 +139,11 @@ export default function CaseWorkOrderPage() {
   return (
     <div>
       <PageHeader
-        title="工单管理"
-        subTitle="提交和处理您的问题与请求"
+        title={t("工单管理")}
+        subTitle={t("提交和处理您的问题与请求")}
         actions={
           <Button size="sm" variant="solid" onPress={function () { setCreateShow(true); }}>
-            新建工单
+            {t("新建工单")}
           </Button>
         }
       />
@@ -156,32 +157,32 @@ export default function CaseWorkOrderPage() {
         }}
       >
         <SelectRoot
-          placeholder="全部状态"
+          placeholder={t("全部状态")}
           style={{ width: 140 }}
           selectedKey={filterStatus}
           onSelectionChange={function (k) { setFilterStatus(k === 'all' ? 'all' : String(k)); setPage(1); }}
         >
-          <SelectTrigger><SelectValue placeholder="状态" /></SelectTrigger>
-          <SelectPopover><ListBox aria-label="选项">
-            <ListBox.Item id="all" textValue="全部状态">全部状态<ListBox.ItemIndicator /></ListBox.Item>
+          <SelectTrigger><SelectValue placeholder={t("状态")} /></SelectTrigger>
+          <SelectPopover><ListBox aria-label={t("选项")}>
+            <ListBox.Item id="all" textValue={t("全部状态")}>{t("全部状态")}<ListBox.ItemIndicator /></ListBox.Item>
             {Object.keys(WORKORDER_STATUS).map(function (k) {
-              return <ListBox.Item key={k} id={String(k)}>{WORKORDER_STATUS[k].label}<ListBox.ItemIndicator /></ListBox.Item>;
+              return <ListBox.Item key={k} id={String(k)}>{t(WORKORDER_STATUS[k].label)}<ListBox.ItemIndicator /></ListBox.Item>;
             })}
           </ListBox></SelectPopover>
         </SelectRoot>
         <Input
-          placeholder="搜索工单..."
+          placeholder={t("搜索工单...")}
           style={{ width: 200 }}
           value={keyword.keyword || ''}
           onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { keyword: v }); }); setPage(1); }}
         />
         <Button size="sm" variant="flat" onPress={function () { queryClient.invalidateQueries({ queryKey: ['workOrders'] }); }}>
-          刷新
+          {t("刷新")}
         </Button>
       </div>
 
       {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
-      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || '加载失败'}</Alert>}
+      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || t('加载失败')}</Alert>}
 
       {!listQuery.isLoading && !listQuery.isError && (
         <DataGrid
@@ -195,42 +196,42 @@ export default function CaseWorkOrderPage() {
 
       {total > pageSize && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0' }}>
-          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>上一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>{t("上一页")}</Button>
           <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
-            第 {page} 页 / 共 {Math.ceil(total / pageSize)} 页
+            {t("第")} {page} {t("页 / 共")} {Math.ceil(total / pageSize)} {t("页")}
           </span>
-          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>下一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>{t("下一页")}</Button>
         </div>
       )}
 
       {/* 新建工单 Modal */}
       <ModalRoot isOpen={createShow} onClose={function () { setCreateShow(false); setCreateForm({}); }}>
         <ModalContainer>
-          <ModalHeader>新建工单</ModalHeader>
+          <ModalHeader>{t("新建工单")}</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <Input
-                label="工单标题"
-                placeholder="请简要描述您的问题"
+                label={t("工单标题")}
+                placeholder={t("请简要描述您的问题")}
                 value={createForm.title || ''}
                 onValueChange={function (v) { setCreateField('title', v); }}
               />
               <SelectRoot
-                label="问题分类"
-                placeholder="请选择问题分类"
+                label={t("问题分类")}
+                placeholder={t("请选择问题分类")}
                 selectedKey={createForm.category || null}
                 onSelectionChange={function (s) { setCreateField('category', s === 'all' ? undefined : s); }}
               >
-                <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                <SelectPopover><ListBox aria-label="选项">
+                <SelectTrigger><SelectValue placeholder={t("请选择")} /></SelectTrigger>
+                <SelectPopover><ListBox aria-label={t("选项")}>
                   {WORKORDER_CATEGORY.map(function (c) {
-                    return <ListBox.Item key={c.value} id={String(c.value)}>{c.label}<ListBox.ItemIndicator /></ListBox.Item>;
+                    return <ListBox.Item key={c.value} id={String(c.value)}>{t(c.label)}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
                 </ListBox></SelectPopover>
               </SelectRoot>
               <TextArea
-                label="详细描述"
-                placeholder="请详细描述您遇到的问题..."
+                label={t("详细描述")}
+                placeholder={t("请详细描述您遇到的问题...")}
                 value={createForm.description || ''}
                 onValueChange={function (v) { setCreateField('description', v); }}
                 rows={6}
@@ -238,19 +239,19 @@ export default function CaseWorkOrderPage() {
             </div>
           </ModalBody>
           <ModalFooter>
-            <Button size="sm" variant="flat" onPress={function () { setCreateShow(false); setCreateForm({}); }}>取消</Button>
+            <Button size="sm" variant="flat" onPress={function () { setCreateShow(false); setCreateForm({}); }}>{t("取消")}</Button>
             <Button
               size="sm"
               variant="solid"
               isPending={createMutation.isPending}
               onPress={function () {
-                if (!createForm.title) { toast('请输入工单标题', { variant: 'warning' }); return; }
-                if (!createForm.category) { toast('请选择问题分类', { variant: 'warning' }); return; }
-                if (!createForm.description) { toast('请输入详细描述', { variant: 'warning' }); return; }
+                if (!createForm.title) { toast(t('请输入工单标题'), { variant: 'warning' }); return; }
+                if (!createForm.category) { toast(t('请选择问题分类'), { variant: 'warning' }); return; }
+                if (!createForm.description) { toast(t('请输入详细描述'), { variant: 'warning' }); return; }
                 createMutation.mutate(createForm);
               }}
             >
-              提交工单
+              {t("提交工单")}
             </Button>
           </ModalFooter>
         </ModalContainer>
@@ -259,7 +260,7 @@ export default function CaseWorkOrderPage() {
       {/* 工单详情 Modal */}
       <ModalRoot isOpen={detailShow} onClose={function () { setDetailShow(false); setDetailId(null); }} size="lg">
         <ModalContainer>
-          <ModalHeader>工单详情</ModalHeader>
+          <ModalHeader>{t("工单详情")}</ModalHeader>
           <ModalBody>
             {detailQuery.isLoading ? (
               <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="md" /></div>
@@ -267,29 +268,29 @@ export default function CaseWorkOrderPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <h3 style={{ margin: 0, fontSize: 18 }}>{detailOrder.title}</h3>
-                  <span style={{ color: 'var(--text-secondary, #525252)', fontSize: 13 }}>{WORKORDER_STATUS[detailOrder.status] ? WORKORDER_STATUS[detailOrder.status].label : detailOrder.status}</span>
+                  <span style={{ color: 'var(--text-secondary, #525252)', fontSize: 13 }}>{t(WORKORDER_STATUS[detailOrder.status] ? WORKORDER_STATUS[detailOrder.status].label : detailOrder.status)}</span>
                 </div>
                 <div style={{ fontSize: 13, color: 'var(--text-tertiary, #737373)' }}>
-                  <span>分类：{categoryLabel(detailOrder.category)}</span>
-                  <span style={{ marginLeft: 16 }}>创建时间：{fmtTime(detailOrder.createdAt)}</span>
+                  <span>{t("分类：")}{categoryLabel(detailOrder.category)}</span>
+                  <span style={{ marginLeft: 16 }}>{t("创建时间：")}{fmtTime(detailOrder.createdAt)}</span>
                 </div>
                 <div>
-                  <div style={{ fontSize: 12, color: 'var(--text-tertiary, #737373)', marginBottom: 4 }}>描述</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-tertiary, #737373)', marginBottom: 4 }}>{t("描述")}</div>
                   <div style={{ whiteSpace: 'pre-wrap', fontSize: 14 }}>{detailOrder.description}</div>
                 </div>
                 {detailOrder.reply && (
                   <div>
-                    <div style={{ fontSize: 12, color: 'var(--text-tertiary, #737373)', marginBottom: 4 }}>回复</div>
+                    <div style={{ fontSize: 12, color: 'var(--text-tertiary, #737373)', marginBottom: 4 }}>{t("回复")}</div>
                     <div style={{ whiteSpace: 'pre-wrap', fontSize: 14, background: 'var(--bg-tertiary, #f5f5f5)', padding: 12, borderRadius: 6 }}>{detailOrder.reply}</div>
                   </div>
                 )}
               </div>
             ) : (
-              <div style={{ textAlign: 'center', padding: 20, color: 'var(--text-tertiary, #737373)' }}>暂无详情</div>
+              <div style={{ textAlign: 'center', padding: 20, color: 'var(--text-tertiary, #737373)' }}>{t("暂无详情")}</div>
             )}
           </ModalBody>
           <ModalFooter>
-            <Button size="sm" variant="flat" onPress={function () { setDetailShow(false); setDetailId(null); }}>关闭</Button>
+            <Button size="sm" variant="flat" onPress={function () { setDetailShow(false); setDetailId(null); }}>{t("关闭")}</Button>
           </ModalFooter>
         </ModalContainer>
       </ModalRoot>

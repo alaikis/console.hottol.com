@@ -1,4 +1,5 @@
 'use client';
+import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // /report/template/list — 模板设计（'use client' + React Query + HeroUI）
 // 对齐 v1 TemplateList：模板列表 + 搜索 + 分页 + 新建/编辑模板 + 删除 + 测试生成（简化，不含 AI 流式生成/可视化设计器）
@@ -23,7 +24,7 @@ function fmtTime(v) {
   return dd.getFullYear() + '-' + pad(dd.getMonth() + 1) + '-' + pad(dd.getDate()) + ' ' + pad(dd.getHours()) + ':' + pad(dd.getMinutes());
 }
 
-export default function ReportTemplatePage() {
+export default function ReportTemplatePage() { useI18nTick();
   var queryClient = useQueryClient();
 
   var confirm = useConfirm();
@@ -61,17 +62,17 @@ export default function ReportTemplatePage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast(editCurr.id ? '更新成功' : '创建成功', { variant: 'success' });
+        toast(editCurr.id ? t('更新成功') : t('创建成功'), { variant: 'success' });
         setEditShow(false);
         setEditCurr({});
         setForm({});
         queryClient.invalidateQueries({ queryKey: ['reportTemplates'] });
       } else {
-        toast((res.data && res.data.msg) || '操作失败', { variant: 'error' });
+        toast((res.data && res.data.msg) || t('操作失败'), { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast((err && err.message) || '操作失败', { variant: 'error' });
+      toast((err && err.message) || t('操作失败'), { variant: 'error' });
     },
   });
 
@@ -82,15 +83,15 @@ export default function ReportTemplatePage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast('删除成功', { variant: 'success' });
+        toast(t('删除成功'), { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['reportTemplates'] });
       } else {
-        toast((res.data && res.data.msg) || '删除失败', { variant: 'error' });
+        toast((res.data && res.data.msg) || t('删除失败'), { variant: 'error' });
       }
       confirm.close();
     },
     onError: function (err) {
-      toast((err && err.message) || '删除失败', { variant: 'error' });
+      toast((err && err.message) || t('删除失败'), { variant: 'error' });
       confirm.close();
     },
   });
@@ -100,7 +101,7 @@ export default function ReportTemplatePage() {
     mutationFn: function (payload) {
       var params = { template_id: testCurr.id, row_count: parseInt(payload.row_count) || 5 };
       if (payload.variables) {
-        try { JSON.parse(payload.variables); } catch (e) { throw new Error('变量 JSON 格式错误，请检查'); }
+        try { JSON.parse(payload.variables); } catch (e) { throw new Error(t('变量 JSON 格式错误，请检查')); }
         params.variables = payload.variables;
       }
       return apis.reportTemplateMockData(params);
@@ -113,11 +114,11 @@ export default function ReportTemplatePage() {
           rowCount: dataArray.length,
         });
       } else {
-        toast((res.data && res.data.msg) || '生成 mock 数据失败', { variant: 'error' });
+        toast((res.data && res.data.msg) || t('生成 mock 数据失败'), { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast((err && err.message) || '生成 mock 数据失败', { variant: 'error' });
+      toast((err && err.message) || t('生成 mock 数据失败'), { variant: 'error' });
     },
   });
 
@@ -132,18 +133,18 @@ export default function ReportTemplatePage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200 && res.data.data && res.data.data.file_url) {
-        toast('生成成功，正在打开文件...', { variant: 'success' });
+        toast(t('生成成功，正在打开文件...'), { variant: 'success' });
         window.open(res.data.data.file_url, '_blank');
         setTestShow(false);
         setTestCurr(null);
         setMockData(null);
         setTestForm({ row_count: '5', variables: '' });
       } else {
-        toast((res.data && res.data.msg) || '测试生成失败', { variant: 'error' });
+        toast((res.data && res.data.msg) || t('测试生成失败'), { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast((err && err.message) || '测试生成失败', { variant: 'error' });
+      toast((err && err.message) || t('测试生成失败'), { variant: 'error' });
     },
   });
 
@@ -178,27 +179,27 @@ export default function ReportTemplatePage() {
 
   var columns = [
     { key: 'id', title: 'ID' },
-    { key: 'name', title: '名称' },
-    { key: 'code', title: '编码' },
-    { key: 'created_at', title: '创建时间', render: function (v) { return fmtTime(v) } },
-    { key: 'actions', title: '操作', render: function (v, row) {
+    { key: 'name', title: t('名称') },
+    { key: 'code', title: t('编码') },
+    { key: 'created_at', title: t('创建时间'), render: function (v) { return fmtTime(v) } },
+    { key: 'actions', title: t('操作'), render: function (v, row) {
         var canDelete = !row.record_count || row.record_count === 0;
         return (
           <span style={{ display: 'inline-flex', gap: 8, flexWrap: 'wrap' }}>
-            <Button size="sm" variant="light" color="primary" onPress={function () { onEdit(row); }}>编辑</Button>
-            <Button size="sm" variant="light" onPress={function () { router.push('/report/record/list?template_id=' + row.id); }}>数据生成</Button>
-            <Button size="sm" variant="light" onPress={function () { openTest(row); }}>测试生成</Button>
+            <Button size="sm" variant="light" color="primary" onPress={function () { onEdit(row); }}>{t("编辑")}</Button>
+            <Button size="sm" variant="light" onPress={function () { router.push('/report/record/list?template_id=' + row.id); }}>{t("数据生成")}</Button>
+            <Button size="sm" variant="light" onPress={function () { openTest(row); }}>{t("测试生成")}</Button>
             <Button
               size="sm"
               variant="light"
               color="danger"
               isDisabled={!canDelete}
-              title={canDelete ? '' : '模板已被 ' + row.record_count + ' 条数据引用，无法删除'}
+              title={canDelete ? '' : t('模板已被 ') + row.record_count + t(' 条数据引用，无法删除')}
               onPress={function () {
                 confirm.open({
                   open: true,
-                  title: '确认删除',
-                  content: '删除后不可恢复，确定要删除此模板吗？',
+                  title: t('确认删除'),
+                  content: t('删除后不可恢复，确定要删除此模板吗？'),
                   danger: true,
                   onOk: function () { deleteMutation.mutate(row.id); },
                   onCancel: confirm.close,
@@ -206,7 +207,7 @@ export default function ReportTemplatePage() {
                 });
               }}
             >
-              删除
+              {t("删除")}
             </Button>
           </span>
         );
@@ -216,8 +217,8 @@ export default function ReportTemplatePage() {
   return (
     <div>
       <PageHeader
-        title="模板设计"
-        subTitle="创建和管理报表模板，定义 Header/Body/Footer 结构"
+        title={t("模板设计")}
+        subTitle={t("创建和管理报表模板，定义 Header/Body/Footer 结构")}
       />
 
       {/* 搜索栏 */}
@@ -229,17 +230,17 @@ export default function ReportTemplatePage() {
         }}
       >
         <Input
-          placeholder="模板名称"
+          placeholder={t("模板名称")}
           style={{ width: 200 }}
           value={keyword.name__contains || ''}
           onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { name__contains: v }); }); }}
         />
-        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>查询</Button>
-        <Button size="sm" variant="solid" onPress={onNew}>新建模板</Button>
+        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>{t("查询")}</Button>
+        <Button size="sm" variant="solid" onPress={onNew}>{t("新建模板")}</Button>
       </div>
 
       {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
-      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || '加载失败'}</Alert>}
+      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || t('加载失败')}</Alert>}
 
       {!listQuery.isLoading && !listQuery.isError && (
         <DataGrid
@@ -253,41 +254,41 @@ export default function ReportTemplatePage() {
 
       {total > pageSize && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0' }}>
-          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>上一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>{t("上一页")}</Button>
           <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
-            第 {page} 页 / 共 {Math.ceil(total / pageSize)} 页
+            {t("第")} {page} {t("页 / 共")} {Math.ceil(total / pageSize)} {t("页")}
           </span>
-          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>下一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>{t("下一页")}</Button>
         </div>
       )}
 
       {/* 新建/编辑模板 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
         <ModalContainer>
-          <ModalHeader>{editCurr.id ? '编辑模板' : '新建模板'}</ModalHeader>
+          <ModalHeader>{editCurr.id ? t('编辑模板') : t('新建模板')}</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <Input label="名称" placeholder="模板名称" value={form.name || ''} onValueChange={function (v) { setField('name', v); }} />
-              <Input label="编码" placeholder="如 invoice_report" value={form.code || ''} onValueChange={function (v) { setField('code', v); }} />
+              <Input label={t("名称")} placeholder={t("模板名称")} value={form.name || ''} onValueChange={function (v) { setField('name', v); }} />
+              <Input label={t("编码")} placeholder={t("如 invoice_report")} value={form.code || ''} onValueChange={function (v) { setField('code', v); }} />
               <TextArea
                 label="Header JSON"
-                placeholder='{"rows":[{"cells":[{"value":"标题","style":"title","colspan":3}]}]}'
-                description='{"rows":[{"height":36,"cells":[{"value":"标题","style":"title","colspan":3,"background":"1F4E79","color":"FFFFFF","bold":true,"font_size":16,"align":"center"}]}]}'
+                placeholder={t('{"rows":[{"cells":[{"value":"标题","style":"title","colspan":3}]}]}')}
+                description={t('{"rows":[{"height":36,"cells":[{"value":"标题","style":"title","colspan":3,"background":"1F4E79","color":"FFFFFF","bold":true,"font_size":16,"align":"center"}]}]}')}
                 value={form.header_json || ''}
                 onValueChange={function (v) { setField('header_json', v); }}
                 rows={5}
               />
               <TextArea
                 label="Body JSON"
-                placeholder='{"columns":[{"key":"name","label":"名称","width":20,"align":"left"}]}'
-                description='{"columns":[{"key":"name","label":"名称","width":20,"align":"left","header_background":"4472C4","header_color":"FFFFFF","header_bold":true}]}'
+                placeholder={t('{"columns":[{"key":"name","label":"名称","width":20,"align":"left"}]}')}
+                description={t('{"columns":[{"key":"name","label":"名称","width":20,"align":"left","header_background":"4472C4","header_color":"FFFFFF","header_bold":true}]}')}
                 value={form.body_json || ''}
                 onValueChange={function (v) { setField('body_json', v); }}
                 rows={5}
               />
               <TextArea
                 label="Footer JSON"
-                placeholder='{"rows":[{"cells":[{"value":"制单人：{{user}}","style":"footer-label"}]}]}'
+                placeholder={t('{"rows":[{"cells":[{"value":"制单人：{{user}}","style":"footer-label"}]}]}')}
                 value={form.footer_json || ''}
                 onValueChange={function (v) { setField('footer_json', v); }}
                 rows={5}
@@ -295,7 +296,7 @@ export default function ReportTemplatePage() {
             </div>
           </ModalBody>
           <ModalFooter>
-            <Button size="sm" variant="flat" onPress={function () { setEditShow(false); }}>取消</Button>
+            <Button size="sm" variant="flat" onPress={function () { setEditShow(false); }}>{t("取消")}</Button>
             <Button
               size="sm"
               variant="solid"
@@ -306,15 +307,15 @@ export default function ReportTemplatePage() {
                 for (var i = 0; i < jsonFields.length; i++) {
                   var key = jsonFields[i];
                   if (form[key]) {
-                    try { JSON.parse(form[key]); } catch (e) { toast(key + ' JSON 格式错误，请检查', { variant: 'error' }); return; }
+                    try { JSON.parse(form[key]); } catch (e) { toast(key + t(' JSON 格式错误，请检查'), { variant: 'error' }); return; }
                   }
                 }
-                if (!form.name) { toast('请输入模板名称', { variant: 'warning' }); return; }
-                if (!form.code) { toast('请输入唯一编码', { variant: 'warning' }); return; }
+                if (!form.name) { toast(t('请输入模板名称'), { variant: 'warning' }); return; }
+                if (!form.code) { toast(t('请输入唯一编码'), { variant: 'warning' }); return; }
                 saveMutation.mutate(form);
               }}
             >
-              提交保存
+              {t("提交保存")}
             </Button>
           </ModalFooter>
         </ModalContainer>
@@ -323,19 +324,19 @@ export default function ReportTemplatePage() {
       {/* 测试生成 Modal（两步：生成 mock → 下载） */}
       <ModalRoot isOpen={testShow} onClose={function () { setTestShow(false); setTestCurr(null); setMockData(null); }} size="lg">
         <ModalContainer>
-          <ModalHeader>测试生成：{testCurr ? testCurr.name : ''}</ModalHeader>
+          <ModalHeader>{t("测试生成：")}{testCurr ? testCurr.name : ''}</ModalHeader>
           <ModalBody>
             {!mockData ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <Input
-                  label="生成行数"
-                  placeholder="1-50，默认 5"
+                  label={t("生成行数")}
+                  placeholder={t("1-50，默认 5")}
                   value={testForm.row_count}
                   onValueChange={function (v) { setTestForm(function (f) { return Object.assign({}, f, { row_count: v }); }); }}
                 />
                 <TextArea
-                  label="模板变量（JSON）"
-                  placeholder='{"user":"管理员","date":"2026-09-07"} 用于头尾和单元格的动态替换'
+                  label={t("模板变量（JSON）")}
+                  placeholder={t('{"user":"管理员","date":"2026-09-07"} 用于头尾和单元格的动态替换')}
                   value={testForm.variables}
                   onValueChange={function (v) { setTestForm(function (f) { return Object.assign({}, f, { variables: v }); }); }}
                   rows={3}
@@ -344,20 +345,20 @@ export default function ReportTemplatePage() {
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <TextArea
-                  label="Mock 数据（JSON，可编辑）"
+                  label={t("Mock 数据（JSON，可编辑）")}
                   value={mockData.record}
                   onValueChange={function (v) { setMockData(function (m) { return Object.assign({}, m, { record: v }); }); }}
                   rows={8}
                 />
                 <div style={{ marginBottom: 8, color: 'var(--text-tertiary, #737373)', fontSize: 12 }}>
-                  已生成 {mockData.rowCount} 行数据，可直接修改后下载
+                  {t("已生成")} {mockData.rowCount} {t("行数据，可直接修改后下载")}
                 </div>
               </div>
             )}
           </ModalBody>
           <ModalFooter>
             {mockData && (
-              <Button size="sm" variant="flat" onPress={function () { setMockData(null); }}>上一步</Button>
+              <Button size="sm" variant="flat" onPress={function () { setMockData(null); }}>{t("上一步")}</Button>
             )}
             {!mockData ? (
               <Button
@@ -366,7 +367,7 @@ export default function ReportTemplatePage() {
                 isPending={mockMutation.isPending}
                 onPress={function () { mockMutation.mutate(testForm); }}
               >
-                生成 Mock 数据
+                {t("生成 Mock 数据")}
               </Button>
             ) : (
               <Button
@@ -377,10 +378,10 @@ export default function ReportTemplatePage() {
                   testGenerateMutation.mutate({ record: mockData.record, variables: testForm.variables });
                 }}
               >
-                生成并下载 Excel
+                {t("生成并下载 Excel")}
               </Button>
             )}
-            <Button size="sm" variant="flat" onPress={function () { setTestShow(false); setTestCurr(null); setMockData(null); }}>关闭</Button>
+            <Button size="sm" variant="flat" onPress={function () { setTestShow(false); setTestCurr(null); setMockData(null); }}>{t("关闭")}</Button>
           </ModalFooter>
         </ModalContainer>
       </ModalRoot>

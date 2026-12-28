@@ -1,4 +1,5 @@
 'use client';
+import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // /devops/ses/records — 邮件记录（'use client' + React Query + HeroUI）
 // 对齐 v1 SesRecords：邮件记录列表 + 搜索 + 分页 + 查看邮件（Drawer）
@@ -21,7 +22,7 @@ function sanitizeHtml(html) {
   return sanitized;
 }
 
-export default function SesRecordsPage() {
+export default function SesRecordsPage() { useI18nTick();
 
   var [keyword, setKeyword] = useState({});
   var [page, setPage] = useState(1);
@@ -42,24 +43,24 @@ export default function SesRecordsPage() {
 
   var columns = [
     { key: 'id', title: 'ID' },
-    { key: 'sender', title: '发件箱', render: function (v, row) {
+    { key: 'sender', title: t('发件箱'), render: function (v, row) {
         var acct = row.account || {};
         return acct.email_address ? acct.email_address + '@' + (acct.domain ? acct.domain.domain : '') : '-';
       } },
-    { key: 'destination', title: '收件人' },
-    { key: 'subject', title: '发件主题', render: function (v) { return v || '-' } },
-    { key: 'has_sent', title: '发送成功', render: function (v) {
-        return <span style={{ color: v ? 'var(--success, #16a34a)' : 'var(--danger, #ef4444)' }}>{v ? '是' : '否'}</span>;
+    { key: 'destination', title: t('收件人') },
+    { key: 'subject', title: t('发件主题'), render: function (v) { return v || '-' } },
+    { key: 'has_sent', title: t('发送成功'), render: function (v) {
+        return <span style={{ color: v ? 'var(--success, #16a34a)' : 'var(--danger, #ef4444)' }}>{v ? t('是') : t('否')}</span>;
       } },
-    { key: 'create_at', title: '发件时间', render: function (v) {
+    { key: 'create_at', title: t('发件时间'), render: function (v) {
         if (!v) return '-';
         var dd = new Date(v);
         return dd.toLocaleDateString() + ' ' + dd.toLocaleTimeString();
       } },
-    { key: 'actions', title: '操作', render: function (v, row) {
+    { key: 'actions', title: t('操作'), render: function (v, row) {
         return (
           <Button size="sm" variant="light" onPress={function () { setViewRow(row); }}>
-            查看邮件
+            {t("查看邮件")}
           </Button>
         );
       } },
@@ -81,7 +82,7 @@ export default function SesRecordsPage() {
     var dd = row.create_at ? new Date(row.create_at) : null;
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <h2 style={{ fontSize: '1.6em', margin: 0 }}>{row.subject || '(无主题)'}</h2>
+        <h2 style={{ fontSize: '1.6em', margin: 0 }}>{row.subject || t('(无主题)')}</h2>
         <small style={{ color: 'var(--text-tertiary, #737373)' }}>
           {dd ? dd.toLocaleDateString() + ' ' + dd.toLocaleTimeString() : ''}
         </small>
@@ -96,7 +97,7 @@ export default function SesRecordsPage() {
                   rel="noreferrer"
                   style={{ color: 'var(--primary, #1a1a1a)', textDecoration: 'underline', fontSize: 13 }}
                 >
-                  {att.name || '附件 ' + (idx + 1)}
+                  {att.name || t('附件 ') + (idx + 1)}
                 </a>
               );
             })}
@@ -115,8 +116,8 @@ export default function SesRecordsPage() {
   return (
     <div>
       <PageHeader
-        title="邮件记录"
-        subTitle="邮件推送记录"
+        title={t("邮件记录")}
+        subTitle={t("邮件推送记录")}
       />
 
       {/* 搜索栏 */}
@@ -128,22 +129,22 @@ export default function SesRecordsPage() {
         }}
       >
         <Input
-          placeholder="收件人"
+          placeholder={t("收件人")}
           style={{ width: 200 }}
           value={keyword.destination || ''}
           onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { destination: v }); }); }}
         />
         <Input
-          placeholder="邮件主题"
+          placeholder={t("邮件主题")}
           style={{ width: 240 }}
           value={keyword.subject__icontains || ''}
           onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { subject__icontains: v }); }); }}
         />
-        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>快速搜索</Button>
+        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>{t("快速搜索")}</Button>
       </div>
 
       {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
-      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || '加载失败'}</Alert>}
+      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || t('加载失败')}</Alert>}
 
       {!listQuery.isLoading && !listQuery.isError && (
         <DataGrid
@@ -157,11 +158,11 @@ export default function SesRecordsPage() {
 
       {total > pageSize && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0' }}>
-          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>上一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>{t("上一页")}</Button>
           <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
-            第 {page} 页 / 共 {Math.ceil(total / pageSize)} 页
+            {t("第")} {page} {t("页 / 共")} {Math.ceil(total / pageSize)} {t("页")}
           </span>
-          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>下一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>{t("下一页")}</Button>
         </div>
       )}
 
@@ -189,9 +190,9 @@ export default function SesRecordsPage() {
               padding: 'var(--space-md, 16px)', borderBottom: '1px solid var(--border, #e8e8e8)',
             }}
           >
-            <strong>查看邮件</strong>
+            <strong>{t("查看邮件")}</strong>
             <Button size="sm" variant="light" onPress={function () { setViewRow(null); }}>
-              关闭
+              {t("关闭")}
             </Button>
           </div>
           <div style={{ flex: 1, overflowY: 'auto', padding: 'var(--space-lg, 24px)' }}>

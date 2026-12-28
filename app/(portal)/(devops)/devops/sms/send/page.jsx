@@ -1,4 +1,5 @@
 'use client';
+import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // /devops/sms/send — 短信推送测试（'use client' + HeroUI + React Query）
 // 对齐 v1 SendSMSMessage：手机归属地 + 签名ID + 模板ID + 收信手机 + 参数值 → 发送测试短信
@@ -12,7 +13,7 @@ import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
 import { GWAPI } from '@/lib/request';
 
-export default function SmsSendPage() {
+export default function SmsSendPage() { useI18nTick();
 
   var [form, setForm] = useState({ itac: '', sign_id: '', template_id: '', mobile: '', args: '' });
 
@@ -43,13 +44,13 @@ export default function SmsSendPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200 && res.data.data && res.data.data.code === 200) {
-        toast('成功发送测试短信，请通过手机查询发送是否成功！', { variant: 'success' });
+        toast(t('成功发送测试短信，请通过手机查询发送是否成功！'), { variant: 'success' });
       } else {
-        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '发送失败', { variant: 'error' });
+        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || t('发送失败'), { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast((err && err.message) || '发送失败', { variant: 'error' });
+      toast((err && err.message) || t('发送失败'), { variant: 'error' });
     },
   });
 
@@ -60,8 +61,8 @@ export default function SmsSendPage() {
   return (
     <div>
       <PageHeader
-        title="短信推送测试"
-        subTitle="在线测试短信推送信息"
+        title={t("短信推送测试")}
+        subTitle={t("在线测试短信推送信息")}
       />
       <div
         style={{
@@ -75,59 +76,59 @@ export default function SmsSendPage() {
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <SelectRoot
-            label="手机归属地"
-            placeholder="请选择手机归属地"
+            label={t("手机归属地")}
+            placeholder={t("请选择手机归属地")}
             selectedKey={form.itac || null}
             onSelectionChange={function (s) { setField('itac', s === 'all' ? '' : s); }}
             isDisabled={countriesQuery.isLoading}
           >
-            <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-            <SelectPopover><ListBox aria-label="选项">
+            <SelectTrigger><SelectValue placeholder={t("请选择")} /></SelectTrigger>
+            <SelectPopover><ListBox aria-label={t("选项")}>
               {countries.map(function (c) {
                 return <ListBox.Item key={c.itac} id={String(c.itac)}>{(c.ShowName || c.name || '') + ' (+' + c.itac + ')'}<ListBox.ItemIndicator /></ListBox.Item>;
               })}
             </ListBox></SelectPopover>
           </SelectRoot>
           <Input
-            label="签名ID"
-            placeholder="请输入签名ID"
+            label={t("签名ID")}
+            placeholder={t("请输入签名ID")}
             value={form.sign_id}
             onValueChange={function (v) { setField('sign_id', v); }}
           />
           <Input
-            label="模板ID"
-            placeholder="请输入模板ID"
+            label={t("模板ID")}
+            placeholder={t("请输入模板ID")}
             value={form.template_id}
             onValueChange={function (v) { setField('template_id', v); }}
           />
           <Input
-            label="收信手机"
-            placeholder="请输入收信手机"
+            label={t("收信手机")}
+            placeholder={t("请输入收信手机")}
             value={form.mobile}
             onValueChange={function (v) { setField('mobile', v); }}
           />
           <TextArea
-            label="参数值"
-            placeholder="一行一个参数值，出现顺序需与模板中相应的值对应。若为数字参数即直接填入值即可，若为字符参数则以'key:value'为参考样式"
+            label={t("参数值")}
+            placeholder={t("一行一个参数值，出现顺序需与模板中相应的值对应。若为数字参数即直接填入值即可，若为字符参数则以'key:value'为参考样式")}
             value={form.args}
             onValueChange={function (v) { setField('args', v); }}
             rows={10}
           />
           {countriesQuery.isLoading && <Spinner size="sm" />}
-          {countriesQuery.isError && <Alert color="danger" variant="soft">国家列表加载失败</Alert>}
+          {countriesQuery.isError && <Alert color="danger" variant="soft">{t("国家列表加载失败")}</Alert>}
           <Button
             variant="solid"
             isPending={sendMutation.isPending}
             onPress={function () {
-              if (!form.itac) { toast('请选择手机归属地', { variant: 'warning' }); return; }
-              if (!form.sign_id) { toast('请输入签名ID', { variant: 'warning' }); return; }
-              if (!form.template_id) { toast('请输入模板ID', { variant: 'warning' }); return; }
-              if (!form.mobile) { toast('请输入收信手机', { variant: 'warning' }); return; }
-              if (!form.args) { toast('请输入参数值', { variant: 'warning' }); return; }
+              if (!form.itac) { toast(t('请选择手机归属地'), { variant: 'warning' }); return; }
+              if (!form.sign_id) { toast(t('请输入签名ID'), { variant: 'warning' }); return; }
+              if (!form.template_id) { toast(t('请输入模板ID'), { variant: 'warning' }); return; }
+              if (!form.mobile) { toast(t('请输入收信手机'), { variant: 'warning' }); return; }
+              if (!form.args) { toast(t('请输入参数值'), { variant: 'warning' }); return; }
               sendMutation.mutate(form);
             }}
           >
-            发送测试短信
+            {t("发送测试短信")}
           </Button>
         </div>
       </div>

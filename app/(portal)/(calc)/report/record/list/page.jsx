@@ -1,4 +1,5 @@
 'use client';
+import { t as i18nText, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // /report/record/list — 数据生成（'use client' + React Query + HeroUI）
 // 对齐 v1 RecordList：数据记录列表 + 搜索 + 分页 + 新增/编辑数据 + 生成 + 下载 + 预览
@@ -21,7 +22,7 @@ function fmtTime(v) {
   return dd.getFullYear() + '-' + pad(dd.getMonth() + 1) + '-' + pad(dd.getDate()) + ' ' + pad(dd.getHours()) + ':' + pad(dd.getMinutes());
 }
 
-export default function ReportRecordPage() {
+export default function ReportRecordPage() { useI18nTick();
   var queryClient = useQueryClient();
 
   var router = useRouter();
@@ -70,17 +71,17 @@ export default function ReportRecordPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast(editCurr.id ? '更新成功' : '创建成功', { variant: 'success' });
+        toast(editCurr.id ? i18nText('更新成功') : i18nText('创建成功'), { variant: 'success' });
         setEditShow(false);
         setEditCurr({});
         setForm({});
         queryClient.invalidateQueries({ queryKey: ['reportRecords'] });
       } else {
-        toast((res.data && res.data.msg) || '操作失败', { variant: 'error' });
+        toast((res.data && res.data.msg) || i18nText('操作失败'), { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast((err && err.message) || '操作失败', { variant: 'error' });
+      toast((err && err.message) || i18nText('操作失败'), { variant: 'error' });
     },
   });
 
@@ -91,14 +92,14 @@ export default function ReportRecordPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast('生成成功', { variant: 'success' });
+        toast(i18nText('生成成功'), { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['reportRecords'] });
       } else {
-        toast((res.data && res.data.msg) || '生成失败', { variant: 'error' });
+        toast((res.data && res.data.msg) || i18nText('生成失败'), { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast((err && err.message) || '生成失败', { variant: 'error' });
+      toast((err && err.message) || i18nText('生成失败'), { variant: 'error' });
     },
   });
 
@@ -116,7 +117,7 @@ export default function ReportRecordPage() {
       }
     }).catch(function () {
       setPreviewLoading(false);
-      toast('预览失败', { variant: 'error' });
+      toast(i18nText('预览失败'), { variant: 'error' });
     });
   };
 
@@ -168,8 +169,8 @@ export default function ReportRecordPage() {
 
   var columns = [
     { key: 'id', title: 'ID' },
-    { key: 'template', title: '模板名称', render: function (v, row) { return row.template ? row.template.name : '-' } },
-    { key: 'record', title: '数据', render: function (v) {
+    { key: 'template', title: i18nText('模板名称'), render: function (v, row) { return row.template ? row.template.name : '-' } },
+    { key: 'record', title: i18nText('数据'), render: function (v) {
         if (!v) return '-';
         try {
           var data = JSON.parse(v);
@@ -178,30 +179,30 @@ export default function ReportRecordPage() {
           return String(v).substring(0, 50);
         }
       } },
-    { key: 'file_url', title: '状态', render: function (v) {
+    { key: 'file_url', title: i18nText('状态'), render: function (v) {
         return (
           <span style={{
             display: 'inline-block', padding: '2px 8px', borderRadius: 4, fontSize: 12,
             background: v ? 'var(--success, #16a34a)' : 'var(--text-tertiary, #737373)',
             color: '#fff',
           }}>
-            {v ? '已生成' : '未生成'}
+            {v ? i18nText('已生成') : i18nText('未生成')}
           </span>
         );
       } },
-    { key: 'created_at', title: '创建时间', render: function (v) { return fmtTime(v) } },
-    { key: 'actions', title: '操作', render: function (v, row) {
+    { key: 'created_at', title: i18nText('创建时间'), render: function (v) { return fmtTime(v) } },
+    { key: 'actions', title: i18nText('操作'), render: function (v, row) {
         return (
           <span style={{ display: 'inline-flex', gap: 8, flexWrap: 'wrap' }}>
-            <Button size="sm" variant="light" color="primary" onPress={function () { onEdit(row); }}>编辑</Button>
-            <Button size="sm" variant="light" isPending={previewLoading} onPress={function () { handlePreview(row.id); }}>预览</Button>
+            <Button size="sm" variant="light" color="primary" onPress={function () { onEdit(row); }}>{i18nText("编辑")}</Button>
+            <Button size="sm" variant="light" isPending={previewLoading} onPress={function () { handlePreview(row.id); }}>{i18nText("预览")}</Button>
             <Button
               size="sm"
               variant="light"
               isPending={generateMutation.isPending && generateMutation.variables === row.id}
               onPress={function () { generateMutation.mutate(row.id); }}
-            >生成</Button>
-            <Button size="sm" variant="light" onPress={function () { handleDownload(row); }}>下载</Button>
+            >{i18nText("生成")}</Button>
+            <Button size="sm" variant="light" onPress={function () { handleDownload(row); }}>{i18nText("下载")}</Button>
           </span>
         );
       } },
@@ -210,8 +211,8 @@ export default function ReportRecordPage() {
   return (
     <div>
       <PageHeader
-        title="数据生成"
-        subTitle="录入业务数据，根据模板生成 Excel 报表"
+        title={i18nText("数据生成")}
+        subTitle={i18nText("录入业务数据，根据模板生成 Excel 报表")}
       />
 
       {/* 搜索栏 */}
@@ -223,7 +224,7 @@ export default function ReportRecordPage() {
         }}
       >
         <SelectRoot
-          placeholder="请选择模板"
+          placeholder={i18nText("请选择模板")}
           style={{ width: 220 }}
           selectedKey={urlTemplateId ? urlTemplateId : (keyword.template_id ? String(keyword.template_id) : null)}
           onSelectionChange={function (s) {
@@ -234,22 +235,22 @@ export default function ReportRecordPage() {
             setPage(1);
           }}
         >
-          <SelectTrigger><SelectValue placeholder="请选择模板" /></SelectTrigger>
-          <SelectPopover><ListBox aria-label="选项">
+          <SelectTrigger><SelectValue placeholder={i18nText("请选择模板")} /></SelectTrigger>
+          <SelectPopover><ListBox aria-label={i18nText("选项")}>
             {templates.map(function (t) {
               return <ListBox.Item key={t.id} id={String(t.id)}>{t.name}<ListBox.ItemIndicator /></ListBox.Item>;
             })}
           </ListBox></SelectPopover>
         </SelectRoot>
         {urlTemplateId && (
-          <Button size="sm" variant="light" onPress={clearTemplateFilter}>清除筛选</Button>
+          <Button size="sm" variant="light" onPress={clearTemplateFilter}>{i18nText("清除筛选")}</Button>
         )}
-        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>查询</Button>
-        <Button size="sm" variant="solid" onPress={onNew}>新增数据</Button>
+        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>{i18nText("查询")}</Button>
+        <Button size="sm" variant="solid" onPress={onNew}>{i18nText("新增数据")}</Button>
       </div>
 
       {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
-      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || '加载失败'}</Alert>}
+      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || i18nText('加载失败')}</Alert>}
 
       {!listQuery.isLoading && !listQuery.isError && (
         <DataGrid
@@ -263,45 +264,45 @@ export default function ReportRecordPage() {
 
       {total > pageSize && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0' }}>
-          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>上一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>{i18nText("上一页")}</Button>
           <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
-            第 {page} 页 / 共 {Math.ceil(total / pageSize)} 页
+            {i18nText("第")} {page} {i18nText("页 / 共")} {Math.ceil(total / pageSize)} {i18nText("页")}
           </span>
-          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>下一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>{i18nText("下一页")}</Button>
         </div>
       )}
 
       {/* 新增/编辑记录 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
         <ModalContainer>
-          <ModalHeader>{editCurr.id ? '编辑数据' : '新增数据'}</ModalHeader>
+          <ModalHeader>{editCurr.id ? i18nText('编辑数据') : i18nText('新增数据')}</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <SelectRoot
-                label="模板"
-                placeholder="请选择模板"
+                label={i18nText("模板")}
+                placeholder={i18nText("请选择模板")}
                 selectedKey={form.template_id ? String(form.template_id) : null}
                 isDisabled={!!editCurr.id}
                 onSelectionChange={function (s) { setField('template_id', s === 'all' ? undefined : s); }}
               >
-                <SelectTrigger><SelectValue placeholder="请选择模板" /></SelectTrigger>
-                <SelectPopover><ListBox aria-label="选项">
+                <SelectTrigger><SelectValue placeholder={i18nText("请选择模板")} /></SelectTrigger>
+                <SelectPopover><ListBox aria-label={i18nText("选项")}>
                   {templates.map(function (t) {
                     return <ListBox.Item key={t.id} id={String(t.id)}>{t.name}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
                 </ListBox></SelectPopover>
               </SelectRoot>
               <TextArea
-                label="数据 JSON"
-                placeholder='{"name":"商品A","qty":100,"price":99.50}'
-                description='{"name":"商品A","qty":100,"price":99.50} 或 [{"name":"A"},{"name":"B"}]'
+                label={i18nText("数据 JSON")}
+                placeholder={i18nText('{"name":"商品A","qty":100,"price":99.50}')}
+                description={i18nText('{"name":"商品A","qty":100,"price":99.50} 或 [{"name":"A"},{"name":"B"}]')}
                 value={form.record || ''}
                 onValueChange={function (v) { setField('record', v); }}
                 rows={8}
               />
               <TextArea
-                label="模板变量"
-                placeholder='{"user":"管理员","date":"2026-09-07"} 用于头尾和单元格的动态替换'
+                label={i18nText("模板变量")}
+                placeholder={i18nText('{"user":"管理员","date":"2026-09-07"} 用于头尾和单元格的动态替换')}
                 value={form.variables || ''}
                 onValueChange={function (v) { setField('variables', v); }}
                 rows={3}
@@ -314,12 +315,12 @@ export default function ReportRecordPage() {
               variant="light"
               onPress={function () {
                 // 预览当前表单
-                if (!form.template_id) { toast('请先选择模板', { variant: 'warning' }); return; }
-                if (!form.record) { toast('请输入业务数据', { variant: 'warning' }); return; }
-                try { JSON.parse(form.record); } catch (e) { toast('数据 JSON 格式错误，请检查', { variant: 'error' }); return; }
+                if (!form.template_id) { toast(i18nText('请先选择模板'), { variant: 'warning' }); return; }
+                if (!form.record) { toast(i18nText('请输入业务数据'), { variant: 'warning' }); return; }
+                try { JSON.parse(form.record); } catch (e) { toast(i18nText('数据 JSON 格式错误，请检查'), { variant: 'error' }); return; }
                 var variables = {};
                 if (form.variables) {
-                  try { variables = JSON.parse(form.variables); } catch (e) { toast('变量 JSON 格式错误，请检查', { variant: 'error' }); return; }
+                  try { variables = JSON.parse(form.variables); } catch (e) { toast(i18nText('变量 JSON 格式错误，请检查'), { variant: 'error' }); return; }
                 }
                 var params = { template_id: parseInt(String(form.template_id), 10), record: form.record, variables: variables };
                 setPreviewLoading(true);
@@ -334,27 +335,27 @@ export default function ReportRecordPage() {
                   }
                 }).catch(function () {
                   setPreviewLoading(false);
-                  toast('预览失败', { variant: 'error' });
+                  toast(i18nText('预览失败'), { variant: 'error' });
                 });
               }}
             >
-              预览 Excel
+              {i18nText("预览 Excel")}
             </Button>
-            <Button size="sm" variant="flat" onPress={function () { setEditShow(false); }}>取消</Button>
+            <Button size="sm" variant="flat" onPress={function () { setEditShow(false); }}>{i18nText("取消")}</Button>
             <Button
               size="sm"
               variant="solid"
               isPending={saveMutation.isPending}
               onPress={function () {
                 if (form.record) {
-                  try { JSON.parse(form.record); } catch (e) { toast('数据 JSON 格式错误，请检查', { variant: 'error' }); return; }
+                  try { JSON.parse(form.record); } catch (e) { toast(i18nText('数据 JSON 格式错误，请检查'), { variant: 'error' }); return; }
                 }
-                if (!form.template_id) { toast('请选择模板', { variant: 'warning' }); return; }
-                if (!form.record) { toast('请输入业务数据 JSON', { variant: 'warning' }); return; }
+                if (!form.template_id) { toast(i18nText('请选择模板'), { variant: 'warning' }); return; }
+                if (!form.record) { toast(i18nText('请输入业务数据 JSON'), { variant: 'warning' }); return; }
                 saveMutation.mutate(form);
               }}
             >
-              提交保存
+              {i18nText("提交保存")}
             </Button>
           </ModalFooter>
         </ModalContainer>

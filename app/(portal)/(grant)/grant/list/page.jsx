@@ -1,4 +1,5 @@
 'use client';
+import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // /grant/list — 授权集中管理（'use client' + React Query + HeroUI）
 // 对齐 v1 GrantList：授权列表 + 搜索 + 分页 + 新增/编辑授权（动态字段 + 公司/关联渠道联动）
@@ -22,7 +23,7 @@ function fmtTime(v) {
   return dd.getFullYear() + '-' + pad(dd.getMonth() + 1) + '-' + pad(dd.getDate()) + ' ' + pad(dd.getHours()) + ':' + pad(dd.getMinutes()) + ':' + pad(dd.getSeconds());
 }
 
-export default function GrantListPage() {
+export default function GrantListPage() { useI18nTick();
   var queryClient = useQueryClient();
 
   var confirm = useConfirm();
@@ -106,7 +107,7 @@ export default function GrantListPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast('授权信息提交成功', { variant: 'success' });
+        toast(t('授权信息提交成功'), { variant: 'success' });
         setEditShow(false);
         setEditCurr({});
         setForm({});
@@ -121,11 +122,11 @@ export default function GrantListPage() {
           if (w) { w.opener = null; w.blur(); }
         }
       } else {
-        toast((res.data && res.data.msg) || '提交失败', { variant: 'error' });
+        toast((res.data && res.data.msg) || t('提交失败'), { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast((err && err.message) || '提交失败', { variant: 'error' });
+      toast((err && err.message) || t('提交失败'), { variant: 'error' });
     },
   });
 
@@ -139,12 +140,12 @@ export default function GrantListPage() {
         var w = window.open(res.data.data.url, '_blank');
         if (w) { w.opener = null; w.blur(); }
       } else {
-        toast('发起 OAuth2.0 重新授权失败', { variant: 'error' });
+        toast(t('发起 OAuth2.0 重新授权失败'), { variant: 'error' });
       }
       confirm.close();
     },
     onError: function (err) {
-      toast((err && err.message) || '请求失败', { variant: 'error' });
+      toast((err && err.message) || t('请求失败'), { variant: 'error' });
       confirm.close();
     },
   });
@@ -213,27 +214,27 @@ export default function GrantListPage() {
 
   var columns = [
     { key: 'id', title: 'ID' },
-    { key: 'name', title: '授权名称' },
-    { key: 'grant', title: '授权渠道', render: function (v, row) { return row.grant ? row.grant.name : '无' } },
-    { key: 'group', title: '渠道分组', render: function (v, row) { return row.group ? row.group.name : '无' } },
-    { key: 'systemGroup', title: '系统分类', render: function (v, row) { return row.grant && row.grant.systemGroup ? row.grant.systemGroup.name : '无' } },
-    { key: 'createAt', title: '创建时间', render: function (v) { return fmtTime(v) } },
-    { key: 'actions', title: '操作', render: function (v, row) {
+    { key: 'name', title: t('授权名称') },
+    { key: 'grant', title: t('授权渠道'), render: function (v, row) { return row.grant ? row.grant.name : t('无') } },
+    { key: 'group', title: t('渠道分组'), render: function (v, row) { return row.group ? row.group.name : t('无') } },
+    { key: 'systemGroup', title: t('系统分类'), render: function (v, row) { return row.grant && row.grant.systemGroup ? row.grant.systemGroup.name : t('无') } },
+    { key: 'createAt', title: t('创建时间'), render: function (v) { return fmtTime(v) } },
+    { key: 'actions', title: t('操作'), render: function (v, row) {
         return (
           <span style={{ display: 'inline-flex', gap: 8 }}>
-            <Button size="sm" variant="light" color="primary" onPress={function () { onEdit(row); }}>编辑</Button>
+            <Button size="sm" variant="light" color="primary" onPress={function () { onEdit(row); }}>{t("编辑")}</Button>
             {row.grant && row.grant.oauth && (
               <Button size="sm" variant="light" onPress={function () {
                 confirm.open({
                   open: true,
-                  title: '重新授权',
-                  content: '确认对该授权发起 OAuth2.0 重新授权？',
+                  title: t('重新授权'),
+                  content: t('确认对该授权发起 OAuth2.0 重新授权？'),
                   danger: false,
                   onOk: function () { oauthMutation.mutate(row.id); },
                   onCancel: confirm.close,
                   loading: oauthMutation.isPending,
                 });
-              }}>重新授权</Button>
+              }}>{t("重新授权")}</Button>
             )}
           </span>
         );
@@ -243,11 +244,11 @@ export default function GrantListPage() {
   return (
     <div>
       <PageHeader
-        title="授权集中管理"
-        subTitle="授权集中化分组管理，可通过管理中心统一授权，也可通过 API 管理授权以方便多系统管理"
+        title={t("授权集中管理")}
+        subTitle={t("授权集中化分组管理，可通过管理中心统一授权，也可通过 API 管理授权以方便多系统管理")}
         actions={
           <Button size="sm" variant="solid" onPress={onNew}>
-            新增授权
+            {t("新增授权")}
           </Button>
         }
       />
@@ -261,16 +262,16 @@ export default function GrantListPage() {
         }}
       >
         <Input
-          placeholder="请输入授权名称关键词..."
+          placeholder={t("请输入授权名称关键词...")}
           style={{ width: 240 }}
           value={keyword.name__icontains || ''}
           onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { name__icontains: v }); }); }}
         />
-        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>分组搜索</Button>
+        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>{t("分组搜索")}</Button>
       </div>
 
       {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
-      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || '加载失败'}</Alert>}
+      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || t('加载失败')}</Alert>}
 
       {!listQuery.isLoading && !listQuery.isError && (
         <DataGrid
@@ -284,30 +285,30 @@ export default function GrantListPage() {
 
       {total > pageSize && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0' }}>
-          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>上一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>{t("上一页")}</Button>
           <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
-            第 {page} 页 / 共 {Math.ceil(total / pageSize)} 页
+            {t("第")} {page} {t("页 / 共")} {Math.ceil(total / pageSize)} {t("页")}
           </span>
-          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>下一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>{t("下一页")}</Button>
         </div>
       )}
 
       {/* 新增/编辑授权 Modal */}
       <ModalRoot isOpen={editShow} onClose={function () { setEditShow(false); }}>
         <ModalContainer>
-          <ModalHeader>授权管理</ModalHeader>
+          <ModalHeader>{t("授权管理")}</ModalHeader>
           <ModalBody>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <Input label="授权名称" placeholder="请输入授权名称..." value={form.name || ''} onValueChange={function (v) { setField('name', v); }} />
+              <Input label={t("授权名称")} placeholder={t("请输入授权名称...")} value={form.name || ''} onValueChange={function (v) { setField('name', v); }} />
               <SelectRoot
-                label="授权通道"
-                placeholder="请选择授权通道..."
+                label={t("授权通道")}
+                placeholder={t("请选择授权通道...")}
                 selectedKey={form.grant ? String(form.grant) : null}
                 isDisabled={!!editCurr.id}
                 onSelectionChange={onGrantChange}
               >
-                <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                <SelectPopover><ListBox aria-label="选项">
+                <SelectTrigger><SelectValue placeholder={t("请选择")} /></SelectTrigger>
+                <SelectPopover><ListBox aria-label={t("选项")}>
                   {endpoints.map(function (e) {
                     return <ListBox.Item key={e.id} id={String(e.id)}>{e.name}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
@@ -315,13 +316,13 @@ export default function GrantListPage() {
               </SelectRoot>
               {selectGrant && selectGrant.company_required && (
                 <SelectRoot
-                  label="锚定公司"
-                  placeholder="请选择锚定公司..."
+                  label={t("锚定公司")}
+                  placeholder={t("请选择锚定公司...")}
                   selectedKey={form.company ? String(form.company) : null}
                   onSelectionChange={function (s) { setField('company', s === 'all' ? undefined : s); }}
                 >
-                  <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                  <SelectPopover><ListBox aria-label="选项">
+                  <SelectTrigger><SelectValue placeholder={t("请选择")} /></SelectTrigger>
+                  <SelectPopover><ListBox aria-label={t("选项")}>
                     {companies.map(function (c) {
                       return <ListBox.Item key={c.id} id={String(c.id)}>{c.name}<ListBox.ItemIndicator /></ListBox.Item>;
                     })}
@@ -330,14 +331,14 @@ export default function GrantListPage() {
               )}
               {refGrantList.length > 0 && (
                 <SelectRoot
-                  label="关联渠道"
-                  placeholder="请选择关联渠道..."
+                  label={t("关联渠道")}
+                  placeholder={t("请选择关联渠道...")}
                   selectedKey={form.ref_primary_key ? String(form.ref_primary_key) : null}
                   isDisabled={!!editCurr.id && !!form.ref_primary_key && refGrantList.some(function (r) { return String(r.id) === String(form.ref_primary_key); })}
                   onSelectionChange={function (s) { setField('ref_primary_key', s === 'all' ? undefined : s); }}
                 >
-                  <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                  <SelectPopover><ListBox aria-label="选项">
+                  <SelectTrigger><SelectValue placeholder={t("请选择")} /></SelectTrigger>
+                  <SelectPopover><ListBox aria-label={t("选项")}>
                     {refGrantList.map(function (r) {
                       return <ListBox.Item key={r.id} id={String(r.id)}>{r.name}<ListBox.ItemIndicator /></ListBox.Item>;
                     })}
@@ -361,8 +362,8 @@ export default function GrantListPage() {
                       selectedKey={fieldVal !== undefined && fieldVal !== null ? String(fieldVal) : null}
                       onSelectionChange={function (s) { setProp(f.field, s === 'all' ? undefined : s); }}
                     >
-                      <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                      <SelectPopover><ListBox aria-label="选项">
+                      <SelectTrigger><SelectValue placeholder={t("请选择")} /></SelectTrigger>
+                      <SelectPopover><ListBox aria-label={t("选项")}>
                         {fixValues.map(function (v, idx) {
                           return <ListBox.Item key={idx} id={String(idx)}>{v.key}<ListBox.ItemIndicator /></ListBox.Item>;
                         })}
@@ -393,8 +394,8 @@ export default function GrantListPage() {
                         value={fieldVal === undefined || fieldVal === null ? null : String(fieldVal)}
                         onValueChange={function (v) { setProp(f.field, v === 'true'); }}
                       >
-                        <Radio value="true"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>是</Radio.Content></Radio>
-                        <Radio value="false"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>否</Radio.Content></Radio>
+                        <Radio value="true"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>{t("是")}</Radio.Content></Radio>
+                        <Radio value="false"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>{t("否")}</Radio.Content></Radio>
                       </RadioGroup>
                     </div>
                   );
@@ -424,13 +425,13 @@ export default function GrantListPage() {
                 );
               })}
               <SelectRoot
-                label="授权分组"
-                placeholder="请选择授权分组..."
+                label={t("授权分组")}
+                placeholder={t("请选择授权分组...")}
                 selectedKey={form.group ? String(form.group) : null}
                 onSelectionChange={function (s) { setField('group', s === 'all' ? undefined : s); }}
               >
-                <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                <SelectPopover><ListBox aria-label="选项">
+                <SelectTrigger><SelectValue placeholder={t("请选择")} /></SelectTrigger>
+                <SelectPopover><ListBox aria-label={t("选项")}>
                   {groups.map(function (g) {
                     return <ListBox.Item key={g.id} id={String(g.id)}>{g.name}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
@@ -439,19 +440,19 @@ export default function GrantListPage() {
             </div>
           </ModalBody>
           <ModalFooter>
-            <Button size="sm" variant="flat" onPress={function () { setEditShow(false); }}>取消</Button>
+            <Button size="sm" variant="flat" onPress={function () { setEditShow(false); }}>{t("取消")}</Button>
             <Button
               size="sm"
               variant="solid"
               isPending={saveMutation.isPending}
               onPress={function () {
-                if (!form.name) { toast('请输入授权名称', { variant: 'warning' }); return; }
-                if (!form.grant) { toast('请选择授权渠道', { variant: 'warning' }); return; }
-                if (!form.group) { toast('请选择授权分组', { variant: 'warning' }); return; }
+                if (!form.name) { toast(t('请输入授权名称'), { variant: 'warning' }); return; }
+                if (!form.grant) { toast(t('请选择授权渠道'), { variant: 'warning' }); return; }
+                if (!form.group) { toast(t('请选择授权分组'), { variant: 'warning' }); return; }
                 saveMutation.mutate(form);
               }}
             >
-              提交授权信息
+              {t("提交授权信息")}
             </Button>
           </ModalFooter>
         </ModalContainer>

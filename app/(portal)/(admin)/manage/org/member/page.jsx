@@ -1,4 +1,5 @@
 'use client';
+import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // /manage/org/member — 成员管理（'use client' + HeroUI + 管理面 AdminPost）
 // 对齐 v1 OrgMember：成员列表 + 搜索 + 分页 + 调动部门 + 启用/停用（/admin/org/member/*）
@@ -23,7 +24,7 @@ function fmtTime(v) {
   return dd.getFullYear() + '-' + pad(dd.getMonth() + 1) + '-' + pad(dd.getDate()) + ' ' + pad(dd.getHours()) + ':' + pad(dd.getMinutes()) + ':' + pad(dd.getSeconds());
 }
 
-export default function ManageOrgMemberPage() {
+export default function ManageOrgMemberPage() { useI18nTick();
   var queryClient = useQueryClient();
 
   var confirm = useConfirm();
@@ -54,15 +55,15 @@ export default function ManageOrgMemberPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast('调动成功', { variant: 'success' });
+        toast(t('调动成功'), { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['adminMembers'] });
       } else {
-        toast((res.data && res.data.msg) || '调动失败', { variant: 'error' });
+        toast((res.data && res.data.msg) || t('调动失败'), { variant: 'error' });
       }
       confirm.close();
     },
     onError: function (err) {
-      toast((err && err.message) || '调动失败', { variant: 'error' });
+      toast((err && err.message) || t('调动失败'), { variant: 'error' });
       confirm.close();
     },
   });
@@ -74,56 +75,56 @@ export default function ManageOrgMemberPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast('操作成功', { variant: 'success' });
+        toast(t('操作成功'), { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['adminMembers'] });
       } else {
-        toast((res.data && res.data.msg) || '操作失败', { variant: 'error' });
+        toast((res.data && res.data.msg) || t('操作失败'), { variant: 'error' });
       }
       confirm.close();
     },
     onError: function (err) {
-      toast((err && err.message) || '操作失败', { variant: 'error' });
+      toast((err && err.message) || t('操作失败'), { variant: 'error' });
       confirm.close();
     },
   });
 
   var columns = [
     { key: 'id', title: 'ID' },
-    { key: 'username', title: '用户名' },
-    { key: 'real_name', title: '姓名' },
-    { key: 'email', title: '邮箱' },
-    { key: 'phone', title: '手机号' },
-    { key: 'dept_name', title: '所属部门' },
-    { key: 'status', title: '状态', render: function (v) {
+    { key: 'username', title: t('用户名') },
+    { key: 'real_name', title: t('姓名') },
+    { key: 'email', title: t('邮箱') },
+    { key: 'phone', title: t('手机号') },
+    { key: 'dept_name', title: t('所属部门') },
+    { key: 'status', title: t('状态'), render: function (v) {
         var active = v === 1;
-        return <span style={{ color: active ? 'var(--success, #16a34a)' : 'var(--text-tertiary, #737373)' }}>{active ? '启用' : '停用'}</span>;
+        return <span style={{ color: active ? 'var(--success, #16a34a)' : 'var(--text-tertiary, #737373)' }}>{active ? t('启用') : t('停用')}</span>;
       } },
-    { key: 'created_at', title: '创建时间', render: function (v) { return fmtTime(v) } },
-    { key: 'actions', title: '操作', render: function (v, row) {
+    { key: 'created_at', title: t('创建时间'), render: function (v) { return fmtTime(v) } },
+    { key: 'actions', title: t('操作'), render: function (v, row) {
         return (
           <span style={{ display: 'inline-flex', gap: 8 }}>
             <Button size="sm" variant="light" onPress={function () {
               confirm.open({
                 open: true,
-                title: '调动部门',
-                content: '目标部门：研发部（100）',
+                title: t('调动部门'),
+                content: t('目标部门：研发部（100）'),
                 danger: false,
                 onOk: function () { moveMutation.mutate({ record: row, deptId: '100' }); },
                 onCancel: confirm.close,
                 loading: moveMutation.isPending,
               });
-            }}>调动</Button>
+            }}>{t("调动")}</Button>
             <Button size="sm" variant="light" color={row.status === 1 ? 'danger' : 'primary'} onPress={function () {
               confirm.open({
                 open: true,
-                title: row.status === 1 ? '确认停用' : '确认启用',
-                content: '确定要' + (row.status === 1 ? '停用' : '启用') + '成员「' + row.username + '」吗？',
+                title: row.status === 1 ? t('确认停用') : t('确认启用'),
+                content: t('确定要') + (row.status === 1 ? t('停用') : t('启用')) + t('成员「') + row.username + t('」吗？'),
                 danger: row.status === 1,
                 onOk: function () { disableMutation.mutate({ record: row, newStatus: row.status === 1 ? 0 : 1 }); },
                 onCancel: confirm.close,
                 loading: disableMutation.isPending,
               });
-            }}>{row.status === 1 ? '停用' : '启用'}</Button>
+            }}>{row.status === 1 ? t('停用') : t('启用')}</Button>
           </span>
         );
       } },
@@ -132,7 +133,7 @@ export default function ManageOrgMemberPage() {
   if (missing) {
     return (
       <div>
-        <PageHeader title="成员管理" subTitle="成员管理 · 管理区" />
+        <PageHeader title={t("成员管理")} subTitle={t("成员管理 · 管理区")} />
         <AdminCredGuard />
       </div>
     );
@@ -141,8 +142,8 @@ export default function ManageOrgMemberPage() {
   return (
     <div>
       <PageHeader
-        title="成员管理"
-        subTitle="成员管理 · 管理区（调用 /admin/org/member/list）"
+        title={t("成员管理")}
+        subTitle={t("成员管理 · 管理区（调用 /admin/org/member/list）")}
       />
 
       {/* 搜索栏 */}
@@ -154,16 +155,16 @@ export default function ManageOrgMemberPage() {
         }}
       >
         <Input
-          placeholder="用户名"
+          placeholder={t("用户名")}
           style={{ width: 180 }}
           value={keyword.username__contains || ''}
           onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { username__contains: v }); }); }}
         />
-        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>搜索</Button>
+        <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>{t("搜索")}</Button>
       </div>
 
       {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
-      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || '加载失败'}</Alert>}
+      {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || t('加载失败')}</Alert>}
 
       {!listQuery.isLoading && !listQuery.isError && (
         <DataGrid
@@ -177,11 +178,11 @@ export default function ManageOrgMemberPage() {
 
       {total > pageSize && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0' }}>
-          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>上一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page <= 1} onPress={function () { setPage(function (p) { return p - 1; }) }}>{t("上一页")}</Button>
           <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
-            第 {page} 页 / 共 {Math.ceil(total / pageSize)} 页
+            {t("第")} {page} {t("页 / 共")} {Math.ceil(total / pageSize)} {t("页")}
           </span>
-          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>下一页</Button>
+          <Button size="sm" variant="flat" isDisabled={page >= Math.ceil(total / pageSize)} onPress={function () { setPage(function (p) { return p + 1; }) }}>{t("下一页")}</Button>
         </div>
       )}
 
