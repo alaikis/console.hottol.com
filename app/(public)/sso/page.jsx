@@ -12,7 +12,7 @@ import { useSearchParams } from 'next/navigation';
 import { Card, Spinner, Alert, Button, Input } from '@heroui/react';
 import { useMutation } from '@tanstack/react-query';
 import HttpPost from '@/lib/request';
-import { SSO_CONFIG, appendSsoCode } from '@/lib/ssoConfig';
+import { SSO_CONFIG, appendSsoCode, getPortalOrigin } from '@/lib/ssoConfig';
 import { clearSsoRedirectGuard } from '@/lib/request';
 import { mirrorAppTokenToCookie, clearAppTokenCookie } from '@/lib/cookieAuth';
 import { decodeJwtClaims, getClaimTenantId } from '@/lib/auth';
@@ -81,7 +81,19 @@ export default function SSOPage() {
   useEffect(function () {
     var params = new URLSearchParams(window.location.search);
     var vt = params.get('verify_type') || 'none';
-    var ru = params.get('redirectUrl') || '/';
+    var rawRu = params.get('redirectUrl') || '/';
+    // redirectUrl 域名自适应（双源共存）：
+    //   - 相对路径（门户内部落地，如 '/user/manage'）保持现状；
+    //   - 本域绝对 URL（console.hottol.com/... 或 devhub.hottol.com/...）保持；
+    //   - 外部域绝对 URL（graph 回跳的 redirectUrl 为发起方本域地址）回落本域 '/'，
+    //     避免 token 兑换后跨域回跳丢失（console/devhub 各自闭环）。
+    var ru = rawRu;
+    if (/^https?:\/\//i.test(rawRu)) {
+      var portalOrigin = getPortalOrigin();
+      if (rawRu.indexOf(portalOrigin) !== 0) ru = '/';
+    } else if (!rawRu) {
+      ru = '/';
+    }
     var c = params.get('code');
     setVerifyType(vt);
     setRedirectUrl(ru);
