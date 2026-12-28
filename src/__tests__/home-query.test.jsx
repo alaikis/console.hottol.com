@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
 import { render, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import HomePage from '../../app/page';
+import HomePage from '../../app/(portal)/page';
 
 vi.mock('@heroui/react', function () {
   function Box(props) {

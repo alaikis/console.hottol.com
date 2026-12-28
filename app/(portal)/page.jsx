@@ -11,6 +11,7 @@ import { Button, Card, ProgressCircle, Spinner, Alert, Tag } from '@heroui/react
 import { useAuth } from '@/lib/auth';
 import apis from '@/lib/apis';
 import HttpPost from '@/lib/request';
+import { isKnownPortalHref } from '@/lib/portalNav';
 
 // 资源中文元信息（对齐 v1 resourceMetaFor）
 function resourceMetaFor(resource) {
@@ -106,15 +107,13 @@ export default function HomePage() {
   var balanceState = dashboardQuery.isLoading ? 'loading' : (dashboardQuery.isError ? 'fail' : (isSuper ? 'ok' : 'skip'));
 
   // 服务分组（对齐 v1 renderServiceGroups：按 group 分组，未分组归「其他服务」）
-  // 已删除功能（翻译服务 /ai/translate、工作流 /biz/flow）不再展示
-  var REMOVED_MENU_PREFIXES = ['/ai/translate', '/biz/flow'];
-  var isRemovedMenu = function (m) {
-    var href = (m && (m.redirect_url || m.router)) || '';
-    return REMOVED_MENU_PREFIXES.some(function (p) { return href.indexOf(p) === 0; });
-  };
+  // 仅展示当前前端已实现的路由，过滤后端历史菜单（已删除/未迁移功能），避免死链与 404 prefetch
   var groups = function () {
     var parentMenus = menuList.filter(function (m) { return m.level === 1; });
-    var level2Menus = menuList.filter(function (m) { return m.level === 2 && !isRemovedMenu(m); });
+    var level2Menus = menuList.filter(function (m) {
+      if (m.level !== 2) return false;
+      return isKnownPortalHref((m && (m.redirect_url || m.router)) || '');
+    });
     var groupMap = {};
     parentMenus.forEach(function (p) { groupMap[p.id] = p; });
     var groupedServices = {};
@@ -152,7 +151,7 @@ export default function HomePage() {
   ];
 
   return (
-    <div style={{ padding: '24px 28px 40px', maxWidth: 1280, margin: '0 auto' }}>
+    <div style={{ width: '100%' }}>
       {/* 欢迎区 */}
       <div style={{ marginBottom: 24 }}>
         <h1 style={{ fontSize: 22, fontWeight: 600, letterSpacing: '-0.02em', margin: 0, color: 'var(--text-primary)' }}>
