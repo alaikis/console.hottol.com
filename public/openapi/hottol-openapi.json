@@ -1,0 +1,101 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "HOTTOL Open Platform API",
+    "version": "1.0.0",
+    "description": "HOTTOL 开放平台统一 API：一次接入，多云调度。当前公开网关提供语言/国家/币种等基础数据接口；管理面接口使用 key + bizContent + HMAC-SHA256 签名（Authorization 头）。"
+  },
+  "servers": [
+    { "url": "https://api.hottol.com/op", "description": "开放网关（公开接口）" },
+    { "url": "https://api.hottol.com/iam", "description": "管理面 / 业务接口（AppToken 或 HMAC）" }
+  ],
+  "tags": [
+    { "name": "基础数据", "description": "语言、国家、币种等公开基础数据" }
+  ],
+  "paths": {
+    "/open/language/list": {
+      "post": {
+        "tags": ["基础数据"],
+        "summary": "语言列表",
+        "description": "返回开放平台支持的语言列表（含中文子语言）。GET/POST 均可。",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "additionalProperties": true }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "语言列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer", "example": 200 },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": { "type": "string", "example": "zh" },
+                          "name": { "type": "string", "example": "中文" },
+                          "nameEn": { "type": "string", "example": "Chinese" },
+                          "sub_language": { "type": "array", "items": { "type": "object" } }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/open/country/list": {
+      "post": {
+        "tags": ["基础数据"],
+        "summary": "国家/地区列表",
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "type": "object" } } }
+        },
+        "responses": {
+          "200": { "description": "国家/地区列表" }
+        }
+      }
+    },
+    "/open/currency/list": {
+      "post": {
+        "tags": ["基础数据"],
+        "summary": "币种列表",
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "type": "object" } } }
+        },
+        "responses": {
+          "200": { "description": "币种列表" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "AdminHmac": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "HMAC-SHA256 签名：参数按字典序拼接 k=v&... 后 HMAC(secret)，hex 后 base64"
+      },
+      "AppToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "AppToken <base64-JWT>"
+      }
+    }
+  }
+}

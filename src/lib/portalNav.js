@@ -53,6 +53,7 @@ export var PORTAL_NAV = [
     key: 'grant',
     label: '授权与应用',
     children: [
+      { key: 'developer-open', label: '开放平台', href: '/developer' },
       { key: 'grant-list', label: '授权集中管理', href: '/grant/list' },
       { key: 'grant-group', label: '授权分组', href: '/grant/group' },
       { key: 'app-list', label: '应用管理', href: '/applications/list' },
