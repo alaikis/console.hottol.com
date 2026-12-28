@@ -62,12 +62,26 @@ describe('PortalSidebar（折叠 + 嵌套树 + popup 子菜单）', () => {
     expect(utils.container.textContent).not.toContain('短信签名');
 
     var railBtn = utils.getByLabelText('消息中心');
+    expect(railBtn.querySelector('.portal-rail-mark svg')).toBeTruthy();
     fireEvent.focus(railBtn);
     await waitFor(function () {
       expect(utils.container.querySelector('.portal-flyout')).toBeTruthy();
     });
-    expect(utils.container.textContent).toContain('短信签名');
-    expect(utils.container.textContent).toContain('短信模板');
+    // 第一层 popup 仅展示根节点「短信服务」，不内联展开子菜单
+    expect(utils.container.querySelector('.portal-flyout').textContent).toContain('短信服务');
+    expect(utils.container.querySelector('.portal-flyout .portal-nav-children')).toBeNull();
+    expect(utils.container.querySelector('.portal-flyout-sub')).toBeNull();
+
+    // hover/聚焦「短信服务」弹出第二层级联 popup
+    var parentRow = utils.container.querySelector('.portal-flyout-row');
+    expect(parentRow).toBeTruthy();
+    fireEvent.focus(parentRow);
+    await waitFor(function () {
+      expect(utils.container.querySelector('.portal-flyout-sub')).toBeTruthy();
+    });
+    expect(utils.container.querySelector('.portal-flyout-sub').textContent).toContain('短信签名');
+    expect(utils.container.querySelector('.portal-flyout-sub').textContent).toContain('短信模板');
+    expect(utils.container.querySelector('.portal-flyout-sub .portal-nav-children')).toBeNull();
 
     fireEvent.click(utils.getByLabelText('展开侧边栏'));
     await waitFor(function () {

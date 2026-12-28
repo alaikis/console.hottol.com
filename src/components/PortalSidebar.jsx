@@ -7,6 +7,22 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import {
+  LayoutDashboard,
+  Shield,
+  MessageSquare,
+  HardDrive,
+  BarChart3,
+  Clock,
+  Workflow,
+  Network,
+  Languages,
+  Boxes,
+  Settings,
+  Package,
+  CreditCard,
+  Code2,
+} from 'lucide-react';
 import { PORTAL_NAV } from '@/lib/portalNav';
 import { usePortalMenu } from '@/lib/usePortalMenu';
 
@@ -28,10 +44,111 @@ function containsActive(pathname, node) {
   return false;
 }
 
-function firstMark(label) {
-  var text = String(label || '').trim();
-  if (!text) return '·';
-  return text.charAt(0).toUpperCase();
+function resolveGroupIcon(group) {
+  var label = String((group && group.label) || '');
+  var key = String((group && group.key) || '');
+  var text = label + ' ' + key;
+  if (/概览|工作台|overview/.test(text)) return LayoutDashboard;
+  if (/IAM|授权|身份|用户中心|用户/.test(text)) return Shield;
+  if (/消息|通讯|云服务|message|messaging/.test(text)) return MessageSquare;
+  if (/文件|存储|file|storage/.test(text)) return HardDrive;
+  if (/报表|统计|report/.test(text)) return BarChart3;
+  if (/计算|调度|运营|scheduler/.test(text)) return Clock;
+  if (/工作流|流程|运维|workflow/.test(text)) return Workflow;
+  if (/网络|INP|inp|network/.test(text)) return Network;
+  if (/AI|翻译|语料|智能|ai|translate/.test(text)) return Languages;
+  if (/平台管理|管理|设置|system/.test(text)) return Settings;
+  if (/套餐|package/.test(text)) return Package;
+  if (/费用|计费|账单|finance|billing/.test(text)) return CreditCard;
+  if (/开放|授权与应用|code|open/.test(text)) return Code2;
+  return Boxes;
+}
+
+// 折叠态 popup 子菜单节点：多层级联 popup（不在行内缩进）
+function FlyoutNavNode({ node, pathname, onNavigate }) {
+  var hasChildren = !!(node.children && node.children.length);
+  var [open, setOpen] = useState(false);
+
+  if (!hasChildren) {
+    if (!node.href) return null;
+    var active = isHrefActive(pathname, node.href);
+    return (
+      <li className="portal-flyout-node">
+        <Link
+          href={node.href}
+          prefetch={false}
+          aria-current={active ? 'page' : undefined}
+          className={active ? 'portal-flyout-link is-active' : 'portal-flyout-link'}
+          onClick={onNavigate}
+        >
+          {node.label}
+        </Link>
+      </li>
+    );
+  }
+
+  var activeDesc = containsActive(pathname, node);
+  return (
+    <li
+      className="portal-flyout-node"
+      onMouseEnter={function () { setOpen(true); }}
+      onMouseLeave={function () { setOpen(false); }}
+    >
+      {node.href ? (
+        <div className="portal-nav-row">
+          <Link
+            href={node.href}
+            prefetch={false}
+            aria-current={isHrefActive(pathname, node.href) ? 'page' : undefined}
+            className={isHrefActive(pathname, node.href) ? 'portal-flyout-link is-active' : 'portal-flyout-link'}
+            onClick={onNavigate}
+          >
+            {node.label}
+          </Link>
+          <button
+            type="button"
+            className="portal-nav-caret-btn"
+            aria-label={open ? '收起' : '展开'}
+            aria-expanded={open}
+            onFocus={function () { setOpen(true); }}
+            onClick={function () { setOpen(!open); }}
+          >
+            <span className={open ? 'portal-nav-caret is-open' : 'portal-nav-caret'} />
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className={'portal-flyout-row' + (open ? ' is-open' : '') + (activeDesc ? ' is-active' : '')}
+          aria-expanded={open}
+          onFocus={function () { setOpen(true); }}
+          onClick={function () { setOpen(!open); }}
+        >
+          <span className="portal-nav-row-label">{node.label}</span>
+          <span className={open ? 'portal-nav-caret is-open' : 'portal-nav-caret'} />
+        </button>
+      )}
+      {open && (
+        <div className="portal-flyout-sub">
+          <div className="portal-flyout" role="menu" aria-label={node.label}>
+            <div className="portal-flyout-title">{node.label}</div>
+            <ul className="portal-nav-list portal-flyout-list">
+              {(node.children || []).map(function (child) {
+                return (
+                  <FlyoutNavNode
+                    key={child.key}
+                    node={child}
+                    pathname={pathname}
+                    onNavigate={onNavigate}
+                  />
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      )}
+    </li>
+  );
 }
 
 function PortalNavNode({ node, pathname, depth, onNavigate }) {
@@ -177,6 +294,7 @@ export function PortalSidebar() {
         <nav aria-label="主导航" className="portal-rail">
           {groups.map(function (group) {
             var open = flyoutKey === group.key;
+            var GroupIcon = resolveGroupIcon(group);
             return (
               <div
                 key={group.key}
@@ -195,19 +313,25 @@ export function PortalSidebar() {
                   onFocus={function () { setFlyoutKey(group.key); }}
                   onClick={function () { setFlyoutKey(open ? null : group.key); }}
                 >
-                  <span className="portal-rail-mark">{firstMark(group.label)}</span>
+                  <span className="portal-rail-mark" aria-hidden="true">
+                    <GroupIcon size={15} strokeWidth={1.75} />
+                  </span>
                 </button>
                 {open && (
                   <div className="portal-flyout" role="menu" aria-label={group.label}>
-                    <div className="portal-flyout-title">{group.label}</div>
+                    <div className="portal-flyout-title">
+                      <span className="portal-nav-label-icon" aria-hidden="true">
+                        <GroupIcon size={13} strokeWidth={1.75} />
+                      </span>
+                      <span>{group.label}</span>
+                    </div>
                     <ul className="portal-nav-list portal-flyout-list">
                       {(group.children || []).map(function (item) {
                         return (
-                          <PortalNavNode
+                          <FlyoutNavNode
                             key={item.key}
                             node={item}
                             pathname={pathname}
-                            depth={0}
                             onNavigate={function () { setFlyoutKey(null); }}
                           />
                         );
@@ -222,9 +346,15 @@ export function PortalSidebar() {
       ) : (
         <nav aria-label="主导航" className="portal-sidebar-nav">
           {groups.map(function (group) {
+            var GroupIcon = resolveGroupIcon(group);
             return (
               <details key={group.key} className="portal-nav-group" open>
-                <summary className="portal-nav-label">{group.label}</summary>
+                <summary className="portal-nav-label">
+                  <span className="portal-nav-label-icon" aria-hidden="true">
+                    <GroupIcon size={13} strokeWidth={1.75} />
+                  </span>
+                  <span>{group.label}</span>
+                </summary>
                 <ul className="portal-nav-list">
                   {(group.children || []).map(function (item) {
                     return (

@@ -440,6 +440,9 @@ button {
 }
 
 .portal-flyout-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin-bottom: 6px;
   padding: 6px 10px 8px;
   border-bottom: 1px solid var(--separator);
@@ -451,7 +454,91 @@ button {
 }
 
 .portal-flyout-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   max-height: calc(72vh - 52px);
+  overflow-y: auto;
+}
+
+.portal-flyout-node {
+  position: relative;
+}
+
+.portal-flyout-link {
+  display: block;
+  padding: 6px 10px;
+  border-left: 2px solid transparent;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  text-decoration: none;
+  transition: background var(--transition-fast), color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.portal-flyout-link:hover {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+
+.portal-flyout-link.is-active {
+  background: var(--accent-soft);
+  color: var(--text-primary);
+  font-weight: 600;
+  border-left-color: var(--accent);
+}
+
+.portal-nav-row > .portal-flyout-link {
+  flex: 1;
+  min-width: 0;
+}
+
+.portal-flyout-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  border-left: 2px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.portal-flyout-row:hover,
+.portal-flyout-row.is-open {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+
+.portal-flyout-row.is-active {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* 折叠态多层级联 popup：向右展开子菜单，不占用行内缩进 */
+.portal-flyout-sub {
+  position: absolute;
+  left: 100%;
+  top: -8px;
+  z-index: 90;
+  padding-left: 8px;
+}
+
+.portal-flyout-sub > .portal-flyout {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 244px;
+  max-height: 72vh;
   overflow-y: auto;
 }
 
@@ -636,7 +723,7 @@ button {
   display: inline-block;
   width: 5px;
   height: 5px;
-  margin-left: 6px;
+  margin-left: auto;
   border-right: 1px solid currentColor;
   border-bottom: 1px solid currentColor;
   transform: rotate(45deg) translateY(-1px);
@@ -648,10 +735,21 @@ button {
 }
 
 .portal-nav-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   padding: 6px 10px 4px;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+}
+
+.portal-nav-label-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
   color: var(--text-tertiary);
 }
 
