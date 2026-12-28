@@ -4,21 +4,6 @@ import { render, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import HomePage from '../../app/(portal)/page';
 
-vi.mock('@heroui/react', function () {
-  function Box(props) {
-    return React.createElement('div', null, props.children);
-  }
-  return {
-    Button: function Button(props) { return React.createElement('button', null, props.children); },
-    Card: Box,
-    CardContent: Box,
-    ProgressCircle: Box,
-    Spinner: Box,
-    Alert: Box,
-    Tag: Box,
-    toast: function () {},
-  };
-});
 vi.mock('next/link', function () {
   return {
     default: function Link(props) { return React.createElement('a', { href: props.href }, props.children); },

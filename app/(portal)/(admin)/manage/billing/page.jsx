@@ -4,7 +4,7 @@
 // 对齐 v1 BillingList：资源单价配置 + 租户余额查询（/admin/billing/price/* / /admin/billing/balance/list）
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
-import { Button, Input, NumberField, Spinner, Alert, Tabs, Tab } from '@heroui/react';
+import { Button, Input, NumberField, Spinner, Alert, Tabs } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
@@ -123,21 +123,33 @@ export default function ManageBillingPage() {
       />
 
       <div style={{ marginTop: 16 }}>
-        <Tabs aria-label="计费管理标签" selectedKey={activeTab} onSelectionChange={function (k) { setActiveTab(k); }}>
-          <Tab key="price" title="资源单价">
+        <Tabs selectedKey={activeTab} onSelectionChange={function (k) { setActiveTab(k); }}>
+          <Tabs.ListContainer>
+            <Tabs.List aria-label="计费管理标签">
+              <Tabs.Tab id="price">
+                资源单价
+                <Tabs.Indicator />
+              </Tabs.Tab>
+              <Tabs.Tab id="balance">
+                租户余额
+                <Tabs.Indicator />
+              </Tabs.Tab>
+            </Tabs.List>
+          </Tabs.ListContainer>
+          <Tabs.Panel id="price" className="pt-4">
             {priceQuery.isError ? (
               <Alert color="danger" variant="soft">{(priceQuery.error && priceQuery.error.message) || '加载失败'}</Alert>
             ) : (
               <DataGrid dataSource={prices} columns={priceColumns} loading={priceQuery.isFetching} pagination={false} />
             )}
-          </Tab>
-          <Tab key="balance" title="租户余额">
+          </Tabs.Panel>
+          <Tabs.Panel id="balance" className="pt-4">
             {balanceQuery.isError ? (
               <Alert color="danger" variant="soft">{(balanceQuery.error && balanceQuery.error.message) || '加载失败'}</Alert>
             ) : (
               <DataGrid dataSource={balances} columns={balanceColumns} loading={balanceQuery.isFetching} pagination={false} />
             )}
-          </Tab>
+          </Tabs.Panel>
         </Tabs>
       </div>
 

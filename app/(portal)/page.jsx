@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@/lib/query';
-import { Button, Card, ProgressCircle, Spinner, Alert, Tag } from '@heroui/react';
+import { Button, Card, ProgressCircle, Spinner, Alert } from '@heroui/react';
 import { useAuth } from '@/lib/auth';
 import apis from '@/lib/apis';
 import HttpPost from '@/lib/request';
@@ -318,9 +318,22 @@ export default function HomePage() {
                     <span style={{ color: 'var(--text-primary, #171717)', fontWeight: 500 }}>
                       ¥{Number(o.amount || 0).toFixed(2)}
                     </span>
-                    <Tag size="sm" variant={o.fulfill ? 'success' : 'warning'}>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        padding: '2px 8px',
+                        borderRadius: 999,
+                        fontSize: 11,
+                        fontWeight: 600,
+                        lineHeight: 1.4,
+                        color: o.fulfill ? 'var(--success)' : 'var(--warning)',
+                        background: o.fulfill ? 'rgba(52, 211, 153, 0.12)' : 'rgba(251, 191, 36, 0.12)',
+                        border: '1px solid ' + (o.fulfill ? 'rgba(52, 211, 153, 0.28)' : 'rgba(251, 191, 36, 0.28)'),
+                      }}
+                    >
                       {o.fulfill ? '已完成' : '待处理'}
-                    </Tag>
+                    </span>
                   </span>
                 </div>
               );
