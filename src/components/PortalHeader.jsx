@@ -1,22 +1,89 @@
 "use client";
 
 // PortalHeader — Linear 式科技简约风共享 Header 壳（发丝边框/磨砂暗栏）
-// 由 (portal)/layout.jsx 渲染；用户块 + 语言切换 + 登出
-// 客户端组件（HeroUI Dropdown/Avatar/Menu），避免跨 RSC 边界序列化
+// 右侧：租户/工作区切换 Dropdown + 语言切换 + 用户 Dropdown（个人信息/退出）
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Avatar, Dropdown, Label, Button, toast } from "@heroui/react";
-import { useAuth } from "@/lib/auth";
+import { useQuery, useMutation, useQueryClient } from "@/lib/query";
+import { useAuth, useTenant } from "@/lib/auth";
+import apis from "@/lib/apis";
 import { clearSsoRedirectGuard } from "@/lib/request";
 import { useLakerI18n } from "@/app/providers";
 
 export function PortalHeader() {
   var auth = useAuth();
-
+  var tenantCtx = useTenant();
+  var queryClient = useQueryClient();
   var router = useRouter();
   var i18n = useLakerI18n();
   var [userMenuOpen, setUserMenuOpen] = useState(false);
+  var [tenantMenuOpen, setTenantMenuOpen] = useState(false);
+
+  // 可切换租户列表（/tenant/list）；未登录不请求
+  var tenantsQuery = useQuery({
+    queryKey: ["tenantList"],
+    queryFn: function () {
+      return apis.getTenantList();
+    },
+    enabled: !!(auth && auth.isAuthed),
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+  });
+  var tenants =
+    tenantsQuery.data && Array.isArray(tenantsQuery.data.data)
+      ? tenantsQuery.data.data
+      : [];
+  var currentTenantId =
+    (tenantCtx && tenantCtx.tenantId) || (auth && auth.currentTenantId) || "";
+  var currentTenant =
+    tenants.filter(function (t) {
+      return String(t.id) === String(currentTenantId);
+    })[0] ||
+    tenants.filter(function (t) {
+      return t.isDefault;
+    })[0] ||
+    null;
+  var tenantLabel = currentTenant
+    ? currentTenant.name || "租户 " + currentTenant.id
+    : currentTenantId
+      ? "租户 #" + currentTenantId
+      : "默认租户";
+
+  // 切换租户（/tenant/switch）：写 localStorage.currentTenantId + 刷新所有查询
+  var switchTenantMutation = useMutation({
+    mutationFn: function (tenantId) {
+      return apis.switchTenant(tenantId);
+    },
+    onSuccess: function (res, tenantId) {
+      if (res && res.data && res.data.code === 200) {
+        var tid =
+          (res.data.data && res.data.data.tenantId) || tenantId;
+        if (tenantCtx && tenantCtx.switchTenant) {
+          tenantCtx.switchTenant(tid);
+        } else if (typeof window !== "undefined") {
+          localStorage.setItem("currentTenantId", String(tid));
+        }
+        queryClient.invalidateQueries();
+        var target = tenants.filter(function (t) {
+          return String(t.id) === String(tid);
+        })[0];
+        toast("已切换租户：" + ((target && target.name) || tid), {
+          variant: "success",
+        });
+        setTenantMenuOpen(false);
+        if (typeof router.refresh === "function") router.refresh();
+      } else {
+        toast((res && res.data && res.data.msg) || "切换租户失败", {
+          variant: "error",
+        });
+      }
+    },
+    onError: function (err) {
+      toast((err && err.message) || "切换租户失败", { variant: "error" });
+    },
+  });
 
   var logout = function () {
     if (auth && auth.logout) auth.logout();
@@ -46,8 +113,53 @@ export function PortalHeader() {
         <span className="portal-brand-sub">IAM Portal</span>
       </Link>
 
-      {/* 右侧：语言 + 用户块 */}
+      {/* 右侧：租户切换 + 语言 + 用户块 */}
       <div className="portal-header-actions">
+        {auth && auth.isAuthed && tenants.length > 0 && (
+          tenants.length > 1 ? (
+            <Dropdown isOpen={tenantMenuOpen} onOpenChange={setTenantMenuOpen}>
+              <Dropdown.Trigger className="portal-tenant-trigger" aria-label="切换租户">
+                <span className="portal-tenant-dot" />
+                <span className="portal-tenant-name">{tenantLabel}</span>
+                <span className="portal-tenant-caret" />
+              </Dropdown.Trigger>
+              <Dropdown.Popover>
+                <Dropdown.Menu
+                  onAction={function (key) {
+                    var numeric = Number(key);
+                    var tid = isNaN(numeric) ? key : numeric;
+                    if (String(tid) === String(currentTenantId)) {
+                      setTenantMenuOpen(false);
+                      return;
+                    }
+                    switchTenantMutation.mutate(tid);
+                  }}
+                >
+                  {tenants.map(function (t) {
+                    var isCurrent = String(t.id) === String(currentTenantId);
+                    return (
+                      <Dropdown.Item
+                        key={String(t.id)}
+                        id={String(t.id)}
+                        textValue={t.name || "租户 " + t.id}
+                      >
+                        <Label>
+                          {(t.name || "租户 " + t.id) + (isCurrent ? " · 当前" : "")}
+                        </Label>
+                      </Dropdown.Item>
+                    );
+                  })}
+                </Dropdown.Menu>
+              </Dropdown.Popover>
+            </Dropdown>
+          ) : (
+            <span className="portal-tenant-pill" title="当前租户">
+              <span className="portal-tenant-dot" />
+              <span className="portal-tenant-name">{tenantLabel}</span>
+            </span>
+          )
+        )}
+
         <Button
           size="sm"
           variant="light"

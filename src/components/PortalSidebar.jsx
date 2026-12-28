@@ -1,13 +1,16 @@
 'use client';
 
-// PortalSidebar — 全局 SaaS 侧边导航（Linear 式分组 + 靛蓝选中指示）
-// 菜单配置集中在 src/lib/portalNav.js
+// PortalSidebar — 全局 SaaS 侧边导航（后台菜单 API 驱动 + 已知路由白名单，Linear 式分组）
+// 菜单来源：system/user/menu/list（经 buildPortalNavGroups 映射；接口异常/空时回退静态 PORTAL_NAV）
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { PORTAL_NAV } from '@/lib/portalNav';
+import { usePortalMenu } from '@/lib/usePortalMenu';
 
 export function PortalSidebar() {
   var pathname = usePathname() || '/';
+  var menu = usePortalMenu();
+  var groups = menu.groups || PORTAL_NAV;
 
   var isActive = function (href) {
     if (href === '/') return pathname === '/';
@@ -17,7 +20,7 @@ export function PortalSidebar() {
   return (
     <aside className="portal-sidebar">
       <nav aria-label="主导航">
-        {PORTAL_NAV.map(function (group) {
+        {groups.map(function (group) {
           return (
             <details key={group.key} className="portal-nav-group" open>
               <summary className="portal-nav-label">{group.label}</summary>

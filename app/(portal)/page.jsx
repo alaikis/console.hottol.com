@@ -12,6 +12,7 @@ import { useAuth } from '@/lib/auth';
 import apis from '@/lib/apis';
 import HttpPost from '@/lib/request';
 import { isKnownPortalHref } from '@/lib/portalNav';
+import { usePortalMenu } from '@/lib/usePortalMenu';
 
 // 资源中文元信息（对齐 v1 resourceMetaFor）
 function resourceMetaFor(resource) {
@@ -46,14 +47,9 @@ export default function HomePage() {
   var user = (userQuery.data && userQuery.data.data) || {};
   var isSuper = !!(user && user.superUser);
 
-  // 用户菜单（对齐 v1 getUserMenu → system/user/menu/list）
-  var menuQuery = useQuery({
-    queryKey: ['userMenus'],
-    queryFn: function () {
-      return HttpPost('system/user/menu/list', {});
-    },
-  });
-  var menuList = (menuQuery.data && menuQuery.data.data) || [];
+  // 用户菜单（与全局侧边栏共用 system/user/menu/list 查询，白名单过滤由 isKnownPortalHref 保证）
+  var portalMenu = usePortalMenu();
+  var menuList = portalMenu.menuList;
 
   // 订单统计（对齐 v1 getOrderStats → system/order/list）
   var orderQuery = useQuery({
@@ -256,7 +252,7 @@ export default function HomePage() {
         <h2 style={{ fontSize: 15, fontWeight: 600, margin: '0 0 12px', color: 'var(--text-primary, #171717)' }}>
           服务导航
         </h2>
-        {menuQuery.isLoading ? (
+        {portalMenu.isLoading ? (
           <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>
         ) : serviceGroups.length === 0 ? (
           <div style={{ textAlign: 'center', padding: 48, color: 'var(--text-tertiary, #737373)', fontSize: 14 }}>

@@ -119,3 +119,62 @@ export function isKnownPortalHref(href) {
     return h.indexOf(p + '/') === 0;
   });
 }
+
+// 将后端菜单列表（level 1 分组 + level 2 页面）转换为侧边栏分组：
+// - 保留后端 group/name/router 字段与排序
+// - 仅保留前端已实现路由（isKnownPortalHref 白名单）
+// - 若后端未返回任何可用项，回退到静态 PORTAL_NAV
+export function buildPortalNavGroups(menuList) {
+  var list = Array.isArray(menuList) ? menuList : [];
+  var parents = {};
+  var parentOrder = [];
+  list.forEach(function (m) {
+    if (m && m.level === 1 && m.id != null) {
+      parents[m.id] = m;
+      parentOrder.push(m.id);
+    }
+  });
+
+  var grouped = {};
+  var ungrouped = [];
+  var seenHref = { '/': true };
+  var hasAny = false;
+  list.forEach(function (m) {
+    if (!m || m.level !== 2) return;
+    var href = normalizePortalHref(m.redirect_url || m.router || '');
+    if (!href || !isKnownPortalHref(href) || seenHref[href]) return;
+    seenHref[href] = true;
+    hasAny = true;
+    var item = {
+      key: m.id != null ? String(m.id) : href,
+      label: m.name || href,
+      href: href,
+    };
+    var gid = m.group || 0;
+    if (gid && parents[gid]) {
+      if (!grouped[gid]) {
+        grouped[gid] = {
+          key: String(gid),
+          label: parents[gid].name || '服务',
+          children: [],
+        };
+      }
+      grouped[gid].children.push(item);
+    } else {
+      ungrouped.push(item);
+    }
+  });
+
+  if (!hasAny) return PORTAL_NAV;
+
+  var groups = [
+    { key: 'overview', label: '概览', children: [{ key: 'home', label: '工作台', href: '/' }] },
+  ];
+  parentOrder.forEach(function (gid) {
+    if (grouped[gid] && grouped[gid].children.length) groups.push(grouped[gid]);
+  });
+  if (ungrouped.length) {
+    groups.push({ key: 'ungrouped', label: '其他服务', children: ungrouped });
+  }
+  return groups;
+}
