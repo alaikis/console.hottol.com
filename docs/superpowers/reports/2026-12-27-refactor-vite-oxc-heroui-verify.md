@@ -50,5 +50,11 @@
 ## 待用户执行项（非 verify 门禁失败）
 - 7.4 / 6.3 部署实测：OpenNext Cloudflare deploy + console.hottol.com 全路由验证需 wrangler 凭据 + 生产 Cloudflare 账号。本地已完成 `next build` 全路由编译 + `opennext:cloudflare` 构建验证 + `docs/superpowers/deployment.md` §6 验证清单，由该清单统一覆盖执行。
 
+## CRITICAL 修复记录（verify 首轮 → build 修复 → verify 复跑）
+- **首轮 verify 发现**：`next build` 暴露 HeroUI 3.2.9 API import 不匹配（`useToast`/`CardBody`/`Progress`/`Textarea`/`SelectItem`/`ModalContent` 均非实际导出名），构建 warning 通过但运行时组件 undefined（CRITICAL 质量项，非构建/测试失败）。
+- **build 修复**（commit 72d6a4d，51 文件）：批量对齐 HeroUI 3.2.9 实际导出——`useToast`→`toast`（45 文件 + 删 var toast 声明）、`CardBody`→`CardContent`、`Progress`→`ProgressCircle`、`Textarea`→`TextArea`、`ModalContent`→`ModalContainer`（116 处 + ConfirmDialog 包装件补 ModalContainer 包裹）、`SelectItem`→`div data-select-item`（65 处）、system/config 页具名 import 误用改 `apis.adminSystemConfigList`。
+- **verify 复跑**：`next build` 无 HeroUI import warning（exit 0，仅 standalone 复制非阻断 warning）+ vitest 4 文件 22 测试全过。
+- **结论**：CRITICAL 已修，verify 通过。
+
 ## Final Assessment
-无 CRITICAL 问题。验证通过，可归档（生产部署实测由 deployment.md §6 清单在用户凭据就绪后执行）。
+无 CRITICAL 问题（首轮发现的 HeroUI import 不匹配已回 build 修复并复跑通过）。验证通过，可归档（生产部署实测由 deployment.md §6 清单在用户凭据就绪后执行）。
