@@ -44,13 +44,13 @@ export default function SmsSendPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200 && res.data.data && res.data.data.code === 200) {
-        toast({ title: '成功发送测试短信，请通过手机查询发送是否成功！', type: 'success' });
+        toast('成功发送测试短信，请通过手机查询发送是否成功！', { variant: 'success' });
       } else {
-        toast({ title: (res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '发送失败', type: 'error' });
+        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '发送失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '发送失败', type: 'error' });
+      toast((err && err.message) || '发送失败', { variant: 'error' });
     },
   });
 
@@ -120,11 +120,11 @@ export default function SmsSendPage() {
             variant="solid"
             isPending={sendMutation.isPending}
             onPress={function () {
-              if (!form.itac) { toast({ title: '请选择手机归属地', type: 'warning' }); return; }
-              if (!form.sign_id) { toast({ title: '请输入签名ID', type: 'warning' }); return; }
-              if (!form.template_id) { toast({ title: '请输入模板ID', type: 'warning' }); return; }
-              if (!form.mobile) { toast({ title: '请输入收信手机', type: 'warning' }); return; }
-              if (!form.args) { toast({ title: '请输入参数值', type: 'warning' }); return; }
+              if (!form.itac) { toast('请选择手机归属地', { variant: 'warning' }); return; }
+              if (!form.sign_id) { toast('请输入签名ID', { variant: 'warning' }); return; }
+              if (!form.template_id) { toast('请输入模板ID', { variant: 'warning' }); return; }
+              if (!form.mobile) { toast('请输入收信手机', { variant: 'warning' }); return; }
+              if (!form.args) { toast('请输入参数值', { variant: 'warning' }); return; }
               sendMutation.mutate(form);
             }}
           >

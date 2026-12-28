@@ -40,16 +40,16 @@ export default function FinanceRechargePage() {
     onSuccess: function (res) {
       setPaying(false);
       if (res.data && res.data.code === 200) {
-        toast({ title: '充值提交成功', type: 'success' });
+        toast('充值提交成功', { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['orderDetail'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '充值失败', type: 'error' });
+        toast((res.data && res.data.msg) || '充值失败', { variant: 'error' });
       }
       confirm.close();
     },
     onError: function (err) {
       setPaying(false);
-      toast({ title: (err && err.message) || '充值失败', type: 'error' });
+      toast((err && err.message) || '充值失败', { variant: 'error' });
       confirm.close();
     },
   });
@@ -57,7 +57,7 @@ export default function FinanceRechargePage() {
   var submitRecharge = function () {
     var amt = Number(amount);
     if (!amount || isNaN(amt) || amt <= 0) {
-      toast({ title: '请输入有效金额', type: 'error' });
+      toast('请输入有效金额', { variant: 'error' });
       return;
     }
     confirm.open({

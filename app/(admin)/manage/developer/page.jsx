@@ -61,17 +61,17 @@ export default function ManageDeveloperPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: '创建成功', type: 'success' });
+        toast('创建成功', { variant: 'success' });
         setEditShow(false);
         setEditCurr(null);
         setForm({});
         queryClient.invalidateQueries({ queryKey: ['adminDeveloperApps'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '创建失败', type: 'error' });
+        toast((res.data && res.data.msg) || '创建失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '创建失败', type: 'error' });
+      toast((err && err.message) || '创建失败', { variant: 'error' });
     },
   });
 
@@ -82,16 +82,16 @@ export default function ManageDeveloperPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: '密钥轮转成功，新密钥已生成', type: 'success' });
+        toast('密钥轮转成功，新密钥已生成', { variant: 'success' });
         setRotateShow(false);
         setRotateCurr(null);
         queryClient.invalidateQueries({ queryKey: ['adminDeveloperApps'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '轮转失败', type: 'error' });
+        toast((res.data && res.data.msg) || '轮转失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '轮转失败', type: 'error' });
+      toast((err && err.message) || '轮转失败', { variant: 'error' });
     },
   });
 
@@ -102,15 +102,15 @@ export default function ManageDeveloperPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: '限流配置成功', type: 'success' });
+        toast('限流配置成功', { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['adminDeveloperApps'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '配置失败', type: 'error' });
+        toast((res.data && res.data.msg) || '配置失败', { variant: 'error' });
       }
       confirm.close();
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '配置失败', type: 'error' });
+      toast((err && err.message) || '配置失败', { variant: 'error' });
       confirm.close();
     },
   });
@@ -235,7 +235,7 @@ export default function ManageDeveloperPage() {
               variant="solid"
               isPending={createMutation.isPending}
               onPress={function () {
-                if (!form.name) { toast({ title: '请输入应用名称', type: 'warning' }); return; }
+                if (!form.name) { toast('请输入应用名称', { variant: 'warning' }); return; }
                 createMutation.mutate(form);
               }}
             >

@@ -52,17 +52,17 @@ export default function ManageOrgDeptPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: editCurr && editCurr.id ? '更新成功' : '创建成功', type: 'success' });
+        toast(editCurr && editCurr.id ? '更新成功' : '创建成功', { variant: 'success' });
         setEditShow(false);
         setEditCurr(null);
         setForm({});
         queryClient.invalidateQueries({ queryKey: ['adminDepts'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '操作失败', type: 'error' });
+        toast((res.data && res.data.msg) || '操作失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '请求失败', type: 'error' });
+      toast((err && err.message) || '请求失败', { variant: 'error' });
     },
   });
 
@@ -73,15 +73,15 @@ export default function ManageOrgDeptPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: '删除成功', type: 'success' });
+        toast('删除成功', { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['adminDepts'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '删除失败', type: 'error' });
+        toast((res.data && res.data.msg) || '删除失败', { variant: 'error' });
       }
       confirm.close();
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '删除失败', type: 'error' });
+      toast((err && err.message) || '删除失败', { variant: 'error' });
       confirm.close();
     },
   });
@@ -204,7 +204,7 @@ export default function ManageOrgDeptPage() {
               variant="solid"
               isPending={saveMutation.isPending}
               onPress={function () {
-                if (!form.name) { toast({ title: '请输入部门名称', type: 'warning' }); return; }
+                if (!form.name) { toast('请输入部门名称', { variant: 'warning' }); return; }
                 var payload = { name: form.name, parent_id: form.parent_id || null, sort: form.sort || 0 };
                 if (editCurr && editCurr.id) payload.id = editCurr.id;
                 saveMutation.mutate(payload);

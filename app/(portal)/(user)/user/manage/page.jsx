@@ -43,15 +43,15 @@ export default function UserManagePage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: '密码已重置', type: 'success' });
+        toast('密码已重置', { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['userlist'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '重置失败', type: 'error' });
+        toast((res.data && res.data.msg) || '重置失败', { variant: 'error' });
       }
       confirm.close();
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '重置失败', type: 'error' });
+      toast((err && err.message) || '重置失败', { variant: 'error' });
       confirm.close();
     },
   });

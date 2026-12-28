@@ -59,15 +59,15 @@ export default function ManageBillingPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: '更新成功', type: 'success' });
+        toast('更新成功', { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['billingPrices'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '更新失败', type: 'error' });
+        toast((res.data && res.data.msg) || '更新失败', { variant: 'error' });
       }
       confirm.close();
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '更新失败', type: 'error' });
+      toast((err && err.message) || '更新失败', { variant: 'error' });
       confirm.close();
     },
   });

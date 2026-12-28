@@ -66,11 +66,11 @@ export default function DeveloperAuthorizesPage() {
         setForm({ clientId: '' });
         queryClient.invalidateQueries({ queryKey: ['developers'] });
       } else {
-        toast({ title: (res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '生成失败', type: 'error' });
+        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '生成失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '请求失败', type: 'error' });
+      toast((err && err.message) || '请求失败', { variant: 'error' });
     },
   });
 

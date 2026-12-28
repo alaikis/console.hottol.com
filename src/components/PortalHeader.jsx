@@ -21,10 +21,7 @@ export function PortalHeader() {
   var logout = function () {
     if (auth && auth.logout) auth.logout();
     clearSsoRedirectGuard();
-    toast({
-      message: "已退出登录",
-      type: "info",
-    });
+    toast("已退出登录", { variant: "info" });
     router.push("/sso");
   };
 

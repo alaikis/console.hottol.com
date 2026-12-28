@@ -65,17 +65,17 @@ export default function MsgPushConsumerPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: '提交信息成功', type: 'success' });
+        toast('提交信息成功', { variant: 'success' });
         setEditShow(false);
         setEditCurr({});
         setForm({});
         queryClient.invalidateQueries({ queryKey: ['pushAudiences'] });
       } else {
-        toast({ title: (res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '提交失败', type: 'error' });
+        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '提交失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '提交失败', type: 'error' });
+      toast((err && err.message) || '提交失败', { variant: 'error' });
     },
   });
 
@@ -88,16 +88,16 @@ export default function MsgPushConsumerPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: '消息推送成功', type: 'success' });
+        toast('消息推送成功', { variant: 'success' });
         setTestShow(false);
         setTestCurr(null);
         setTestForm({});
       } else {
-        toast({ title: (res.data && res.data.msg) || '推送失败', type: 'error' });
+        toast((res.data && res.data.msg) || '推送失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '推送失败', type: 'error' });
+      toast((err && err.message) || '推送失败', { variant: 'error' });
     },
   });
 
@@ -263,9 +263,9 @@ export default function MsgPushConsumerPage() {
               variant="solid"
               isPending={saveMutation.isPending}
               onPress={function () {
-                if (!form.show_name) { toast({ title: '请输入目标受众名称', type: 'warning' }); return; }
-                if (!form.user_name) { toast({ title: '请输入目标受众帐户', type: 'warning' }); return; }
-                if (!form.push_channel) { toast({ title: '请选择受众渠道', type: 'warning' }); return; }
+                if (!form.show_name) { toast('请输入目标受众名称', { variant: 'warning' }); return; }
+                if (!form.user_name) { toast('请输入目标受众帐户', { variant: 'warning' }); return; }
+                if (!form.push_channel) { toast('请选择受众渠道', { variant: 'warning' }); return; }
                 saveMutation.mutate(form);
               }}
             >
@@ -311,8 +311,8 @@ export default function MsgPushConsumerPage() {
               variant="solid"
               isPending={testMutation.isPending}
               onPress={function () {
-                if (!testForm.msg_type) { toast({ title: '请选择消息类型', type: 'warning' }); return; }
-                if (!testForm.arguments) { toast({ title: '请输入消息内容', type: 'warning' }); return; }
+                if (!testForm.msg_type) { toast('请选择消息类型', { variant: 'warning' }); return; }
+                if (!testForm.arguments) { toast('请输入消息内容', { variant: 'warning' }); return; }
                 testMutation.mutate(testForm);
               }}
             >

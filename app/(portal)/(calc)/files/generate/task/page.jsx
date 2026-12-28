@@ -63,15 +63,15 @@ export default function XlsGenerateTaskPage() {
     onSuccess: function (res, vars) {
       setWorkLoading(function (w) { var n = Object.assign({}, w); delete n[vars.taskId + '_' + vars.workCode]; return n; });
       if (res.data && res.data.code === 200) {
-        toast({ title: vars.workCode === 'generate' ? '重新生成已推送，结果将异步落库' : '手动推送成功', type: 'success' });
+        toast(vars.workCode === 'generate' ? '重新生成已推送，结果将异步落库' : '手动推送成功', { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['xlsGenerateTasks'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '推送失败', type: 'error' });
+        toast((res.data && res.data.msg) || '推送失败', { variant: 'error' });
       }
     },
     onError: function (err, vars) {
       setWorkLoading(function (w) { var n = Object.assign({}, w); delete n[vars.taskId + '_' + vars.workCode]; return n; });
-      toast({ title: (err && err.message) || '推送失败', type: 'error' });
+      toast((err && err.message) || '推送失败', { variant: 'error' });
     },
   });
 
@@ -84,7 +84,7 @@ export default function XlsGenerateTaskPage() {
   var downloadFile = function (row) {
     var fileUrl = normalizeFileUrl(getResultUrl(row));
     if (!fileUrl) {
-      toast({ title: '尚无生成结果，请先执行重新生成', type: 'warning' });
+      toast('尚无生成结果，请先执行重新生成', { variant: 'warning' });
       return;
     }
     var link = document.createElement('a');
@@ -100,7 +100,7 @@ export default function XlsGenerateTaskPage() {
   var viewOnline = function (row) {
     var fileUrl = normalizeFileUrl(getResultUrl(row));
     if (!fileUrl) {
-      toast({ title: '尚无生成结果，无法在线查看', type: 'warning' });
+      toast('尚无生成结果，无法在线查看', { variant: 'warning' });
       return;
     }
     var targetUrl = 'https://view.officeapps.live.com/op/view.aspx?src=' + encodeURI(fileUrl);

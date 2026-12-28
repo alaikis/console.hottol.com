@@ -61,17 +61,17 @@ export default function ReportTemplatePage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: editCurr.id ? '更新成功' : '创建成功', type: 'success' });
+        toast(editCurr.id ? '更新成功' : '创建成功', { variant: 'success' });
         setEditShow(false);
         setEditCurr({});
         setForm({});
         queryClient.invalidateQueries({ queryKey: ['reportTemplates'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '操作失败', type: 'error' });
+        toast((res.data && res.data.msg) || '操作失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '操作失败', type: 'error' });
+      toast((err && err.message) || '操作失败', { variant: 'error' });
     },
   });
 
@@ -82,15 +82,15 @@ export default function ReportTemplatePage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: '删除成功', type: 'success' });
+        toast('删除成功', { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['reportTemplates'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '删除失败', type: 'error' });
+        toast((res.data && res.data.msg) || '删除失败', { variant: 'error' });
       }
       confirm.close();
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '删除失败', type: 'error' });
+      toast((err && err.message) || '删除失败', { variant: 'error' });
       confirm.close();
     },
   });
@@ -113,11 +113,11 @@ export default function ReportTemplatePage() {
           rowCount: dataArray.length,
         });
       } else {
-        toast({ title: (res.data && res.data.msg) || '生成 mock 数据失败', type: 'error' });
+        toast((res.data && res.data.msg) || '生成 mock 数据失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '生成 mock 数据失败', type: 'error' });
+      toast((err && err.message) || '生成 mock 数据失败', { variant: 'error' });
     },
   });
 
@@ -132,18 +132,18 @@ export default function ReportTemplatePage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200 && res.data.data && res.data.data.file_url) {
-        toast({ title: '生成成功，正在打开文件...', type: 'success' });
+        toast('生成成功，正在打开文件...', { variant: 'success' });
         window.open(res.data.data.file_url, '_blank');
         setTestShow(false);
         setTestCurr(null);
         setMockData(null);
         setTestForm({ row_count: '5', variables: '' });
       } else {
-        toast({ title: (res.data && res.data.msg) || '测试生成失败', type: 'error' });
+        toast((res.data && res.data.msg) || '测试生成失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '测试生成失败', type: 'error' });
+      toast((err && err.message) || '测试生成失败', { variant: 'error' });
     },
   });
 
@@ -306,11 +306,11 @@ export default function ReportTemplatePage() {
                 for (var i = 0; i < jsonFields.length; i++) {
                   var key = jsonFields[i];
                   if (form[key]) {
-                    try { JSON.parse(form[key]); } catch (e) { toast({ title: key + ' JSON 格式错误，请检查', type: 'error' }); return; }
+                    try { JSON.parse(form[key]); } catch (e) { toast(key + ' JSON 格式错误，请检查', { variant: 'error' }); return; }
                   }
                 }
-                if (!form.name) { toast({ title: '请输入模板名称', type: 'warning' }); return; }
-                if (!form.code) { toast({ title: '请输入唯一编码', type: 'warning' }); return; }
+                if (!form.name) { toast('请输入模板名称', { variant: 'warning' }); return; }
+                if (!form.code) { toast('请输入唯一编码', { variant: 'warning' }); return; }
                 saveMutation.mutate(form);
               }}
             >

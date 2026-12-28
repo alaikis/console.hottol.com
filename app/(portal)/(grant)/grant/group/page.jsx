@@ -48,20 +48,20 @@ export default function GrantGroupPage() {
       if (res.data && res.data.code === 200) {
         var inner = res.data.data || {};
         if (inner.code === 200 || inner.GID) {
-          toast({ title: '授权分组信息维护完成', type: 'success' });
+          toast('授权分组信息维护完成', { variant: 'success' });
           setEditShow(false);
           setEditCurr(null);
           setForm({});
           queryClient.invalidateQueries({ queryKey: ['grantGroups'] });
         } else {
-          toast({ title: inner.msg || '操作失败', type: 'warning' });
+          toast(inner.msg || '操作失败', { variant: 'warning' });
         }
       } else {
-        toast({ title: (res.data && res.data.msg) || '请求失败', type: 'error' });
+        toast((res.data && res.data.msg) || '请求失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '请求失败', type: 'error' });
+      toast((err && err.message) || '请求失败', { variant: 'error' });
     },
   });
 
@@ -174,8 +174,8 @@ export default function GrantGroupPage() {
               variant="solid"
               isPending={saveMutation.isPending}
               onPress={function () {
-                if (!form.name) { toast({ title: '请输入分组名称', type: 'warning' }); return; }
-                if (!form.explain) { toast({ title: '请输入分组说明', type: 'warning' }); return; }
+                if (!form.name) { toast('请输入分组名称', { variant: 'warning' }); return; }
+                if (!form.explain) { toast('请输入分组说明', { variant: 'warning' }); return; }
                 saveMutation.mutate(form);
               }}
             >

@@ -45,17 +45,17 @@ export default function ApplicationsPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200 && res.data.data && res.data.data.code === 200) {
-        toast({ title: '应用信息处理完成', type: 'success' });
+        toast('应用信息处理完成', { variant: 'success' });
         setEditShow(false);
         setEditCurr({});
         setForm({});
         queryClient.invalidateQueries({ queryKey: ['applications'] });
       } else {
-        toast({ title: (res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '处理失败', type: 'warning' });
+        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '处理失败', { variant: 'warning' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '处理失败', type: 'error' });
+      toast((err && err.message) || '处理失败', { variant: 'error' });
     },
   });
 
@@ -66,14 +66,14 @@ export default function ApplicationsPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: '状态已更新', type: 'success' });
+        toast('状态已更新', { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['applications'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '操作失败', type: 'error' });
+        toast((res.data && res.data.msg) || '操作失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '操作失败', type: 'error' });
+      toast((err && err.message) || '操作失败', { variant: 'error' });
     },
   });
 
@@ -213,9 +213,9 @@ export default function ApplicationsPage() {
               variant="solid"
               isPending={saveMutation.isPending}
               onPress={function () {
-                if (!form.name) { toast({ title: '请输入应用名称', type: 'warning' }); return; }
-                if (!form.icon) { toast({ title: '请输入应用图标', type: 'warning' }); return; }
-                if (!form.intro) { toast({ title: '请输入应用介绍', type: 'warning' }); return; }
+                if (!form.name) { toast('请输入应用名称', { variant: 'warning' }); return; }
+                if (!form.icon) { toast('请输入应用图标', { variant: 'warning' }); return; }
+                if (!form.intro) { toast('请输入应用介绍', { variant: 'warning' }); return; }
                 saveMutation.mutate(form);
               }}
             >

@@ -61,17 +61,17 @@ export default function ManageTenantPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: editCurr && editCurr.id ? '更新成功' : '创建成功', type: 'success' });
+        toast(editCurr && editCurr.id ? '更新成功' : '创建成功', { variant: 'success' });
         setEditShow(false);
         setEditCurr(null);
         setForm({});
         queryClient.invalidateQueries({ queryKey: ['adminTenants'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '操作失败', type: 'error' });
+        toast((res.data && res.data.msg) || '操作失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '请求失败', type: 'error' });
+      toast((err && err.message) || '请求失败', { variant: 'error' });
     },
   });
 
@@ -82,15 +82,15 @@ export default function ManageTenantPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: '删除成功', type: 'success' });
+        toast('删除成功', { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['adminTenants'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '删除失败', type: 'error' });
+        toast((res.data && res.data.msg) || '删除失败', { variant: 'error' });
       }
       confirm.close();
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '删除失败', type: 'error' });
+      toast((err && err.message) || '删除失败', { variant: 'error' });
       confirm.close();
     },
   });
@@ -237,7 +237,7 @@ export default function ManageTenantPage() {
               variant="solid"
               isPending={saveMutation.isPending}
               onPress={function () {
-                if (!form.tenant_name) { toast({ title: '请输入租户名称', type: 'warning' }); return; }
+                if (!form.tenant_name) { toast('请输入租户名称', { variant: 'warning' }); return; }
                 var payload = Object.assign({}, form);
                 if (editCurr && editCurr.id) payload.id = editCurr.id;
                 saveMutation.mutate(payload);

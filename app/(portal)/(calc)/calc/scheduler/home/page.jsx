@@ -115,17 +115,17 @@ export default function SchedulerHomePage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200 && res.data.data && res.data.data.code === 200) {
-        toast({ title: '提交信息成功', type: 'success' });
+        toast('提交信息成功', { variant: 'success' });
         setEditShow(false);
         setEditCurr({});
         setForm({});
         queryClient.invalidateQueries({ queryKey: ['schedulerJobs'] });
       } else {
-        toast({ title: (res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '提交失败', type: 'error' });
+        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '提交失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '提交失败', type: 'error' });
+      toast((err && err.message) || '提交失败', { variant: 'error' });
     },
   });
 
@@ -137,17 +137,17 @@ export default function SchedulerHomePage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200 && res.data.data && res.data.data.code === 200) {
-        toast({ title: 'GLUE 提交成功', type: 'success' });
+        toast('GLUE 提交成功', { variant: 'success' });
         setGlueShow(false);
         setGlueCurr({});
         setGlueForm({});
         queryClient.invalidateQueries({ queryKey: ['schedulerJobs'] });
       } else {
-        toast({ title: (res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '提交失败', type: 'error' });
+        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '提交失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '提交失败', type: 'error' });
+      toast((err && err.message) || '提交失败', { variant: 'error' });
     },
   });
 
@@ -158,14 +158,14 @@ export default function SchedulerHomePage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200 && res.data.data && res.data.data.code === 200) {
-        toast({ title: (res.data.data.data || '手动运行已触发'), type: 'success' });
+        toast((res.data.data.data || '手动运行已触发'), { variant: 'success' });
       } else {
-        toast({ title: (res.data && res.data.data && res.data.data.data) || (res.data && res.data.msg) || '触发失败', type: 'error' });
+        toast((res.data && res.data.data && res.data.data.data) || (res.data && res.data.msg) || '触发失败', { variant: 'error' });
       }
       confirm.close();
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '触发失败', type: 'error' });
+      toast((err && err.message) || '触发失败', { variant: 'error' });
       confirm.close();
     },
   });
@@ -180,11 +180,11 @@ export default function SchedulerHomePage() {
         setLogDetailData(res.data.data.data.content);
         setLogDetailShow(true);
       } else {
-        toast({ title: (res.data && res.data.data && res.data.data.msg) || (res.data && res.data.data && res.data.data.data && res.data.data.data.msg) || '获取日志失败', type: 'error' });
+        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.data && res.data.data.data && res.data.data.data.msg) || '获取日志失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '获取日志失败', type: 'error' });
+      toast((err && err.message) || '获取日志失败', { variant: 'error' });
     },
   });
 
@@ -415,9 +415,9 @@ export default function SchedulerHomePage() {
               variant="solid"
               isPending={saveMutation.isPending}
               onPress={function () {
-                if (!form.name) { toast({ title: '请输入执行任务名称', type: 'warning' }); return; }
-                if (!form.group) { toast({ title: '请选择执行组', type: 'warning' }); return; }
-                if (!form.scheduler_standard) { toast({ title: '请输入调度标准', type: 'warning' }); return; }
+                if (!form.name) { toast('请输入执行任务名称', { variant: 'warning' }); return; }
+                if (!form.group) { toast('请选择执行组', { variant: 'warning' }); return; }
+                if (!form.scheduler_standard) { toast('请输入调度标准', { variant: 'warning' }); return; }
                 saveMutation.mutate(form);
               }}
             >
@@ -456,7 +456,7 @@ export default function SchedulerHomePage() {
               variant="solid"
               isPending={glueMutation.isPending}
               onPress={function () {
-                if (!glueForm.glue_source) { toast({ title: '请输入执行脚本', type: 'warning' }); return; }
+                if (!glueForm.glue_source) { toast('请输入执行脚本', { variant: 'warning' }); return; }
                 glueMutation.mutate(glueForm);
               }}
             >

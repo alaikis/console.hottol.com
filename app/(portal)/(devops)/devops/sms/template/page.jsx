@@ -64,17 +64,17 @@ export default function SmsTemplatePage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200 && res.data.data && res.data.data.code === 200) {
-        toast({ title: '模板信息提交成功', type: 'success' });
+        toast('模板信息提交成功', { variant: 'success' });
         setEditShow(false);
         setEditCurr({});
         setForm({});
         queryClient.invalidateQueries({ queryKey: ['smstemplates'] });
       } else {
-        toast({ title: (res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '提交失败', type: 'warning' });
+        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '提交失败', { variant: 'warning' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '提交失败', type: 'error' });
+      toast((err && err.message) || '提交失败', { variant: 'error' });
     },
   });
 
@@ -85,15 +85,15 @@ export default function SmsTemplatePage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200 && res.data.data && res.data.data.code === 200) {
-        toast({ title: '模板已经通过审核', type: 'success' });
+        toast('模板已经通过审核', { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['smstemplates'] });
       } else {
-        toast({ title: (res.data && res.data.data && res.data.data.msg) || '审核未通过', type: 'error' });
+        toast((res.data && res.data.data && res.data.data.msg) || '审核未通过', { variant: 'error' });
       }
       confirm.close();
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '审核失败', type: 'error' });
+      toast((err && err.message) || '审核失败', { variant: 'error' });
       confirm.close();
     },
   });
@@ -272,9 +272,9 @@ export default function SmsTemplatePage() {
               variant="solid"
               isPending={saveMutation.isPending}
               onPress={function () {
-                if (!form.name) { toast({ title: '请输入模板名称', type: 'warning' }); return; }
-                if (!form.sms_app) { toast({ title: '请选择短信应用', type: 'warning' }); return; }
-                if (!form.template) { toast({ title: '请输入短信模板', type: 'warning' }); return; }
+                if (!form.name) { toast('请输入模板名称', { variant: 'warning' }); return; }
+                if (!form.sms_app) { toast('请选择短信应用', { variant: 'warning' }); return; }
+                if (!form.template) { toast('请输入短信模板', { variant: 'warning' }); return; }
                 saveMutation.mutate(form);
               }}
             >

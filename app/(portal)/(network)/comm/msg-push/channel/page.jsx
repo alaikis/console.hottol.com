@@ -84,17 +84,17 @@ export default function MsgPushChannelPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: '提交信息成功', type: 'success' });
+        toast('提交信息成功', { variant: 'success' });
         setEditShow(false);
         setEditCurr({});
         setForm({});
         queryClient.invalidateQueries({ queryKey: ['pushChannels'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '提交失败', type: 'error' });
+        toast((res.data && res.data.msg) || '提交失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '提交失败', type: 'error' });
+      toast((err && err.message) || '提交失败', { variant: 'error' });
     },
   });
 
@@ -259,9 +259,9 @@ export default function MsgPushChannelPage() {
               variant="solid"
               isPending={saveMutation.isPending}
               onPress={function () {
-                if (!form.name) { toast({ title: '请输入推送通道名称', type: 'warning' }); return; }
-                if (!form.authorize_channel_id) { toast({ title: '请选择授权终端', type: 'warning' }); return; }
-                if (!form.brief) { toast({ title: '请输入通道说明', type: 'warning' }); return; }
+                if (!form.name) { toast('请输入推送通道名称', { variant: 'warning' }); return; }
+                if (!form.authorize_channel_id) { toast('请选择授权终端', { variant: 'warning' }); return; }
+                if (!form.brief) { toast('请输入通道说明', { variant: 'warning' }); return; }
                 saveMutation.mutate(form);
               }}
             >

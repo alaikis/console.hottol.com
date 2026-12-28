@@ -64,17 +64,17 @@ export default function StorageEndpointPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200 && res.data.data && res.data.data.ok) {
-        toast({ title: '存储节点信息提交成功', type: 'success' });
+        toast('存储节点信息提交成功', { variant: 'success' });
         setEditShow(false);
         setEditCurr({});
         setForm({});
         queryClient.invalidateQueries({ queryKey: ['storageEndpoints'] });
       } else {
-        toast({ title: (res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '提交失败', type: 'warning' });
+        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '提交失败', { variant: 'warning' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '提交失败', type: 'error' });
+      toast((err && err.message) || '提交失败', { variant: 'error' });
     },
   });
 
@@ -229,8 +229,8 @@ export default function StorageEndpointPage() {
               variant="solid"
               isPending={saveMutation.isPending}
               onPress={function () {
-                if (!form.name) { toast({ title: '请输入节点名称', type: 'warning' }); return; }
-                if (!form.credential_provider) { toast({ title: '请选择平台通道', type: 'warning' }); return; }
+                if (!form.name) { toast('请输入节点名称', { variant: 'warning' }); return; }
+                if (!form.credential_provider) { toast('请选择平台通道', { variant: 'warning' }); return; }
                 saveMutation.mutate(form);
               }}
             >

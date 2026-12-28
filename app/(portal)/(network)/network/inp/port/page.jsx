@@ -75,17 +75,17 @@ export default function InpPortPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200 && res.data.data && res.data.data.code === 200) {
-        toast({ title: '提交信息成功', type: 'success' });
+        toast('提交信息成功', { variant: 'success' });
         setEditShow(false);
         setEditCurr({});
         setForm({});
         queryClient.invalidateQueries({ queryKey: ['inpTunnels'] });
       } else {
-        toast({ title: (res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '提交失败', type: 'error' });
+        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '提交失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '提交失败', type: 'error' });
+      toast((err && err.message) || '提交失败', { variant: 'error' });
     },
   });
 
@@ -238,11 +238,11 @@ export default function InpPortPage() {
               variant="solid"
               isPending={saveMutation.isPending}
               onPress={function () {
-                if (!form.remark) { toast({ title: '请输入转发备注', type: 'warning' }); return; }
-                if (!form.type) { toast({ title: '请选择隧道类型', type: 'warning' }); return; }
-                if (!form.client) { toast({ title: '请选择绑定客户端', type: 'warning' }); return; }
-                if (!form.target) { toast({ title: '请输入本地端口', type: 'warning' }); return; }
-                if (!form.port) { toast({ title: '请输入出口端口', type: 'warning' }); return; }
+                if (!form.remark) { toast('请输入转发备注', { variant: 'warning' }); return; }
+                if (!form.type) { toast('请选择隧道类型', { variant: 'warning' }); return; }
+                if (!form.client) { toast('请选择绑定客户端', { variant: 'warning' }); return; }
+                if (!form.target) { toast('请输入本地端口', { variant: 'warning' }); return; }
+                if (!form.port) { toast('请输入出口端口', { variant: 'warning' }); return; }
                 saveMutation.mutate(form);
               }}
             >

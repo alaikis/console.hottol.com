@@ -76,17 +76,17 @@ export default function DatabaseBackupPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: '提交信息成功', type: 'success' });
+        toast('提交信息成功', { variant: 'success' });
         setEditShow(false);
         setEditCurr({});
         setForm({});
         queryClient.invalidateQueries({ queryKey: ['backupPlans'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '提交失败', type: 'error' });
+        toast((res.data && res.data.msg) || '提交失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '提交失败', type: 'error' });
+      toast((err && err.message) || '提交失败', { variant: 'error' });
     },
   });
 
@@ -292,10 +292,10 @@ export default function DatabaseBackupPage() {
               variant="solid"
               isPending={saveMutation.isPending}
               onPress={function () {
-                if (!form.name) { toast({ title: '请输入备份任务名称', type: 'warning' }); return; }
-                if (!form.authorize_channel_id) { toast({ title: '请选择授权终端', type: 'warning' }); return; }
-                if (!form.scheduler_group_id) { toast({ title: '请选择适用规则分组', type: 'warning' }); return; }
-                if (!form.scheduler_formula) { toast({ title: '请输入计划规则', type: 'warning' }); return; }
+                if (!form.name) { toast('请输入备份任务名称', { variant: 'warning' }); return; }
+                if (!form.authorize_channel_id) { toast('请选择授权终端', { variant: 'warning' }); return; }
+                if (!form.scheduler_group_id) { toast('请选择适用规则分组', { variant: 'warning' }); return; }
+                if (!form.scheduler_formula) { toast('请输入计划规则', { variant: 'warning' }); return; }
                 saveMutation.mutate(form);
               }}
             >

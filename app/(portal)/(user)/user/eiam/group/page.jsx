@@ -32,15 +32,15 @@ export default function EIamGroupPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: '保存成功', type: 'success' });
+        toast('保存成功', { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['eiamGroups'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '保存失败', type: 'error' });
+        toast((res.data && res.data.msg) || '保存失败', { variant: 'error' });
       }
       setEditing(null);
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '保存失败', type: 'error' });
+      toast((err && err.message) || '保存失败', { variant: 'error' });
     },
   });
 

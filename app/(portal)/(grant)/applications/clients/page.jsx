@@ -72,17 +72,17 @@ export default function ClientListPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200 && res.data.data && res.data.data.code === 200) {
-        toast({ title: '应用信息处理完成', type: 'success' });
+        toast('应用信息处理完成', { variant: 'success' });
         setEditShow(false);
         setEditCurr({});
         setForm({});
         queryClient.invalidateQueries({ queryKey: ['clients'] });
       } else {
-        toast({ title: (res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '处理失败', type: 'warning' });
+        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '处理失败', { variant: 'warning' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '处理失败', type: 'error' });
+      toast((err && err.message) || '处理失败', { variant: 'error' });
     },
   });
 
@@ -107,11 +107,11 @@ export default function ClientListPage() {
         });
         queryClient.invalidateQueries({ queryKey: ['clients'] });
       } else {
-        toast({ title: (res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '生成失败', type: 'error' });
+        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '生成失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '请求失败', type: 'error' });
+      toast((err && err.message) || '请求失败', { variant: 'error' });
     },
   });
 
@@ -272,10 +272,10 @@ export default function ClientListPage() {
               variant="solid"
               isPending={saveMutation.isPending}
               onPress={function () {
-                if (!form.name) { toast({ title: '请输入客户端名称', type: 'warning' }); return; }
-                if (!form.app) { toast({ title: '请选择所属应用', type: 'warning' }); return; }
-                if (!form.ssoUrl) { toast({ title: '请输入登陆校检页', type: 'warning' }); return; }
-                if (!form.homeUrl) { toast({ title: '请输入应用着陆页', type: 'warning' }); return; }
+                if (!form.name) { toast('请输入客户端名称', { variant: 'warning' }); return; }
+                if (!form.app) { toast('请选择所属应用', { variant: 'warning' }); return; }
+                if (!form.ssoUrl) { toast('请输入登陆校检页', { variant: 'warning' }); return; }
+                if (!form.homeUrl) { toast('请输入应用着陆页', { variant: 'warning' }); return; }
                 saveMutation.mutate(form);
               }}
             >

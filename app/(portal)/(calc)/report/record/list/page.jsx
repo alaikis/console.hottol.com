@@ -71,17 +71,17 @@ export default function ReportRecordPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: editCurr.id ? '更新成功' : '创建成功', type: 'success' });
+        toast(editCurr.id ? '更新成功' : '创建成功', { variant: 'success' });
         setEditShow(false);
         setEditCurr({});
         setForm({});
         queryClient.invalidateQueries({ queryKey: ['reportRecords'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '操作失败', type: 'error' });
+        toast((res.data && res.data.msg) || '操作失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '操作失败', type: 'error' });
+      toast((err && err.message) || '操作失败', { variant: 'error' });
     },
   });
 
@@ -92,14 +92,14 @@ export default function ReportRecordPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: '生成成功', type: 'success' });
+        toast('生成成功', { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['reportRecords'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '生成失败', type: 'error' });
+        toast((res.data && res.data.msg) || '生成失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '生成失败', type: 'error' });
+      toast((err && err.message) || '生成失败', { variant: 'error' });
     },
   });
 
@@ -117,7 +117,7 @@ export default function ReportRecordPage() {
       }
     }).catch(function () {
       setPreviewLoading(false);
-      toast({ title: '预览失败', type: 'error' });
+      toast('预览失败', { variant: 'error' });
     });
   };
 
@@ -315,12 +315,12 @@ export default function ReportRecordPage() {
               variant="light"
               onPress={function () {
                 // 预览当前表单
-                if (!form.template_id) { toast({ title: '请先选择模板', type: 'warning' }); return; }
-                if (!form.record) { toast({ title: '请输入业务数据', type: 'warning' }); return; }
-                try { JSON.parse(form.record); } catch (e) { toast({ title: '数据 JSON 格式错误，请检查', type: 'error' }); return; }
+                if (!form.template_id) { toast('请先选择模板', { variant: 'warning' }); return; }
+                if (!form.record) { toast('请输入业务数据', { variant: 'warning' }); return; }
+                try { JSON.parse(form.record); } catch (e) { toast('数据 JSON 格式错误，请检查', { variant: 'error' }); return; }
                 var variables = {};
                 if (form.variables) {
-                  try { variables = JSON.parse(form.variables); } catch (e) { toast({ title: '变量 JSON 格式错误，请检查', type: 'error' }); return; }
+                  try { variables = JSON.parse(form.variables); } catch (e) { toast('变量 JSON 格式错误，请检查', { variant: 'error' }); return; }
                 }
                 var params = { template_id: parseInt(String(form.template_id), 10), record: form.record, variables: variables };
                 setPreviewLoading(true);
@@ -335,7 +335,7 @@ export default function ReportRecordPage() {
                   }
                 }).catch(function () {
                   setPreviewLoading(false);
-                  toast({ title: '预览失败', type: 'error' });
+                  toast('预览失败', { variant: 'error' });
                 });
               }}
             >
@@ -348,10 +348,10 @@ export default function ReportRecordPage() {
               isPending={saveMutation.isPending}
               onPress={function () {
                 if (form.record) {
-                  try { JSON.parse(form.record); } catch (e) { toast({ title: '数据 JSON 格式错误，请检查', type: 'error' }); return; }
+                  try { JSON.parse(form.record); } catch (e) { toast('数据 JSON 格式错误，请检查', { variant: 'error' }); return; }
                 }
-                if (!form.template_id) { toast({ title: '请选择模板', type: 'warning' }); return; }
-                if (!form.record) { toast({ title: '请输入业务数据 JSON', type: 'warning' }); return; }
+                if (!form.template_id) { toast('请选择模板', { variant: 'warning' }); return; }
+                if (!form.record) { toast('请输入业务数据 JSON', { variant: 'warning' }); return; }
                 saveMutation.mutate(form);
               }}
             >

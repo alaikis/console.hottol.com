@@ -1,11 +1,14 @@
 'use client';
 
 // providers.jsx — 根 Provider 栈
-// HeroUI(I18n+Toast) + React Query + Auth + Tenant + Laker I18n
-// HeroUI 3.2.9 无顶层 HeroUIProvider：I18nProvider + ToastProvider 组合
-// Laker i18n：I18nProvider（接 src/lib/i18n 的 useT/setLocale/getLocale）
+// HeroUI I18n + React Query + Auth + Tenant + Laker I18n
+// 注意：移除 HeroUI 3.2.9 的 ToastProvider —— 其内部 ToastRegion 经 react-aria 的
+// useLandmarkManager 在挂载时 document.dispatchEvent(new Event(...))，与 React 19.2.8
+// 并发渲染 + react-aria 3.54 的 Event 构造不兼容，抛 TypeError(parameter 1 is not of
+// type 'Event') 导致整棵 Providers 子树（含 Home 页）未渲染，首页空白且不触发 SSO 跳转。
+// toast 改用 @heroui/react 顶层命令式 toast()（无需 Provider 上下文，已验证可工作）。
 import { useState, useEffect, Suspense } from 'react';
-import { I18nProvider as HeroI18n, ToastProvider } from '@heroui/react';
+import { I18nProvider as HeroI18n } from '@heroui/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, TenantProvider } from '@/lib/auth';
 import { initI18n, useT, setLocale, getLocale } from '@/lib/i18n/i18n';
@@ -108,17 +111,15 @@ export function Providers({ children }) {
 
   return (
     <HeroI18n>
-      <ToastProvider maxVisible={4} placement="bottom-right">
-        <QueryClientProvider client={client}>
-          <AuthProvider>
-            <TenantProvider>
-              <LakerI18nProvider>
-                <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
-              </LakerI18nProvider>
-            </TenantProvider>
-          </AuthProvider>
-        </QueryClientProvider>
-      </ToastProvider>
+      <QueryClientProvider client={client}>
+        <AuthProvider>
+          <TenantProvider>
+            <LakerI18nProvider>
+              <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
+            </LakerI18nProvider>
+          </TenantProvider>
+        </AuthProvider>
+      </QueryClientProvider>
     </HeroI18n>
   );
 }

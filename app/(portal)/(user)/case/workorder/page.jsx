@@ -84,16 +84,16 @@ export default function CaseWorkOrderPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: '工单提交成功', type: 'success' });
+        toast('工单提交成功', { variant: 'success' });
         setCreateShow(false);
         setCreateForm({});
         queryClient.invalidateQueries({ queryKey: ['workOrders'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '提交失败', type: 'error' });
+        toast((res.data && res.data.msg) || '提交失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '提交失败，请稍后重试', type: 'error' });
+      toast((err && err.message) || '提交失败，请稍后重试', { variant: 'error' });
     },
   });
 
@@ -245,9 +245,9 @@ export default function CaseWorkOrderPage() {
               variant="solid"
               isPending={createMutation.isPending}
               onPress={function () {
-                if (!createForm.title) { toast({ title: '请输入工单标题', type: 'warning' }); return; }
-                if (!createForm.category) { toast({ title: '请选择问题分类', type: 'warning' }); return; }
-                if (!createForm.description) { toast({ title: '请输入详细描述', type: 'warning' }); return; }
+                if (!createForm.title) { toast('请输入工单标题', { variant: 'warning' }); return; }
+                if (!createForm.category) { toast('请选择问题分类', { variant: 'warning' }); return; }
+                if (!createForm.description) { toast('请输入详细描述', { variant: 'warning' }); return; }
                 createMutation.mutate(createForm);
               }}
             >

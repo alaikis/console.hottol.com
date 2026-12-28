@@ -58,14 +58,14 @@ export default function MsgPushRecordPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: '消息推送成功', type: 'success' });
+        toast('消息推送成功', { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['pushRecords'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '推送失败', type: 'error' });
+        toast((res.data && res.data.msg) || '推送失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '推送失败', type: 'error' });
+      toast((err && err.message) || '推送失败', { variant: 'error' });
     },
   });
 

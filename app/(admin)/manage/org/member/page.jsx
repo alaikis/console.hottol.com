@@ -54,15 +54,15 @@ export default function ManageOrgMemberPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: '调动成功', type: 'success' });
+        toast('调动成功', { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['adminMembers'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '调动失败', type: 'error' });
+        toast((res.data && res.data.msg) || '调动失败', { variant: 'error' });
       }
       confirm.close();
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '调动失败', type: 'error' });
+      toast((err && err.message) || '调动失败', { variant: 'error' });
       confirm.close();
     },
   });
@@ -74,15 +74,15 @@ export default function ManageOrgMemberPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: '操作成功', type: 'success' });
+        toast('操作成功', { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['adminMembers'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '操作失败', type: 'error' });
+        toast((res.data && res.data.msg) || '操作失败', { variant: 'error' });
       }
       confirm.close();
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '操作失败', type: 'error' });
+      toast((err && err.message) || '操作失败', { variant: 'error' });
       confirm.close();
     },
   });

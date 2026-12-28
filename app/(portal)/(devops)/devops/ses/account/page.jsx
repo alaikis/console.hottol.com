@@ -58,17 +58,17 @@ export default function SesAccountPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200 && res.data.data && res.data.data.ok) {
-        toast({ title: '邮箱地址申请成功', type: 'success' });
+        toast('邮箱地址申请成功', { variant: 'success' });
         setEditShow(false);
         setEditCurr({});
         setForm({});
         queryClient.invalidateQueries({ queryKey: ['sesaccounts'] });
       } else {
-        toast({ title: (res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '申请失败', type: 'warning' });
+        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '申请失败', { variant: 'warning' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '申请失败', type: 'error' });
+      toast((err && err.message) || '申请失败', { variant: 'error' });
     },
   });
 
@@ -80,16 +80,16 @@ export default function SesAccountPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200 && res.data.data && res.data.data.ok) {
-        toast({ title: '邮件发送成功，请查收', type: 'success' });
+        toast('邮件发送成功，请查收', { variant: 'success' });
         setSendShow(false);
         setSendCurr({});
         setSendForm({});
       } else {
-        toast({ title: (res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '无法发起请求', type: 'error' });
+        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '无法发起请求', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '发送失败', type: 'error' });
+      toast((err && err.message) || '发送失败', { variant: 'error' });
     },
   });
 
@@ -221,10 +221,10 @@ export default function SesAccountPage() {
               variant="solid"
               isPending={saveMutation.isPending}
               onPress={function () {
-                if (!form.name) { toast({ title: '请输入发件人名称', type: 'warning' }); return; }
-                if (!form.domain) { toast({ title: '请选择邮件域名', type: 'warning' }); return; }
-                if (!form.email_address) { toast({ title: '请输入发件帐户', type: 'warning' }); return; }
-                if (!form.sender) { toast({ title: '请输入发件人', type: 'warning' }); return; }
+                if (!form.name) { toast('请输入发件人名称', { variant: 'warning' }); return; }
+                if (!form.domain) { toast('请选择邮件域名', { variant: 'warning' }); return; }
+                if (!form.email_address) { toast('请输入发件帐户', { variant: 'warning' }); return; }
+                if (!form.sender) { toast('请输入发件人', { variant: 'warning' }); return; }
                 saveMutation.mutate(form);
               }}
             >
@@ -252,9 +252,9 @@ export default function SesAccountPage() {
               variant="solid"
               isPending={sendMutation.isPending}
               onPress={function () {
-                if (!sendForm.subject) { toast({ title: '请输入邮件主题', type: 'warning' }); return; }
-                if (!sendForm.content) { toast({ title: '请输入邮件内容', type: 'warning' }); return; }
-                if (!sendForm.destination) { toast({ title: '请输入收件人', type: 'warning' }); return; }
+                if (!sendForm.subject) { toast('请输入邮件主题', { variant: 'warning' }); return; }
+                if (!sendForm.content) { toast('请输入邮件内容', { variant: 'warning' }); return; }
+                if (!sendForm.destination) { toast('请输入收件人', { variant: 'warning' }); return; }
                 sendMutation.mutate(sendForm);
               }}
             >

@@ -60,16 +60,16 @@ export default function ManageStatementPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: '账单生成成功', type: 'success' });
+        toast('账单生成成功', { variant: 'success' });
         setGenShow(false);
         setGenForm({});
         queryClient.invalidateQueries({ queryKey: ['adminStatements'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '生成失败', type: 'error' });
+        toast((res.data && res.data.msg) || '生成失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '生成失败', type: 'error' });
+      toast((err && err.message) || '生成失败', { variant: 'error' });
     },
   });
 
@@ -80,15 +80,15 @@ export default function ManageStatementPage() {
     },
     onSuccess: function (res, vars) {
       if (res.data && res.data.code === 200) {
-        toast({ title: vars.status === 2 ? '确认成功' : '标记成功', type: 'success' });
+        toast(vars.status === 2 ? '确认成功' : '标记成功', { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['adminStatements'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '操作失败', type: 'error' });
+        toast((res.data && res.data.msg) || '操作失败', { variant: 'error' });
       }
       confirm.close();
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '操作失败', type: 'error' });
+      toast((err && err.message) || '操作失败', { variant: 'error' });
       confirm.close();
     },
   });
@@ -220,8 +220,8 @@ export default function ManageStatementPage() {
               variant="solid"
               isPending={generateMutation.isPending}
               onPress={function () {
-                if (!genForm.tenant_id) { toast({ title: '请输入租户 ID', type: 'warning' }); return; }
-                if (!genForm.period) { toast({ title: '请输入账期', type: 'warning' }); return; }
+                if (!genForm.tenant_id) { toast('请输入租户 ID', { variant: 'warning' }); return; }
+                if (!genForm.period) { toast('请输入账期', { variant: 'warning' }); return; }
                 generateMutation.mutate(genForm);
               }}
             >

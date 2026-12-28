@@ -55,17 +55,17 @@ export default function SchedulerExecuteGroupPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200 && res.data.data && res.data.data.code === 200) {
-        toast({ title: '提交信息成功', type: 'success' });
+        toast('提交信息成功', { variant: 'success' });
         setEditShow(false);
         setEditCurr({});
         setForm({});
         queryClient.invalidateQueries({ queryKey: ['schedulerGroups'] });
       } else {
-        toast({ title: (res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '提交失败', type: 'error' });
+        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '提交失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '提交失败', type: 'error' });
+      toast((err && err.message) || '提交失败', { variant: 'error' });
     },
   });
 
@@ -227,10 +227,10 @@ export default function SchedulerExecuteGroupPage() {
               variant="solid"
               isPending={saveMutation.isPending}
               onPress={function () {
-                if (!form.app_name) { toast({ title: '请输入分组名称', type: 'warning' }); return; }
-                if (!form.title) { toast({ title: '请输入分组标题', type: 'warning' }); return; }
-                if (form.type_id === undefined || form.type_id === null) { toast({ title: '请选择执行协议', type: 'warning' }); return; }
-                if (!form.address_list) { toast({ title: '请输入执行器地址列表', type: 'warning' }); return; }
+                if (!form.app_name) { toast('请输入分组名称', { variant: 'warning' }); return; }
+                if (!form.title) { toast('请输入分组标题', { variant: 'warning' }); return; }
+                if (form.type_id === undefined || form.type_id === null) { toast('请选择执行协议', { variant: 'warning' }); return; }
+                if (!form.address_list) { toast('请输入执行器地址列表', { variant: 'warning' }); return; }
                 saveMutation.mutate(form);
               }}
             >

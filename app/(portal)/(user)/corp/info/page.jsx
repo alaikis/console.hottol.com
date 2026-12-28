@@ -45,14 +45,14 @@ export default function CorpInfoPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: '企业信息更新成功', type: 'success' });
+        toast('企业信息更新成功', { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['merchantInformation'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '企业信息更新失败', type: 'error' });
+        toast((res.data && res.data.msg) || '企业信息更新失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '请求失败，请稍后重试', type: 'error' });
+      toast((err && err.message) || '请求失败，请稍后重试', { variant: 'error' });
     },
   });
 
@@ -63,14 +63,14 @@ export default function CorpInfoPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: '密码修改成功，请使用新密码登录', type: 'success' });
+        toast('密码修改成功，请使用新密码登录', { variant: 'success' });
         setPwForm({});
       } else {
-        toast({ title: (res.data && res.data.msg) || '密码修改失败', type: 'error' });
+        toast((res.data && res.data.msg) || '密码修改失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '请求失败，请稍后重试', type: 'error' });
+      toast((err && err.message) || '请求失败，请稍后重试', { variant: 'error' });
     },
   });
 
@@ -179,8 +179,8 @@ export default function CorpInfoPage() {
                     isPending={saveMerchantMutation.isPending}
                     onPress={function () {
                       var payload = Object.assign({}, merchant, merchantForm);
-                      if (!payload.name) { toast({ title: '请输入公司名称', type: 'warning' }); return; }
-                      if (!payload.contract) { toast({ title: '请输入联系人', type: 'warning' }); return; }
+                      if (!payload.name) { toast('请输入公司名称', { variant: 'warning' }); return; }
+                      if (!payload.contract) { toast('请输入联系人', { variant: 'warning' }); return; }
                       saveMerchantMutation.mutate(payload);
                     }}
                   >
@@ -224,10 +224,10 @@ export default function CorpInfoPage() {
                   variant="solid"
                   isPending={passwordMutation.isPending}
                   onPress={function () {
-                    if (!pwForm.oldPassword) { toast({ title: '请输入当前密码', type: 'warning' }); return; }
-                    if (!pwForm.newPassword) { toast({ title: '请输入新密码', type: 'warning' }); return; }
-                    if (pwForm.newPassword.length < 6) { toast({ title: '密码长度不能少于6位', type: 'warning' }); return; }
-                    if (pwForm.newPassword !== pwForm.confirmPassword) { toast({ title: '两次输入的密码不一致', type: 'warning' }); return; }
+                    if (!pwForm.oldPassword) { toast('请输入当前密码', { variant: 'warning' }); return; }
+                    if (!pwForm.newPassword) { toast('请输入新密码', { variant: 'warning' }); return; }
+                    if (pwForm.newPassword.length < 6) { toast('密码长度不能少于6位', { variant: 'warning' }); return; }
+                    if (pwForm.newPassword !== pwForm.confirmPassword) { toast('两次输入的密码不一致', { variant: 'warning' }); return; }
                     passwordMutation.mutate({
                       oldPassword: pwForm.oldPassword,
                       newPassword: pwForm.newPassword,

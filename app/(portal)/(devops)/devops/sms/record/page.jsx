@@ -38,13 +38,13 @@ export default function SmsRecordPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200 && res.data.data && res.data.data.code === 200) {
-        toast({ title: '当前短信已经发送成功', type: 'success' });
+        toast('当前短信已经发送成功', { variant: 'success' });
       } else {
-        toast({ title: (res.data && res.data.data && res.data.data.msg) || '当前短信发送失败', type: 'error' });
+        toast((res.data && res.data.data && res.data.data.msg) || '当前短信发送失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '状态查询失败', type: 'error' });
+      toast((err && err.message) || '状态查询失败', { variant: 'error' });
     },
   });
 

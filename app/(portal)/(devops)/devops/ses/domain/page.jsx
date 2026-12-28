@@ -69,17 +69,17 @@ export default function SesDomainPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200 && res.data.data && res.data.data.code === 200) {
-        toast({ title: '邮件域名信息提交成功', type: 'success' });
+        toast('邮件域名信息提交成功', { variant: 'success' });
         setEditShow(false);
         setEditCurr({});
         setForm({});
         queryClient.invalidateQueries({ queryKey: ['sesdomains'] });
       } else {
-        toast({ title: (res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '提交失败', type: 'warning' });
+        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '提交失败', { variant: 'warning' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '提交失败', type: 'error' });
+      toast((err && err.message) || '提交失败', { variant: 'error' });
     },
   });
 
@@ -90,15 +90,15 @@ export default function SesDomainPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200 && res.data.data && res.data.data.ok) {
-        toast({ title: '域名审核通过，现在可增加发件帐户', type: 'success' });
+        toast('域名审核通过，现在可增加发件帐户', { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['sesdomains'] });
       } else {
-        toast({ title: '域名审核中，请耐心等待', type: 'warning' });
+        toast('域名审核中，请耐心等待', { variant: 'warning' });
       }
       confirm.close();
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '状态检测失败', type: 'error' });
+      toast((err && err.message) || '状态检测失败', { variant: 'error' });
       confirm.close();
     },
   });
@@ -240,9 +240,9 @@ export default function SesDomainPage() {
               variant="solid"
               isPending={saveMutation.isPending}
               onPress={function () {
-                if (!form.name) { toast({ title: '请输入显示名称', type: 'warning' }); return; }
-                if (!form.graph) { toast({ title: '请选择合理的邮件平台', type: 'warning' }); return; }
-                if (!form.domain) { toast({ title: '请输入你的邮件域名', type: 'warning' }); return; }
+                if (!form.name) { toast('请输入显示名称', { variant: 'warning' }); return; }
+                if (!form.graph) { toast('请选择合理的邮件平台', { variant: 'warning' }); return; }
+                if (!form.domain) { toast('请输入你的邮件域名', { variant: 'warning' }); return; }
                 saveMutation.mutate(form);
               }}
             >

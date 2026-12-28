@@ -53,15 +53,15 @@ export default function ManageQuotaPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: '重置成功', type: 'success' });
+        toast('重置成功', { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['adminQuotas'] });
       } else {
-        toast({ title: (res.data && res.data.msg) || '重置失败', type: 'error' });
+        toast((res.data && res.data.msg) || '重置失败', { variant: 'error' });
       }
       confirm.close();
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '重置失败', type: 'error' });
+      toast((err && err.message) || '重置失败', { variant: 'error' });
       confirm.close();
     },
   });

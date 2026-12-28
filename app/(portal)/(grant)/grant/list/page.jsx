@@ -107,7 +107,7 @@ export default function GrantListPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200) {
-        toast({ title: '授权信息提交成功', type: 'success' });
+        toast('授权信息提交成功', { variant: 'success' });
         setEditShow(false);
         setEditCurr({});
         setForm({});
@@ -122,11 +122,11 @@ export default function GrantListPage() {
           if (w) { w.opener = null; w.blur(); }
         }
       } else {
-        toast({ title: (res.data && res.data.msg) || '提交失败', type: 'error' });
+        toast((res.data && res.data.msg) || '提交失败', { variant: 'error' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '提交失败', type: 'error' });
+      toast((err && err.message) || '提交失败', { variant: 'error' });
     },
   });
 
@@ -140,12 +140,12 @@ export default function GrantListPage() {
         var w = window.open(res.data.data.url, '_blank');
         if (w) { w.opener = null; w.blur(); }
       } else {
-        toast({ title: '发起 OAuth2.0 重新授权失败', type: 'error' });
+        toast('发起 OAuth2.0 重新授权失败', { variant: 'error' });
       }
       confirm.close();
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '请求失败', type: 'error' });
+      toast((err && err.message) || '请求失败', { variant: 'error' });
       confirm.close();
     },
   });
@@ -446,9 +446,9 @@ export default function GrantListPage() {
               variant="solid"
               isPending={saveMutation.isPending}
               onPress={function () {
-                if (!form.name) { toast({ title: '请输入授权名称', type: 'warning' }); return; }
-                if (!form.grant) { toast({ title: '请选择授权渠道', type: 'warning' }); return; }
-                if (!form.group) { toast({ title: '请选择授权分组', type: 'warning' }); return; }
+                if (!form.name) { toast('请输入授权名称', { variant: 'warning' }); return; }
+                if (!form.grant) { toast('请选择授权渠道', { variant: 'warning' }); return; }
+                if (!form.group) { toast('请选择授权分组', { variant: 'warning' }); return; }
                 saveMutation.mutate(form);
               }}
             >

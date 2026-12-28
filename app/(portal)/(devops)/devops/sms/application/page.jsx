@@ -67,18 +67,18 @@ export default function SmsApplicationPage() {
     },
     onSuccess: function (res) {
       if (res.data && res.data.code === 200 && res.data.data && res.data.data.code === 200) {
-        toast({ title: '短信应用信息提交成功', type: 'success' });
+        toast('短信应用信息提交成功', { variant: 'success' });
         setEditShow(false);
         setEditCurr({});
         setForm({});
         setProperty({});
         queryClient.invalidateQueries({ queryKey: ['smsapps'] });
       } else {
-        toast({ title: (res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '提交失败', type: 'warning' });
+        toast((res.data && res.data.data && res.data.data.msg) || (res.data && res.data.msg) || '提交失败', { variant: 'warning' });
       }
     },
     onError: function (err) {
-      toast({ title: (err && err.message) || '提交失败', type: 'error' });
+      toast((err && err.message) || '提交失败', { variant: 'error' });
     },
   });
 
@@ -245,8 +245,8 @@ export default function SmsApplicationPage() {
               variant="solid"
               isPending={saveMutation.isPending}
               onPress={function () {
-                if (!form.name) { toast({ title: '请输入应用名称', type: 'warning' }); return; }
-                if (!form.graph) { toast({ title: '请选择合理的应用通道', type: 'warning' }); return; }
+                if (!form.name) { toast('请输入应用名称', { variant: 'warning' }); return; }
+                if (!form.graph) { toast('请选择合理的应用通道', { variant: 'warning' }); return; }
                 var payload = Object.assign({}, form);
                 payload.graph = form.graph;
                 saveMutation.mutate(payload);
