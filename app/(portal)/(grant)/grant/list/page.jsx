@@ -4,7 +4,7 @@
 // 对齐 v1 GrantList：授权列表 + 搜索 + 分页 + 新增/编辑授权（动态字段 + 公司/关联渠道联动）
 // API：grant/authorize/list / admin / grant/group/list / grant/endpoint/list / grant/endpoint/field / enterprise/company/list / grant/oauth
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, TextArea, Radio, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,

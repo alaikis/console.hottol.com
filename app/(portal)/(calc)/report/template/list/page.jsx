@@ -4,7 +4,7 @@
 // 对齐 v1 TemplateList：模板列表 + 搜索 + 分页 + 新建/编辑模板 + 删除 + 测试生成（简化，不含 AI 流式生成/可视化设计器）
 // API：/report/template/list / create / delete / mock_data / test_generate
 import { useState, useEffect } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import { useRouter } from 'next/navigation';
 import {
   Button, Input, TextArea, Spinner, Alert,

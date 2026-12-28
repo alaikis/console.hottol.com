@@ -4,7 +4,7 @@
 // 对齐 v1 Domains：域名列表 + 搜索 + 分页 + 绑定/编辑域名（CNAME 后缀联动）
 // API：inp/domainlist / inp/domainadmin / inp/clientlist / inp/cnamesuffix
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, TextArea, Radio, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,

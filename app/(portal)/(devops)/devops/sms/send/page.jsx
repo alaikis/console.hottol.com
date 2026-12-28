@@ -4,7 +4,7 @@
 // 对齐 v1 SendSMSMessage：手机归属地 + 签名ID + 模板ID + 收信手机 + 参数值 → 发送测试短信
 // API：GWAPI.getCountries（国家/区号）+ apis.sendMmsMessage（merchant/smssend）
 import { useState } from 'react';
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useQuery, useMutation } from '@/lib/query';
 import {
   Button, Input, TextArea, Spinner, Alert,
   SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';

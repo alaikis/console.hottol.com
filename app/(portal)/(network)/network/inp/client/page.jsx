@@ -4,7 +4,7 @@
 // 对齐 v1 Client：终端列表 + 搜索 + 分页 + 注册/编辑终端（运行命令展示）
 // API：inp/clientlist / inp/clientadmin / system/settings（INP 节点）/ inp/cnamesuffix
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, Radio, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,

@@ -4,7 +4,7 @@
 // 对齐 v1 GrantGroup：分组列表 + 搜索 + 分页 + 新增/编辑分组
 // API：grant/group/list / grant/group/admin
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, TextArea, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,

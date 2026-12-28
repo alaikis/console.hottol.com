@@ -6,7 +6,7 @@
 //      + getDashboardOverview（/quota/usage + /billing/balance，Promise.allSettled 降级）
 import { useState } from 'react';
 import Link from 'next/link';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@/lib/query';
 import { Button, Card, ProgressCircle, Spinner, Alert, Tag } from '@heroui/react';
 import { useAuth } from '@/lib/auth';
 import apis from '@/lib/apis';

@@ -3,7 +3,7 @@
 // /manage/billing — 计费管理（'use client' + HeroUI + 管理面 AdminPost）
 // 对齐 v1 BillingList：资源单价配置 + 租户余额查询（/admin/billing/price/* / /admin/billing/balance/list）
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import { Button, Input, NumberField, Spinner, Alert, Tabs, Tab } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';

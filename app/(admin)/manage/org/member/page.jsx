@@ -4,7 +4,7 @@
 // 对齐 v1 OrgMember：成员列表 + 搜索 + 分页 + 调动部门 + 启用/停用（/admin/org/member/*）
 // 管理面凭据缺失时渲染 AdminCredGuard 引导态，不崩溃（AGENTS.md §6）
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, Spinner, Alert,
   SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';

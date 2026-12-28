@@ -4,7 +4,7 @@
 // 对齐 v1 Registry：客户端列表 + 搜索 + 分页 + 注册/编辑客户端
 // API：scheduler/registries / scheduler/executeregistry / scheduler/group
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, Radio, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,

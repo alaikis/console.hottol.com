@@ -4,7 +4,7 @@
 // 对齐 v1 Merchant：个人中心（基本信息 + 企业资料 + 安全管理）
 // API：system/user/current / merchant/information / merchant/update / system/user/password
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, Spinner, Alert,
 } from '@heroui/react';

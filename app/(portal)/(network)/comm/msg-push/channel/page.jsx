@@ -4,7 +4,7 @@
 // 对齐 v1 Channels：通道列表 + 搜索 + 分页 + 注册/编辑通道（子通道联动）
 // API：message/push/chanenl/list / message/push/chanenl/modify / merchant/specuse/auths（MsgBot）
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, TextArea, Radio, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,

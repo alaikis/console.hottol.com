@@ -4,7 +4,7 @@
 // 对齐 v1 SesDomains：域名列表 + 搜索 + 分页 + 新增/编辑域名 + 配置参数 + 状态检测
 // API：merchant/sesdomainlist / merchant/sesdomainadmin / merchant/sesdomainattributes / merchant/sesdomainstate / merchant/specuse/auths
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,

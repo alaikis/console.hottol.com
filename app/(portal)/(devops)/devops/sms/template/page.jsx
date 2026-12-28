@@ -4,7 +4,7 @@
 // 对齐 v1 SendTemplate：模板列表 + 搜索 + 分页 + 新增/编辑模板 + 状态验证
 // API：merchant/smstemplatelist / merchant/smstemplateadmin / merchant/smstemplatestate / merchant/smsapplist
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, TextArea, Radio, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer,

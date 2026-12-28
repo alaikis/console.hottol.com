@@ -4,7 +4,7 @@
 // 对齐 v1 Job：任务列表 + 搜索 + 分页 + 新增/编辑任务 + GLUE 编辑 + 手动运行 + 日志查看
 // API：scheduler/joblist / scheduler/jobadmin / scheduler/group / scheduler/manualexec / scheduler/logs / scheduler/logdetails
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, TextArea, Radio, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
@@ -100,7 +100,12 @@ export default function SchedulerHomePage() {
     },
     enabled: logJobId !== null,
   });
-  var logs = (logsQuery.data && logsQuery.data.data && logsQuery.data.data.data) || [];
+  var logsRaw = logsQuery.data && logsQuery.data.data;
+  var logs = Array.isArray(logsRaw)
+    ? logsRaw
+    : (logsRaw && Array.isArray(logsRaw.data)
+      ? logsRaw.data
+      : (logsRaw && logsRaw.data && Array.isArray(logsRaw.data.data) ? logsRaw.data.data : []));
 
   // 提交任务（对齐 v1 → scheduler/jobadmin）
   var saveMutation = useMutation({

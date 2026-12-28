@@ -3,7 +3,7 @@
 // /manage/rbac — RBAC 权限（'use client' + HeroUI + 管理面 AdminPost）
 // 对齐 v1 RbacList：角色 CRUD + 权限分配（/admin/rbac/role/* / /admin/rbac/permission/*）
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,

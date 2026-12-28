@@ -4,7 +4,7 @@
 // 对齐 v1 Record：推送记录列表 + 搜索 + 分页 + 重新发送 + HTML 查看
 // API：message/push/message/record / message/push/message/resend
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,

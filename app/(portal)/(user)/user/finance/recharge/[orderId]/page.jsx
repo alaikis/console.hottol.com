@@ -6,7 +6,7 @@
 // 说明：动态路由 [orderId] 取 useParams，对齐 react-router 的 recharge/:orderId
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import { Card, CardContent, Button, Input, Alert, Spinner } from '@heroui/react';
 import { toast } from '@heroui/react';
 import { PageHeader } from '@/components/PageHeader';
@@ -30,7 +30,7 @@ export default function FinanceRechargePage() {
     },
   });
 
-  var detail = (detailQuery.data && detailQuery.data.data && detailQuery.data.data.data) || null;
+  var detail = (detailQuery.data && detailQuery.data.data) || null;
 
   // 提交充值（对齐 extract Recharge submit → order/recharge）
   var rechargeMutation = useMutation({

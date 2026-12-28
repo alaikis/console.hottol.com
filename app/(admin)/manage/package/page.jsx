@@ -3,7 +3,7 @@
 // /manage/package — 套餐管理（'use client' + HeroUI + 管理面 AdminPost）
 // 对齐 v1 PackageList：套餐列表 + 搜索 + 分页 + 新增/编辑/删除/分配租户（/admin/package/*）
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, TextArea, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,

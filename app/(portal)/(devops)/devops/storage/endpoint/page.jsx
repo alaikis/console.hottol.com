@@ -4,7 +4,7 @@
 // 对齐 v1 Endpoints：节点列表 + 搜索 + 分页 + 新增/编辑节点
 // API：/service/storageendpointpage / /service/storageendpointadmin / merchant/specuse/auths / system/storage/endpoints
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,

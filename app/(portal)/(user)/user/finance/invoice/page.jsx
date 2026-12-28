@@ -5,7 +5,7 @@
 // API：order/list（业务面订单列表）
 // 说明：extract routes.js /user/finance/invoice → AsyncOrders（Self/Order/Orders）
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/lib/query';
 import { Alert, Spinner } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';

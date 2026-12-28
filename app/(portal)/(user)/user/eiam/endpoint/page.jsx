@@ -4,7 +4,7 @@
 // 对齐 extract/Services/Authorize/IAM/eiam/EIamEndpoint：端点列表 + 增删改
 // API：eiamEndpoints（eiam/endpointlist）+ eiamEndpointAdmin（eiam/endpointadmin）
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import { Button, Input, Modal, ModalBody, ModalFooter } from '@heroui/react';
 import { toast } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';

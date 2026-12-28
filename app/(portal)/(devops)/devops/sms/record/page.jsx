@@ -4,7 +4,7 @@
 // 对齐 v1 SmsRecord：发送记录列表 + 搜索 + 分页 + 状态查询
 // API：apis.getSmsRecord（message/smsrecord）+ apis.getSmsRecordStatus（message/getsmssendstatus）
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import { Button, Input, Spinner, Alert } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';

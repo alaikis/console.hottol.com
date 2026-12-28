@@ -4,7 +4,7 @@
 // 对齐 v1 WorkOrder：工单列表 + 状态筛选 + 搜索 + 分页 + 新建工单 + 工单详情
 // API：case/workorder/list / case/workorder/create / case/workorder/detail
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, TextArea, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,

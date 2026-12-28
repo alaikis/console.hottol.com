@@ -4,7 +4,7 @@
 // 对齐 v1 SignGraph：签名列表 + 搜索 + 分页 + 新增/编辑签名 + 状态验证
 // API：merchant/smssignlist / merchant/smssignadmin / merchant/smssignstate / merchant/smsapplist
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, TextArea, Radio, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer,

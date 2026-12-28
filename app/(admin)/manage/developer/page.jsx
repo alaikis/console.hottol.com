@@ -3,7 +3,7 @@
 // /manage/developer — 开发者应用管理（'use client' + HeroUI + 管理面 AdminPost）
 // 对齐 v1 DeveloperList：OAuth2 应用 CRUD + 密钥轮转 + 限流配置（/admin/developer/app/*）
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, TextArea, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,

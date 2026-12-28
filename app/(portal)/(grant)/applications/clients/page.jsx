@@ -4,7 +4,7 @@
 // 对齐 v1 ClientList：客户端列表 + 搜索 + 分页 + 新增/编辑客户端 + 生成开发者
 // API：grant/clientlist / grant/application/client/modify / grant/application/list / grant/group/list / gant/authorize/generator
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, TextArea, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,

@@ -5,7 +5,7 @@
 // API：billing/statement/list（管理面语义，用户侧账单）
 // 说明：extract 中 Self/Finance/Invs 走 billing 相关接口，路径逐字对齐 apigate
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/lib/query';
 import { Alert, Spinner } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';

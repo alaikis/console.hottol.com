@@ -4,7 +4,7 @@
 // 对齐 extract/Services/Authorize/IAM/eiam/EIamGroup：授权组列表 + 增删改
 // API：eiamGroups（eiam/grouplist）+ eiamGroupAdmin（eiam/groupmodify）
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import { Button, Input, Modal, ModalBody, ModalFooter, Alert } from '@heroui/react';
 import { toast } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';

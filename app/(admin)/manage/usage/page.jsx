@@ -3,7 +3,7 @@
 // /manage/usage — 用量查询（'use client' + HeroUI + 管理面 AdminPost）
 // 对齐 v1 UsageList：按租户+资源+日聚合的用量统计（/admin/usage/aggregate）
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/lib/query';
 import { Button, Input, Spinner, Alert } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';

@@ -3,7 +3,7 @@
 // /manage/quota — 配额管理（'use client' + HeroUI + 管理面 AdminPost）
 // 对齐 v1 QuotaList：配额列表 + 搜索 + 分页 + 重置用量（/admin/quota/*）
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import { Button, Input, Spinner, Alert } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';

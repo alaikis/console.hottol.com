@@ -4,7 +4,7 @@
 // 对齐 v1 Backup：备份任务列表 + 搜索 + 分页 + 新增/编辑备份任务
 // API：biz/bigdata/database/db/backup/plan/list / modify / grant/authorize/list / biz/bigdata/database/db/list / scheduler/group
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, TextArea, Radio, Checkbox, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,

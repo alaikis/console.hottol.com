@@ -3,7 +3,7 @@
 // /manage/statement — 账单管理（'use client' + HeroUI + 管理面 AdminPost）
 // 对齐 v1 StatementList：月度账单生成、明细查询与状态管理（/admin/billing/statement/*）
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, NumberField, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,

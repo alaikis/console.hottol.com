@@ -4,7 +4,7 @@
 // 对齐 v1 RecordList：数据记录列表 + 搜索 + 分页 + 新增/编辑数据 + 生成 + 下载 + 预览
 // API：/report/record/list / create / generate / preview (blob) + /report/template/list
 import { useState, useEffect } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import { useSearchParams, useRouter } from 'next/navigation';
 import {
   Button, Input, TextArea, Spinner, Alert,

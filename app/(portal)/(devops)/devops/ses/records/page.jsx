@@ -4,7 +4,7 @@
 // 对齐 v1 SesRecords：邮件记录列表 + 搜索 + 分页 + 查看邮件（Drawer）
 // API：apis.sesRecord（message/sesrecord）
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/lib/query';
 import { Button, Input, Spinner, Alert } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';

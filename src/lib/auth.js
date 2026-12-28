@@ -41,8 +41,11 @@ function readAuthState() {
 // AuthContext：暴露 token / claims / 登录态 / 登出
 var AuthContext = createContext(null);
 
+var EMPTY_AUTH_STATE = { token: null, claims: null, tenantId: null, currentTenantId: null };
+
 export function AuthProvider({ children }) {
-    var [state, setState] = useState(readAuthState);
+    // 初始态固定为空（服务端/客户端首屏一致），客户端挂载后再读 localStorage，避免 hydration mismatch
+    var [state, setState] = useState(EMPTY_AUTH_STATE);
 
     var refresh = useCallback(function () {
         setState(readAuthState());

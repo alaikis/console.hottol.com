@@ -4,7 +4,7 @@
 // 对齐 v1 SmsApp：应用列表 + 搜索 + 分页 + 新增/编辑应用（含动态 property 字段）
 // API：merchant/smsapplist / merchant/smsappadmin / merchant/specuse/auths / system/form/fields
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer,

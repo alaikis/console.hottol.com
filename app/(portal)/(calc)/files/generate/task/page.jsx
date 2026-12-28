@@ -4,7 +4,7 @@
 // 对齐 v1 XlsGenerateTask：任务列表 + 搜索 + 分页 + 重新生成 + 手动推送 + 文件下载 + 在线查看
 // API：/file-cloud/generate/task/list / /file-cloud/generate/task/re-execute
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import { Button, Input, Spinner, Alert } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';

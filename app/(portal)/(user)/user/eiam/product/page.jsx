@@ -4,7 +4,7 @@
 // 对齐 extract/Services/Authorize/IAM/eiam/EIamProduct：产品列表 + 增删改
 // API：eiamProducts（eiam/productlist）+ eiamProductModify（eiam/productmodify）
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import { Button, Input, Modal, ModalBody, ModalFooter, Alert } from '@heroui/react';
 import { toast } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';

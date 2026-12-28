@@ -4,7 +4,7 @@
 // 对齐 v1 Consumer：受众列表 + 搜索 + 分页 + 新增/编辑受众 + 发送测试消息
 // API：message/push/audience/list / message/push/audience/modify / message/push/chanenl/list / message/push/message/send
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, TextArea, Radio, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,

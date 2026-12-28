@@ -4,7 +4,7 @@
 // 对齐 v1 Buckets：存储桶列表 + 搜索 + 分页 + 新增存储桶
 // API：/service/storagebucketlist / /service/storagebucketcreate / /service/storageendpointpage
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, Radio, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,

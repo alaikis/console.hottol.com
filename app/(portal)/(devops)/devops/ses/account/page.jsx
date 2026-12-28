@@ -4,7 +4,7 @@
 // 对齐 v1 SESAccounts：帐户列表 + 搜索 + 分页 + 新增/编辑帐户 + 发送测试邮件
 // API：merchant/ses/account/list / merchant/sesaccountadmin / merchant/sesdomainlist / merchant/sessend
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, TextArea, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,

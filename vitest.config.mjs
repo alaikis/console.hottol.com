@@ -11,6 +11,12 @@ var __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   plugins: [react()],
+  // Next.js 的 SWC 允许 .js 内写 JSX（如 src/lib/auth.js）；vitest 用 esbuild 对齐同一行为
+  esbuild: {
+    loader: 'jsx',
+    include: /\.(js|jsx)$/,
+    exclude: [/node_modules/],
+  },
   test: {
     include: ['src/__tests__/**/*.test.{js,jsx}'],
     exclude: ['v1/**', 'node_modules/**', '.next/**'],

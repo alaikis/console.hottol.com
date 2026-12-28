@@ -10,7 +10,7 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Card, Spinner, Alert, Button, Input } from '@heroui/react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation } from '@/lib/query';
 import HttpPost from '@/lib/request';
 import { SSO_CONFIG, appendSsoCode, getPortalOrigin } from '@/lib/ssoConfig';
 import { clearSsoRedirectGuard } from '@/lib/request';

@@ -3,7 +3,7 @@
 // /manage/alert — 告警规则（'use client' + HeroUI + 管理面 AdminPost）
 // 对齐 v1 AlertList：阈值告警与超额策略配置（/admin/alert/rule/*）
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, NumberField, TextArea, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,

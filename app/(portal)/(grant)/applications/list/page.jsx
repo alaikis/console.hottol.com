@@ -4,7 +4,7 @@
 // 对齐 v1 AppsList：应用列表 + 分页 + 新增/编辑应用（图标 URL 输入替代上传）+ 启用/禁用
 // API：grant/application/list / grant/application/modify
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
   Button, Input, TextArea, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
