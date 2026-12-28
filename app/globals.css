@@ -96,3 +96,9 @@ a {
 a:hover {
   color: var(--primary-hover);
 }
+
+/* 首屏骨架脉冲动画（providers.jsx PageSkeleton 使用） */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}

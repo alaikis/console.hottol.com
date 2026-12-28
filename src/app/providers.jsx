@@ -11,6 +11,57 @@ import { AuthProvider, TenantProvider } from '@/lib/auth';
 import { initI18n, useT, setLocale, getLocale } from '@/lib/i18n/i18n';
 import { createContext, useContext } from 'react';
 
+// 首屏骨架：Suspense 挂起时显示（替代 null 兜底——fallback=null 会在 Provider 栈内任一
+// 挂起源（HeroUI I18n / Laker initI18n / React Query）触发时吞掉整棵路由 children 子树，
+// 导致 console.hottol.com/ 首页水合后 body 只剩 <div hidden><!--$--></div> 全白。
+function PageSkeleton() {
+  return (
+    <div
+      style={{
+        padding: 'var(--space-lg, 24px)',
+        minHeight: '60vh',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 'var(--space-md, 16px)',
+      }}
+    >
+      <div
+        style={{
+          height: 24,
+          width: 240,
+          borderRadius: 4,
+          background: 'var(--bg-tertiary, #f2f2f2)',
+          animation: 'pulse 1.2s ease-in-out infinite',
+        }}
+      />
+      <div
+        style={{
+          height: 16,
+          width: 480,
+          maxWidth: '80%',
+          borderRadius: 4,
+          background: 'var(--bg-tertiary, #f2f2f2)',
+          animation: 'pulse 1.2s ease-in-out infinite',
+        }}
+      />
+      <div
+        style={{
+          height: 200,
+          borderRadius: 8,
+          background: 'var(--bg-tertiary, #f5f5f5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: 'var(--text-tertiary, #737373)',
+          fontSize: 13,
+        }}
+      >
+        加载中…
+      </div>
+    </div>
+  );
+}
+
 // Laker I18n Context：暴露 t（翻译函数）+ locale/setLocale
 var LakerI18nContext = createContext(null);
 
@@ -62,7 +113,7 @@ export function Providers({ children }) {
           <AuthProvider>
             <TenantProvider>
               <LakerI18nProvider>
-                <Suspense fallback={null}>{children}</Suspense>
+                <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
               </LakerI18nProvider>
             </TenantProvider>
           </AuthProvider>

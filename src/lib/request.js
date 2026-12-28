@@ -131,6 +131,11 @@ function warnSsoRedirectLoop() {
 
 var ssoRedirected = false;
 var ssoRedirecting = false;
+// 会话启动 SSO 跳转去重（模块级，页面生命周期内仅触发一次）：
+// 首屏多 useQuery 并发 + React Query retry=1 重试，会在登录流未落地前反复触发 window.location.href 跳 SSO，
+// 形成跳转风暴（graph.hottol.com 回跳 /sso?code=... 时若 token 未写回 localStorage 则再次 302 循环，最终卡空白页）。
+// 加 startedSsoJump 标志：仅首个未登录请求触发 SSO 跳转，后续请求（含 retry）直接 reject 不重定向。
+var startedSsoJump = false;
 
 if (!isSSR) {
 axios.interceptors.request.use(
@@ -142,13 +147,19 @@ axios.interceptors.request.use(
         }
         if (appToken && currPath !== '/sso') {
             ssoRedirecting = false;
+            // 登录后（token 落地）重置会话去重标志，允许下次登录失效时再次跳转
+            startedSsoJump = false;
         }
         if (!appToken && currPath!=='/sso') {
             if (!ssoRedirecting) {
                 ssoRedirecting = true;
-                if (allowSsoRedirect()) {
+                if (!startedSsoJump && allowSsoRedirect()) {
+                    startedSsoJump = true;
                     window.location.href = getSignUrl()
-                } else {
+                }
+                // startedSsoJump 已 true（同会话已发起过 SSO 跳转）→ 不再重定向，直接 reject
+                // 避免 React Query retry / 并发 useQuery 形成跳转风暴
+                else if (!startedSsoJump) {
                     warnSsoRedirectLoop()
                 }
             }
@@ -194,9 +205,10 @@ axios.interceptors.response.use(
         if (response.data && response.data.code === 900 && currPath!=='/sso') {
             if (!ssoRedirecting) {
                 ssoRedirecting = true;
-                if (allowSsoRedirect()) {
+                if (!startedSsoJump && allowSsoRedirect()) {
+                    startedSsoJump = true;
                     window.location.href = getSignUrl()
-                } else {
+                } else if (!startedSsoJump) {
                     warnSsoRedirectLoop()
                 }
             }
@@ -210,9 +222,10 @@ axios.interceptors.response.use(
         if (err.response && err.response.status === 401 && currPath!=='/sso') {
             if (!ssoRedirecting) {
                 ssoRedirecting = true;
-                if (allowSsoRedirect()) {
+                if (!startedSsoJump && allowSsoRedirect()) {
+                    startedSsoJump = true;
                     window.location.href = getSignUrl()
-                } else {
+                } else if (!startedSsoJump) {
                     warnSsoRedirectLoop()
                 }
             }
