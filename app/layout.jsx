@@ -3,8 +3,8 @@ import Script from "next/script";
 import { Providers } from "@/app/providers";
 
 export const metadata = {
-  title: "HOTTOL IAM 门户",
-  description: "HOTTOL 河图洛书 · 云平台管理控制台（IAM）",
+  title: "HOTTOL 皓图致远",
+  description: "HOTTOL 皓图致远 · 云开发aaas(接口即服务)",
 };
 
 // 根布局：Provider 栈（HeroUI I18n+Toast / React Query / Auth / Tenant）
