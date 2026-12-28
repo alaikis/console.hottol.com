@@ -187,7 +187,7 @@ export default function ReportTemplatePage() { useI18nTick();
         return (
           <span style={{ display: 'inline-flex', gap: 8, flexWrap: 'wrap' }}>
             <Button size="sm" variant="light" color="primary" onPress={function () { onEdit(row); }}>{t("编辑")}</Button>
-            <Button size="sm" variant="light" onPress={function () { router.push('/report/record/list?template_id=' + row.id); }}>{t("数据生成")}</Button>
+            <Button size="sm" variant="light" onPress={function () { window.location.href = '/report/record/list?template_id=' + row.id; }}>{t("数据生成")}</Button>
             <Button size="sm" variant="light" onPress={function () { openTest(row); }}>{t("测试生成")}</Button>
             <Button
               size="sm"

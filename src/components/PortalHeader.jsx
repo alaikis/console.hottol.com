@@ -2,7 +2,6 @@
 
 // PortalHeader — Linear 式科技简约风共享 Header 壳（发丝边框/磨砂暗栏）
 // 右侧：租户/工作区切换 Dropdown + 语言切换 + 用户 Dropdown（个人信息/退出）
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
 import { Avatar, Dropdown, Label, Button, Header, Separator, toast } from "@heroui/react";
@@ -107,7 +106,7 @@ export function PortalHeader() { useI18nTick();
     if (auth && auth.logout) auth.logout();
     clearSsoRedirectGuard();
     toast(i18nText("已退出登录"), { variant: "info" });
-    router.push("/sso");
+    window.location.href = "/sso";
   };
 
   // 语言列表来自 /op/open/language/list（由 LakerI18nProvider 加载并缓存）
@@ -133,11 +132,11 @@ export function PortalHeader() { useI18nTick();
   return (
     <header className="portal-header">
       {/* 品牌区 */}
-      <Link href="/" className="portal-brand">
+      <a href="/" className="portal-brand">
         <span className="portal-brand-mark">H</span>
         <span className="portal-brand-name">HOTTOL</span>
         <span className="portal-brand-sub">IAM Portal</span>
-      </Link>
+      </a>
 
       {/* 右侧：管理区（超管） + 租户切换 + 语言 + 用户块 */}
       <div className="portal-header-actions">
@@ -154,7 +153,7 @@ export function PortalHeader() { useI18nTick();
               <Dropdown.Menu
                 onAction={function (key) {
                   setAdminMenuOpen(false);
-                  if (typeof key === "string" && key.indexOf("/") === 0) router.push(key);
+                  if (typeof key === "string" && key.indexOf("/") === 0) window.location.href = key;
                 }}
               >
                 {ADMIN_NAV_GROUPS.map(function (section, idx) {
@@ -280,7 +279,7 @@ export function PortalHeader() { useI18nTick();
               <Dropdown.Menu
                 onAction={function (key) {
                   if (key === "profile") {
-                    router.push("/corp/info");
+                    window.location.href = "/corp/info";
                     setUserMenuOpen(false);
                   } else if (key === "logout") {
                     logout();
@@ -297,9 +296,9 @@ export function PortalHeader() { useI18nTick();
             </Dropdown.Popover>
           </Dropdown>
         ) : (
-          <Link href="/sso" className="portal-header-btn" style={{ display: 'inline-flex', alignItems: 'center' }}>
+          <a href="/sso" className="portal-header-btn" style={{ display: 'inline-flex', alignItems: 'center' }}>
             {i18nText("登录")}
-          </Link>
+          </a>
         )}
       </div>
     </header>

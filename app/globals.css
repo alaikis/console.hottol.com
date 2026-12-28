@@ -442,11 +442,15 @@ button {
   color: #c7ccff;
 }
 
+/* 折叠态：Portal 到 body 的固定定位包装层（z-index 10000 脱离内容区层叠上下文，padding-left 为悬浮桥接区） */
+.portal-flyout-portal {
+  position: fixed;
+  z-index: 10000;
+  padding-left: 10px;
+}
+
 .portal-flyout {
-  position: absolute;
-  left: calc(100% + 10px);
-  top: -4px;
-  z-index: 80;
+  position: relative;
   width: 244px;
   max-height: none;
   overflow: visible;
@@ -455,16 +459,6 @@ button {
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow-lg);
-}
-
-/* 悬浮桥接区：覆盖侧栏/父面板与弹出面板之间的间隙，避免鼠标移动过程中提前触发 mouseleave */
-.portal-flyout::before {
-  content: '';
-  position: absolute;
-  left: -14px;
-  top: 0;
-  bottom: 0;
-  width: 14px;
 }
 
 .portal-flyout-title {
@@ -563,15 +557,9 @@ button {
 
 .portal-flyout-sub > .portal-flyout {
   position: relative;
-  left: auto;
-  top: auto;
   width: 244px;
   max-height: none;
   overflow: visible;
-}
-
-.portal-flyout-sub > .portal-flyout::before {
-  display: none;
 }
 
 /* 递归菜单节点（展开态与 popup 共用） */

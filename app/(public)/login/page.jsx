@@ -13,7 +13,7 @@ export default function LoginPage() { useI18nTick();
 
   useEffect(function () {
     var qs = redirectUrl !== '/' ? '?redirectUrl=' + encodeURIComponent(redirectUrl) : '';
-    router.replace('/sso' + qs);
+    window.location.replace('/sso' + qs);
   }, [redirectUrl, router]);
 
   return (

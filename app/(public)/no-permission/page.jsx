@@ -2,7 +2,6 @@
 import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 
 // /no-permission — 无权限页（403 语义，HeroUI）
-import Link from 'next/link';
 import { Card, CardContent, Button } from '@heroui/react';
 
 export default function NoPermissionPage() { useI18nTick();
@@ -17,9 +16,9 @@ export default function NoPermissionPage() { useI18nTick();
               {t("您没有访问该页面的权限，请联系管理员或返回上一页")}
             </p>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
-              <Link href="/">
+              <a href="/">
                 <Button color="primary" variant="solid" size="sm">{t("返回首页")}</Button>
-              </Link>
+              </a>
               <Button
                 variant="flat"
                 size="sm"

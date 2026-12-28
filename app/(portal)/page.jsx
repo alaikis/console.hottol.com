@@ -5,7 +5,6 @@ import { t as i18nText, useT as useI18nTick } from '@/lib/i18n/i18n';
 // 复用现有数据源：system/user/current + system/user/menu/list + system/order/list
 // + system/transaction/list + getDashboardOverview（配额/余额 Promise.allSettled 降级）
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useQuery, useQueryClient } from '@/lib/query';
 import { Button, Spinner, Alert } from '@heroui/react';
 import {
@@ -301,11 +300,11 @@ export default function HomePage() { useI18nTick();
             <RefreshCw size={14} strokeWidth={1.75} />
             <span>{i18nText('刷新数据')}</span>
           </button>
-          <Link href="#services" className="home-action-btn is-primary">
+          <a href="#services" className="home-action-btn is-primary">
             <LayoutGrid size={14} strokeWidth={1.75} />
             <span>{i18nText('全部服务')}</span>
             <ChevronRight size={13} strokeWidth={1.75} />
-          </Link>
+          </a>
         </div>
       </section>
 
@@ -368,13 +367,13 @@ export default function HomePage() { useI18nTick();
                       {group.children.map(function (child) {
                         var href = child.redirect_url || child.router;
                         return (
-                          <Link key={child.id} href={href} prefetch={false} className="home-service-card">
+                          <a key={child.id} href={href} className="home-service-card">
                             <span className="home-service-icon">
                               <ServiceIcon name={child.name} href={href} />
                             </span>
                             <span className="home-service-name">{i18nText(child.name)}</span>
                             <ChevronRight size={13} strokeWidth={1.75} className="home-service-arrow" />
-                          </Link>
+                          </a>
                         );
                       })}
                     </div>
@@ -413,9 +412,9 @@ export default function HomePage() { useI18nTick();
                 ) : (
                   <div className="home-balance-row">
                     <span className="home-balance-value">¥{Number(balanceInfo.balance || 0).toFixed(2)}</span>
-                    <Link href="/user/finance/recharge" className="home-link-inline">
+                    <a href="/user/finance/recharge" className="home-link-inline">
                       {i18nText('去充值')} <ChevronRight size={12} strokeWidth={1.75} />
-                    </Link>
+                    </a>
                   </div>
                 )}
               </div>
@@ -438,9 +437,9 @@ export default function HomePage() { useI18nTick();
                 ) : quotaUsage.length === 0 ? (
                   <div className="home-empty is-compact">
                     <span>{i18nText('暂无配额数据')}</span>
-                    <Link href="/manage/quota">
+                    <a href="/manage/quota">
                       <Button size="sm" color="primary">{i18nText('去管理面配置配额')}</Button>
-                    </Link>
+                    </a>
                   </div>
                 ) : (
                   <div className="home-quota-list">
@@ -498,14 +497,14 @@ export default function HomePage() { useI18nTick();
                 {quickLinks.map(function (q) {
                   var Icon = q.icon;
                   return (
-                    <Link key={q.key} href={q.href} prefetch={false} className="home-quick-item">
+                    <a key={q.key} href={q.href} className="home-quick-item">
                       <span className="home-quick-icon"><Icon size={15} strokeWidth={1.75} /></span>
                       <span style={{ minWidth: 0, flex: 1 }}>
                         <span className="home-quick-label">{q.label}</span>
                         <span className="home-quick-desc">{q.desc}</span>
                       </span>
                       <ChevronRight size={13} strokeWidth={1.75} className="home-service-arrow" />
-                    </Link>
+                    </a>
                   );
                 })}
               </div>
@@ -522,9 +521,9 @@ export default function HomePage() { useI18nTick();
               <h2 className="home-panel-title">{i18nText('近期订单')}</h2>
               <div className="home-panel-sub">{i18nText('最近提交的订单与交付状态')}</div>
             </div>
-            <Link href="/user/finance/invoice" prefetch={false} className="home-link-inline">
+            <a href="/user/finance/invoice" className="home-link-inline">
               {i18nText('查看全部')} <ChevronRight size={12} strokeWidth={1.75} />
-            </Link>
+            </a>
           </div>
 
           {recentQuery.isLoading ? (
@@ -571,9 +570,9 @@ export default function HomePage() { useI18nTick();
               <h2 className="home-panel-title">{i18nText('最近交易')}</h2>
               <div className="home-panel-sub">{i18nText('资金流水与结算状态')}</div>
             </div>
-            <Link href="/user/finance/bills" prefetch={false} className="home-link-inline">
+            <a href="/user/finance/bills" className="home-link-inline">
               {i18nText('查看全部')} <ChevronRight size={12} strokeWidth={1.75} />
-            </Link>
+            </a>
           </div>
 
           {financeQuery.isLoading ? (

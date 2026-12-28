@@ -5,7 +5,6 @@ import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 // 对齐 v1 Self/Order/Orders：订单列表 + 交付/支付状态 + 分页
 // API：system/order/list（pageNumber/pageSize）
 import { useState } from 'react';
-import Link from 'next/link';
 import { useQuery } from '@/lib/query';
 import { Alert, Spinner } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
@@ -50,9 +49,9 @@ export default function FinanceInvoicePage() { useI18nTick();
     { key: 'actions', title: t('操作'), render: function (v, row) {
         if (!row || row.transaction) return '-';
         return (
-          <Link href={'/user/finance/recharge/' + encodeURIComponent(row.orderId)} prefetch={false} style={{ color: 'var(--accent)' }}>
+          <a href={'/user/finance/recharge/' + encodeURIComponent(row.orderId)} style={{ color: 'var(--accent)' }}>
             {t("立即结算")}
-          </Link>
+          </a>
         );
       } },
   ];
