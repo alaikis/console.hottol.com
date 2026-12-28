@@ -13,6 +13,7 @@ import HttpPost, { clearSsoRedirectGuard } from "@/lib/request";
 import { ADMIN_NAV_GROUPS } from "@/lib/portalNav";
 import { getLanguageOptions, normalizeLocaleCode, t as i18nText, useT as useI18nTick } from "@/lib/i18n/i18n";
 import { useLakerI18n } from "@/app/providers";
+import { MenuSearch } from "@/components/MenuSearch";
 
 export function PortalHeader() { useI18nTick();
   var auth = useAuth();
@@ -138,8 +139,10 @@ export function PortalHeader() { useI18nTick();
         <span className="portal-brand-sub">IAM Portal</span>
       </a>
 
-      {/* 右侧：管理区（超管） + 租户切换 + 语言 + 用户块 */}
+      {/* 右侧：菜单搜索 + 管理区（超管） + 租户切换 + 语言 + 用户块 */}
       <div className="portal-header-actions">
+        <MenuSearch isSuper={isSuper} />
+
         {auth && auth.isAuthed && isSuper && (
           <Dropdown isOpen={adminMenuOpen} onOpenChange={setAdminMenuOpen}>
             <Dropdown.Trigger className="portal-header-btn portal-admin-btn" aria-label={i18nText("管理区")} title={i18nText("管理区")}>
