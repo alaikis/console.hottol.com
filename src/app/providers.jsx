@@ -11,7 +11,8 @@ import { useState, useEffect, Suspense } from 'react';
 import { I18nProvider as HeroI18n } from '@heroui/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, TenantProvider } from '@/lib/auth';
-import { initI18n, useT, setLocale, getLocale } from '@/lib/i18n/i18n';
+import { initI18n, useT, setLocale, getLocale, getLanguages, followBrowser, subscribe } from '@/lib/i18n/i18n';
+import { startDomTranslator } from '@/lib/i18n/domTranslator';
 import { createContext, useContext } from 'react';
 
 // 首屏骨架：Suspense 挂起时显示（替代 null 兜底——fallback=null 会在 Provider 栈内任一
@@ -74,20 +75,54 @@ export function useLakerI18n() {
 
 function LakerI18nProvider({ children }) {
   var t = useT();
-  var [locale, setLocaleState] = useState('en_US');
+  var [locale, setLocaleState] = useState('en');
+  var [languages, setLanguagesState] = useState([]);
   useEffect(function () {
-    initI18n();
-    setLocaleState(getLocale());
+    var mounted = true;
+    var stopTranslator = startDomTranslator();
+    var unsub = subscribe(function () {
+      if (!mounted) return;
+      setLocaleState(getLocale());
+      var langs = getLanguages();
+      if (langs && langs.length) setLanguagesState(langs);
+    });
+    initI18n()
+      .then(function (info) {
+        if (!mounted || !info) return;
+        setLocaleState(info.locale || getLocale());
+        setLanguagesState(info.languages || getLanguages());
+      })
+      .catch(function () {
+        if (mounted) setLocaleState(getLocale());
+      });
+    return function () {
+      mounted = false;
+      unsub();
+      stopTranslator();
+    };
   }, []);
   var value = {
     t: t,
     locale: locale,
+    languages: languages,
     setLocale: function (l) {
-      var p = setLocale(l);
+      var p = setLocale(l, 'user');
       if (p && p.then) {
-        p.then(function () { setLocaleState(l); });
+        p.then(function () {
+          setLocaleState(getLocale());
+          var langs = getLanguages();
+          if (langs && langs.length) setLanguagesState(langs);
+        });
       } else {
-        setLocaleState(l);
+        setLocaleState(getLocale());
+      }
+    },
+    followBrowser: function () {
+      var p = followBrowser();
+      if (p && p.then) {
+        p.then(function () { setLocaleState(getLocale()); });
+      } else {
+        setLocaleState(getLocale());
       }
     },
   };

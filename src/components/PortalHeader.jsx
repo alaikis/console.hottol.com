@@ -6,11 +6,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
 import { Avatar, Dropdown, Label, Button, Header, Separator, toast } from "@heroui/react";
+import { Globe } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@/lib/query";
 import { useAuth, useTenant } from "@/lib/auth";
 import apis from "@/lib/apis";
 import HttpPost, { clearSsoRedirectGuard } from "@/lib/request";
 import { ADMIN_NAV_GROUPS } from "@/lib/portalNav";
+import { getLanguageOptions, normalizeLocaleCode } from "@/lib/i18n/i18n";
 import { useLakerI18n } from "@/app/providers";
 
 export function PortalHeader() {
@@ -22,6 +24,7 @@ export function PortalHeader() {
   var [userMenuOpen, setUserMenuOpen] = useState(false);
   var [tenantMenuOpen, setTenantMenuOpen] = useState(false);
   var [adminMenuOpen, setAdminMenuOpen] = useState(false);
+  var [langMenuOpen, setLangMenuOpen] = useState(false);
 
   // 当前用户（判断超管：system/user/current.superUser）；与首页共用查询缓存
   var userQuery = useQuery({
@@ -107,16 +110,24 @@ export function PortalHeader() {
     router.push("/sso");
   };
 
-  // 语言切换：写 localStorage.lanCode + Laker setLocale（同源 e2c-cms token/senseId）
-  var switchLocale = function (code) {
-    if (i18n && i18n.setLocale) i18n.setLocale(code);
-    else if (typeof window !== "undefined") localStorage.setItem("lanCode", code);
+  // 语言列表来自 /op/open/language/list（由 LakerI18nProvider 加载并缓存）
+  var languageOptions = getLanguageOptions((i18n && i18n.languages) || []);
+  var currentLocale = normalizeLocaleCode((i18n && i18n.locale) || "en");
+  var currentOption = null;
+  for (var li = 0; li < languageOptions.length; li++) {
+    if (normalizeLocaleCode(languageOptions[li].code) === currentLocale) {
+      currentOption = languageOptions[li];
+      break;
+    }
+  }
+  var translateLabel = function (text) {
+    if (i18n && i18n.t) return i18n.t(text) || text;
+    return text;
   };
-
   var localeLabel = function () {
-    if (!i18n || !i18n.locale) return "中文";
-    var map = { en_US: "English", zh_CN: "中文", zh_TW: "繁體", ja_JP: "日本語", ko_KR: "한국어" };
-    return map[i18n.locale] || i18n.locale;
+    if (currentOption) return translateLabel(currentOption.nameEn || currentOption.name);
+    var map = { en: "English", "zh-CN": "中文(简体)", "zh-TW": "中文(繁体)", nl: "Nederlands" };
+    return map[currentLocale] || currentLocale || "English";
   };
 
   return (
@@ -213,18 +224,48 @@ export function PortalHeader() {
           )
         )}
 
-        <Button
-          size="sm"
-          variant="light"
-          className="portal-header-btn"
-          onClick={function () {
-            // 语言切换入口（Laker i18n：写 lanCode + setLocale）
-            var next = i18n && i18n.locale === "zh_CN" ? "en_US" : "zh_CN";
-            switchLocale(next);
-          }}
-        >
-          {localeLabel()}
-        </Button>
+        <Dropdown isOpen={langMenuOpen} onOpenChange={setLangMenuOpen}>
+          <Dropdown.Trigger className="portal-header-btn portal-lang-trigger" aria-label="切换语言" title="切换语言">
+            <Globe size={14} strokeWidth={1.75} aria-hidden="true" />
+            <span>{localeLabel()}</span>
+          </Dropdown.Trigger>
+          <Dropdown.Popover>
+            <Dropdown.Menu
+              className="portal-lang-menu"
+              onAction={function (key) {
+                setLangMenuOpen(false);
+                if (key === "__browser") {
+                  if (i18n && i18n.followBrowser) i18n.followBrowser();
+                  else if (typeof window !== "undefined") localStorage.removeItem("lanCodeSource");
+                  return;
+                }
+                if (i18n && i18n.setLocale) i18n.setLocale(String(key), "user");
+                else if (typeof window !== "undefined") {
+                  localStorage.setItem("lanCode", String(key));
+                  localStorage.setItem("lanCodeSource", "user");
+                }
+              }}
+            >
+              {languageOptions.map(function (opt) {
+                var isCurrent = normalizeLocaleCode(opt.code) === currentLocale;
+                var label = translateLabel(opt.nameEn || opt.name);
+                return (
+                  <Dropdown.Item
+                    key={opt.code}
+                    id={opt.code}
+                    textValue={opt.nameEn || opt.name || opt.code}
+                  >
+                    <Label>{label + (isCurrent ? " · 当前" : "")}</Label>
+                  </Dropdown.Item>
+                );
+              })}
+              <Separator />
+              <Dropdown.Item id="__browser" textValue="跟随浏览器">
+                <Label>跟随浏览器</Label>
+              </Dropdown.Item>
+            </Dropdown.Menu>
+          </Dropdown.Popover>
+        </Dropdown>
 
         {auth && auth.isAuthed ? (
           <Dropdown isOpen={userMenuOpen} onOpenChange={setUserMenuOpen}>

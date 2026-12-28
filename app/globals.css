@@ -298,6 +298,24 @@ button {
   gap: 6px;
 }
 
+.portal-lang-trigger {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  max-width: 180px;
+}
+
+.portal-lang-trigger span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.portal-lang-menu {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
 .portal-body {
   flex: 1;
   min-width: 0;
@@ -430,8 +448,8 @@ button {
   top: -4px;
   z-index: 80;
   width: 244px;
-  max-height: 72vh;
-  overflow-y: auto;
+  max-height: none;
+  overflow: visible;
   padding: 8px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -457,8 +475,8 @@ button {
   list-style: none;
   margin: 0;
   padding: 0;
-  max-height: calc(72vh - 52px);
-  overflow-y: auto;
+  max-height: none;
+  overflow: visible;
 }
 
 .portal-flyout-node {
@@ -538,8 +556,8 @@ button {
   left: auto;
   top: auto;
   width: 244px;
-  max-height: 72vh;
-  overflow-y: auto;
+  max-height: none;
+  overflow: visible;
 }
 
 /* 递归菜单节点（展开态与 popup 共用） */
