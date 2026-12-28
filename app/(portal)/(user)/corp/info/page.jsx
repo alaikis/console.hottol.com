@@ -6,8 +6,8 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
-  Button, Input, Spinner, Alert,
-} from '@heroui/react';
+  Button, Spinner, Alert } from '@heroui/react';
+import { Input } from '@/components/FormControls';
 import { PageHeader } from '@/components/PageHeader';
 import { toast } from '@heroui/react';
 import apis from '@/lib/apis';

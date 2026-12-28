@@ -9,7 +9,8 @@
 // 包装件：HeroUI Card/Spinner/Alert/Button/Input + SlideCaptcha 滑动拼图
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Card, Spinner, Alert, Button, Input } from '@heroui/react';
+import { Card, Spinner, Alert, Button } from '@heroui/react';
+import { Input } from '@/components/FormControls';
 import { useMutation } from '@/lib/query';
 import HttpPost from '@/lib/request';
 import { SSO_CONFIG, appendSsoCode, getPortalOrigin } from '@/lib/ssoConfig';
@@ -236,7 +237,7 @@ export default function SSOPage() {
                     color="primary"
                     variant="solid"
                     fullWidth
-                    isLoading={captchaLoading}
+                    isPending={captchaLoading}
                     isDisabled={captchaLoading}
                     onPress={onCaptchaSubmit}
                     style={{ marginTop: 'var(--space-sm, 8px)' }}

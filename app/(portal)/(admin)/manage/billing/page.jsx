@@ -4,7 +4,8 @@
 // 对齐 v1 BillingList：资源单价配置 + 租户余额查询（/admin/billing/price/* / /admin/billing/balance/list）
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
-import { Button, Input, NumberField, Spinner, Alert, Tabs } from '@heroui/react';
+import { Button, Spinner, Alert, Tabs } from '@heroui/react';
+import { Input, NumberField } from '@/components/FormControls';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';

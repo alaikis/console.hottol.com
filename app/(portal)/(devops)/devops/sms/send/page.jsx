@@ -5,9 +5,8 @@
 // API：GWAPI.getCountries（国家/区号）+ apis.sendMmsMessage（merchant/smssend）
 import { useState } from 'react';
 import { useQuery, useMutation } from '@/lib/query';
-import {
-  Button, Input, TextArea, Spinner, Alert,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
+import { Button, Spinner, Alert, ListBox } from '@heroui/react';
+import { Input, TextArea, SelectRoot, SelectTrigger, SelectValue, SelectPopover } from '@/components/FormControls';
 import { PageHeader } from '@/components/PageHeader';
 import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
@@ -83,11 +82,11 @@ export default function SmsSendPage() {
             isDisabled={countriesQuery.isLoading}
           >
             <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-            <SelectPopover>
+            <SelectPopover><ListBox aria-label="选项">
               {countries.map(function (c) {
-                return <div data-select-item key={c.itac}>{(c.ShowName || c.name || '') + ' (+' + c.itac + ')'}</div>;
+                return <ListBox.Item key={c.itac} id={String(c.itac)}>{(c.ShowName || c.name || '') + ' (+' + c.itac + ')'}<ListBox.ItemIndicator /></ListBox.Item>;
               })}
-            </SelectPopover>
+            </ListBox></SelectPopover>
           </SelectRoot>
           <Input
             label="签名ID"

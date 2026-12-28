@@ -5,10 +5,9 @@
 // API：grant/authorize/list / admin / grant/group/list / grant/endpoint/list / grant/endpoint/field / enterprise/company/list / grant/oauth
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
-import {
-  Button, Input, TextArea, Radio, RadioGroup, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
+import { Button, Radio, Spinner, Alert, ListBox } from '@heroui/react';
+import { ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter } from '@/components/Modal';
+import { Input, TextArea, RadioGroup, SelectRoot, SelectTrigger, SelectValue, SelectPopover } from '@/components/FormControls';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
@@ -308,11 +307,11 @@ export default function GrantListPage() {
                 onSelectionChange={onGrantChange}
               >
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                <SelectPopover>
+                <SelectPopover><ListBox aria-label="选项">
                   {endpoints.map(function (e) {
-                    return <div data-select-item key={e.id}>{e.name}</div>;
+                    return <ListBox.Item key={e.id} id={String(e.id)}>{e.name}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
-                </SelectPopover>
+                </ListBox></SelectPopover>
               </SelectRoot>
               {selectGrant && selectGrant.company_required && (
                 <SelectRoot
@@ -322,11 +321,11 @@ export default function GrantListPage() {
                   onSelectionChange={function (s) { setField('company', s === 'all' ? undefined : s); }}
                 >
                   <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                  <SelectPopover>
+                  <SelectPopover><ListBox aria-label="选项">
                     {companies.map(function (c) {
-                      return <div data-select-item key={c.id}>{c.name}</div>;
+                      return <ListBox.Item key={c.id} id={String(c.id)}>{c.name}<ListBox.ItemIndicator /></ListBox.Item>;
                     })}
-                  </SelectPopover>
+                  </ListBox></SelectPopover>
                 </SelectRoot>
               )}
               {refGrantList.length > 0 && (
@@ -338,11 +337,11 @@ export default function GrantListPage() {
                   onSelectionChange={function (s) { setField('ref_primary_key', s === 'all' ? undefined : s); }}
                 >
                   <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                  <SelectPopover>
+                  <SelectPopover><ListBox aria-label="选项">
                     {refGrantList.map(function (r) {
-                      return <div data-select-item key={r.id}>{r.name}</div>;
+                      return <ListBox.Item key={r.id} id={String(r.id)}>{r.name}<ListBox.ItemIndicator /></ListBox.Item>;
                     })}
-                  </SelectPopover>
+                  </ListBox></SelectPopover>
                 </SelectRoot>
               )}
               {/* 动态字段（对齐 v1 grantFields：select/radio/boolean/textarea/input） */}
@@ -363,11 +362,11 @@ export default function GrantListPage() {
                       onSelectionChange={function (s) { setProp(f.field, s === 'all' ? undefined : s); }}
                     >
                       <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                      <SelectPopover>
+                      <SelectPopover><ListBox aria-label="选项">
                         {fixValues.map(function (v, idx) {
-                          return <div data-select-item key={idx}>{v.key}</div>;
+                          return <ListBox.Item key={idx} id={String(idx)}>{v.key}<ListBox.ItemIndicator /></ListBox.Item>;
                         })}
-                      </SelectPopover>
+                      </ListBox></SelectPopover>
                     </SelectRoot>
                   );
                 }
@@ -431,11 +430,11 @@ export default function GrantListPage() {
                 onSelectionChange={function (s) { setField('group', s === 'all' ? undefined : s); }}
               >
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                <SelectPopover>
+                <SelectPopover><ListBox aria-label="选项">
                   {groups.map(function (g) {
-                    return <div data-select-item key={g.id}>{g.name}</div>;
+                    return <ListBox.Item key={g.id} id={String(g.id)}>{g.name}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
-                </SelectPopover>
+                </ListBox></SelectPopover>
               </SelectRoot>
             </div>
           </ModalBody>

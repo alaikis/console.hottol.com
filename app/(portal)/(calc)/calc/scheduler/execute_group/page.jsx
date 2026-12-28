@@ -6,9 +6,9 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
-  Button, Input, TextArea, Radio, RadioGroup, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
-} from '@heroui/react';
+  Button, Radio, Spinner, Alert } from '@heroui/react';
+import { ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter } from '@/components/Modal';
+import { Input, TextArea, RadioGroup } from '@/components/FormControls';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { toast } from '@heroui/react';

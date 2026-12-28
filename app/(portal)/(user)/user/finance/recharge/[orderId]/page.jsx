@@ -7,7 +7,8 @@
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
-import { Card, CardContent, Button, Input, Alert, Spinner } from '@heroui/react';
+import { Card, CardContent, Button, Alert, Spinner } from '@heroui/react';
+import { Input } from '@/components/FormControls';
 import { toast } from '@heroui/react';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
@@ -161,7 +162,7 @@ export default function FinanceRechargePage() {
                 variant="solid"
                 fullWidth
                 isDisabled={paying}
-                isLoading={paying}
+                isPending={paying}
                 style={{ marginTop: 16 }}
                 onPress={submitRecharge}
               >

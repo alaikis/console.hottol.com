@@ -5,10 +5,9 @@
 // API：/service/storageendpointpage / /service/storageendpointadmin / merchant/specuse/auths / system/storage/endpoints
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
-import {
-  Button, Input, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
+import { Button, Spinner, Alert, ListBox } from '@heroui/react';
+import { ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter } from '@/components/Modal';
+import { Input, SelectRoot, SelectTrigger, SelectValue, SelectPopover } from '@/components/FormControls';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { toast } from '@heroui/react';
@@ -151,11 +150,11 @@ export default function StorageEndpointPage() {
           onSelectionChange={function (s) { setKeyword(function (k) { var n = Object.assign({}, k); if (s === 'all' || !s) delete n.domain; else n.domain = s; return n; }); }}
         >
           <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-          <SelectPopover>
+          <SelectPopover><ListBox aria-label="选项">
             {channels.map(function (c) {
-              return <div data-select-item key={c.id}>{c.name}</div>;
+              return <ListBox.Item key={c.id} id={String(c.id)}>{c.name}<ListBox.ItemIndicator /></ListBox.Item>;
             })}
-          </SelectPopover>
+          </ListBox></SelectPopover>
         </SelectRoot>
         <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>搜索</Button>
       </div>
@@ -198,11 +197,11 @@ export default function StorageEndpointPage() {
                 onSelectionChange={function (s) { setField('credential_provider', s === 'all' ? undefined : s); }}
               >
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                <SelectPopover>
+                <SelectPopover><ListBox aria-label="选项">
                   {channels.map(function (c) {
-                    return <div data-select-item key={c.id}>{c.name}</div>;
+                    return <ListBox.Item key={c.id} id={String(c.id)}>{c.name}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
-                </SelectPopover>
+                </ListBox></SelectPopover>
               </SelectRoot>
               {providerCode && (
                 <SelectRoot
@@ -213,11 +212,11 @@ export default function StorageEndpointPage() {
                   onSelectionChange={function (s) { setField('end_point', s === 'all' ? undefined : s); }}
                 >
                   <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                  <SelectPopover>
+                  <SelectPopover><ListBox aria-label="选项">
                     {visibleSystem.map(function (e) {
-                      return <div data-select-item key={e.id}>{e.name + ' - ' + e.code}</div>;
+                      return <ListBox.Item key={e.id} id={String(e.id)}>{e.name + ' - ' + e.code}<ListBox.ItemIndicator /></ListBox.Item>;
                     })}
-                  </SelectPopover>
+                  </ListBox></SelectPopover>
                 </SelectRoot>
               )}
             </div>

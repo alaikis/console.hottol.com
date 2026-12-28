@@ -6,13 +6,8 @@
 // 本包装件封装命令式调用语义：页面层 useState 控制 open，传 onOk/onCancel/title/content/danger
 
 import { useState } from 'react';
-import {
-  ModalRoot,
-  ModalBody,
-  ModalFooter,
-  ModalContainer,
-  Button,
-} from '@heroui/react';
+import { Button } from '@heroui/react';
+import { ModalRoot, ModalBody, ModalFooter, ModalContainer } from '@/components/Modal';
 
 export function ConfirmDialog({
   open = false,
@@ -45,19 +40,18 @@ export function ConfirmDialog({
         </ModalBody>
         <ModalFooter>
           <Button
-            variant="flat"
+            variant="ghost"
             size="sm"
             onPress={onCancel}
             isDisabled={loading}
-            style={{ color: 'var(--text-secondary, #525252)' }}
           >
             {cancelText}
           </Button>
           <Button
-            color={danger ? 'danger' : 'primary'}
+            variant={danger ? 'danger' : 'primary'}
             size="sm"
             onPress={onOk}
-            isLoading={loading}
+            isPending={loading}
           >
             {okText}
           </Button>

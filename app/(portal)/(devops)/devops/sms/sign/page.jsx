@@ -5,10 +5,9 @@
 // API：merchant/smssignlist / merchant/smssignadmin / merchant/smssignstate / merchant/smsapplist
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
-import {
-  Button, Input, TextArea, Radio, RadioGroup, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContainer,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
+import { Button, Radio, Spinner, Alert, ListBox } from '@heroui/react';
+import { ModalRoot, ModalBody, ModalHeader, ModalContainer } from '@/components/Modal';
+import { Input, TextArea, RadioGroup, SelectRoot, SelectTrigger, SelectValue, SelectPopover } from '@/components/FormControls';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
@@ -206,11 +205,11 @@ export default function SmsSignPage() {
           onSelectionChange={function (s) { setKeyword(function (k) { var n = Object.assign({}, k); if (s === 'all' || !s) delete n.Sms_Apps__Id; else n.Sms_Apps__Id = s; return n; }); }}
         >
           <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-          <SelectPopover>
+          <SelectPopover><ListBox aria-label="选项">
             {apps.map(function (a) {
-              return <div data-select-item key={a.id}>{a.name}</div>;
+              return <ListBox.Item key={a.id} id={String(a.id)}>{a.name}<ListBox.ItemIndicator /></ListBox.Item>;
             })}
-          </SelectPopover>
+          </ListBox></SelectPopover>
         </SelectRoot>
         <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>搜索</Button>
       </div>
@@ -257,27 +256,27 @@ export default function SmsSignPage() {
               </div>
               <SelectRoot label="短信应用" placeholder="请选择短信应用" selectedKey={form.sms_app ? String(form.sms_app) : null} onSelectionChange={function (s) { setField('sms_app', s === 'all' ? undefined : s); }}>
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                <SelectPopover>
+                <SelectPopover><ListBox aria-label="选项">
                   {apps.map(function (a) {
-                    return <div data-select-item key={a.id}>{a.name}</div>;
+                    return <ListBox.Item key={a.id} id={String(a.id)}>{a.name}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
-                </SelectPopover>
+                </ListBox></SelectPopover>
               </SelectRoot>
               <SelectRoot label="签名类型" placeholder="请选择合适的签名类型" selectedKey={form.sign_type === undefined ? null : String(form.sign_type)} onSelectionChange={function (s) { setField('sign_type', s === 'all' ? undefined : s); }}>
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                <SelectPopover>
+                <SelectPopover><ListBox aria-label="选项">
                   {SIGN_TYPES.map(function (t) {
-                    return <div data-select-item key={t.value}>{t.label}</div>;
+                    return <ListBox.Item key={t.value} id={String(t.value)}>{t.label}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
-                </SelectPopover>
+                </ListBox></SelectPopover>
               </SelectRoot>
               <SelectRoot label="文档类型" placeholder="请选择合适的文档类型" selectedKey={form.document_type === undefined ? null : String(form.document_type)} onSelectionChange={function (s) { setField('document_type', s === 'all' ? undefined : s); }}>
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                <SelectPopover>
+                <SelectPopover><ListBox aria-label="选项">
                   {DOC_TYPES.map(function (t) {
-                    return <div data-select-item key={t.value}>{t.label}</div>;
+                    return <ListBox.Item key={t.value} id={String(t.value)}>{t.label}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
-                </SelectPopover>
+                </ListBox></SelectPopover>
               </SelectRoot>
               <Input label="证件图片" placeholder="请输入证件图片 URL（jpeg 格式）" value={form.proof_image || ''} onValueChange={function (v) { setField('proof_image', v); }} />
               <Input label="签名" placeholder="请输入签名" value={form.sign_content || ''} onValueChange={function (v) { setField('sign_content', v); }} isDisabled={!!editCurr.id} />

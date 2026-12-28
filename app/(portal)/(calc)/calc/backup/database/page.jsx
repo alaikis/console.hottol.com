@@ -5,10 +5,9 @@
 // API：biz/bigdata/database/db/backup/plan/list / modify / grant/authorize/list / biz/bigdata/database/db/list / scheduler/group
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
-import {
-  Button, Input, TextArea, Radio, RadioGroup, Checkbox, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
+import { Button, Radio, Spinner, Alert, ListBox } from '@heroui/react';
+import { ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter } from '@/components/Modal';
+import { Input, TextArea, RadioGroup, Checkbox, SelectRoot, SelectTrigger, SelectValue, SelectPopover } from '@/components/FormControls';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { toast } from '@heroui/react';
@@ -222,11 +221,11 @@ export default function DatabaseBackupPage() {
                 onSelectionChange={function (s) { setField('authorize_channel_id', s === 'all' ? undefined : s); }}
               >
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                <SelectPopover>
+                <SelectPopover><ListBox aria-label="选项">
                   {auths.map(function (a) {
-                    return <div data-select-item key={a.id}>{a.name}</div>;
+                    return <ListBox.Item key={a.id} id={String(a.id)}>{a.name}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
-                </SelectPopover>
+                </ListBox></SelectPopover>
               </SelectRoot>
               {availableDbs.length > 0 && (
                 <div>
@@ -262,11 +261,11 @@ export default function DatabaseBackupPage() {
                 onSelectionChange={function (s) { setField('scheduler_group_id', s === 'all' ? undefined : s); }}
               >
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                <SelectPopover>
+                <SelectPopover><ListBox aria-label="选项">
                   {groups.map(function (g) {
-                    return <div data-select-item key={g.id}>{g.title}</div>;
+                    return <ListBox.Item key={g.id} id={String(g.id)}>{g.title}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
-                </SelectPopover>
+                </ListBox></SelectPopover>
               </SelectRoot>
               <Input
                 label="计划规则"

@@ -6,10 +6,9 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import { useSearchParams, useRouter } from 'next/navigation';
-import {
-  Button, Input, TextArea, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
+import { Button, Spinner, Alert, ListBox } from '@heroui/react';
+import { ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter } from '@/components/Modal';
+import { Input, TextArea, SelectRoot, SelectTrigger, SelectValue, SelectPopover } from '@/components/FormControls';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { toast } from '@heroui/react';
@@ -236,11 +235,11 @@ export default function ReportRecordPage() {
           }}
         >
           <SelectTrigger><SelectValue placeholder="请选择模板" /></SelectTrigger>
-          <SelectPopover>
+          <SelectPopover><ListBox aria-label="选项">
             {templates.map(function (t) {
-              return <div data-select-item key={t.id}>{t.name}</div>;
+              return <ListBox.Item key={t.id} id={String(t.id)}>{t.name}<ListBox.ItemIndicator /></ListBox.Item>;
             })}
-          </SelectPopover>
+          </ListBox></SelectPopover>
         </SelectRoot>
         {urlTemplateId && (
           <Button size="sm" variant="light" onPress={clearTemplateFilter}>清除筛选</Button>
@@ -286,11 +285,11 @@ export default function ReportRecordPage() {
                 onSelectionChange={function (s) { setField('template_id', s === 'all' ? undefined : s); }}
               >
                 <SelectTrigger><SelectValue placeholder="请选择模板" /></SelectTrigger>
-                <SelectPopover>
+                <SelectPopover><ListBox aria-label="选项">
                   {templates.map(function (t) {
-                    return <div data-select-item key={t.id}>{t.name}</div>;
+                    return <ListBox.Item key={t.id} id={String(t.id)}>{t.name}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
-                </SelectPopover>
+                </ListBox></SelectPopover>
               </SelectRoot>
               <TextArea
                 label="数据 JSON"

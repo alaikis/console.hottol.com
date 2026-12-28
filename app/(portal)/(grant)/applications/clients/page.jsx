@@ -5,10 +5,9 @@
 // API：grant/clientlist / grant/application/client/modify / grant/application/list / grant/group/list / gant/authorize/generator
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
-import {
-  Button, Input, TextArea, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
+import { Button, Spinner, Alert, ListBox } from '@heroui/react';
+import { ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter } from '@/components/Modal';
+import { Input, TextArea, SelectRoot, SelectTrigger, SelectValue, SelectPopover } from '@/components/FormControls';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
@@ -240,11 +239,11 @@ export default function ClientListPage() {
                 onSelectionChange={function (s) { setField('open_id_group', s === 'all' ? undefined : s); }}
               >
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                <SelectPopover>
+                <SelectPopover><ListBox aria-label="选项">
                   {groups.map(function (g) {
-                    return <div data-select-item key={g.id}>{g.name}</div>;
+                    return <ListBox.Item key={g.id} id={String(g.id)}>{g.name}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
-                </SelectPopover>
+                </ListBox></SelectPopover>
               </SelectRoot>
               <SelectRoot
                 label="所属应用"
@@ -253,11 +252,11 @@ export default function ClientListPage() {
                 onSelectionChange={function (s) { setField('app', s === 'all' ? undefined : s); }}
               >
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                <SelectPopover>
+                <SelectPopover><ListBox aria-label="选项">
                   {apps.map(function (a) {
-                    return <div data-select-item key={a.id}>{a.name}</div>;
+                    return <ListBox.Item key={a.id} id={String(a.id)}>{a.name}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
-                </SelectPopover>
+                </ListBox></SelectPopover>
               </SelectRoot>
               <Input label="登陆校检页" placeholder="请输入登陆校检页..." value={form.ssoUrl || ''} onValueChange={function (v) { setField('ssoUrl', v); }} />
               <Input label="应用着陆页" placeholder="请输入应用着陆页..." value={form.homeUrl || ''} onValueChange={function (v) { setField('homeUrl', v); }} />

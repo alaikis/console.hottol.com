@@ -5,7 +5,9 @@
 // API：eiamGroups（eiam/grouplist）+ eiamGroupAdmin（eiam/groupmodify）
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
-import { Button, Input, Modal, ModalBody, ModalFooter, Alert } from '@heroui/react';
+import { Button, Alert } from '@heroui/react';
+import { Modal, ModalBody, ModalFooter } from '@/components/Modal';
+import { Input } from '@/components/FormControls';
 import { toast } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
@@ -100,7 +102,7 @@ export default function EIamGroupPage() {
           <Button variant="flat" size="sm" onPress={function () { setEditing(null); }}>
             取消
           </Button>
-          <Button color="primary" size="sm" isLoading={saveMutation.isPending} onPress={function () { saveMutation.mutate({ ...form, id: editing.id }); }}>
+          <Button color="primary" size="sm" isPending={saveMutation.isPending} onPress={function () { saveMutation.mutate({ ...form, id: editing.id }); }}>
             保存
           </Button>
         </ModalFooter>

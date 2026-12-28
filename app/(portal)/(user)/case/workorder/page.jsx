@@ -5,10 +5,9 @@
 // API：case/workorder/list / case/workorder/create / case/workorder/detail
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
-import {
-  Button, Input, TextArea, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
+import { Button, Spinner, Alert, ListBox } from '@heroui/react';
+import { ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter } from '@/components/Modal';
+import { Input, TextArea, SelectRoot, SelectTrigger, SelectValue, SelectPopover } from '@/components/FormControls';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { toast } from '@heroui/react';
@@ -163,12 +162,12 @@ export default function CaseWorkOrderPage() {
           onSelectionChange={function (k) { setFilterStatus(k === 'all' ? 'all' : String(k)); setPage(1); }}
         >
           <SelectTrigger><SelectValue placeholder="状态" /></SelectTrigger>
-          <SelectPopover>
-            <div data-select-item>全部状态</div>
+          <SelectPopover><ListBox aria-label="选项">
+            <ListBox.Item id="all" textValue="全部状态">全部状态<ListBox.ItemIndicator /></ListBox.Item>
             {Object.keys(WORKORDER_STATUS).map(function (k) {
-              return <div data-select-item key={k}>{WORKORDER_STATUS[k].label}</div>;
+              return <ListBox.Item key={k} id={String(k)}>{WORKORDER_STATUS[k].label}<ListBox.ItemIndicator /></ListBox.Item>;
             })}
-          </SelectPopover>
+          </ListBox></SelectPopover>
         </SelectRoot>
         <Input
           placeholder="搜索工单..."
@@ -223,11 +222,11 @@ export default function CaseWorkOrderPage() {
                 onSelectionChange={function (s) { setCreateField('category', s === 'all' ? undefined : s); }}
               >
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                <SelectPopover>
+                <SelectPopover><ListBox aria-label="选项">
                   {WORKORDER_CATEGORY.map(function (c) {
-                    return <div data-select-item key={c.value}>{c.label}</div>;
+                    return <ListBox.Item key={c.value} id={String(c.value)}>{c.label}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
-                </SelectPopover>
+                </ListBox></SelectPopover>
               </SelectRoot>
               <TextArea
                 label="详细描述"

@@ -5,10 +5,9 @@
 // API：merchant/smsapplist / merchant/smsappadmin / merchant/specuse/auths / system/form/fields
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
-import {
-  Button, Input, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContainer,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
+import { Button, Spinner, Alert, ListBox } from '@heroui/react';
+import { ModalRoot, ModalBody, ModalHeader, ModalContainer } from '@/components/Modal';
+import { Input, SelectRoot, SelectTrigger, SelectValue, SelectPopover } from '@/components/FormControls';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { toast } from '@heroui/react';
@@ -161,11 +160,11 @@ export default function SmsApplicationPage() {
           onSelectionChange={function (s) { setKeyword(function (k) { var n = Object.assign({}, k); if (s === 'all' || !s) delete n.Graph__Id; else n.Graph__Id = s; return n; }); }}
         >
           <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-          <SelectPopover>
+          <SelectPopover><ListBox aria-label="选项">
             {channels.map(function (c) {
-              return <div data-select-item key={c.id}>{c.name}</div>;
+              return <ListBox.Item key={c.id} id={String(c.id)}>{c.name}<ListBox.ItemIndicator /></ListBox.Item>;
             })}
-          </SelectPopover>
+          </ListBox></SelectPopover>
         </SelectRoot>
         <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>搜索</Button>
       </div>
@@ -211,11 +210,11 @@ export default function SmsApplicationPage() {
                 }}
               >
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                <SelectPopover>
+                <SelectPopover><ListBox aria-label="选项">
                   {channels.map(function (c) {
-                    return <div data-select-item key={c.id}>{c.name}</div>;
+                    return <ListBox.Item key={c.id} id={String(c.id)}>{c.name}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
-                </SelectPopover>
+                </ListBox></SelectPopover>
               </SelectRoot>
               {visibleFields.length > 0 && (
                 <div style={{ borderLeft: '3px solid var(--border, #e8e8e8)', paddingLeft: 12 }}>

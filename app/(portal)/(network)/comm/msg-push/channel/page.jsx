@@ -5,10 +5,9 @@
 // API：message/push/chanenl/list / message/push/chanenl/modify / merchant/specuse/auths（MsgBot）
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
-import {
-  Button, Input, TextArea, Radio, RadioGroup, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
+import { Button, Radio, Spinner, Alert, ListBox } from '@heroui/react';
+import { ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter } from '@/components/Modal';
+import { Input, TextArea, RadioGroup, SelectRoot, SelectTrigger, SelectValue, SelectPopover } from '@/components/FormControls';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { toast } from '@heroui/react';
@@ -209,11 +208,11 @@ export default function MsgPushChannelPage() {
                 onSelectionChange={function (s) { setField('authorize_channel_id', s === 'all' ? undefined : s); setField('sub_channel', undefined); }}
               >
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                <SelectPopover>
+                <SelectPopover><ListBox aria-label="选项">
                   {auths.map(function (a) {
-                    return <div data-select-item key={a.id}>{a.name}</div>;
+                    return <ListBox.Item key={a.id} id={String(a.id)}>{a.name}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
-                </SelectPopover>
+                </ListBox></SelectPopover>
               </SelectRoot>
               <div>
                 <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>推送通道状态</span>
@@ -233,18 +232,19 @@ export default function MsgPushChannelPage() {
                   onSelectionChange={function (s) { setField('sub_channel', s === 'all' ? undefined : s); }}
                 >
                   <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                  <SelectPopover>
+                  <SelectPopover><ListBox aria-label="选项">
                     {subChannels.map(function (c) {
                       return (
-                        <div data-select-item key={c.value}>
+                        <ListBox.Item key={c.value} id={String(c.value)} textValue={c.label}>
                           <div>
                             <strong style={{ fontSize: 13 }}>{'>'} {c.label}</strong>
-                            <div style={{ fontSize: 11, color: 'var(--text-tertiary, #737373)' }}>{c.desc}</div>
+                            <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>{c.desc}</div>
                           </div>
-                        </div>
+                          <ListBox.ItemIndicator />
+                        </ListBox.Item>
                       );
                     })}
-                  </SelectPopover>
+                  </ListBox></SelectPopover>
                 </SelectRoot>
               )}
               <Input label="默认推送帐户" placeholder="默认推送帐户" value={form.primary_sender_account || ''} onValueChange={function (v) { setField('primary_sender_account', v); }} />

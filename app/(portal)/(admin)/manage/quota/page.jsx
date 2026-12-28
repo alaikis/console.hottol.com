@@ -4,7 +4,8 @@
 // 对齐 v1 QuotaList：配额列表 + 搜索 + 分页 + 重置用量（/admin/quota/*）
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
-import { Button, Input, Spinner, Alert } from '@heroui/react';
+import { Button, Spinner, Alert } from '@heroui/react';
+import { Input } from '@/components/FormControls';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';

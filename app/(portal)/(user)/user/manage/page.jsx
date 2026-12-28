@@ -5,7 +5,8 @@
 // API：iam/userlist（HttpPost）+ ResetUserPassword（iam/resetuserpassword）
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
-import { Button, Input, Spinner, Alert } from '@heroui/react';
+import { Button, Spinner, Alert } from '@heroui/react';
+import { Input } from '@/components/FormControls';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';

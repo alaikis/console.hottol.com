@@ -5,10 +5,9 @@
 // API：merchant/ses/account/list / merchant/sesaccountadmin / merchant/sesdomainlist / merchant/sessend
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
-import {
-  Button, Input, TextArea, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
+import { Button, Spinner, Alert, ListBox } from '@heroui/react';
+import { ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter } from '@/components/Modal';
+import { Input, TextArea, SelectRoot, SelectTrigger, SelectValue, SelectPopover } from '@/components/FormControls';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { toast } from '@heroui/react';
@@ -158,11 +157,11 @@ export default function SesAccountPage() {
           onSelectionChange={function (s) { setKeyword(function (k) { var n = Object.assign({}, k); if (s === 'all' || !s) delete n.domain; else n.domain = s; return n; }); }}
         >
           <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-          <SelectPopover>
+          <SelectPopover><ListBox aria-label="选项">
             {domains.map(function (d) {
-              return <div data-select-item key={d.id}>{d.domain ? d.domain + ' - ' + (d.name || '') : String(d.id)}</div>;
+              return <ListBox.Item key={d.id} id={String(d.id)}>{d.domain ? d.domain + ' - ' + (d.name || '') : String(d.id)}<ListBox.ItemIndicator /></ListBox.Item>;
             })}
-          </SelectPopover>
+          </ListBox></SelectPopover>
         </SelectRoot>
         <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>搜索</Button>
       </div>
@@ -204,11 +203,11 @@ export default function SesAccountPage() {
                 onSelectionChange={function (s) { setField('domain', s === 'all' ? undefined : s); }}
               >
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                <SelectPopover>
+                <SelectPopover><ListBox aria-label="选项">
                   {domains.map(function (d) {
-                    return <div data-select-item key={d.id}>{(d.domain ? d.domain : '') + ' - ' + (d.name || '')}</div>;
+                    return <ListBox.Item key={d.id} id={String(d.id)}>{(d.domain ? d.domain : '') + ' - ' + (d.name || '')}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
-                </SelectPopover>
+                </ListBox></SelectPopover>
               </SelectRoot>
               <Input label="发件帐户" placeholder="请输入发件帐户" description="不包含 @domain.com" value={form.email_address || ''} onValueChange={function (v) { setField('email_address', v); }} />
               <Input label="发件人" placeholder="请输入发件人" description="如：洛河集团" value={form.sender || ''} onValueChange={function (v) { setField('sender', v); }} />

@@ -5,10 +5,9 @@
 // API：merchant/sesdomainlist / merchant/sesdomainadmin / merchant/sesdomainattributes / merchant/sesdomainstate / merchant/specuse/auths
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
-import {
-  Button, Input, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
+import { Button, Spinner, Alert, ListBox } from '@heroui/react';
+import { ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter } from '@/components/Modal';
+import { Input, SelectRoot, SelectTrigger, SelectValue, SelectPopover } from '@/components/FormControls';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
@@ -178,11 +177,11 @@ export default function SesDomainPage() {
           onSelectionChange={function (s) { setKeyword(function (k) { var n = Object.assign({}, k); if (s === 'all' || !s) delete n.Graph__Id; else n.Graph__Id = s; return n; }); }}
         >
           <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-          <SelectPopover>
+          <SelectPopover><ListBox aria-label="选项">
             {channels.map(function (c) {
-              return <div data-select-item key={c.id}>{c.name}</div>;
+              return <ListBox.Item key={c.id} id={String(c.id)}>{c.name}<ListBox.ItemIndicator /></ListBox.Item>;
             })}
-          </SelectPopover>
+          </ListBox></SelectPopover>
         </SelectRoot>
         <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>搜索</Button>
       </div>
@@ -224,11 +223,11 @@ export default function SesDomainPage() {
                 onSelectionChange={function (s) { setField('graph', s === 'all' ? undefined : s); }}
               >
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                <SelectPopover>
+                <SelectPopover><ListBox aria-label="选项">
                   {channels.map(function (c) {
-                    return <div data-select-item key={c.id}>{c.name}</div>;
+                    return <ListBox.Item key={c.id} id={String(c.id)}>{c.name}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
-                </SelectPopover>
+                </ListBox></SelectPopover>
               </SelectRoot>
               <Input label="域名" placeholder="请输入你的邮件域名" value={form.domain || ''} onValueChange={function (v) { setField('domain', v); }} />
             </div>

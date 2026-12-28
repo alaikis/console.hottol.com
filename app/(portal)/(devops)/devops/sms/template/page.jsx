@@ -5,10 +5,9 @@
 // API：merchant/smstemplatelist / merchant/smstemplateadmin / merchant/smstemplatestate / merchant/smsapplist
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
-import {
-  Button, Input, TextArea, Radio, RadioGroup, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContainer,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
+import { Button, Radio, Spinner, Alert, ListBox } from '@heroui/react';
+import { ModalRoot, ModalBody, ModalHeader, ModalContainer } from '@/components/Modal';
+import { Input, TextArea, RadioGroup, SelectRoot, SelectTrigger, SelectValue, SelectPopover } from '@/components/FormControls';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
@@ -190,11 +189,11 @@ export default function SmsTemplatePage() {
           onSelectionChange={function (s) { setKeyword(function (k) { var n = Object.assign({}, k); if (s === 'all' || !s) delete n.Sms_Apps__Id; else n.Sms_Apps__Id = s; return n; }); }}
         >
           <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-          <SelectPopover>
+          <SelectPopover><ListBox aria-label="选项">
             {apps.map(function (a) {
-              return <div data-select-item key={a.id}>{a.name}</div>;
+              return <ListBox.Item key={a.id} id={String(a.id)}>{a.name}<ListBox.ItemIndicator /></ListBox.Item>;
             })}
-          </SelectPopover>
+          </ListBox></SelectPopover>
         </SelectRoot>
         <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>搜索</Button>
       </div>
@@ -231,11 +230,11 @@ export default function SmsTemplatePage() {
               <Input label="模板名称" placeholder="请输入短信模板名称" value={form.name || ''} onValueChange={function (v) { setField('name', v); }} />
               <SelectRoot label="短信应用" placeholder="请选择短信应用" selectedKey={form.sms_app ? String(form.sms_app) : null} onSelectionChange={function (s) { setField('sms_app', s === 'all' ? undefined : s); }}>
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                <SelectPopover>
+                <SelectPopover><ListBox aria-label="选项">
                   {apps.map(function (a) {
-                    return <div data-select-item key={a.id}>{a.name}</div>;
+                    return <ListBox.Item key={a.id} id={String(a.id)}>{a.name}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
-                </SelectPopover>
+                </ListBox></SelectPopover>
               </SelectRoot>
               <div>
                 <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>短信类型</span>

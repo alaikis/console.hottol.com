@@ -5,10 +5,9 @@
 // API：inp/clientlist / inp/clientadmin / system/settings（INP 节点）/ inp/cnamesuffix
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
-import {
-  Button, Input, Radio, RadioGroup, Spinner, Alert,
-  ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
-  SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
+import { Button, Radio, Spinner, Alert, ListBox } from '@heroui/react';
+import { ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter } from '@/components/Modal';
+import { Input, RadioGroup, SelectRoot, SelectTrigger, SelectValue, SelectPopover } from '@/components/FormControls';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { toast } from '@heroui/react';
@@ -218,11 +217,11 @@ export default function InpClientPage() {
                 onSelectionChange={function (s) { setField('endpoint', s === 'all' ? undefined : s); }}
               >
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
-                <SelectPopover>
+                <SelectPopover><ListBox aria-label="选项">
                   {settings.map(function (s) {
-                    return <div data-select-item key={s.id}>{s.name}</div>;
+                    return <ListBox.Item key={s.id} id={String(s.id)}>{s.name}<ListBox.ItemIndicator /></ListBox.Item>;
                   })}
-                </SelectPopover>
+                </ListBox></SelectPopover>
               </SelectRoot>
               <Input label="认证用户名" placeholder="认证用户名" description="留空则表示不受限制，仅限 Socks5、Web、HTTP 转发代理" value={form.u || ''} onValueChange={function (v) { setField('u', v); }} />
               <Input label="认证密码" placeholder="认证密码" description="留空则表示不受限制，仅限 Socks5、Web、HTTP 转发代理" value={form.p || ''} onValueChange={function (v) { setField('p', v); }} />

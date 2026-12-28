@@ -5,7 +5,8 @@
 // 管理面凭据缺失时渲染 AdminCredGuard 引导态，不崩溃（AGENTS.md §6）
 import { useState } from 'react';
 import { useQuery } from '@/lib/query';
-import { Button, Input, Spinner, Alert } from '@heroui/react';
+import { Button, Spinner, Alert } from '@heroui/react';
+import { Input } from '@/components/FormControls';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { AdminCredGuard } from '@/components/AdminCredGuard';
