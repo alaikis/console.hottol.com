@@ -437,9 +437,6 @@ export default function HomePage() { useI18nTick();
                 ) : quotaUsage.length === 0 ? (
                   <div className="home-empty is-compact">
                     <span>{i18nText('暂无配额数据')}</span>
-                    <a href="/manage/quota">
-                      <Button size="sm" color="primary">{i18nText('去管理面配置配额')}</Button>
-                    </a>
                   </div>
                 ) : (
                   <div className="home-quota-list">
