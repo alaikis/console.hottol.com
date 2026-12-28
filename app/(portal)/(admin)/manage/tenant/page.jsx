@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
-  Button, Input, TextArea, Radio, Spinner, Alert,
+  Button, Input, TextArea, Radio, RadioGroup, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
   SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
@@ -220,13 +220,13 @@ export default function ManageTenantPage() {
               <Input label="联系电话" placeholder="请输入联系电话" value={form.contact_phone || ''} onValueChange={function (v) { setField('contact_phone', v); }} />
               <div>
                 <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>租户状态</span>
-                <Radio.Group
+                <RadioGroup
                   value={form.status === undefined ? undefined : String(form.status)}
                   onValueChange={function (v) { setField('status', parseInt(v, 10)); }}
                 >
-                  <Radio value="1">启用</Radio>
-                  <Radio value="0">停用</Radio>
-                </Radio.Group>
+                  <Radio value="1"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>启用</Radio.Content></Radio>
+                  <Radio value="0"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>停用</Radio.Content></Radio>
+                </RadioGroup>
               </div>
             </div>
           </ModalBody>

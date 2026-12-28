@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
-  Button, Input, TextArea, Radio, Spinner, Alert,
+  Button, Input, TextArea, Radio, RadioGroup, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
   SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
@@ -206,22 +206,22 @@ export default function InpDomainPage() {
               </SelectRoot>
               <div>
                 <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>解析状态</span>
-                <Radio.Group
+                <RadioGroup
                   value={form.state === undefined ? undefined : String(form.state)}
                   onValueChange={function (v) { setField('state', v === 'true'); }}
                 >
-                  <Radio value="true">可用</Radio>
-                  <Radio value="false">禁用</Radio>
-                </Radio.Group>
+                  <Radio value="true"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>可用</Radio.Content></Radio>
+                  <Radio value="false"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>禁用</Radio.Content></Radio>
+                </RadioGroup>
               </div>
               <Input label="绑定域名" placeholder="绑定域名" value={form.host || ''} onValueChange={function (v) { setField('host', v); }} />
               <div>
                 <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>可用协议</span>
-                <Radio.Group value={form.scheme || undefined} onValueChange={function (v) { setField('scheme', v); }}>
-                  <Radio value="all">所有 http / https</Radio>
-                  <Radio value="http">http</Radio>
-                  <Radio value="https">https</Radio>
-                </Radio.Group>
+                <RadioGroup value={form.scheme || undefined} onValueChange={function (v) { setField('scheme', v); }}>
+                  <Radio value="all"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>所有 http / https</Radio.Content></Radio>
+                  <Radio value="http"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>http</Radio.Content></Radio>
+                  <Radio value="https"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>https</Radio.Content></Radio>
+                </RadioGroup>
               </div>
               <Input label="反向代理目录" placeholder="反向代理目录" description="url 路由，空则为不限制" value={form.location || ''} onValueChange={function (v) { setField('location', v); }} />
               <Input label="内网访问地址" placeholder="内网访问地址" description="例如：192.168.1.11:8080，不包含协议" value={form.target || ''} onValueChange={function (v) { setField('target', v); }} />

@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
-  Button, Input, TextArea, Radio, Spinner, Alert,
+  Button, Input, TextArea, Radio, RadioGroup, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
   SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
@@ -221,13 +221,13 @@ export default function MsgPushConsumerPage() {
               <Input label="目标受众名称" placeholder="目标受众名称" value={form.show_name || ''} onValueChange={function (v) { setField('show_name', v); }} />
               <div>
                 <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>群组受众</span>
-                <Radio.Group
+                <RadioGroup
                   value={form.is_group === undefined ? undefined : String(form.is_group)}
                   onValueChange={function (v) { setField('is_group', v === 'true'); }}
                 >
-                  <Radio value="true">群组</Radio>
-                  <Radio value="false">个人</Radio>
-                </Radio.Group>
+                  <Radio value="true"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>群组</Radio.Content></Radio>
+                  <Radio value="false"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>个人</Radio.Content></Radio>
+                </RadioGroup>
               </div>
               <Input label="目标受众帐户" placeholder="目标受众帐户" value={form.user_name || ''} onValueChange={function (v) { setField('user_name', v); }} />
               <Input label="目标受众唯一 id" placeholder="目标受众唯一 id" value={form.user_unique_id || ''} onValueChange={function (v) { setField('user_unique_id', v); }} />
@@ -246,13 +246,13 @@ export default function MsgPushConsumerPage() {
               </SelectRoot>
               <div>
                 <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>目标受众状态</span>
-                <Radio.Group
+                <RadioGroup
                   value={form.state === undefined ? undefined : String(form.state)}
                   onValueChange={function (v) { setField('state', v === 'true'); }}
                 >
-                  <Radio value="true">可用</Radio>
-                  <Radio value="false">禁用</Radio>
-                </Radio.Group>
+                  <Radio value="true"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>可用</Radio.Content></Radio>
+                  <Radio value="false"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>禁用</Radio.Content></Radio>
+                </RadioGroup>
               </div>
             </div>
           </ModalBody>
@@ -284,16 +284,16 @@ export default function MsgPushConsumerPage() {
               <small style={{ color: 'var(--text-tertiary, #737373)' }}>使用当前通道实时推送信息到用户</small>
               <div>
                 <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>消息类型</span>
-                <Radio.Group
+                <RadioGroup
                   value={testForm.msg_type || undefined}
                   onValueChange={function (v) { setTestForm(function (f) { return Object.assign({}, f, { msg_type: v }); }); }}
                 >
-                  <Radio value="text">文本内容</Radio>
-                  <Radio value="video">视频链接</Radio>
-                  <Radio value="image">图片链接</Radio>
-                  <Radio value="file">文件链接</Radio>
-                  <Radio value="html">HTML</Radio>
-                </Radio.Group>
+                  <Radio value="text"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>文本内容</Radio.Content></Radio>
+                  <Radio value="video"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>视频链接</Radio.Content></Radio>
+                  <Radio value="image"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>图片链接</Radio.Content></Radio>
+                  <Radio value="file"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>文件链接</Radio.Content></Radio>
+                  <Radio value="html"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>HTML</Radio.Content></Radio>
+                </RadioGroup>
               </div>
               <TextArea
                 label="消息内容"

@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
-  Button, Input, TextArea, Radio, Spinner, Alert,
+  Button, Input, TextArea, Radio, RadioGroup, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
   SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
@@ -337,26 +337,26 @@ export default function SchedulerHomePage() {
               </SelectRoot>
               <div>
                 <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>执行任务状态</span>
-                <Radio.Group
+                <RadioGroup
                   value={form.trigger_status === undefined ? undefined : String(form.trigger_status)}
                   onValueChange={function (v) { setField('trigger_status', v === 'true'); }}
                 >
-                  <Radio value="true">可用</Radio>
-                  <Radio value="false">禁用</Radio>
-                </Radio.Group>
+                  <Radio value="true"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>可用</Radio.Content></Radio>
+                  <Radio value="false"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>禁用</Radio.Content></Radio>
+                </RadioGroup>
               </div>
               <TextArea label="任务备注" placeholder="任务备注" value={form.remark || ''} onValueChange={function (v) { setField('remark', v); }} rows={4} />
               <Input label="任务负责人" placeholder="任务负责人" value={form.author || ''} onValueChange={function (v) { setField('author', v); }} />
               <Input label="通知邮箱" placeholder="通知邮箱" value={form.alarm_email || ''} onValueChange={function (v) { setField('alarm_email', v); }} />
               <div>
                 <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>调度类型</span>
-                <Radio.Group
+                <RadioGroup
                   value={form.scheduler_type || undefined}
                   onValueChange={function (v) { setField('scheduler_type', v); }}
                 >
-                  <Radio value="CRON">CRON</Radio>
-                  <Radio value="FIX_RATE">固定速度</Radio>
-                </Radio.Group>
+                  <Radio value="CRON"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>CRON</Radio.Content></Radio>
+                  <Radio value="FIX_RATE"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>固定速度</Radio.Content></Radio>
+                </RadioGroup>
               </div>
               <Input
                 label="调度标准"
@@ -369,35 +369,35 @@ export default function SchedulerHomePage() {
               <TextArea label="任务参数" placeholder="任务参数" value={form.executor_param || ''} onValueChange={function (v) { setField('executor_param', v); }} rows={4} />
               <div>
                 <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>运行模式</span>
-                <Radio.Group value={form.glue_type || undefined} onValueChange={function (v) { setField('glue_type', v); }}>
+                <RadioGroup value={form.glue_type || undefined} onValueChange={function (v) { setField('glue_type', v); }}>
                   {GLUE_TYPES.map(function (t) {
-                    return <Radio key={t.value} value={t.value}>{t.label}</Radio>;
+                    return <Radio key={t.value} value={t.value}><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>{t.label}</Radio.Content></Radio>;
                   })}
-                </Radio.Group>
+                </RadioGroup>
               </div>
               <div>
                 <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>过期策略</span>
-                <Radio.Group value={form.misfire_strategy || undefined} onValueChange={function (v) { setField('misfire_strategy', v); }}>
+                <RadioGroup value={form.misfire_strategy || undefined} onValueChange={function (v) { setField('misfire_strategy', v); }}>
                   {MISFIRE_STRATEGIES.map(function (t) {
-                    return <Radio key={t.value} value={t.value}>{t.label}</Radio>;
+                    return <Radio key={t.value} value={t.value}><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>{t.label}</Radio.Content></Radio>;
                   })}
-                </Radio.Group>
+                </RadioGroup>
               </div>
               <div>
                 <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>阻塞处理策略</span>
-                <Radio.Group value={form.executor_block_strategy || undefined} onValueChange={function (v) { setField('executor_block_strategy', v); }}>
+                <RadioGroup value={form.executor_block_strategy || undefined} onValueChange={function (v) { setField('executor_block_strategy', v); }}>
                   {BLOCK_STRATEGIES.map(function (t) {
-                    return <Radio key={t.value} value={t.value}>{t.label}</Radio>;
+                    return <Radio key={t.value} value={t.value}><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>{t.label}</Radio.Content></Radio>;
                   })}
-                </Radio.Group>
+                </RadioGroup>
               </div>
               <div>
                 <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>调度路由策略</span>
-                <Radio.Group value={form.executor_route_strategy || undefined} onValueChange={function (v) { setField('executor_route_strategy', v); }}>
+                <RadioGroup value={form.executor_route_strategy || undefined} onValueChange={function (v) { setField('executor_route_strategy', v); }}>
                   {ROUTE_STRATEGIES.map(function (t) {
-                    return <Radio key={t.value} value={t.value}>{t.label}</Radio>;
+                    return <Radio key={t.value} value={t.value}><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>{t.label}</Radio.Content></Radio>;
                   })}
-                </Radio.Group>
+                </RadioGroup>
               </div>
               <Input
                 label="任务超时时间"

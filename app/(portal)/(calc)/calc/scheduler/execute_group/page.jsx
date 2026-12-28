@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
-  Button, Input, TextArea, Radio, Spinner, Alert,
+  Button, Input, TextArea, Radio, RadioGroup, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
 } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
@@ -181,34 +181,34 @@ export default function SchedulerExecuteGroupPage() {
               <Input label="分组标题" placeholder="分组标题" value={form.title || ''} onValueChange={function (v) { setField('title', v); }} />
               <div>
                 <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>执行组状态</span>
-                <Radio.Group
+                <RadioGroup
                   value={form.state === undefined ? undefined : String(form.state)}
                   onValueChange={function (v) { setField('state', v === 'true'); }}
                 >
-                  <Radio value="true">可用</Radio>
-                  <Radio value="false">禁用</Radio>
-                </Radio.Group>
+                  <Radio value="true"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>可用</Radio.Content></Radio>
+                  <Radio value="false"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>禁用</Radio.Content></Radio>
+                </RadioGroup>
               </div>
               <div>
                 <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>执行协议</span>
-                <Radio.Group
+                <RadioGroup
                   value={form.type_id ? String(form.type_id) : undefined}
                   onValueChange={function (v) { setField('type_id', parseInt(v, 10)); }}
                 >
                   {settings.map(function (s) {
-                    return <Radio key={s.id} value={String(s.id)}>{s.code}</Radio>;
+                    return <Radio key={s.id} value={String(s.id)}><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>{s.code}</Radio.Content></Radio>;
                   })}
-                </Radio.Group>
+                </RadioGroup>
               </div>
               <div>
                 <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>注册类型</span>
-                <Radio.Group
+                <RadioGroup
                   value={form.address_type === undefined ? undefined : String(form.address_type)}
                   onValueChange={function (v) { setField('address_type', parseInt(v, 10)); }}
                 >
-                  <Radio value="0">自动注册</Radio>
-                  <Radio value="1">手动配置</Radio>
-                </Radio.Group>
+                  <Radio value="0"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>自动注册</Radio.Content></Radio>
+                  <Radio value="1"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>手动配置</Radio.Content></Radio>
+                </RadioGroup>
               </div>
               <TextArea
                 label="执行器地址列表"

@@ -1,10 +1,10 @@
 'use client';
 
-// /user/finance/invoice — 消费记录/发票列表（'use client' + HeroUI + React Query）
-// 对齐 extract/Self/Order/Orders：订单/发票列表 + 状态 + 分页
-// API：order/list（业务面订单列表）
-// 说明：extract routes.js /user/finance/invoice → AsyncOrders（Self/Order/Orders）
+// /user/finance/invoice — 消费记录/订单列表（'use client' + HeroUI + React Query）
+// 对齐 v1 Self/Order/Orders：订单列表 + 交付/支付状态 + 分页
+// API：system/order/list（pageNumber/pageSize）
 import { useState } from 'react';
+import Link from 'next/link';
 import { useQuery } from '@/lib/query';
 import { Alert, Spinner } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
@@ -18,36 +18,42 @@ export default function FinanceInvoicePage() {
   var listQuery = useQuery({
     queryKey: ['orders', page, pageSize],
     queryFn: function () {
-      return HttpPost('order/list', { page: page, pageSize: pageSize });
+      return HttpPost('system/order/list', { pageNumber: page, pageSize: pageSize });
     },
   });
 
   var orders = (listQuery.data && listQuery.data.data && listQuery.data.data.data) || [];
   var total = (listQuery.data && listQuery.data.data && listQuery.data.data.total) || 0;
 
-  var statusText = function (v) {
-    switch (v) {
-      case 1: case 'paid': return { text: '已支付', color: 'var(--success, #16a34a)' };
-      case 2: case 'unpaid': return { text: '未支付', color: 'var(--warning, #d97706)' };
-      case 3: case 'refunded': return { text: '已退款', color: 'var(--info, #2563eb)' };
-      case 4: case 'cancelled': return { text: '已取消', color: 'var(--text-tertiary, #737373)' };
-      default: return { text: v ? String(v) : '-', color: 'var(--text-tertiary, #737373)' };
-    }
-  };
-
   var columns = [
-    { key: 'order_no', title: '订单号', render: function (v) {
-        return v ? <span style={{ fontFamily: 'monospace', fontSize: 13 }}>{v}</span> : '-';
+    { key: 'orderId', title: '订单号', render: function (v) {
+        return v ? <span style={{ fontFamily: 'monospace', fontSize: 12 }}>{String(v)}</span> : '-';
       } },
-    { key: 'product_name', title: '商品/服务', render: function (v) { return v || '-' } },
-    { key: 'amount', title: '金额（元）', render: function (v) {
-        return v !== undefined && v !== null ? Number(v).toFixed(2) : '-';
+    { key: 'transaction', title: '交易流水', render: function (v) {
+        if (!v) return <span style={{ color: 'var(--warning)' }}>尚未结算</span>;
+        return <span style={{ fontFamily: 'monospace', fontSize: 12 }}>{v.id || '-'}</span>;
       } },
-    { key: 'status', title: '状态', render: function (v) {
-        var s = statusText(v);
-        return <span style={{ color: s.color }}>{s.text}</span>;
+    { key: 'fulfill', title: '订单交付', render: function (v, row) {
+        if (!row || !row.transaction) return <span style={{ color: 'var(--text-tertiary)' }}>待结算</span>;
+        return (
+          <span style={{ color: v ? 'var(--success)' : 'var(--danger)' }}>
+            {v ? '已交付' : '未交付'}
+          </span>
+        );
       } },
-    { key: 'created_at', title: '下单时间', render: function (v) { return v ? String(v) : '-' } },
+    { key: 'create_at', title: '下单时间', render: function (v) {
+        if (!v) return '-';
+        var dd = new Date(v);
+        return isNaN(dd.getTime()) ? String(v) : dd.toLocaleString();
+      } },
+    { key: 'actions', title: '操作', render: function (v, row) {
+        if (!row || row.transaction) return '-';
+        return (
+          <Link href={'/user/finance/recharge/' + encodeURIComponent(row.orderId)} prefetch={false} style={{ color: 'var(--accent)' }}>
+            立即结算
+          </Link>
+        );
+      } },
   ];
 
   return (
@@ -68,6 +74,7 @@ export default function FinanceInvoicePage() {
             loading={listQuery.isFetching}
             pagination={false}
             title="订单列表"
+            rowKey="orderId"
           />
           {total > pageSize && (
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0' }}>
@@ -78,7 +85,7 @@ export default function FinanceInvoicePage() {
               >
                 上一页
               </button>
-              <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary, #525252)' }}>
+              <span style={{ alignSelf: 'center', fontSize: 13, color: 'var(--text-secondary)' }}>
                 第 {page} 页 / 共 {Math.ceil(total / pageSize)} 页
               </span>
               <button
@@ -99,10 +106,10 @@ export default function FinanceInvoicePage() {
 function pageBtn() {
   return {
     padding: '6px 12px',
-    border: '1px solid var(--border, #d4d4d4)',
-    borderRadius: 6,
-    background: 'var(--bg-primary, #fff)',
-    color: 'var(--text-secondary, #525252)',
+    border: '1px solid var(--border)',
+    borderRadius: 7,
+    background: 'var(--surface)',
+    color: 'var(--text-secondary)',
     cursor: 'pointer',
     fontSize: 13,
   };

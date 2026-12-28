@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
-  Button, Input, TextArea, Radio, Spinner, Alert,
+  Button, Input, TextArea, Radio, RadioGroup, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
   SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
@@ -375,14 +375,14 @@ export default function GrantListPage() {
                   return (
                     <div key={f.field}>
                       <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>{f.name}</span>
-                      <Radio.Group
+                      <RadioGroup
                         value={fieldVal !== undefined ? String(fieldVal) : null}
                         onValueChange={function (v) { setProp(f.field, v); }}
                       >
                         {fixValues.map(function (v, idx) {
-                          return <Radio key={idx} value={String(v.value)}>{v.key}</Radio>;
+                          return <Radio key={idx} value={String(v.value)}><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>{v.key}</Radio.Content></Radio>;
                         })}
-                      </Radio.Group>
+                      </RadioGroup>
                     </div>
                   );
                 }
@@ -390,13 +390,13 @@ export default function GrantListPage() {
                   return (
                     <div key={f.field}>
                       <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>{f.name}</span>
-                      <Radio.Group
+                      <RadioGroup
                         value={fieldVal === undefined || fieldVal === null ? null : String(fieldVal)}
                         onValueChange={function (v) { setProp(f.field, v === 'true'); }}
                       >
-                        <Radio value="true">是</Radio>
-                        <Radio value="false">否</Radio>
-                      </Radio.Group>
+                        <Radio value="true"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>是</Radio.Content></Radio>
+                        <Radio value="false"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>否</Radio.Content></Radio>
+                      </RadioGroup>
                     </div>
                   );
                 }

@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
-  Button, Input, TextArea, Radio, Spinner, Alert,
+  Button, Input, TextArea, Radio, RadioGroup, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer,
   SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
@@ -247,13 +247,13 @@ export default function SmsSignPage() {
               <Input label="签名名称" placeholder="请输入签名名称" value={form.name || ''} onValueChange={function (v) { setField('name', v); }} />
               <div>
                 <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>签名使用区域</span>
-                <Radio.Group
+                <RadioGroup
                   value={form.domestic === undefined ? undefined : String(form.domestic)}
                   onValueChange={function (v) { setField('domestic', v === 'true'); }}
                 >
-                  <Radio value="true">中国大陆</Radio>
-                  <Radio value="false">海外（中国大陆之外）</Radio>
-                </Radio.Group>
+                  <Radio value="true"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>中国大陆</Radio.Content></Radio>
+                  <Radio value="false"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>海外（中国大陆之外）</Radio.Content></Radio>
+                </RadioGroup>
               </div>
               <SelectRoot label="短信应用" placeholder="请选择短信应用" selectedKey={form.sms_app ? String(form.sms_app) : null} onSelectionChange={function (s) { setField('sms_app', s === 'all' ? undefined : s); }}>
                 <SelectTrigger><SelectValue placeholder="请选择" /></SelectTrigger>
@@ -283,13 +283,13 @@ export default function SmsSignPage() {
               <Input label="签名" placeholder="请输入签名" value={form.sign_content || ''} onValueChange={function (v) { setField('sign_content', v); }} isDisabled={!!editCurr.id} />
               <div>
                 <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>签名用途</span>
-                <Radio.Group
+                <RadioGroup
                   value={form.is_self_method === undefined ? undefined : String(form.is_self_method)}
                   onValueChange={function (v) { setField('is_self_method', v === 'true'); }}
                 >
-                  <Radio value="true">自用</Radio>
-                  <Radio value="false">他用</Radio>
-                </Radio.Group>
+                  <Radio value="true"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>自用</Radio.Content></Radio>
+                  <Radio value="false"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>他用</Radio.Content></Radio>
+                </RadioGroup>
               </div>
               <Input label="委托书" placeholder="请输入委托书图片 URL（选填）" value={form.commission_image || ''} onValueChange={function (v) { setField('commission_image', v); }} />
               <TextArea label="备注" placeholder="请输入备注（选填）" value={form.remark || ''} onValueChange={function (v) { setField('remark', v); }} rows={3} />

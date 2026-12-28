@@ -21,15 +21,13 @@ export default function UserManagePage() {
   var [pageSize, setPageSize] = useState(10);
   var confirm = useConfirm();
 
-  // 用户列表（对齐 extract Users GetTable → iam/userlist）
+  // 用户列表（对齐 v1 Users GetTable → iam/userlist；分页参数用 pageNumber/pageSize，搜索用 name__icontains）
   var listQuery = useQuery({
     queryKey: ['userlist', keyword, page, pageSize],
     queryFn: function () {
-      return HttpPost('iam/userlist', {
-        keyword: keyword,
-        page: page,
-        pageSize: pageSize,
-      });
+      var para = { pageNumber: page, pageSize: pageSize };
+      if (keyword && String(keyword).trim()) para.name__icontains = String(keyword).trim();
+      return HttpPost('iam/userlist', para);
     },
   });
 
@@ -42,11 +40,12 @@ export default function UserManagePage() {
       return apis.ResetUserPassword(userId);
     },
     onSuccess: function (res) {
-      if (res.data && res.data.code === 200) {
-        toast('密码已重置', { variant: 'success' });
+      var inner = res && res.data && res.data.data;
+      if (res && res.data && res.data.code === 200 && inner && inner.code === 200) {
+        toast(inner.password ? '密码已重置：' + inner.password : '密码已重置', { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['userlist'] });
       } else {
-        toast((res.data && res.data.msg) || '重置失败', { variant: 'error' });
+        toast((inner && inner.msg) || (res && res.data && res.data.msg) || '重置失败', { variant: 'error' });
       }
       confirm.close();
     },

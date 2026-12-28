@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
-  Button, Input, Radio, Spinner, Alert,
+  Button, Input, Radio, RadioGroup, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
   SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
@@ -155,14 +155,14 @@ export default function StorageBucketsPage() {
               />
               <div>
                 <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>访问权限</span>
-                <Radio.Group
+                <RadioGroup
                   value={form.authority || undefined}
                   onValueChange={function (v) { setField('authority', v); }}
                 >
                   {AUTHORITIES.map(function (a) {
-                    return <Radio key={a.value} value={a.value}>{a.label}</Radio>;
+                    return <Radio key={a.value} value={a.value}><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>{a.label}</Radio.Content></Radio>;
                   })}
-                </Radio.Group>
+                </RadioGroup>
               </div>
               <SelectRoot
                 label="节点"

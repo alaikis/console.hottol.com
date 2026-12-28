@@ -21,29 +21,40 @@ export default function FinanceRechargePage() {
   var [amount, setAmount] = useState('');
   var [paying, setPaying] = useState(false);
 
-  // 订单详情（对齐 extract Recharge 取 orderId 拉详情）
+  // 订单详情（对齐 v1 Recharge → system/order/detail，参数 orderId）
   var detailQuery = useQuery({
     queryKey: ['orderDetail', orderId],
     enabled: !!orderId,
     queryFn: function () {
-      return HttpPost('order/detail', { order_id: orderId });
+      return HttpPost('system/order/detail', { orderId: orderId });
     },
   });
 
   var detail = (detailQuery.data && detailQuery.data.data) || null;
 
-  // 提交充值（对齐 extract Recharge submit → order/recharge）
+  // 支付方式列表（对齐 v1 GetPayment → system/payment/method）
+  var paymentsQuery = useQuery({
+    queryKey: ['paymentMethods'],
+    queryFn: function () {
+      return HttpPost('system/payment/method', {});
+    },
+  });
+  var payments = (paymentsQuery.data && paymentsQuery.data.data) || [];
+  var [paymentId, setPaymentId] = useState('');
+
+  // 提交充值（对齐 v1 Handle → system/order/cart/recharge，参数 orderId + payment）
   var rechargeMutation = useMutation({
     mutationFn: function (payload) {
-      return HttpPost('order/recharge', payload);
+      return HttpPost('system/order/cart/recharge', payload);
     },
     onSuccess: function (res) {
       setPaying(false);
-      if (res.data && res.data.code === 200) {
+      var inner = res && res.data && res.data.data;
+      if (res && res.data && res.data.code === 200 && inner && inner.code === 200) {
         toast('充值提交成功', { variant: 'success' });
         queryClient.invalidateQueries({ queryKey: ['orderDetail'] });
       } else {
-        toast((res.data && res.data.msg) || '充值失败', { variant: 'error' });
+        toast((inner && inner.msg) || (res && res.data && res.data.msg) || '充值失败', { variant: 'error' });
       }
       confirm.close();
     },
@@ -65,8 +76,13 @@ export default function FinanceRechargePage() {
       title: '确认充值',
       content: '确认充值 ' + amt + ' 元？',
       onOk: function () {
+        var payId = paymentId || (payments[0] && (payments[0].id || payments[0].Id));
+        if (!payId) {
+          toast('请选择支付方式', { variant: 'warning' });
+          return;
+        }
         setPaying(true);
-        rechargeMutation.mutate({ order_id: orderId, amount: amt });
+        rechargeMutation.mutate({ orderId: orderId, payment: Number(payId) || payId });
       },
       onCancel: confirm.close,
     });
@@ -93,10 +109,10 @@ export default function FinanceRechargePage() {
               <h3 style={{ margin: '0 0 12px', fontSize: 15 }}>订单信息</h3>
               {detail ? (
                 <div style={{ display: 'grid', gap: 8, fontSize: 14, color: 'var(--text-secondary, #525252)' }}>
-                  <Row label="订单号" value={detail.order_no || detail.id || orderId} />
-                  <Row label="商品" value={detail.product_name || '-'} />
-                  <Row label="金额" value={detail.amount !== undefined ? Number(detail.amount).toFixed(2) + ' 元' : '-'} />
-                  <Row label="状态" value={detail.status || '-'} />
+                  <Row label="订单号" value={detail.orderId || orderId} />
+                  <Row label="交易流水" value={detail.transaction ? (detail.transaction.id || '-') : '尚未结算'} />
+                  <Row label="订单交付" value={detail.fulfill ? '已交付' : '未交付'} />
+                  <Row label="下单时间" value={detail.create_at ? new Date(detail.create_at).toLocaleString() : '-'} />
                 </div>
               ) : (
                 <p style={{ margin: 0, color: 'var(--text-tertiary, #737373)' }}>暂无订单信息</p>
@@ -108,6 +124,31 @@ export default function FinanceRechargePage() {
           <Card>
             <CardContent>
               <h3 style={{ margin: '0 0 12px', fontSize: 15 }}>充值</h3>
+              <div style={{ marginBottom: 12 }}>
+                <label style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>
+                  支付方式
+                </label>
+                <select
+                  value={paymentId || (payments[0] ? String(payments[0].id || payments[0].Id) : '')}
+                  onChange={function (e) { setPaymentId(e.target.value); }}
+                  style={{
+                    width: '100%',
+                    height: 36,
+                    padding: '0 10px',
+                    borderRadius: 8,
+                    border: '1px solid var(--field-border)',
+                    background: 'var(--field-background)',
+                    color: 'var(--field-foreground)',
+                    fontSize: 13,
+                  }}
+                >
+                  {payments.length === 0 && <option value="">暂无可用支付方式</option>}
+                  {payments.map(function (p) {
+                    var v = String(p.id || p.Id);
+                    return <option key={v} value={v}>{p.name || p.Name || ('支付方式 ' + v)}</option>;
+                  })}
+                </select>
+              </div>
               <Input
                 label="充值金额（元）"
                 placeholder="请输入充值金额"

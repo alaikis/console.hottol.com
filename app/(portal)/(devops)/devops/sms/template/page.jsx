@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
-  Button, Input, TextArea, Radio, Spinner, Alert,
+  Button, Input, TextArea, Radio, RadioGroup, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer,
   SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
@@ -239,14 +239,14 @@ export default function SmsTemplatePage() {
               </SelectRoot>
               <div>
                 <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>短信类型</span>
-                <Radio.Group
+                <RadioGroup
                   value={form.sms_type === undefined ? undefined : String(form.sms_type)}
                   onValueChange={function (v) { setField('sms_type', parseInt(v, 10)); }}
                 >
                   {SMS_TYPES.map(function (t) {
-                    return <Radio key={t.value} value={String(t.value)}>{t.label}</Radio>;
+                    return <Radio key={t.value} value={String(t.value)}><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>{t.label}</Radio.Content></Radio>;
                   })}
-                </Radio.Group>
+                </RadioGroup>
               </div>
               <TextArea
                 label="短信模板"

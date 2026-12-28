@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import {
-  Button, Input, Radio, Spinner, Alert,
+  Button, Input, Radio, RadioGroup, Spinner, Alert,
   ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter,
   SelectRoot, SelectTrigger, SelectValue, SelectPopover, } from '@heroui/react';
 import { DataGrid } from '@/components/DataGrid';
@@ -192,11 +192,11 @@ export default function InpPortPage() {
               <Input label="转发备注" placeholder="转发备注" value={form.remark || ''} onValueChange={function (v) { setField('remark', v); }} />
               <div>
                 <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>隧道类型</span>
-                <Radio.Group value={form.type || undefined} onValueChange={function (v) { setField('type', v); }}>
+                <RadioGroup value={form.type || undefined} onValueChange={function (v) { setField('type', v); }}>
                   {TUNNEL_TYPES.map(function (t) {
-                    return <Radio key={t.value} value={t.value}>{t.label}</Radio>;
+                    return <Radio key={t.value} value={t.value}><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>{t.label}</Radio.Content></Radio>;
                   })}
-                </Radio.Group>
+                </RadioGroup>
               </div>
               <SelectRoot
                 label="绑定客户端"
@@ -213,13 +213,13 @@ export default function InpPortPage() {
               </SelectRoot>
               <div>
                 <span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>规则可用</span>
-                <Radio.Group
+                <RadioGroup
                   value={form.state === undefined ? undefined : String(form.state)}
                   onValueChange={function (v) { setField('state', v === 'true'); }}
                 >
-                  <Radio value="true">可用</Radio>
-                  <Radio value="false">禁用</Radio>
-                </Radio.Group>
+                  <Radio value="true"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>可用</Radio.Content></Radio>
+                  <Radio value="false"><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control>禁用</Radio.Content></Radio>
+                </RadioGroup>
               </div>
               <Input label="本地端口" placeholder="例如：127.0.0.1:8080" description="例如：127.0.0.1:8080" value={form.target || ''} onValueChange={function (v) { setField('target', v); }} />
               <Input
