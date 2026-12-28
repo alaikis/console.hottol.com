@@ -52,7 +52,7 @@ export function DataGrid({
     : dataSource;
 
   return (
-    <Card {...rest}>
+    <Card className="surface-panel" {...rest}>
       {(title || toolbar) && (
         <div
           style={{

@@ -12,7 +12,7 @@ export const metadata = {
 // children 为路由组 (public)/(portal)/(dev)/(user)/(admin) 渲染出口
 export default function RootLayout({ children }) {
   return (
-    <html lang="zh-CN">
+    <html lang="zh-CN" className="dark" data-theme="dark">
       <head>
         <Script
           src="/vendor/laker-translation.iife.js"

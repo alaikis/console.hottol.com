@@ -106,9 +106,15 @@ export default function HomePage() {
   var balanceState = dashboardQuery.isLoading ? 'loading' : (dashboardQuery.isError ? 'fail' : (isSuper ? 'ok' : 'skip'));
 
   // 服务分组（对齐 v1 renderServiceGroups：按 group 分组，未分组归「其他服务」）
+  // 已删除功能（翻译服务 /ai/translate、工作流 /biz/flow）不再展示
+  var REMOVED_MENU_PREFIXES = ['/ai/translate', '/biz/flow'];
+  var isRemovedMenu = function (m) {
+    var href = (m && (m.redirect_url || m.router)) || '';
+    return REMOVED_MENU_PREFIXES.some(function (p) { return href.indexOf(p) === 0; });
+  };
   var groups = function () {
     var parentMenus = menuList.filter(function (m) { return m.level === 1; });
-    var level2Menus = menuList.filter(function (m) { return m.level === 2; });
+    var level2Menus = menuList.filter(function (m) { return m.level === 2 && !isRemovedMenu(m); });
     var groupMap = {};
     parentMenus.forEach(function (p) { groupMap[p.id] = p; });
     var groupedServices = {};
@@ -131,9 +137,9 @@ export default function HomePage() {
   var serviceGroups = groups();
 
   var cardStyle = {
-    border: '1px solid var(--border, #e8e8e8)',
-    borderRadius: 'var(--radius, 8px)',
-    background: 'var(--bg, #fff)',
+    border: '1px solid var(--border)',
+    borderRadius: 'var(--radius-lg)',
+    background: 'var(--surface)',
   };
 
   // 统计卡片
@@ -146,13 +152,13 @@ export default function HomePage() {
   ];
 
   return (
-    <div style={{ padding: 'var(--space-lg, 24px)', maxWidth: 1200, margin: '0 auto' }}>
+    <div style={{ padding: '24px 28px 40px', maxWidth: 1280, margin: '0 auto' }}>
       {/* 欢迎区 */}
       <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontSize: 24, fontWeight: 700, margin: 0, color: 'var(--text-primary, #171717)' }}>
+        <h1 style={{ fontSize: 22, fontWeight: 600, letterSpacing: '-0.02em', margin: 0, color: 'var(--text-primary)' }}>
           工作台
         </h1>
-        <div style={{ marginTop: 6, color: 'var(--text-tertiary, #737373)', fontSize: 13 }}>
+        <div style={{ marginTop: 6, color: 'var(--text-tertiary)', fontSize: 13 }}>
           {user.nickName || (auth && auth.claims && auth.claims.User) || '用户'}
           {isSuper ? ' · 超级管理员' : ''}
         </div>
@@ -166,11 +172,11 @@ export default function HomePage() {
               flex: 1, minWidth: 160, padding: 'var(--space-md, 16px)',
               ...cardStyle,
             }}>
-              <div style={{ fontSize: 12, color: 'var(--text-tertiary, #737373)' }}>{c.label}</div>
-              <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--text-primary, #171717)', marginTop: 4 }}>
+              <div style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>{c.label}</div>
+              <div style={{ fontSize: 26, fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--text-primary)', marginTop: 6 }}>
                 {c.value}
               </div>
-              <div style={{ fontSize: 11, color: 'var(--text-tertiary, #737373)', marginTop: 2 }}>{c.sub}</div>
+              <div style={{ fontSize: 11, color: 'var(--text-tertiary)', marginTop: 2 }}>{c.sub}</div>
             </div>
           );
         })}
@@ -274,7 +280,7 @@ export default function HomePage() {
                   {group.children.map(function (child) {
                     var href = child.redirect_url || child.router;
                     return (
-                      <Link key={child.id} href={href} style={{ textDecoration: 'none' }}>
+                      <Link key={child.id} href={href} prefetch={false} style={{ textDecoration: 'none' }}>
                         <div style={{
                           padding: '8px 12px', borderRadius: 'var(--radius, 8px)',
                           border: '1px solid var(--border, #e8e8e8)', background: 'var(--bg, #fff)',

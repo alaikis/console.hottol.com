@@ -1,9 +1,6 @@
 'use client';
 
-// PageHeader — 页面标题 + 操作区包装件（替代 antd @ant-design/pro-layout 的 PageHeader）
-// 57 页重写时 import PageHeader 替代 antd <PageHeader title onBack actions />
-// 线性布局：标题居左、操作区居右，墨黑商务 token（unslop 克制风格）
-
+// PageHeader — 页面标题 + 操作区包装件（Linear 科技简约风）
 import { Button } from '@heroui/react';
 
 export function PageHeader({
@@ -15,43 +12,26 @@ export function PageHeader({
   ...rest
 }) {
   return (
-    <div
-      style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        padding: 'var(--space-lg, 24px)',
-        paddingBottom: 'var(--space-md, 16px)',
-        borderBottom: '1px solid var(--border, #d4d4d4)',
-        marginBottom: 'var(--space-md, 16px)',
-      }}
-      {...rest}
-    >
+    <div className="page-header" {...rest}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm, 8px)' }}>
         {onBack && (
           <Button
             variant="light"
             size="sm"
             onPress={onBack}
-            style={{ color: 'var(--text-secondary, #525252)' }}
+            style={{ color: 'var(--text-secondary)' }}
           >
             ← 返回
           </Button>
         )}
         <div>
-          <h1 style={{ margin: 0, fontSize: 'var(--font-size-xl, 20px)', color: 'var(--text-primary, #171717)' }}>
-            {title}
-          </h1>
-          {subTitle && (
-            <p style={{ margin: '4px 0 0', fontSize: 'var(--font-size-sm, 12px)', color: 'var(--text-tertiary, #737373)' }}>
-              {subTitle}
-            </p>
-          )}
+          <h1 className="page-header-title">{title}</h1>
+          {subTitle && <p className="page-header-subtitle">{subTitle}</p>}
         </div>
       </div>
 
       {(actions || children) && (
-        <div style={{ display: 'flex', gap: 'var(--space-sm, 8px)', alignItems: 'center' }}>
+        <div className="page-header-actions">
           {actions}
           {children}
         </div>

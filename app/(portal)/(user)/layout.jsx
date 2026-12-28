@@ -22,35 +22,18 @@ function UserSidebar() {
   };
 
   return (
-    <aside
-      style={{
-        width: 'var(--sidebar-width, 220px)',
-        background: 'var(--sidebar-bg, #fff)',
-        borderRight: '1px solid var(--border, #d4d4d4)',
-        minHeight: 'calc(100vh - var(--header-height, 56px))',
-        padding: 'var(--space-lg, 24px) var(--space-sm, 8px)',
-      }}
-    >
-      <h2 style={{ fontWeight: 'bold', margin: '0 12px 8px', fontSize: 14, color: 'var(--text-secondary, #525252)' }}>
+    <aside className="portal-sidebar">
+      <h2 className="portal-sidebar-title">
         用户中心
       </h2>
-      <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+      <ul className="portal-nav-list">
         {USER_MENU.map(function (item) {
           var active = isActive(item.href);
           return (
             <li key={item.key}>
               <Link
                 href={item.href}
-                style={{
-                  display: 'block',
-                  padding: '8px 12px',
-                  color: active ? 'var(--primary, #1a1a1a)' : 'var(--text-secondary, #525252)',
-                  fontWeight: active ? 600 : 400,
-                  background: active ? 'var(--bg-secondary, #fafafa)' : 'transparent',
-                  borderLeft: active ? '3px solid var(--primary, #1a1a1a)' : '3px solid transparent',
-                  textDecoration: 'none',
-                  fontSize: 14,
-                }}
+                className={active ? 'portal-nav-link is-active' : 'portal-nav-link'}
               >
                 {item.label}
               </Link>
@@ -64,13 +47,15 @@ function UserSidebar() {
 
 export default function UserLayout({ children }) {
   return (
-    <div style={{ flex: 1, minWidth: 0, display: 'flex' }}>
+    <div className="portal-body">
       <UserSidebar />
-      <main style={{ flex: 1, minWidth: 0, padding: 'var(--space-lg, 24px)' }}>
-        <Suspense fallback={<div style={{ padding: 24, background: 'var(--bg-tertiary, #f5f5f5)' }} />}>
+      <main className="portal-main">
+      <div className="portal-content">
+        <Suspense fallback={<div className="portal-loading" />}>
           {children}
         </Suspense>
-      </main>
+      </div>
+    </main>
     </div>
   );
 }

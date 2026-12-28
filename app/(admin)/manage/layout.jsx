@@ -42,23 +42,15 @@ function ManageSidebar() {
   };
 
   return (
-    <aside
-      style={{
-        width: 'var(--sidebar-width, 220px)',
-        background: 'var(--sidebar-bg, #fff)',
-        borderRight: '1px solid var(--border, #d4d4d4)',
-        minHeight: 'calc(100vh - var(--header-height, 56px))',
-        padding: 'var(--space-lg, 24px) var(--space-sm, 8px)',
-      }}
-    >
-      <h2 style={{ fontWeight: 'bold', margin: '0 12px 8px', fontSize: 14, color: 'var(--text-secondary, #525252)' }}>
+    <aside className="portal-sidebar">
+      <h2 className="portal-sidebar-title">
         平台管理
       </h2>
-      <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+      <ul className="portal-nav-list">
         {MANAGE_MENU.map(function (group) {
           return (
-            <li key={group.key} style={{ marginBottom: 8 }}>
-              <div style={{ padding: '6px 12px', fontSize: 12, color: 'var(--text-tertiary, #737373)', fontWeight: 600 }}>
+            <li key={group.key} className="portal-nav-group">
+              <div className="portal-nav-label">
                 {group.label}
               </div>
               {group.children.map(function (item) {
@@ -67,16 +59,7 @@ function ManageSidebar() {
                   <Link
                     key={item.key}
                     href={item.href}
-                    style={{
-                      display: 'block',
-                      padding: '6px 12px 6px 20px',
-                      color: active ? 'var(--primary, #1a1a1a)' : 'var(--text-secondary, #525252)',
-                      fontWeight: active ? 600 : 400,
-                      background: active ? 'var(--bg-secondary, #fafafa)' : 'transparent',
-                      borderLeft: active ? '3px solid var(--primary, #1a1a1a)' : '3px solid transparent',
-                      textDecoration: 'none',
-                      fontSize: 13,
-                    }}
+                    className={active ? 'portal-nav-link is-active' : 'portal-nav-link'}
                   >
                     {item.label}
                   </Link>
@@ -92,13 +75,15 @@ function ManageSidebar() {
 
 export default function ManageLayout({ children }) {
   return (
-    <div style={{ flex: 1, minWidth: 0, display: 'flex' }}>
+    <div className="portal-body">
       <ManageSidebar />
-      <main style={{ flex: 1, minWidth: 0, padding: 'var(--space-lg, 24px)' }}>
-        <Suspense fallback={<div style={{ padding: 24, background: 'var(--bg-tertiary, #f5f5f5)' }} />}>
+      <main className="portal-main">
+      <div className="portal-content">
+        <Suspense fallback={<div className="portal-loading" />}>
           {children}
         </Suspense>
-      </main>
+      </div>
+    </main>
     </div>
   );
 }

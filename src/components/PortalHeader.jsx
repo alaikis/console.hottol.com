@@ -1,12 +1,12 @@
 "use client";
 
-// PortalHeader — 共享 Header 壳（线性布局 + 墨黑商务 token）
+// PortalHeader — Linear 式科技简约风共享 Header 壳（发丝边框/磨砂暗栏）
 // 由 (portal)/layout.jsx 渲染；用户块 + 语言切换 + 登出
 // 客户端组件（HeroUI Dropdown/Avatar/Menu），避免跨 RSC 边界序列化
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Avatar, Dropdown, Menu, Button, toast } from "@heroui/react";
+import { Avatar, Dropdown, Label, Button, toast } from "@heroui/react";
 import { useAuth } from "@/lib/auth";
 import { clearSsoRedirectGuard } from "@/lib/request";
 import { useLakerI18n } from "@/app/providers";
@@ -38,85 +38,60 @@ export function PortalHeader() {
   };
 
   return (
-    <header
-      style={{
-        height: "var(--header-height, 56px)",
-        background: "var(--header-bg, #1a1a1a)",
-        borderBottom: "1px solid var(--border, #2a2a2a)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        padding: "0 20px",
-        color: "var(--text-primary, #fafafa)",
-        position: "sticky",
-        top: 0,
-        zIndex: 50,
-      }}
-    >
+    <header className="portal-header">
       {/* 品牌区 */}
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <Link href="/" style={{ color: "inherit", textDecoration: "none" }}>
-          <span style={{ fontSize: 16, fontWeight: 600, letterSpacing: 0.5 }}>
-            HOTTOL
-          </span>
-        </Link>
-        <span style={{ color: "var(--text-tertiary, #737373)", fontSize: 13 }}>
-          IAM 门户
-        </span>
-      </div>
+      <Link href="/" className="portal-brand">
+        <span className="portal-brand-mark">H</span>
+        <span className="portal-brand-name">HOTTOL</span>
+        <span className="portal-brand-sub">IAM Portal</span>
+      </Link>
 
       {/* 右侧：语言 + 用户块 */}
-      <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+      <div className="portal-header-actions">
         <Button
           size="sm"
           variant="light"
+          className="portal-header-btn"
           onClick={function () {
             // 语言切换入口（Laker i18n：写 lanCode + setLocale）
             var next = i18n && i18n.locale === "zh_CN" ? "en_US" : "zh_CN";
             switchLocale(next);
           }}
-          style={{ color: "var(--text-secondary, #a3a3a3)" }}
         >
           {localeLabel()}
         </Button>
 
         {auth && auth.isAuthed ? (
-          <Dropdown
-            isOpen={userMenuOpen}
-            onOpenChange={setUserMenuOpen}
-            trigger={
-              <Avatar
-                isCircular
-                name={auth.claims && auth.claims.User ? auth.claims.User : "U"}
-                src={null}
-                size="sm"
-              />
-            }
-          >
-            <Menu>
-              <Menu.Item
-                key="profile"
-                onClick={function () {
-                  router.push("/corp/info");
-                  setUserMenuOpen(false);
+          <Dropdown isOpen={userMenuOpen} onOpenChange={setUserMenuOpen}>
+            <Dropdown.Trigger className="rounded-full" aria-label="用户菜单">
+              <Avatar size="sm">
+                <Avatar.Fallback>
+                  {auth.claims && auth.claims.User ? String(auth.claims.User).slice(0, 1).toUpperCase() : "U"}
+                </Avatar.Fallback>
+              </Avatar>
+            </Dropdown.Trigger>
+            <Dropdown.Popover>
+              <Dropdown.Menu
+                onAction={function (key) {
+                  if (key === "profile") {
+                    router.push("/corp/info");
+                    setUserMenuOpen(false);
+                  } else if (key === "logout") {
+                    logout();
+                  }
                 }}
               >
-                个人信息
-              </Menu.Item>
-              <Menu.Item
-                key="logout"
-                className="text-red-600"
-                onClick={logout}
-              >
-                退出登录
-              </Menu.Item>
-            </Menu>
+                <Dropdown.Item id="profile" textValue="个人信息">
+                  <Label>个人信息</Label>
+                </Dropdown.Item>
+                <Dropdown.Item id="logout" textValue="退出登录" variant="danger">
+                  <Label>退出登录</Label>
+                </Dropdown.Item>
+              </Dropdown.Menu>
+            </Dropdown.Popover>
           </Dropdown>
         ) : (
-          <Link
-            href="/sso"
-            style={{ color: "var(--text-secondary, #a3a3a3)", fontSize: 13 }}
-          >
+          <Link href="/sso" className="portal-header-btn" style={{ display: 'inline-flex', alignItems: 'center' }}>
             登录
           </Link>
         )}
