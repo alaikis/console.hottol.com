@@ -4,13 +4,13 @@
 // 右侧：租户/工作区切换 Dropdown + 语言切换 + 用户 Dropdown（个人信息/退出）
 import { useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
-import { Avatar, Dropdown, Label, Button, Header, Separator, toast } from "@heroui/react";
-import { Globe } from "lucide-react";
+import { Avatar, Dropdown, Label, Button, Separator, toast } from "@heroui/react";
+import { Globe, CreditCard, Users, Building2 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@/lib/query";
 import { useAuth, useTenant } from "@/lib/auth";
 import apis from "@/lib/apis";
 import HttpPost, { clearSsoRedirectGuard } from "@/lib/request";
-import { ADMIN_NAV_GROUPS } from "@/lib/portalNav";
+import { HEADER_USER_GROUPS } from "@/lib/portalNav";
 import { getLanguageOptions, normalizeLocaleCode, t as i18nText, useT as useI18nTick } from "@/lib/i18n/i18n";
 import { useLakerI18n } from "@/app/providers";
 import { MenuSearch } from "@/components/MenuSearch";
@@ -23,8 +23,9 @@ export function PortalHeader() { useI18nTick();
   var i18n = useLakerI18n();
   var [userMenuOpen, setUserMenuOpen] = useState(false);
   var [tenantMenuOpen, setTenantMenuOpen] = useState(false);
-  var [adminMenuOpen, setAdminMenuOpen] = useState(false);
   var [langMenuOpen, setLangMenuOpen] = useState(false);
+  // 用户中心右上角 3 个 icon 按钮（财务/团队/个人）各自的 open 状态
+  var [userGroupOpen, setUserGroupOpen] = useState({ finance: false, team: false, personal: false });
 
   // 当前用户（判断超管：system/user/current.superUser）；与首页共用查询缓存
   var userQuery = useQuery({
@@ -129,6 +130,8 @@ export function PortalHeader() { useI18nTick();
     var map = { en: "English", "zh-CN": i18nText("中文(简体)"), "zh-TW": i18nText("中文(繁体)"), nl: "Nederlands" };
     return map[currentLocale] || currentLocale || "English";
   };
+  // 用户中心右上角 icon 映射（portalNav HEADER_USER_GROUPS 的 icon 字段 → lucide 组件）
+  var USER_GROUP_ICONS = { CreditCard: CreditCard, Users: Users, Building2: Building2 };
 
   return (
     <header className="portal-header">
@@ -141,44 +144,50 @@ export function PortalHeader() { useI18nTick();
 
       {/* 右侧：菜单搜索 + 管理区（超管） + 租户切换 + 语言 + 用户块 */}
       <div className="portal-header-actions">
-        <MenuSearch isSuper={isSuper} />
+        <MenuSearch />
 
-        {auth && auth.isAuthed && isSuper && (
-          <Dropdown isOpen={adminMenuOpen} onOpenChange={setAdminMenuOpen}>
-            <Dropdown.Trigger className="portal-header-btn portal-admin-btn" aria-label={i18nText("管理区")} title={i18nText("管理区")}>
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M8 5.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Z" stroke="currentColor" strokeWidth="1.4" />
-                <path d="M13.2 9.5l1 .6-.9 1.6-1.1-.4a4.7 4.7 0 0 1-1.1 1l.2 1.2-1.9.4-.5-1.1a4.9 4.9 0 0 1-1.4 0l-.5 1.1-1.9-.4.2-1.2a4.7 4.7 0 0 1-1.1-1l-1.1.4-.9-1.6 1-.6a4.8 4.8 0 0 1 0-1.4l-1-.6.9-1.6 1.1.4a4.7 4.7 0 0 1 1.1-1l-.2-1.2 1.9-.4.5 1.1a4.9 4.9 0 0 1 1.4 0l.5-1.1 1.9.4-.2 1.2a4.7 4.7 0 0 1 1.1 1l1.1-.4.9 1.6-1 .6a4.8 4.8 0 0 1 0 1.4Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
-              </svg>
-              <span>{i18nText("管理区")}</span>
-            </Dropdown.Trigger>
-            <Dropdown.Popover>
-              <Dropdown.Menu
-                onAction={function (key) {
-                  setAdminMenuOpen(false);
-                  if (typeof key === "string" && key.indexOf("/") === 0) window.location.href = key;
+        {auth && auth.isAuthed && (
+          HEADER_USER_GROUPS.map(function (group) {
+            var Icon = USER_GROUP_ICONS[group.icon] || Globe;
+            var open = !!userGroupOpen[group.key];
+            return (
+              <Dropdown
+                key={group.key}
+                isOpen={open}
+                onOpenChange={function (v) {
+                  setUserGroupOpen(function (cur) {
+                    return Object.assign({}, cur, { [group.key]: v });
+                  });
                 }}
               >
-                {ADMIN_NAV_GROUPS.map(function (section, idx) {
-                  return (
-                    <Fragment key={section.key}>
-                      {idx > 0 && <Separator />}
-                      <Dropdown.Section>
-                        <Header>{i18nText(section.label)}</Header>
-                        {section.children.map(function (item) {
-                          return (
-                            <Dropdown.Item key={item.href} id={item.href} textValue={item.label}>
-                              <Label>{i18nText(item.label)}</Label>
-                            </Dropdown.Item>
-                          );
-                        })}
-                      </Dropdown.Section>
-                    </Fragment>
-                  );
-                })}
-              </Dropdown.Menu>
-            </Dropdown.Popover>
-          </Dropdown>
+                <Dropdown.Trigger
+                  className="portal-header-btn portal-user-group-btn"
+                  aria-label={i18nText(group.label)}
+                  title={i18nText(group.label)}
+                >
+                  <Icon size={14} strokeWidth={1.75} aria-hidden="true" />
+                </Dropdown.Trigger>
+                <Dropdown.Popover>
+                  <Dropdown.Menu
+                    onAction={function (key) {
+                      setUserGroupOpen(function (cur) {
+                        return Object.assign({}, cur, { [group.key]: false });
+                      });
+                      if (typeof key === "string" && key.indexOf("/") === 0) window.location.href = key;
+                    }}
+                  >
+                    {group.children.map(function (item) {
+                      return (
+                        <Dropdown.Item key={item.key} id={item.href} textValue={item.label}>
+                          <Label>{i18nText(item.label)}</Label>
+                        </Dropdown.Item>
+                      );
+                    })}
+                  </Dropdown.Menu>
+                </Dropdown.Popover>
+              </Dropdown>
+            );
+          })
         )}
 
         {auth && auth.isAuthed && tenants.length > 0 && (

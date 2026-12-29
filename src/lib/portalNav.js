@@ -9,17 +9,6 @@ export var PORTAL_NAV = [
     children: [{ key: 'home', label: '工作台', href: '/' }],
   },
   {
-    key: 'user',
-    label: '用户中心',
-    children: [
-      { key: 'user-manage', label: '用户管理', href: '/user/manage' },
-      { key: 'eiam', label: '授权管理', href: '/user/eiam/product' },
-      { key: 'finance', label: '财务中心', href: '/user/finance/bills' },
-      { key: 'workorder', label: '工单管理', href: '/case/workorder' },
-      { key: 'corp', label: '企业信息', href: '/corp/info' },
-    ],
-  },
-  {
     key: 'devops',
     label: '云服务',
     children: [
@@ -103,6 +92,16 @@ PORTAL_NAV.forEach(function (group) {
     HREF_GROUP_LABELS[item.href] = group.label;
   });
 });
+// 用户中心 5 项移至 Header 右上角后仍需可搜索/可达，保持白名单与 group label 稳定
+// （HEADER_USER_GROUPS 在文件下方定义，用函数延迟注册，避免引用未声明变量）
+function registerHeaderUserGroups() {
+  HEADER_USER_GROUPS.forEach(function (group) {
+    group.children.forEach(function (item) {
+      KNOWN_HREFS[item.href] = true;
+      HREF_GROUP_LABELS[item.href] = '用户中心';
+    });
+  });
+}
 // 动态路由（订单充值详情）前缀
 var KNOWN_DYNAMIC_PREFIXES = ['/user/finance/recharge'];
 
@@ -336,6 +335,39 @@ export function buildPortalNavGroups(menuList) {
   });
   return groups;
 }
+
+// 右上角「用户中心」分组（财务/团队/个人），每项 { key, label, href }，组级 icon 为 lucide 组件名
+// icon 字段在 PortalHeader 侧映射为实际 lucide 组件，避免 portalNav 引入 lucide 依赖
+export var HEADER_USER_GROUPS = [
+  {
+    key: 'finance',
+    label: '财务',
+    icon: 'CreditCard',
+    children: [
+      { key: 'finance', label: '财务中心', href: '/user/finance/bills' },
+    ],
+  },
+  {
+    key: 'team',
+    label: '团队',
+    icon: 'Users',
+    children: [
+      { key: 'user-manage', label: '用户管理', href: '/user/manage' },
+      { key: 'eiam', label: '授权管理', href: '/user/eiam/product' },
+    ],
+  },
+  {
+    key: 'personal',
+    label: '个人',
+    icon: 'Building2',
+    children: [
+      { key: 'corp', label: '企业信息', href: '/corp/info' },
+      { key: 'workorder', label: '工单管理', href: '/case/workorder' },
+    ],
+  },
+];
+// 注册 HEADER_USER_GROUPS 的 5 个用户中心 href 进白名单（用户中心移至右上角后仍需可搜索/可达）
+registerHeaderUserGroups();
 
 // 管理区菜单（旧版 ADMIN_GROUP_DEFS）：静态定义，仅超管可见，放在 Header 右侧「管理区」Dropdown
 export var ADMIN_NAV_GROUPS = [

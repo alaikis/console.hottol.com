@@ -318,13 +318,16 @@ export function PortalSidebar() { useI18nTick();
     }, 400);
   };
 
-  // 平台管理菜单已移至 Header 右侧「管理区」Dropdown（仅超管），侧边栏不再展示
+  // 平台管理菜单已移至 /manage 直访（门户不再展示管理入口），侧边栏不再渲染
+  // 用户中心已移至 Header 右上角（财务/团队/个人 icon），侧边栏不再展示
   var groups = (menu.groups || PORTAL_NAV).filter(function (g) {
     if (!g) return false;
     if (g.key === 'manage' || g.key === 'admin-manage') return false;
     if (g.label === '平台管理') return false;
     var children = g.children || [];
     if (children.length > 0 && children.every(function (n) { return n.href && n.href.indexOf('/manage') === 0; })) return false;
+    // 用户中心移至 Header 右上角（防后端动态 menu 仍下发 user 组）
+    if (g.key === 'user' || g.label === '用户中心') return false;
     return true;
   });
 

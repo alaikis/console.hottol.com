@@ -3,6 +3,7 @@ import {
   buildPortalNavGroups,
   isKnownPortalHref,
   ADMIN_NAV_GROUPS,
+  HEADER_USER_GROUPS,
   PORTAL_NAV,
 } from '../lib/portalNav';
 
@@ -70,5 +71,35 @@ describe('portalNav（后端菜单树 + 白名单 + 超管管理区）', () => {
         expect(isKnownPortalHref(item.href)).toBe(true);
       });
     });
+  });
+
+  it('PORTAL_NAV 不再含 user 组（用户中心移至 Header 右上角）', () => {
+    expect(PORTAL_NAV.some(function (g) { return g.key === 'user'; })).toBe(false);
+  });
+
+  it('HEADER_USER_GROUPS 按 finance/team/personal 分组，工单归 personal，每项带 icon', () => {
+    expect(HEADER_USER_GROUPS.map(function (g) { return g.key; })).toEqual(['finance', 'team', 'personal']);
+    var hrefs = [];
+    HEADER_USER_GROUPS.forEach(function (g) {
+      g.children.forEach(function (c) { hrefs.push(c.href); });
+    });
+    expect(hrefs).toEqual([
+      '/user/finance/bills',
+      '/user/manage',
+      '/user/eiam/product',
+      '/corp/info',
+      '/case/workorder',
+    ]);
+    var personal = HEADER_USER_GROUPS.find(function (g) { return g.key === 'personal'; });
+    expect(personal.children.map(function (c) { return c.href; })).toEqual(['/corp/info', '/case/workorder']);
+    HEADER_USER_GROUPS.forEach(function (g) {
+      expect(typeof g.icon).toBe('string');
+      expect(g.icon.length).toBeGreaterThan(0);
+    });
+  });
+
+  it('KNOWN_HREFS 仍注册 5 个用户中心 href（白名单不变）', () => {
+    ['/user/finance/bills', '/user/manage', '/user/eiam/product', '/corp/info', '/case/workorder']
+      .forEach(function (h) { expect(isKnownPortalHref(h)).toBe(true); });
   });
 });

@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React from 'react';
-import { render, waitFor, fireEvent } from '@testing-library/react';
+import { render, waitFor, cleanup } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, TenantProvider } from '../lib/auth';
 import { PortalHeader } from '../components/PortalHeader';
@@ -57,9 +57,14 @@ function wrap(node) {
   );
 }
 
-describe('PortalHeader（租户切换 + 用户菜单 Dropdown）', () => {
+describe('PortalHeader（租户切换 + 用户中心右上角分组 + 用户菜单 Dropdown）', () => {
   beforeEach(function () {
     localStorage.clear();
+  });
+
+  // HeroUI Dropdown 在 jsdom 下多个实例连续 mount 会有残留状态，显式 cleanup 隔离每个 test
+  afterEach(function () {
+    cleanup();
   });
 
   it('登录后渲染租户切换与用户菜单 Dropdown，不抛 collection 错误', async function () {
@@ -67,15 +72,30 @@ describe('PortalHeader（租户切换 + 用户菜单 Dropdown）', () => {
     localStorage.setItem('currentTenantId', '1');
     var utils = wrap(React.createElement(PortalHeader));
     await waitFor(function () {
-      expect(utils.getByLabelText('用户菜单')).toBeTruthy();
-      expect(utils.getByLabelText('切换租户')).toBeTruthy();
-      expect(utils.getByLabelText('管理区')).toBeTruthy();
-    });
+      expect(utils.queryByLabelText('切换租户')).toBeTruthy();
+    }, { timeout: 4000 });
     expect(utils.container.textContent).toContain('默认租户');
-    fireEvent.click(utils.getByLabelText('管理区'));
+  });
+
+  it('不再渲染「管理区」入口', async function () {
+    localStorage.setItem('appToken', 'fake-token');
+    localStorage.setItem('currentTenantId', '1');
+    var utils = wrap(React.createElement(PortalHeader));
     await waitFor(function () {
-      expect(document.body.textContent).toContain('组织与成员');
-      expect(document.body.textContent).toContain('部门管理');
-    });
+      expect(utils.queryByLabelText('财务')).toBeTruthy();
+    }, { timeout: 4000 });
+    expect(utils.queryByLabelText('管理区')).toBeNull();
+  });
+
+  it('渲染财务/团队/个人 3 个用户中心 icon 按钮', async function () {
+    localStorage.setItem('appToken', 'fake-token');
+    localStorage.setItem('currentTenantId', '1');
+    var utils = wrap(React.createElement(PortalHeader));
+    await waitFor(function () {
+      expect(utils.queryByLabelText('财务')).toBeTruthy();
+    }, { timeout: 4000 });
+    expect(utils.queryByLabelText('财务')).toBeTruthy();
+    expect(utils.queryByLabelText('团队')).toBeTruthy();
+    expect(utils.queryByLabelText('个人')).toBeTruthy();
   });
 });

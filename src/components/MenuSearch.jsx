@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { t as i18nText, useT as useI18nTick } from '@/lib/i18n/i18n';
 import { Search, CornerDownLeft } from 'lucide-react';
 import { ModalRoot, ModalContainer, ModalBody } from '@/components/Modal';
-import { PORTAL_NAV, ADMIN_NAV_GROUPS } from '@/lib/portalNav';
+import { PORTAL_NAV } from '@/lib/portalNav';
 import { usePortalMenu } from '@/lib/usePortalMenu';
 
 function isManageGroup(g) {
@@ -44,7 +44,7 @@ function flattenEntries(groups) {
   return out;
 }
 
-export function MenuSearch({ isSuper }) { useI18nTick();
+export function MenuSearch() { useI18nTick();
   var menu = usePortalMenu();
   var [open, setOpen] = useState(false);
   var [query, setQuery] = useState('');
@@ -53,15 +53,8 @@ export function MenuSearch({ isSuper }) { useI18nTick();
 
   var entries = useMemo(function () {
     var baseGroups = (menu.groups && menu.groups.length ? menu.groups : PORTAL_NAV).filter(function (g) { return !isManageGroup(g); });
-    var list = flattenEntries(baseGroups);
-    if (isSuper) {
-      var existing = {};
-      list.forEach(function (e) { existing[e.href] = true; });
-      var adminEntries = flattenEntries(ADMIN_NAV_GROUPS).filter(function (e) { return !existing[e.href]; });
-      list = list.concat(adminEntries);
-    }
-    return list;
-  }, [menu.groups, isSuper]);
+    return flattenEntries(baseGroups);
+  }, [menu.groups]);
 
   var results = useMemo(function () {
     var q = query.trim().toLowerCase();
