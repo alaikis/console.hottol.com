@@ -58,7 +58,8 @@ export default class SSO extends Component {
         var redirectUrl = that.state.redirectUrl || "/";
 
         if (localStorage.getItem('appToken')) {
-            window.location.href = redirectUrl;
+            // 早退分支（已登录）同样补带 code，避免外部系统回跳丢参
+            window.location.href = appendSsoCode(redirectUrl, code);
             return;
         }
 
