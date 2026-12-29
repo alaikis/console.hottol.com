@@ -369,7 +369,8 @@ export var HEADER_USER_GROUPS = [
 // 注册 HEADER_USER_GROUPS 的 5 个用户中心 href 进白名单（用户中心移至右上角后仍需可搜索/可达）
 registerHeaderUserGroups();
 
-// 管理区菜单（旧版 ADMIN_GROUP_DEFS）：静态定义，仅超管可见，放在 Header 右侧「管理区」Dropdown
+// 管理区菜单（旧版 ADMIN_GROUP_DEFS）：静态定义。门户已移除「管理区」Dropdown 入口，
+// 超管改为纯 /manage URL 直访；本导出保留供 /manage 落地页与未来管理壳引用
 export var ADMIN_NAV_GROUPS = [
   {
     key: 'org',

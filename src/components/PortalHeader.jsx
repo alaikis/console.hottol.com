@@ -3,8 +3,8 @@
 // PortalHeader — Linear 式科技简约风共享 Header 壳（发丝边框/磨砂暗栏）
 // 右侧：租户/工作区切换 Dropdown + 语言切换 + 用户 Dropdown（个人信息/退出）
 import { useRouter } from "next/navigation";
-import { Fragment, useState } from "react";
-import { Avatar, Dropdown, Label, Button, Separator, toast } from "@heroui/react";
+import { useState } from "react";
+import { Avatar, Dropdown, Label, Separator, toast } from "@heroui/react";
 import { Globe, CreditCard, Users, Building2 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@/lib/query";
 import { useAuth, useTenant } from "@/lib/auth";

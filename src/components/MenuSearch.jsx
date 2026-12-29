@@ -1,7 +1,7 @@
 'use client';
 
 // MenuSearch — Header 菜单搜索（命令面板风格，支持 Ctrl/Cmd+K）
-// 数据来源：后台菜单树（usePortalMenu）+ 静态 PORTAL_NAV + 超管管理区 ADMIN_NAV_GROUPS
+// 数据来源：后台菜单树（usePortalMenu）+ 静态 PORTAL_NAV；isManageGroup 过滤平台管理组，/manage/* 不可搜
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { t as i18nText, useT as useI18nTick } from '@/lib/i18n/i18n';
 import { Search, CornerDownLeft } from 'lucide-react';
