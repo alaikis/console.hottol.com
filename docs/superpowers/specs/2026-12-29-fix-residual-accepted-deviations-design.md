@@ -98,7 +98,7 @@ URL 参数只在构造函数解析一次（`new URLSearchParams(window.location.
 ### 3.6 B4 — 设计文档回填（I-13）
 
 `docs/superpowers/specs/2026-12-25-improve-login-verification-and-context-docs-design.md` 追加「开放问题回填」节：
-- OQ-1：已选定**自建滑动拼图**（`SlideCaptcha.js`，Canvas 渲染缺口 + 后端 Redis 存 gapX 比对），未引开源库，理由：零依赖、与现有 SSO 流程集成、可控阈值（误差 ≤12px）
+- OQ-1：已选定**自建滑动拼图**（`SlideCaptcha.js`，DOM `<img>`/CSS 背景渲染后端 base64 拼图 + 后端 Redis 存 gapX 比对），未引开源库，理由：零依赖、与现有 SSO 流程集成、可控阈值（误差 ≤12px）
 - OQ-2：token 阈值策略 — `verify_type` 由后端按风险评分下发（none/slide/captcha）；slide 成功签发 `captcha_verified:{captchaId}`（60s 有效）供 `graph/auth/getjwt` 校验；token 兑换失败 3 秒倒计时跳回目标页
 
 ## 4. 测试策略

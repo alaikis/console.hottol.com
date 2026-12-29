@@ -45,3 +45,16 @@
 - [x] D9（LOW）B4 文档措辞：Canvas → DOM `<img>`/CSS 背景渲染
 - [x] D10（LOW）冗余清理：删未使用 `antd` 导入、自赋值；`gapY` 接入渲染
 - [x] D11 全量验证：Next.js 53/53 + next build 通过；v1 152/152；apigate `go build` 通过
+
+## E. Review 二次修复（第二次 FAIL → 回 build）
+
+- [x] E1（HIGH）`views/sign.tpl` 提交 `userX: String(verifyState.slideUserX)`（补上次遗漏的同源点）
+- [x] E2（HIGH）`SlideVerify` 失败也 `Del(captchaId)` + `Del(slide_piece_y:…)`（一次性消费，防同一 captchaId 枚举 userX）
+- [x] E3（MEDIUM）`sign.tpl` `slideDrag.moved` 跟踪：未拖动不允许提交（提示「请先拖动滑块」），`aligned` 不再只写不读
+- [x] E4（MEDIUM）新增后端回归测试 `controllers/base/slide_captcha_test.go`（响应不含 gapX / userX 字符串契约 / 容差判定）
+- [x] E5（LOW）`SlideCaptcha.js` 失败后保留「验证失败，点击重试」文案（不再立即 loadSlide 覆盖）+ 点击重试
+- [x] E6（LOW）`loadSlide` 加 `_unmounted` 卸载保护
+- [x] E7（LOW）`GraphController` 注释改准确（DOM `<img>`/CSS，非 Canvas）+ 失败/成功都清理 `slide_piece_y`
+- [x] E8（LOW）openspec `design.md` / 技术设计文档 §3.6 措辞同步（HttpPost、无 gapX、非 Canvas）
+- [x] E9（LOW）`SlideCaptcha.test.js` 显式断言响应无 gapX + 拼图起点 0 + 点击重试路径
+- [x] E10 全量验证：Next.js 53/53 + next build 通过；v1 152/152；apigate `go build` + `go test -vet=off ./controllers/base/` 通过

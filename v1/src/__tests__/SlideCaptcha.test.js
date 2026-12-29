@@ -47,7 +47,7 @@ function mockBackend(gapX) {
 }
 
 describe('SlideCaptcha（I-5 接后端核验）', () => {
-  test('挂载后调用 graph/slide 拉取拼图素材，响应不含 gapX', async () => {
+  test('挂载后调用 graph/slide 拉取拼图素材；响应不含 gapX，拼图块起点为 0', async () => {
     mockBackend(150);
     var onVerify = vi.fn();
     var { container } = render(<SlideCaptcha onVerify={onVerify} />);
@@ -58,6 +58,13 @@ describe('SlideCaptcha（I-5 接后端核验）', () => {
     await waitFor(function () {
       expect(container.querySelector('.slide-captcha-piece')).not.toBeNull();
     });
+    // 断言后端响应不含 gapX（答案不下发）——组件不依赖 gapX 定位拼图
+    var slideResp = mockHttpPost.mock.results[0].value;
+    slideResp.then(function (r) {
+      expect(r.data.data).not.toHaveProperty('gapX');
+    });
+    // 拼图块起点为 0（随 currentX 移动，而非按 gapX 静态定位）
+    expect(container.querySelector('.slide-captcha-piece').style.left).toBe('0px');
   });
 
   test('拖到 userX=gapX 时以字符串提交 graph/slide/verify → onVerify(true)', async () => {
@@ -84,7 +91,7 @@ describe('SlideCaptcha（I-5 接后端核验）', () => {
     });
   });
 
-  test('拖到 userX 远离 gapX 时 verify 返回 !valid → onVerify(false) 并刷新拼图', async () => {
+  test('拖到 userX 远离 gapX 时 verify 返回 !valid → onVerify(false)，保留失败文案并点击重试', async () => {
     mockBackend(150);
     var onVerify = vi.fn();
     var { container } = render(<SlideCaptcha onVerify={onVerify} />);
@@ -100,12 +107,16 @@ describe('SlideCaptcha（I-5 接后端核验）', () => {
     await waitFor(function () {
       expect(onVerify).toHaveBeenCalledWith(false);
     });
-    // 失败后应重新拉取拼图（graph/slide 被再次调用）
-    var slideCalls = mockHttpPost.mock.calls.filter(function (c) { return c[0] === 'graph/slide'; }).length;
-    expect(slideCalls).toBeGreaterThanOrEqual(2);
+    // 失败后保留失败文案（不再立即 loadSlide 覆盖），点击状态文本重新拉取拼图
+    expect(container.textContent).toContain('验证失败，点击重试');
+    fireEvent.click(container.querySelector('.slide-captcha-status'));
+    await waitFor(function () {
+      var slideCalls = mockHttpPost.mock.calls.filter(function (c) { return c[0] === 'graph/slide'; }).length;
+      expect(slideCalls).toBeGreaterThanOrEqual(2);
+    });
   });
 
-  test('素材加载失败时禁止拖动且不提交空 captchaId', async () => {
+  test('素材加载失败时禁止拖动且不提交空 captchaId，点击文案可重试', async () => {
     mockHttpPost.mockImplementation(function () {
       return Promise.reject(new Error('network'));
     });
@@ -123,5 +134,11 @@ describe('SlideCaptcha（I-5 接后端核验）', () => {
     var verifyCalls = mockHttpPost.mock.calls.filter(function (c) { return c[0] === 'graph/slide/verify'; }).length;
     expect(verifyCalls).toBe(0);
     expect(onVerify).not.toHaveBeenCalled();
+    // 点击失败文案触发重试
+    fireEvent.click(container.querySelector('.slide-captcha-status'));
+    await waitFor(function () {
+      var slideCalls = mockHttpPost.mock.calls.filter(function (c) { return c[0] === 'graph/slide'; }).length;
+      expect(slideCalls).toBeGreaterThanOrEqual(2);
+    });
   });
 });

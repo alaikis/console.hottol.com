@@ -30,10 +30,12 @@ export default class SlideCaptcha extends Component {
   }
 
   componentDidMount() {
+    this._unmounted = false;
     this.loadSlide();
   }
 
   componentWillUnmount() {
+    this._unmounted = true;
     document.removeEventListener("mousemove", this.onDocMove, false);
     document.removeEventListener("mouseup", this.onDocEnd);
     document.removeEventListener("touchmove", this.onDocMove, { passive: false });
@@ -45,6 +47,8 @@ export default class SlideCaptcha extends Component {
     var that = this;
     HttpPost("graph/slide", {})
       .then(function (res) {
+        // 卸载保护：组件已卸载不再 setState，避免旧响应覆盖新素材
+        if (that._unmounted) return;
         if (res.data && res.data.code === 200 && res.data.data) {
           var d = res.data.data;
           that.setState({
@@ -63,13 +67,14 @@ export default class SlideCaptcha extends Component {
         }
       })
       .catch(function () {
+        if (that._unmounted) return;
         that.setState({ loading: false, loadError: true });
       });
   };
 
   handleStart = (e) => {
-    // 素材加载中/失败时禁止拖动，避免提交空 captchaId
-    if (this.state.verified || this.state.loading || this.state.loadError) return;
+    // 素材加载中/失败/验证失败待重试时禁止拖动，避免提交空 captchaId
+    if (this.state.verified || this.state.loading || this.state.loadError || this.state.success === false) return;
     var clientX = e.touches ? e.touches[0].clientX : e.clientX;
     this.setState({ dragging: true, startX: clientX, currentX: 0 });
     // 拖动期间挂 document 级监听，指针移出滑块仍可继续 / 正确结束；passive:false 允许 preventDefault
@@ -112,25 +117,28 @@ export default class SlideCaptcha extends Component {
     // 提交字符串：后端 GraphController.SlideVerify 用 params["userX"].(string) 断言
     HttpPost("graph/slide/verify", { captchaId: this.state.captchaId, userX: String(userX) })
       .then(function (res) {
+        if (that._unmounted) return;
         var ok = !!(res.data && res.data.code === 200 && res.data.data && res.data.data.valid === true);
         that.setState({
           dragging: false,
           success: ok,
           verified: ok,
           currentX: ok ? that.state.currentX : 0,
+          // 失败：后端已一次性消费 captchaId（防枚举），需重新拉取素材；保留失败文案，点击重试
+          captchaId: ok ? that.state.captchaId : "",
         });
         if (that.props.onVerify) that.props.onVerify(ok);
-        if (!ok) that.loadSlide(); // 失败刷新拼图重试
       })
       .catch(function () {
+        if (that._unmounted) return;
         that.setState({
           dragging: false,
           success: false,
           verified: false,
           currentX: 0,
+          captchaId: "",
         });
         if (that.props.onVerify) that.props.onVerify(false);
-        that.loadSlide();
       });
   };
 
@@ -160,7 +168,7 @@ export default class SlideCaptcha extends Component {
       that.state.success === true
         ? "验证通过"
         : that.state.success === false
-          ? "验证失败，请重试"
+          ? "验证失败，点击重试"
           : that.state.loadError
             ? "拼图加载失败，点击重试"
             : that.state.loading
@@ -212,7 +220,7 @@ export default class SlideCaptcha extends Component {
             "slide-captcha-status " +
             (that.state.success === true ? "success" : that.state.success === false ? "error" : "")
           }
-          onClick={that.state.loadError ? that.loadSlide : undefined}
+          onClick={that.state.loadError || that.state.success === false ? that.loadSlide : undefined}
         >
           {statusText}
         </div>
