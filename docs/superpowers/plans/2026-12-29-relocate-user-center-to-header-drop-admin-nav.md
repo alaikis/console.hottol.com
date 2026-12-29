@@ -2,6 +2,7 @@
 change: relocate-user-center-to-header-drop-admin-nav
 design-doc: docs/superpowers/specs/2026-12-29-relocate-user-center-to-header-drop-admin-nav-design.md
 base-ref: 50ede62b3b7344e1ad33b0fa4758060d68c37a1e
+archived-with: 2026-12-29-relocate-user-center-to-header-drop-admin-nav
 ---
 
 # 移除门户右上角「管理区」入口 + 用户中心按财务/团队/个人分组移到右上角 — 实施计划
@@ -23,6 +24,7 @@ base-ref: 50ede62b3b7344e1ad33b0fa4758060d68c37a1e
 - 所有路由跳转沿用现有 `window.location.href = href` 模式（与现有租户/管理区 dropdown 一致，不引入 router.push）。
 - i18n 走 `i18nText()`（即 `@/lib/i18n/i18n` 的 `t`）。
 
+archived-with: 2026-12-29-relocate-user-center-to-header-drop-admin-nav
 ---
 
 ### Task 1: portalNav.js 新增 HEADER_USER_GROUPS + 移除 user 组
@@ -139,6 +141,7 @@ HEADER_USER_GROUPS.forEach(function (group) {
 Run: `npx vitest run src/__tests__/portalNav.test.js -v`
 Expected: PASS
 
+archived-with: 2026-12-29-relocate-user-center-to-header-drop-admin-nav
 ---
 
 ### Task 2: PortalHeader.jsx 删管理区 dropdown + 新增用户中心 3 icon
@@ -259,6 +262,7 @@ Expected: FAIL（当前仍渲染「管理区」；无财务/团队/个人 trigge
 Run: `npx vitest run src/__tests__/PortalHeader.test.jsx -v`
 Expected: PASS
 
+archived-with: 2026-12-29-relocate-user-center-to-header-drop-admin-nav
 ---
 
 ### Task 3: PortalSidebar.jsx filter 排除 user 组
@@ -293,6 +297,7 @@ var groups = (menu.groups || PORTAL_NAV).filter(function (g) {
 若已有 `PortalSidebar` 渲染测试，扩展断言侧栏不出现「用户中心」组；若无，本步以 `npm run build` + 人工核对（task 5.3）覆盖，不新建侧栏测试（YAGNI，避免 mock 成本）。
 Run: `npx vitest run -v`（确认现有测试无回归）
 
+archived-with: 2026-12-29-relocate-user-center-to-header-drop-admin-nav
 ---
 
 ### Task 4: MenuSearch.jsx 删 isSuper manage 合并
@@ -326,6 +331,7 @@ Run: `npx vitest run -v`（确认现有测试无回归）
 
 Run: `npx vitest run -v`（若有 MenuSearch 测试则断言 `isSuper=true` 时 entries 不含 `/manage/*`；若无则依赖 task 5 人工核对）
 
+archived-with: 2026-12-29-relocate-user-center-to-header-drop-admin-nav
 ---
 
 ### Task 5: 全量验证

@@ -2,6 +2,8 @@
 impetus_change: relocate-user-center-to-header-drop-admin-nav
 role: technical-design
 canonical_spec: openspec
+archived-with: 2026-12-29-relocate-user-center-to-header-drop-admin-nav
+status: final
 ---
 
 # 移除门户右上角「管理区」入口，用户中心按财务/团队/个人分组移到右上角 — 技术设计
