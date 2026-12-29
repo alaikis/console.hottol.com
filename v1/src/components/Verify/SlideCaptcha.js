@@ -27,6 +27,8 @@ export default class SlideCaptcha extends Component {
     };
     this.trackRef = null;
     this.sliderRef = null;
+    // loadSlide 请求序号，防快速重试时旧响应覆盖新素材
+    this._slideReqId = 0;
   }
 
   componentDidMount() {
@@ -45,10 +47,12 @@ export default class SlideCaptcha extends Component {
   // 拉取滑动拼图素材（后端 /graph/slide，Task 3 已加 POST 路由，用现有 HttpPost 调用）
   loadSlide = () => {
     var that = this;
+    // 请求序号：快速连续点击「重试」时丢弃在途旧响应，避免旧素材覆盖新素材的 captchaId
+    var reqId = ++this._slideReqId;
     HttpPost("graph/slide", {})
       .then(function (res) {
-        // 卸载保护：组件已卸载不再 setState，避免旧响应覆盖新素材
-        if (that._unmounted) return;
+        // 卸载保护 + 序号防竞态：组件已卸载或被更新的请求取代时不 setState
+        if (that._unmounted || reqId !== that._slideReqId) return;
         if (res.data && res.data.code === 200 && res.data.data) {
           var d = res.data.data;
           that.setState({
@@ -67,7 +71,7 @@ export default class SlideCaptcha extends Component {
         }
       })
       .catch(function () {
-        if (that._unmounted) return;
+        if (that._unmounted || reqId !== that._slideReqId) return;
         that.setState({ loading: false, loadError: true });
       });
   };
@@ -109,6 +113,12 @@ export default class SlideCaptcha extends Component {
     if (!this.state.captchaId) {
       that.setState({ dragging: false });
       that.loadSlide();
+      return;
+    }
+    // 未真正拖动（currentX=0，如只按下未移动即松开）：不提交核验、不消费 captchaId，
+    // 与 sign.tpl 的 slideDrag.moved 防护一致，避免浪费一次素材
+    if (this.state.currentX <= 0) {
+      that.setState({ dragging: false });
       return;
     }
     var trackWidth = this.trackRef ? this.trackRef.offsetWidth : 300;

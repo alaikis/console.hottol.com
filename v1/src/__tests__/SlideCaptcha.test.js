@@ -58,12 +58,11 @@ describe('SlideCaptcha（I-5 接后端核验）', () => {
     await waitFor(function () {
       expect(container.querySelector('.slide-captcha-piece')).not.toBeNull();
     });
-    // 断言后端响应不含 gapX（答案不下发）——组件不依赖 gapX 定位拼图
-    var slideResp = mockHttpPost.mock.results[0].value;
-    slideResp.then(function (r) {
-      expect(r.data.data).not.toHaveProperty('gapX');
-    });
-    // 拼图块起点为 0（随 currentX 移动，而非按 gapX 静态定位）
+    // 后端响应本身不含 gapX（答案不下发）——mock 构造的响应即契约证据；
+    // 组件不依赖 gapX 的真实回归信号是拼图块起点为 0px（随 currentX 移动，而非按 gapX 静态定位）
+    var slideCallIdx = mockHttpPost.mock.calls.findIndex(function (c) { return c[0] === 'graph/slide'; });
+    var slideResp = await mockHttpPost.mock.results[slideCallIdx].value;
+    expect(slideResp.data.data).not.toHaveProperty('gapX');
     expect(container.querySelector('.slide-captcha-piece').style.left).toBe('0px');
   });
 
@@ -114,6 +113,25 @@ describe('SlideCaptcha（I-5 接后端核验）', () => {
       var slideCalls = mockHttpPost.mock.calls.filter(function (c) { return c[0] === 'graph/slide'; }).length;
       expect(slideCalls).toBeGreaterThanOrEqual(2);
     });
+  });
+
+  test('只按下未拖动（currentX=0）时不提交核验、不消费 captchaId', async () => {
+    mockBackend(150);
+    var onVerify = vi.fn();
+    var { container } = render(<SlideCaptcha onVerify={onVerify} />);
+    mockRefs(container);
+    await waitFor(function () {
+      expect(container.querySelector('.slide-captcha-piece')).not.toBeNull();
+    });
+    var slider = container.querySelector('.slide-captcha-slider');
+    // 按下后直接松开，无 mousemove → currentX 保持 0
+    fireEvent.mouseDown(slider, { clientX: 0, clientY: 0 });
+    fireEvent.mouseUp(slider, { clientX: 0, clientY: 0 });
+    var verifyCalls = mockHttpPost.mock.calls.filter(function (c) { return c[0] === 'graph/slide/verify'; }).length;
+    expect(verifyCalls).toBe(0);
+    expect(onVerify).not.toHaveBeenCalled();
+    // 未消费素材：captchaId 仍在，可继续拖动
+    expect(container.querySelector('.slide-captcha-piece')).not.toBeNull();
   });
 
   test('素材加载失败时禁止拖动且不提交空 captchaId，点击文案可重试', async () => {

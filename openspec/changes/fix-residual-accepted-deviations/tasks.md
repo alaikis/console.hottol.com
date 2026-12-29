@@ -58,3 +58,15 @@
 - [x] E8（LOW）openspec `design.md` / 技术设计文档 §3.6 措辞同步（HttpPost、无 gapX、非 Canvas）
 - [x] E9（LOW）`SlideCaptcha.test.js` 显式断言响应无 gapX + 拼图起点 0 + 点击重试路径
 - [x] E10 全量验证：Next.js 53/53 + next build 通过；v1 152/152；apigate `go build` + `go test -vet=off ./controllers/base/` 通过
+
+## F. Review 三次修复（第三次 WARN → 回 build）
+
+- [x] F1（MEDIUM）一次性消费契约控制器级回归：抽出 `slideVerifyCore(userX, gapStored)` 纯函数，锁定「缺口过期/类型异常不消费；失败/成功路径必须 consumed」；新增 `TestSlideVerifyCoreConsumesCaptcha`
+- [x] F2（MEDIUM）`/graph/slide` 与 `/graph/slide/verify` 按客户端 IP 滑动窗口限流（`slideRateLimited` + `RedisUtil.IncrEx`，每 IP 60s ≤10 次，Redis 异常 fail-open）
+- [x] F3（LOW）`SlideCaptcha.js` `onDocEnd` 未真正拖动（`currentX<=0`）不提交核验、不消费 captchaId；新增测试用例锁定
+- [x] F4（LOW）`loadSlide` 请求序号 `_slideReqId` 防竞态（快速重试时旧响应不覆盖新素材）
+- [x] F5（LOW）`SlideVerify` 失败路径两次 `Del` 检查错误并 `logs.Error`（与成功路径一致）
+- [x] F6（LOW）技术设计文档 L84/L88/L113 措辞与最终实现同步（失败保留文案点击重试、成功/失败均 Del 清理 piece_y、mock 响应无 gapX）
+- [x] F7（LOW）`SlideCaptcha.test.js` gapX 断言由未 await 的浮空 Promise 改为直接断言 mock 构造的响应；新增「未拖动不提交」用例
+- [x] F8（LOW）`sign.tpl` `stopSlideDrag`：`slideDrag.moved` 且 `slideUserX > 0` 才允许提交（拖回起点不消费 captchaId），`resetSlideSlider`/`loadSlidePuzzle` 复位 `moved`
+- [x] F9 全量验证：Next.js 53/53 + next build 通过；v1 153/153；apigate `go build` + `go test -vet=off ./controllers/base/`（含新 TestSlideVerifyCoreConsumesCaptcha）通过

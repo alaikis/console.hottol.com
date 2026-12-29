@@ -81,11 +81,11 @@ componentDidMount() {
 }
 ```
 
-`onDocEnd` 改：把当前 `currentX` 按轨道宽度换算为 300 基准的 `userX`（`round(currentX / trackWidth * 300)`），调 `HttpPost("graph/slide/verify", { captchaId, userX: String(userX) })`；`res.data.data.valid === true` → `onVerify(true)`；否则 `onVerify(false)` 并重新拉取刷新拼图。**userX 必须为字符串**（后端 `SlideVerify` 用 `params["userX"].(string)` 断言）。
+`onDocEnd` 改：把当前 `currentX` 按轨道宽度换算为 300 基准的 `userX`（`round(currentX / trackWidth * 300)`），调 `HttpPost("graph/slide/verify", { captchaId, userX: String(userX) })`；`res.data.data.valid === true` → `onVerify(true)`；失败时不立即重拉素材，保留「验证失败，点击重试」文案，用户点击状态文案才重新 `loadSlide`（避免失败瞬间覆盖素材造成视觉跳变）。**userX 必须为字符串**（后端 `SlideVerify` 用 `params["userX"].(string)` 断言）。未真正拖动（`currentX=0`）不提交核验、不消费 captchaId。
 
 `render()` 用 `state.bg`/`state.piece` 渲染真实缺口背景图 + 拼图块 `<img>`（拼图块随 `currentX` 移动、`top` 按 `gapY/160` 定位），轨道高度 160px 与 300x160 画布等比（`backgroundSize: "100% 100%"`），替换现有纯占位轨道。
 
-**apigate**：`GraphController.go:1123` `@router` 注解 `[get]` → `[get, post]`；同步 `routers/commentsRouter.go` L815 `AllowHTTPMethods` 为 `[]string{"get","post"}`。`SlideCaptcha()` 响应**不下发 `gapX`**（答案），仅返回 `captchaId`/`bg`/`piece`/`gapY`；`SlideVerify()` 成功后 `Del(captchaId)` 消费缺口坐标防重放。`views/sign.tpl` 同步去掉 gapX 依赖（改为后端核验判定）。
+**apigate**：`GraphController.go:1123` `@router` 注解 `[get]` → `[get, post]`；同步 `routers/commentsRouter.go` L815 `AllowHTTPMethods` 为 `[]string{"get","post"}`。`SlideCaptcha()` 响应**不下发 `gapX`**（答案），仅返回 `captchaId`/`bg`/`piece`/`gapY`；`SlideVerify()` 无论成功或失败都 `Del(captchaId)` + `Del(slide_piece_y:…)` 一次性消费缺口坐标（防同一 captchaId 枚举 userX / 成功后重放），成功后另签发 `captcha_verified:{captchaId}`。`views/sign.tpl` 同步去掉 gapX 依赖（改为后端核验判定，未拖动过不允许提交）。
 
 ### 3.4 B2 — `v1/src/pages/SSO.js`（I-11）
 
@@ -110,7 +110,7 @@ URL 参数只在构造函数解析一次（`new URLSearchParams(window.location.
 | v1 | `npx vitest run`（v1 侧，若独立配置） | `SlideCaptcha.test.js` 改 mock 后端后全绿；`SSO.verify.test.js` 仍全绿 |
 | apigate | `go build ./...` + 相关 controller 测试 | 路由改动不破坏现有 `/graph/slide` GET 行为 |
 
-**B1 测试重写要点**：`SlideCaptcha.test.js` 现有「拖过阈值 onVerify(true)/未拖过 onVerify(false)」依赖前端阈值，改后端后需 mock `HttpPost('graph/slide', {})` 返回 `{captchaId,bg,piece,gapX,gapY}`、mock `HttpPost('graph/slide/verify', …)` 按 `userX` 与 `gapX` 误差返回 `valid`，断言两路径。
+**B1 测试重写要点**：mock `HttpPost('graph/slide', {})` 返回 `{captchaId,bg,piece,gapY}`（响应不含 gapX，答案不下发）、mock `HttpPost('graph/slide/verify', …)` 按 `userX` 与 `gapX` 误差返回 `valid`，断言成功/失败两路径；失败路径断言保留「验证失败，点击重试」文案，点击后重新拉取素材。
 
 ## 5. 风险与回退
 
