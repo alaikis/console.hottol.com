@@ -223,10 +223,7 @@ Expected: PASS
 
 - [ ] **Step 5: 提交**
 
-```bash
-git add src/components/Verify/SlideCaptcha.js src/components/Verify/SlideCaptcha.css src/__tests__/SlideCaptcha.test.js
-git commit -m "feat: add slide captcha verification component"
-```
+本步骤由最终 build 提交统一处理（见文末「最终 build 提交说明」），不再 per-task 提交。
 
 ### Task 2: 后端风险评分中间件设计（文档）
 
@@ -249,10 +246,7 @@ git commit -m "feat: add slide captcha verification component"
 
 - [ ] **Step 2: 提交**
 
-```bash
-git add docs/superpowers/specs/2026-12-25-risk-score-middleware-design.md
-git commit -m "docs: add risk score middleware design"
-```
+本步骤由最终 build 提交统一处理（见文末「最终 build 提交说明」），不再 per-task 提交。
 
 ### Task 3: 前端 SSO.js 增加 verify_type 分支渲染
 
@@ -349,10 +343,7 @@ Expected: PASS
 
 - [ ] **Step 5: 提交**
 
-```bash
-git add src/pages/SSO.js src/__tests__/SSO.verify.test.js
-git commit -m "feat: SSO.js add verify_type branch rendering"
-```
+本步骤由最终 build 提交统一处理（见文末「最终 build 提交说明」），不再 per-task 提交。
 
 ### Task 4: 后端登录接口增加验证策略返回逻辑
 
@@ -387,10 +378,7 @@ git commit -m "feat: SSO.js add verify_type branch rendering"
 
 - [ ] **Step 4: 提交**
 
-```bash
-git add controllers/GraphController.go middleware/RiskScoreMiddleware.go models/services/acceptance_risk_score_test.go
-git commit -m "feat: add risk score middleware to login flow"
-```
+本步骤由最终 build 提交统一处理（见文末「最终 build 提交说明」），不再 per-task 提交。
 
 ### Task 5: 测试低/中/高风险场景下的验证流程
 
@@ -425,10 +413,7 @@ Expected: PASS
 
 - [ ] **Step 4: 提交**
 
-```bash
-git add src/__tests__/SSO.verify.integration.test.js
-git commit -m "test: add login verification integration tests"
-```
+本步骤由最终 build 提交统一处理（见文末「提交策略」），不再 per-task 提交。
 
 ### Task 6: 团队宣讲与规范确认
 
