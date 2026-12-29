@@ -1,11 +1,10 @@
 import React, { Component } from "react";
-import * as UI from "antd";
 import HttpPost from "../../utils/request";
 import "./SlideCaptcha.css";
 
 // 滑动拼图验证：前端拖动 + 后端核验（/graph/slide 拉素材，/graph/slide/verify 判定）。
-// 后端按 300 基准画布生成缺口，gapX 为缺口在 300 基准下的 x 偏移；前端拖动 x 需换算回
-// 300 基准的 userX 提交，后端比对 |userX - gapX| <= 12 则签发 captcha_verified 标记。
+// 后端按 300x160 基准画布生成缺口（gapX 存 Redis，不下发前端），gapY 仅用于拼图纵向定位。
+// 用户拖动拼图块与背景缺口视觉对齐后，把当前 x 按 300 基准换算成 userX 提交后端比对。
 export default class SlideCaptcha extends Component {
   constructor(props) {
     super(props);
@@ -15,23 +14,22 @@ export default class SlideCaptcha extends Component {
       currentX: 0,
       verified: false,
       success: null,
-      // 后端拼图素材
+      // 后端拼图素材（gapX 不下发，仅 gapY 用于纵向定位）
       captchaId: "",
       bg: "",
       piece: "",
-      gapX: 0,
       gapY: 0,
       loading: true,
+      loadError: false,
       // 后端核验基准画布宽度
       canvasWidth: 300,
+      canvasHeight: 160,
     };
     this.trackRef = null;
     this.sliderRef = null;
   }
 
   componentDidMount() {
-    this.onDocMove = this.onDocMove;
-    this.onDocEnd = this.onDocEnd;
     this.loadSlide();
   }
 
@@ -53,21 +51,25 @@ export default class SlideCaptcha extends Component {
             captchaId: d.captchaId || "",
             bg: d.bg || "",
             piece: d.piece || "",
-            gapX: typeof d.gapX === "number" ? d.gapX : 0,
             gapY: typeof d.gapY === "number" ? d.gapY : 0,
             loading: false,
+            loadError: false,
+            currentX: 0,
+            success: null,
+            verified: false,
           });
         } else {
-          that.setState({ loading: false });
+          that.setState({ loading: false, loadError: true });
         }
       })
       .catch(function () {
-        that.setState({ loading: false });
+        that.setState({ loading: false, loadError: true });
       });
   };
 
   handleStart = (e) => {
-    if (this.state.verified || this.state.loading) return;
+    // 素材加载中/失败时禁止拖动，避免提交空 captchaId
+    if (this.state.verified || this.state.loading || this.state.loadError) return;
     var clientX = e.touches ? e.touches[0].clientX : e.clientX;
     this.setState({ dragging: true, startX: clientX, currentX: 0 });
     // 拖动期间挂 document 级监听，指针移出滑块仍可继续 / 正确结束；passive:false 允许 preventDefault
@@ -98,13 +100,17 @@ export default class SlideCaptcha extends Component {
     if (!this.state.dragging) return;
     this.detachDocListeners();
     var that = this;
+    // 素材未加载到 captchaId：不提交核验，重新拉取
+    if (!this.state.captchaId) {
+      that.setState({ dragging: false });
+      that.loadSlide();
+      return;
+    }
     var trackWidth = this.trackRef ? this.trackRef.offsetWidth : 300;
-    var sliderWidth = this.sliderRef ? this.sliderRef.offsetWidth : 40;
-    var maxMove = trackWidth - sliderWidth;
-    // 把前端拖动 x 换算为 300 基准画布的 userX（后端 gapX 即 300 基准）
-    var userX = Math.round((this.state.currentX / Math.max(maxMove, 1)) * this.state.canvasWidth);
-    // 提交后端核验：按 /graph/slide/verify 返回的 valid 决定成功/失败，而非前端阈值判定
-    HttpPost("graph/slide/verify", { captchaId: this.state.captchaId, userX: userX })
+    // 把前端拖动 x 按轨道宽度线性换算为 300 基准画布的 userX（与拼图定位同一基准）
+    var userX = Math.round((this.state.currentX / Math.max(trackWidth, 1)) * this.state.canvasWidth);
+    // 提交字符串：后端 GraphController.SlideVerify 用 params["userX"].(string) 断言
+    HttpPost("graph/slide/verify", { captchaId: this.state.captchaId, userX: String(userX) })
       .then(function (res) {
         var ok = !!(res.data && res.data.code === 200 && res.data.data && res.data.data.valid === true);
         that.setState({
@@ -137,30 +143,29 @@ export default class SlideCaptcha extends Component {
 
   render() {
     var that = this;
-    var trackWidth = this.trackRef ? this.trackRef.offsetWidth : 300;
-    var sliderWidth = this.sliderRef ? this.sliderRef.offsetWidth : 40;
+    var trackWidth = that.trackRef ? that.trackRef.offsetWidth : 300;
+    var sliderWidth = that.sliderRef ? that.sliderRef.offsetWidth : 40;
     var maxMove = trackWidth - sliderWidth;
     var percent = maxMove > 0 ? (that.state.currentX / maxMove) * 100 : 0;
-    // 真实拼图背景（后端 base64），未加载时回退占位轨道
+    // 轨道高度与 300x160 画布等比（见 SlideCaptcha.css height:160px），背景完整铺满不裁切
     var trackStyle = that.state.bg
       ? {
           backgroundImage: "url(" + that.state.bg + ")",
-          backgroundSize: "cover",
+          backgroundSize: "100% 100%",
         }
       : {};
-    // 拼图块按 gapX（300 基准）等比缩放到当前轨道宽度
-    var pieceLeft =
-      that.state.bg && that.state.gapX > 0
-        ? (that.state.gapX / that.state.canvasWidth) * trackWidth
-        : 0;
+    // 拼图块随拖动移动（left = 当前拖动位移），纵向按 gapY 定位到缺口所在行
+    var pieceTop = (that.state.gapY / that.state.canvasHeight) * 100;
     var statusText =
       that.state.success === true
         ? "验证通过"
         : that.state.success === false
           ? "验证失败，请重试"
-          : that.state.loading
-            ? "加载拼图..."
-            : "向右滑动完成验证";
+          : that.state.loadError
+            ? "拼图加载失败，点击重试"
+            : that.state.loading
+              ? "加载拼图..."
+              : "向右滑动完成验证";
 
     return (
       <div className="slide-captcha">
@@ -178,10 +183,10 @@ export default class SlideCaptcha extends Component {
               alt="拼图块"
               style={{
                 position: "absolute",
-                left: pieceLeft + "px",
-                top: 0,
+                left: that.state.currentX + "px",
+                top: pieceTop + "%",
                 width: "44px",
-                height: "40px",
+                height: "44px",
                 pointerEvents: "none",
               }}
             />
@@ -207,6 +212,7 @@ export default class SlideCaptcha extends Component {
             "slide-captcha-status " +
             (that.state.success === true ? "success" : that.state.success === false ? "error" : "")
           }
+          onClick={that.state.loadError ? that.loadSlide : undefined}
         >
           {statusText}
         </div>

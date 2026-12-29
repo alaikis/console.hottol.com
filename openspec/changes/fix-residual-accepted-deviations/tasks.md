@@ -11,7 +11,7 @@
 
 ## B. improve-login-verification-and-context-docs 遗留（v1 `v1/src/`）
 
-- [x] B1.1 `v1/src/components/Verify/SlideCaptcha.js`：`componentDidMount` 拉取 `graph/slide` 渲染真实缺口背景 + 拼图块（state 增 `captchaId`/`bg`/`piece`/`gapX`/`gapY`）
+- [x] B1.1 `v1/src/components/Verify/SlideCaptcha.js`：`componentDidMount` 拉取 `graph/slide` 渲染真实缺口背景 + 拼图块（state 增 `captchaId`/`bg`/`piece`/`gapY`/`loading`/`loadError`；gapX 不下发）
 - [x] B1.2 `v1/src/components/Verify/SlideCaptcha.js`：`onDocEnd` 提交 `graph/slide/verify`（`{captchaId, userX}`），按 `res.data.data.valid` 决定 `onVerify`，失败刷新拼图
 - [x] B1.3 `v1/src/__tests__/SlideCaptcha.test.js`：mock `graph/slide`/`graph/slide/verify`，断言成功/失败两路径
 - [x] B1.4 跑 v1 侧 SlideCaptcha 测试确认通过
@@ -31,3 +31,17 @@
 - [x] C.2 Next.js `npm run build` 通过
 - [x] C.3 v1 侧测试（SSO.verify + SlideCaptcha）全绿（9 文件 / 151 tests）
 - [x] C.4 人工核对：门户 3 icon 渲染、CSS 无孤立类、v1 滑动验证经后端核验（apigate `/graph/slide` 加 POST 路由，`go build` 通过）
+
+## D. Review 修复（impetus-review FAIL → 回 build 修复）
+
+- [x] D1（HIGH）`userX` 改字符串提交：`SlideCaptcha.js` 提交 `userX: String(userX)`；后端 `SlideVerify` 用 `params["userX"].(string)` 断言
+- [x] D2（HIGH）`/graph/slide` 响应去掉 `gapX`（答案不下发）；`SlideVerify` 成功后 `Del(captchaId)` 消费缺口坐标防重放；`views/sign.tpl` 同步去掉 gapX 依赖（改后端核验判定）
+- [x] D3（MEDIUM）`userX` 换算基准改为轨道宽（`currentX / trackWidth * 300`），与拼图定位一致
+- [x] D4（MEDIUM）渲染几何：轨道高 160px（300x160 等比）、`backgroundSize: 100% 100%`、拼图块 `top` 按 `gapY/160` 定位、拼图块随 `currentX` 移动
+- [x] D5（MEDIUM）A1 测试补 `aria-label` 断言 + 3 个 svg 互不相同断言（防 Globe 兜底退化）
+- [x] D6（MEDIUM）B1 测试 mock 模拟后端字符串契约（非字符串返回 406）+ 无 gapX 响应 + 加载失败用例
+- [x] D7（MEDIUM）I-11 真正去重：URL 参数只在构造函数解析一次（code/verify_type/redirectUrl 全进 state）
+- [x] D8（MEDIUM）加载失败态 `loadError`：禁止拖动、不提交空 captchaId、可点击重试
+- [x] D9（LOW）B4 文档措辞：Canvas → DOM `<img>`/CSS 背景渲染
+- [x] D10（LOW）冗余清理：删未使用 `antd` 导入、自赋值；`gapY` 接入渲染
+- [x] D11 全量验证：Next.js 53/53 + next build 通过；v1 152/152；apigate `go build` 通过

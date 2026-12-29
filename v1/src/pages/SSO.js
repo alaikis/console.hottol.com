@@ -12,39 +12,34 @@ const Text = Typography.Text;
 export default class SSO extends Component {
     constructor(props) {
         super(props);
-        // I-11：code 在构造函数同步解析一次（window.location.search 构造时可用），
-        // 避免 handleExchange 重复 new URLSearchParams；后续只读 this.state.code
-        var initialCode = new URLSearchParams(window.location.search).get("code") || "";
+        // I-11：URL 参数只在构造函数解析一次（window.location.search 构造时可用），
+        // code/verify_type/redirectUrl 全部进 state，componentDidMount 与 handleExchange 只读 state
+        var params = new URLSearchParams(window.location.search);
         this.state = {
             status: "loading",
             message: "",
             description: "",
-            redirectUrl: "/",
+            redirectUrl: params.get("redirectUrl") || "/",
             countdown: 3,
-            verifyType: "none",
+            verifyType: params.get("verify_type") || "none",
             verifyRequired: false,
             captchaValue: "",
             captchaLoading: false,
-            code: initialCode,
+            code: params.get("code") || "",
         };
     }
 
     componentDidMount() {
         var that = this;
-        var params = new URLSearchParams(window.location.search);
-        var verifyType = params.get("verify_type") || "none";
-        var redirectUrl = params.get("redirectUrl") || "/";
+        that.setState({ verifyRequired: true });
 
-        // I-11：code 已在构造函数同步解析进 state，此处仅同步 verify_type/redirectUrl
-        that.setState({ verifyType: verifyType, redirectUrl: redirectUrl, verifyRequired: true });
-
-        if (verifyType === "none") {
+        if (that.state.verifyType === "none") {
             that.handleExchange();
         } else {
             that.setState({
                 status: "loading",
                 message: "安全验证",
-                description: verifyType === "slide" ? "请完成滑动拼图验证" : "请输入验证码",
+                description: that.state.verifyType === "slide" ? "请完成滑动拼图验证" : "请输入验证码",
             });
         }
     }

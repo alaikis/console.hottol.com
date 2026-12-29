@@ -97,11 +97,17 @@ describe('PortalHeader（租户切换 + 用户中心右上角分组 + 用户菜�
     expect(utils.queryByLabelText('财务')).toBeTruthy();
     expect(utils.queryByLabelText('团队')).toBeTruthy();
     expect(utils.queryByLabelText('个人')).toBeTruthy();
-    // 真实断言 3 个用户中心 icon trigger 渲染了 lucide icon（svg），而非仅 aria-label 存在
+    // 真实断言 3 个用户中心 icon trigger 渲染了 lucide icon（svg），且 aria-label 与分组名一致；
+    // USER_GROUP_ICONS 映射退化时兜底 Globe 会让三个 svg 完全相同，故再断言三者互不相同
     var groupBtns = utils.container.querySelectorAll('.portal-user-group-btn');
     expect(groupBtns).toHaveLength(3);
-    groupBtns.forEach(function (btn) {
+    var labels = ['财务', '团队', '个人'];
+    var svgHtml = [];
+    groupBtns.forEach(function (btn, i) {
       expect(btn.querySelector('svg')).not.toBeNull();
+      expect(btn.getAttribute('aria-label')).toBe(labels[i]);
+      svgHtml.push(btn.querySelector('svg').outerHTML);
     });
+    expect(new Set(svgHtml).size).toBe(3);
   });
 });

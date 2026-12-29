@@ -64,31 +64,32 @@ groupBtns.forEach(function (btn) {
 
 ```js
 import HttpPost from "../../utils/request";
-// state 增：captchaId / bg / piece / gapX / gapY / loading
+// state 增：captchaId / bg / piece / gapY / loading / loadError（gapX 不下发，仅 gapY 用于纵向定位）
 
 componentDidMount() {
-  // 现有 onDocMove/onDocEnd 绑定 + 拉取拼图素材
   var that = this;
   HttpPost("graph/slide", {}).then(function (res) {
     if (res.data && res.data.code === 200 && res.data.data) {
       var d = res.data.data;
-      that.setState({ captchaId: d.captchaId, bg: d.bg, piece: d.piece, gapX: d.gapX, gapY: d.gapY });
+      that.setState({ captchaId: d.captchaId, bg: d.bg, piece: d.piece, gapY: d.gapY, loading: false, loadError: false });
+    } else {
+      that.setState({ loading: false, loadError: true });
     }
   }).catch(function () {
-    that.setState({ loading: true });
+    that.setState({ loading: false, loadError: true });
   });
 }
 ```
 
-`onDocEnd` 改：把当前 `currentX` 按画布基准换算为 `userX`，调 `HttpPost("graph/slide/verify", { captchaId, userX })`；`res.data.data.valid === true` → `onVerify(true)`；否则 `onVerify(false)` 并重新 `componentDidMount` 的拉取逻辑刷新拼图。
+`onDocEnd` 改：把当前 `currentX` 按轨道宽度换算为 300 基准的 `userX`（`round(currentX / trackWidth * 300)`），调 `HttpPost("graph/slide/verify", { captchaId, userX: String(userX) })`；`res.data.data.valid === true` → `onVerify(true)`；否则 `onVerify(false)` 并重新拉取刷新拼图。**userX 必须为字符串**（后端 `SlideVerify` 用 `params["userX"].(string)` 断言）。
 
-`render()` 用 `state.bg`/`state.piece` 渲染真实缺口背景图 + 拼图块 `<img>`，替换现有纯占位轨道。
+`render()` 用 `state.bg`/`state.piece` 渲染真实缺口背景图 + 拼图块 `<img>`（拼图块随 `currentX` 移动、`top` 按 `gapY/160` 定位），轨道高度 160px 与 300x160 画布等比（`backgroundSize: "100% 100%"`），替换现有纯占位轨道。
 
-**apigate**：`GraphController.go:1123` `@router` 注解 `[get]` → `[get, post]`；同步 `routers/commentsRouter.go` L815 `AllowHTTPMethods` 为 `[]string{"get","post"}`（或用 `bee gen routers` 重新生成）。`SlideCaptcha()` 方法体不变。
+**apigate**：`GraphController.go:1123` `@router` 注解 `[get]` → `[get, post]`；同步 `routers/commentsRouter.go` L815 `AllowHTTPMethods` 为 `[]string{"get","post"}`。`SlideCaptcha()` 响应**不下发 `gapX`**（答案），仅返回 `captchaId`/`bg`/`piece`/`gapY`；`SlideVerify()` 成功后 `Del(captchaId)` 消费缺口坐标防重放。`views/sign.tpl` 同步去掉 gapX 依赖（改为后端核验判定）。
 
 ### 3.4 B2 — `v1/src/pages/SSO.js`（I-11）
 
-`componentDidMount` 把 `params.get("code")` 存入 `that.setState({ code: params.get("code") })`；`handleExchange` 改读 `var code = that.state.code;`，删除 L56 `new URLSearchParams`。
+URL 参数只在构造函数解析一次（`new URLSearchParams(window.location.search)`），`code`/`verify_type`/`redirectUrl` 全部进 `this.state`；`componentDidMount` 与 `handleExchange` 只读 state，不再重复解析。
 
 ### 3.5 B3 — `v1/src/pages/SSO.js`（I-12）
 

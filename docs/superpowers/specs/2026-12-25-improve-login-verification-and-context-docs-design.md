@@ -205,5 +205,5 @@ if (verified) {
 
 ## 8. 开放问题回填（fix-residual-accepted-deviations，2026-12-29）
 
-- **OQ-1 滑动验证码选型**：已选定**自建滑动拼图**（`v1/src/components/Verify/SlideCaptcha.js`，Canvas 渲染缺口 + 后端 Redis 存 gapX 比对，误差 ≤12px），**未引入** `react-draggable-captcha` 等开源库。理由：零第三方依赖、与现有 SSO 流程集成、阈值与素材可控；核验经后端 `/graph/slide`（拉素材）+ `/graph/slide/verify`（`captchaId`+`userX` 比对）完成，前端不再纯阈值判定。apigate `/graph/slide` 路由已加 POST（`[get, post]`）以配合前端 `HttpPost` 拉取。
+- **OQ-1 滑动验证码选型**：已选定**自建滑动拼图**（`v1/src/components/Verify/SlideCaptcha.js`，DOM `<img>`/CSS 背景渲染后端生成的 base64 拼图 + 后端 Redis 存 gapX 比对，误差 ≤12px），**未引入** `react-draggable-captcha` 等开源库。理由：零第三方依赖、与现有 SSO 流程集成、阈值与素材可控；核验经后端 `/graph/slide`（拉素材）+ `/graph/slide/verify`（`captchaId`+`userX` 比对）完成，前端不再纯阈值判定。apigate `/graph/slide` 路由已加 POST（`[get, post]`）以配合前端 `HttpPost` 拉取；响应不下发 `gapX`（答案），仅返回 `gapY` 用于拼图纵向定位，核验成功后消费 `captchaId` 防重放。
 - **OQ-2 token 阈值 / verify_type 触发策略**：`verify_type` 由后端按风险评分中间件下发（`none` / `slide` / `captcha`）；低风险无感直接兑换 token，中风险渲染自建滑动拼图、成功后签发 `captcha_verified:{captchaId}`（Redis 60s 有效）供 `graph/auth/getjwt` 校验，高风险保留数字验证码兜底。token 兑换失败 3 秒倒计时跳回目标页，避免死锁。上下文压缩 token 阈值沿用「建议 100K，按模型窗口调整」，由 AGENTS.md §9 固化。
