@@ -1,5 +1,5 @@
 workflow: full
-phase: verify
+phase: archive
 issue_id: null
 issue_type: story
 context_compression: beta
@@ -18,11 +18,11 @@ solution_status: active
 base_ref: 50ede62b3b7344e1ad33b0fa4758060d68c37a1e
 design_doc: docs/superpowers/specs/2026-12-29-relocate-user-center-to-header-drop-admin-nav-design.md
 plan: docs/superpowers/plans/2026-12-29-relocate-user-center-to-header-drop-admin-nav.md
-verify_result: pending
+verify_result: pass
 verification_report: docs/superpowers/reports/2026-12-29-relocate-user-center-to-header-drop-admin-nav-verify.md
-branch_status: pending
+branch_status: handled
 created_at: 2026-12-29
-verified_at: null
+verified_at: 2026-12-29
 archived: false
 handoff_context: openspec/changes/relocate-user-center-to-header-drop-admin-nav/.impetus/handoff/spec-context.json
 handoff_hash: 42ca5670e932d6b0e1d0ad0ae9a1de2456aa70ff3ccf275a53c9f1bcb01d6706
