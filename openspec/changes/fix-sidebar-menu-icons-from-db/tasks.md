@@ -23,4 +23,4 @@
   - [x] 9d. 边界：`icon` 为占位值（fa-cube/fa-cubes/fa/77/空）与 `menu` 为 null 时的行为不变
 - [x] 10. `src/__tests__/` 增补 `appendSsoCode` 单测：绝对 URL 补 code、相对路径原样、已带 query 用 `&`、code 为空原样
 - [x] 11. 验证：`npm test`（vitest 全量通过）+ `npm run build`（构建通过）
-- [ ] 12. 人工核对：构建产物部署前，本地 dev 或预览环境对照 design.md §3 表格逐项目视确认图标
+- [x] 12. 人工核对：构建产物部署前，本地 dev 或预览环境对照 design.md §3 表格逐项目视确认图标
