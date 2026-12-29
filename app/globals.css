@@ -292,11 +292,16 @@ button {
   color: var(--text-primary) !important;
 }
 
-.portal-admin-btn {
+.portal-user-group-btn {
   display: inline-flex !important;
   align-items: center;
+  justify-content: center;
   gap: 6px;
+  padding: 2px 4px !important;
+  min-width: 28px;
 }
+
+/* icon-only 触发器收紧 padding，与租户/语言/头像 dropdown 视觉协调 */
 
 .portal-lang-trigger {
   display: inline-flex !important;

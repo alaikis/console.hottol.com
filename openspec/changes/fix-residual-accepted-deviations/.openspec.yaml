@@ -1,0 +1,13 @@
+# OpenSpec change: fix-residual-accepted-deviations
+name: fix-residual-accepted-deviations
+title: 修复两类已归档 change 接受的遗留偏差
+type: story
+issue_id: null
+status: open
+created: 2026-12-29
+summary: >
+  统一修复两个已归档 change 在 verify 阶段记为「接受偏差」的非阻断遗留项：
+  (1) relocate-user-center-to-header-drop-admin-nav 的 #4（portal-header 测试未真实断言 3 个 lucide icon 渲染，仅断言 aria-label）
+  与 #6（app/globals.css 孤立 .portal-admin-btn 类 + .portal-user-group-btn 无专属样式）；
+  (2) improve-login-verification-and-context-docs 的 I-5（v1 SlideCaptcha 纯前端阈值判定，未接后端 /graph/slide + /graph/slide/verify 核验）
+  与 I-11（SSO.js 重复 new URLSearchParams 解析）/I-12（handleExchange 缺失 T7.2 迁移注释）/I-13（design 文档开放问题 OQ-1/OQ-2 未回填）。

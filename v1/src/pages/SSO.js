@@ -12,6 +12,9 @@ const Text = Typography.Text;
 export default class SSO extends Component {
     constructor(props) {
         super(props);
+        // I-11：code 在构造函数同步解析一次（window.location.search 构造时可用），
+        // 避免 handleExchange 重复 new URLSearchParams；后续只读 this.state.code
+        var initialCode = new URLSearchParams(window.location.search).get("code") || "";
         this.state = {
             status: "loading",
             message: "",
@@ -22,6 +25,7 @@ export default class SSO extends Component {
             verifyRequired: false,
             captchaValue: "",
             captchaLoading: false,
+            code: initialCode,
         };
     }
 
@@ -31,6 +35,7 @@ export default class SSO extends Component {
         var verifyType = params.get("verify_type") || "none";
         var redirectUrl = params.get("redirectUrl") || "/";
 
+        // I-11：code 已在构造函数同步解析进 state，此处仅同步 verify_type/redirectUrl
         that.setState({ verifyType: verifyType, redirectUrl: redirectUrl, verifyRequired: true });
 
         if (verifyType === "none") {
@@ -53,8 +58,8 @@ export default class SSO extends Component {
 
     handleExchange = () => {
         var that = this;
-        var params = new URLSearchParams(window.location.search);
-        var code = params.get("code");
+        // I-11：code 已在 componentDidMount 解析到 state，此处不再重复 new URLSearchParams
+        var code = that.state.code;
         var redirectUrl = that.state.redirectUrl || "/";
 
         if (localStorage.getItem('appToken')) {
@@ -78,6 +83,8 @@ export default class SSO extends Component {
                 if (res.data.code === 200 && res.data.data) {
                     localStorage.setItem("appToken", res.data.data);
                     clearSsoRedirectGuard();
+                    // T7.2 双 claim：优先 tenant_id（新），merchant_id 兜底（旧）；
+                    // 仅当本地未手动切换租户（无 currentTenantId）时才用 claim 回填，避免覆盖用户选择
                     if (!localStorage.getItem("currentTenantId")) {
                         var claimTenantId = getClaimTenantId(decodeJwtClaims(res.data.data));
                         if (claimTenantId) {
