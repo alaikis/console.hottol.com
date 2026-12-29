@@ -23,6 +23,6 @@ verification_report: docs/superpowers/reports/2026-12-29-improve-login-verificat
 branch_status: handled
 created_at: 2026-12-25
 verified_at: 2026-12-29
-archived: false
+archived: true
 handoff_context: openspec/changes/improve-login-verification-and-context-docs/.impetus/handoff/spec-context.json
 handoff_hash: f6b21fc0222c07a48130dbc11a1fe362b0507ea8456b84edb68c0b1e8f6dc1ab

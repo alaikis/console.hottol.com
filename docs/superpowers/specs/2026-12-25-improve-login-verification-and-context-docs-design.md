@@ -2,6 +2,8 @@
 impetus_change: improve-login-verification-and-context-docs
 role: technical-design
 canonical_spec: openspec
+archived-with: 2026-12-29-improve-login-verification-and-context-docs
+status: final
 ---
 
 # 登录验证与上下文压缩规范 · 技术设计文档
