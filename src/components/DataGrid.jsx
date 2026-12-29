@@ -58,7 +58,7 @@ export function DataGrid({
     : dataSource;
 
   return (
-    <Card className="surface-panel" {...rest}>
+    <Card className="surface-panel" style={{ marginTop: 'var(--space-sm, 8px)' }} {...rest}>
       {(title || toolbar) && (
         <div
           style={{
