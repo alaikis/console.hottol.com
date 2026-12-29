@@ -1,5 +1,5 @@
 workflow: full
-phase: verify
+phase: archive
 issue_id: null
 issue_type: story
 context_compression: beta
@@ -18,11 +18,11 @@ solution_status: active
 base_ref: 7b91051b6699d5eb10b0800557843050abb9c092
 design_doc: docs/superpowers/specs/2026-12-28-add-multi-language-open-sdks-design.md
 plan: docs/superpowers/plans/2026-12-28-add-multi-language-open-sdks.md
-verify_result: pending
+verify_result: pass
 verification_report: docs/superpowers/reports/2026-12-29-add-multi-language-open-sdks-verify.md
 branch_status: handled
 created_at: 2026-12-29
-verified_at: null
-archived: false
+verified_at: 2026-12-29
+archived: true
 handoff_context: openspec/changes/add-multi-language-open-sdks/.impetus/handoff/spec-context.json
 handoff_hash: 95e1cf596b35211c6c632d7c23733b38a4b6d84ffee70e715e0c842095f1123a

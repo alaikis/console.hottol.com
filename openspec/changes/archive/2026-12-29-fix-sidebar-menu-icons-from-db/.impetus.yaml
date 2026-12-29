@@ -1,5 +1,5 @@
 workflow: full
-phase: verify
+phase: archive
 issue_id: null
 issue_type: story
 context_compression: beta
@@ -18,11 +18,11 @@ solution_status: active
 base_ref: d7ab89a783a579eb185d451ed196472ee7662c00
 design_doc: docs/superpowers/specs/2026-10-27-fix-sidebar-menu-icons-from-db-design.md
 plan: docs/superpowers/plans/2026-10-27-fix-sidebar-menu-icons-from-db.md
-verify_result: pending
+verify_result: pass
 verification_report: docs/superpowers/reports/2026-12-29-fix-sidebar-menu-icons-from-db-verify.md
-branch_status: pending
+branch_status: handled
 created_at: 2026-10-27
-verified_at: null
-archived: false
+verified_at: 2026-12-29
+archived: true
 handoff_context: openspec/changes/fix-sidebar-menu-icons-from-db/.impetus/handoff/spec-context.json
 handoff_hash: 1ad01a13430e52b5b0fae5a04385a17017240a167ef343860e37050597441983
