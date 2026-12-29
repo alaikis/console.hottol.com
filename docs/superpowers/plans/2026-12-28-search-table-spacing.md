@@ -2,6 +2,7 @@
 change: search-table-spacing
 design-doc: docs/superpowers/specs/2026-12-28-search-table-spacing-design.md
 base-ref: 7b91051b6699d5eb10b0800557843050abb9c092
+archived-with: 2026-12-29-search-table-spacing
 ---
 
 # search-table-spacing Implementation Plan
@@ -21,6 +22,7 @@ base-ref: 7b91051b6699d5eb10b0800557843050abb9c092
 - 不重做列表页布局，不替换 `DataGrid`/`PageHeader`。
 - 注释与说明跟随项目中文规范。
 
+archived-with: 2026-12-29-search-table-spacing
 ---
 
 ### Task 1: 在 `DataGrid` 外层补统一顶部间距
@@ -56,6 +58,7 @@ Expected: PASS（仅外层间距变化，不影响表格结构断言）。
 
 打开代表性页面（如 manage/tenant、grant/list、devops/storage/buckets），确认搜索区与表格区之间出现稳定 gap，搜索栏内部布局未破坏。
 
+archived-with: 2026-12-29-search-table-spacing
 ---
 
 ### Task 2: 运行构建/lint 检查确认无回归
@@ -77,6 +80,7 @@ Expected: 通过，或仅存在与本次改动无关的既有告警。
 Run: `pnpm build`
 Expected: 构建成功，无新增错误。
 
+archived-with: 2026-12-29-search-table-spacing
 ---
 
 ## 最终 build 提交

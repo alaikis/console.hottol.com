@@ -1,0 +1,14 @@
+{
+  "change": "search-table-spacing",
+  "phase": "design",
+  "mode": "beta",
+  "context_compression": "beta",
+  "canonical_spec": "openspec",
+  "generated_by": "impetus-handoff.sh",
+  "context_hash": "0492c1b73b8940037921b7500921df4b017823e401464816b0acf12c0bea28af",
+  "files": [
+    { "path": "openspec/changes/search-table-spacing/proposal.md", "role": "proposal", "sha256": "6d4597e4892c29b42a3d0fd0a9c90540c88c8aba0043707a1aa30a2b54d71610", "lines": 23 },
+    { "path": "openspec/changes/search-table-spacing/design.md", "role": "open-design-notes", "sha256": "2212daa1849cd95d2b07bb5b6a220e14f31aa452fe1003dc0d8eeb5371b8cad8", "lines": 50 },
+    { "path": "openspec/changes/search-table-spacing/tasks.md", "role": "tasks", "sha256": "727a3005114c08aedeb758b1c7facfdf46104b427bcf9b377e82d8c499af57f4", "lines": 57 }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "gate": "PASS",
+  "profile": "standard",
+  "summary": "当前 impetus-review 规则集为 JVM/Java；本 change 改动 src/components/DataGrid.jsx（React/JSX），无可审查的 Java 文件。生成 PASS 空报告。",
+  "issues": []
+}

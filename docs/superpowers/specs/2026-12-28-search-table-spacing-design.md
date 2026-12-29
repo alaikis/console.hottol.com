@@ -2,6 +2,8 @@
 impetus_change: search-table-spacing
 role: technical-design
 canonical_spec: openspec
+archived-with: 2026-12-29-search-table-spacing
+status: final
 ---
 
 # Design: search-table-spacing

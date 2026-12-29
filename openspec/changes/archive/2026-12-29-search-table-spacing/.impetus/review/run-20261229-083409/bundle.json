@@ -1,0 +1,14 @@
+{
+  "change": "search-table-spacing",
+  "base": "7b91051b6699d5eb10b0800557843050abb9c092",
+  "target": "HEAD",
+  "profile": "standard",
+  "files": [
+    {
+      "path": "src/components/DataGrid.jsx",
+      "role": "react-component",
+      "note": "外层 Card 补 marginTop: var(--space-sm, 8px)，搜索区与表格区之间获得统一间距"
+    }
+  ],
+  "note": "当前 impetus-review 规则集为 JVM/Java；本 change 改动为 React/JSX，无可审查 Java 文件。"
+}
