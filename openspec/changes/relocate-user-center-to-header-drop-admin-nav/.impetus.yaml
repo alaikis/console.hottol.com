@@ -19,7 +19,7 @@ base_ref: 50ede62b3b7344e1ad33b0fa4758060d68c37a1e
 design_doc: docs/superpowers/specs/2026-12-29-relocate-user-center-to-header-drop-admin-nav-design.md
 plan: docs/superpowers/plans/2026-12-29-relocate-user-center-to-header-drop-admin-nav.md
 verify_result: pending
-verification_report: null
+verification_report: docs/superpowers/reports/2026-12-29-relocate-user-center-to-header-drop-admin-nav-verify.md
 branch_status: pending
 created_at: 2026-12-29
 verified_at: null
