@@ -1,0 +1,21 @@
+{
+  "name": "@hottol/open-sdk",
+  "version": "1.0.0",
+  "description": "HOTTOL Open Platform SDK for JavaScript/TypeScript (browser & Node 18+)",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js",
+      "default": "./index.js"
+    }
+  },
+  "files": ["index.js", "index.d.ts", "README.md"],
+  "scripts": {
+    "test": "node --test test/client.test.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED"
+}

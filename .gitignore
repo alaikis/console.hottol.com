@@ -38,3 +38,13 @@ build*.log
 
 # local test data
 simple-data/
+
+# SDK build/test artifacts
+sdk/java/target/
+sdk/go/bin/
+sdk/php/vendor/
+sdk/python/__pycache__/
+sdk/python/tests/__pycache__/
+sdk/python/hottol_open/__pycache__/
+*.pyc
+

@@ -71,6 +71,11 @@
     "preview": "next start",
     "lint": "oxc check .",
     "test": "vitest run",
+    "test:sdk:python": "python -m unittest discover -s sdk/python/tests -v",
+    "test:sdk:js": "node --test sdk/javascript/test/client.test.js",
+    "test:sdk:go": "cd sdk/go && go test ./...",
+    "test:sdk:java": "cd sdk/java && javac -encoding UTF-8 -d target/classes src/main/java/com/hottol/sdk/*.java && javac -encoding UTF-8 -cp target/classes -d target/test-classes src/test/java/com/hottol/sdk/*.java && java -Dfile.encoding=UTF-8 -cp target/classes;target/test-classes com.hottol.sdk.HottolClientTest",
+    "test:sdk:php": "php sdk/php/tests/test.php",
     "opennext:cloudflare": "npx @opennextjs/cloudflare build",
     "opennext:deploy:cloudflare": "npx @opennextjs/cloudflare deploy"
   },
