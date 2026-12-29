@@ -31,7 +31,7 @@
 
 当 `verify_type = "slide"` 时：
 - 前端 MUST 渲染滑动拼图验证组件
-- 验证通过后回调登录流程，调用 `graph/exchangetoken`
+- 验证通过后回调登录流程，调用 `graph/auth/getjwt`
 - 验证失败 MUST 提供重试机制，不阻塞用户
 
 ### REQ-4 向后兼容

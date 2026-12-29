@@ -72,7 +72,7 @@ export default class SSO extends Component {
             return;
         }
 
-        HttpPost("graph/exchangetoken", { code: code })
+        HttpPost("graph/auth/getjwt", { code: code })
             .then((res) => {
                 if (res.data.code === 200 && res.data.data) {
                     localStorage.setItem("appToken", res.data.data);
@@ -129,7 +129,7 @@ export default class SSO extends Component {
                 status: "error",
                 message: "验证失败",
                 description: "滑动拼图验证未通过，请重试。",
-                redirectUrl: "",
+                redirectUrl: that.state.redirectUrl || "/",
             });
         }
     };
@@ -142,10 +142,12 @@ export default class SSO extends Component {
             return;
         }
         that.setState({ captchaLoading: true });
-        HttpPost("system/verifycaptcha", { captcha: captchaValue })
+        // 图形验证码核验对接 apigate 真实端点 /graph/captcha/verify（参数 captchaId + code，返回 data.valid）
+        var captchaId = that.state.captchaId || "";
+        HttpPost("graph/captcha/verify", { captchaId: captchaId, code: captchaValue })
             .then((res) => {
                 that.setState({ captchaLoading: false });
-                if (res.data.code === 200 && res.data.data === true) {
+                if (res.data.code === 200 && res.data.data && res.data.data.valid === true) {
                     that.setState({ status: "loading", message: "验证通过，正在登录..." }, function() {
                         that.handleExchange();
                     });
@@ -154,7 +156,7 @@ export default class SSO extends Component {
                         status: "error",
                         message: "验证失败",
                         description: res.data.msg || "验证码错误，请重试。",
-                        redirectUrl: "",
+                        redirectUrl: that.state.redirectUrl || "/",
                     });
                 }
             })
@@ -164,7 +166,7 @@ export default class SSO extends Component {
                     status: "error",
                     message: "网络错误",
                     description: err?.message || "验证请求异常，请重试。",
-                    redirectUrl: "",
+                    redirectUrl: that.state.redirectUrl || "/",
                 });
             });
     };

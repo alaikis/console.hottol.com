@@ -16,16 +16,33 @@ export default class SlideCaptcha extends Component {
     this.sliderRef = null;
   }
 
+  componentDidMount() {
+    this.onDocMove = this.onDocMove;
+    this.onDocEnd = this.onDocEnd;
+  }
+
+  componentWillUnmount() {
+    document.removeEventListener("mousemove", this.onDocMove, false);
+    document.removeEventListener("mouseup", this.onDocEnd);
+    document.removeEventListener("touchmove", this.onDocMove, { passive: false });
+    document.removeEventListener("touchend", this.onDocEnd);
+  }
+
   handleStart = (e) => {
     if (this.state.verified) return;
     var clientX = e.touches ? e.touches[0].clientX : e.clientX;
     this.setState({ dragging: true, startX: clientX, currentX: 0 });
+    // 拖动期间挂 document 级监听，指针移出滑块仍可继续 / 正确结束；passive:false 允许 preventDefault
+    document.addEventListener("mousemove", this.onDocMove, false);
+    document.addEventListener("mouseup", this.onDocEnd);
+    document.addEventListener("touchmove", this.onDocMove, { passive: false });
+    document.addEventListener("touchend", this.onDocEnd);
   };
 
-  handleMove = (e) => {
+  onDocMove = (e) => {
     if (!this.state.dragging) return;
     e.preventDefault();
-    var clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    var clientX = e.touches ? (e.touches[0] ? e.touches[0].clientX : (e.changedTouches ? e.changedTouches[0].clientX : this.state.startX)) : e.clientX;
     var trackWidth = this.trackRef ? this.trackRef.offsetWidth : 300;
     var sliderWidth = this.sliderRef ? this.sliderRef.offsetWidth : 40;
     var maxMove = trackWidth - sliderWidth;
@@ -33,21 +50,30 @@ export default class SlideCaptcha extends Component {
     this.setState({ currentX: moveX });
   };
 
-  handleEnd = () => {
+  onDocEnd = (e) => {
     if (!this.state.dragging) return;
-    this.setState({ dragging: false });
+    this.detachDocListeners();
     var trackWidth = this.trackRef ? this.trackRef.offsetWidth : 300;
     var sliderWidth = this.sliderRef ? this.sliderRef.offsetWidth : 40;
     var maxMove = trackWidth - sliderWidth;
     var threshold = maxMove * 0.9;
     var success = this.state.currentX >= threshold;
-    this.setState({ success: success, verified: success });
-    if (success && this.props.onVerify) {
-      this.props.onVerify(true);
-    } else if (!success && this.props.onVerify) {
-      this.props.onVerify(false);
+    if (success) {
+      this.setState({ dragging: false, success: true, verified: true });
+      if (this.props.onVerify) this.props.onVerify(true);
+    } else {
+      // 失败复位：滑块归位、清空填充，与「请重试」文案一致
+      this.setState({ dragging: false, success: false, verified: false, currentX: 0 });
+      if (this.props.onVerify) this.props.onVerify(false);
     }
   };
+
+  detachDocListeners() {
+    document.removeEventListener("mousemove", this.onDocMove, false);
+    document.removeEventListener("mouseup", this.onDocEnd);
+    document.removeEventListener("touchmove", this.onDocMove, { passive: false });
+    document.removeEventListener("touchend", this.onDocEnd);
+  }
 
   render() {
     var trackWidth = this.trackRef ? this.trackRef.offsetWidth : 300;
@@ -77,11 +103,7 @@ export default class SlideCaptcha extends Component {
             }}
             style={{ left: this.state.currentX + "px" }}
             onMouseDown={this.handleStart}
-            onMouseMove={this.handleMove}
-            onMouseUp={this.handleEnd}
             onTouchStart={this.handleStart}
-            onTouchMove={this.handleMove}
-            onTouchEnd={this.handleEnd}
           >
             <span className="slide-captcha-arrow">→</span>
           </div>

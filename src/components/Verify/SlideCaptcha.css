@@ -32,6 +32,8 @@
   align-items: center;
   justify-content: center;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  /* 触摸端：禁止默认滚动，使拖动不被视口位移污染 */
+  touch-action: none;
 }
 .slide-captcha-slider.success {
   background: #f6ffed;

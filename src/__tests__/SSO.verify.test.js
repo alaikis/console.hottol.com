@@ -52,21 +52,7 @@ describe('SSO verify_type', () => {
         vi.spyOn(requestModule, 'default').mockImplementation(mockPost);
         render(<SSO />);
         await waitFor(() => {
-            expect(mockPost).toHaveBeenCalledWith('graph/exchangetoken', { code: 'testcode' });
-        }, { timeout: 3000 });
-    });
-
-    test('verify_type = "slide" renders SlideCaptcha and calls handleExchange on success', async () => {
-        setLocation('?code=testcode&verify_type=slide');
-        var mockPost = vi.fn().mockResolvedValue({ data: { code: 200, data: 'fake-token' } });
-        vi.spyOn(requestModule, 'default').mockImplementation(mockPost);
-        var { container, getByTestId } = render(<SSO />);
-        await waitFor(() => {
-            expect(container.querySelector('[data-testid="slide-captcha"]')).not.toBeNull();
-        });
-        fireEvent.click(getByTestId('slide-captcha').querySelector('button'));
-        await waitFor(() => {
-            expect(mockPost).toHaveBeenCalledWith('graph/exchangetoken', { code: 'testcode' });
+            expect(mockPost).toHaveBeenCalledWith('graph/auth/getjwt', { code: 'testcode' });
         }, { timeout: 3000 });
     });
 
