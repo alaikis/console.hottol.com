@@ -2,6 +2,8 @@
 impetus_change: fix-residual-accepted-deviations
 role: technical-design
 canonical_spec: openspec
+archived-with: 2026-12-30-fix-residual-accepted-deviations
+status: final
 ---
 
 # Design — 修复两类已归档 change 接受的遗留偏差（技术设计）

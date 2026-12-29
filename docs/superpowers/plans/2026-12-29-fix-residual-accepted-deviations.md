@@ -2,6 +2,7 @@
 change: fix-residual-accepted-deviations
 design-doc: docs/superpowers/specs/2026-12-29-fix-residual-accepted-deviations-design.md
 base-ref: bb7fc60cb37784c76bf532665e5ac3f10bbf3463
+archived-with: 2026-12-30-fix-residual-accepted-deviations
 ---
 
 # Fix Residual Accepted Deviations — Implementation Plan
@@ -22,6 +23,7 @@ base-ref: bb7fc60cb37784c76bf532665e5ac3f10bbf3463
 - 不引入第三方依赖（SlideCaptcha 自建 + 后端核验，用现有 `HttpPost`）。
 - 每个 task 末尾**不**做 git commit（Impetus 提交策略覆盖 writing-plans 默认），全部 task + Review 窗口通过后才做一次 change 级 build 提交（见文末）。
 
+archived-with: 2026-12-30-fix-residual-accepted-deviations
 ---
 
 ### Task 1: A1 — portal-header 测试补强 icon 断言（Next.js）
@@ -53,6 +55,7 @@ Expected: PASS（3 用例全绿，含新增 icon 断言）
 
 - [ ] **Step 3: 标记 tasks.md A1.1/A1.2 勾选**
 
+archived-with: 2026-12-30-fix-residual-accepted-deviations
 ---
 
 ### Task 2: A2 — globals.css 删孤立类 + 加用户组样式（Next.js）
@@ -92,6 +95,7 @@ Expected: PASS（next build 通过，无样式/编译错误）
 
 - [ ] **Step 4: 标记 tasks.md A2.1/A2.2/A2.3 勾选**
 
+archived-with: 2026-12-30-fix-residual-accepted-deviations
 ---
 
 ### Task 3: 后端 — apigate `/graph/slide` 加 POST 路由
@@ -133,6 +137,7 @@ Expected: 现有 `/graph/slide` GET 行为不回归
 
 - [ ] **Step 5: 标记 tasks.md 后端项勾选**
 
+archived-with: 2026-12-30-fix-residual-accepted-deviations
 ---
 
 ### Task 4: B1 — SlideCaptcha 接后端核验（v1 + 依赖 Task 3）
@@ -307,6 +312,7 @@ Expected: PASS（成功/失败两路径均按 mock 的 verify 结果断言）
 
 - [ ] **Step 5: 标记 tasks.md B1.1/B1.2/B1.3/B1.4 勾选**
 
+archived-with: 2026-12-30-fix-residual-accepted-deviations
 ---
 
 ### Task 5: B2 — SSO.js 去重 URLSearchParams（v1）
@@ -346,6 +352,7 @@ Expected: PASS
 
 - [ ] **Step 4: 标记 tasks.md B2.1/B2.2 勾选**
 
+archived-with: 2026-12-30-fix-residual-accepted-deviations
 ---
 
 ### Task 6: B3 — SSO.js handleExchange 补回 T7.2 双 claim 注释（v1）
@@ -372,6 +379,7 @@ Expected: PASS
 
 - [ ] **Step 3: 标记 tasks.md B3.1/B3.2 勾选**
 
+archived-with: 2026-12-30-fix-residual-accepted-deviations
 ---
 
 ### Task 7: B4 — 设计文档回填开放问题（v1 design doc）
@@ -394,6 +402,7 @@ Expected: PASS
 
 - [ ] **Step 2: 标记 tasks.md B4.1/B4.2 勾选**
 
+archived-with: 2026-12-30-fix-residual-accepted-deviations
 ---
 
 ### Task 8: C — 全量验证
@@ -424,6 +433,7 @@ dev 环境确认：门户右上角 3 icon 渲染、CSS 无孤立类、v1 滑动�
 
 - [ ] **Step 6: 标记 tasks.md C.1-C.4 勾选**
 
+archived-with: 2026-12-30-fix-residual-accepted-deviations
 ---
 
 ## 最终 build 提交（Impetus 策略）
