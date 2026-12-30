@@ -2,6 +2,8 @@
 impetus_change: i18n-portal-home-and-brand
 role: technical-design
 canonical_spec: openspec
+archived-with: 2026-12-30-i18n-portal-home-and-brand
+status: final
 ---
 
 # 门户品牌字 i18n 白名单 — 技术设计

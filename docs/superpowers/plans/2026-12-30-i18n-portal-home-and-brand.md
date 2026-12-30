@@ -2,6 +2,7 @@
 change: i18n-portal-home-and-brand
 design-doc: docs/superpowers/specs/2026-12-30-i18n-portal-home-and-brand-design.md
 base-ref: a743a9f8775876fee91774471fa8191e1c3e5a3b
+archived-with: 2026-12-30-i18n-portal-home-and-brand
 ---
 
 # i18n 品牌白名单 Implementation Plan
@@ -21,6 +22,7 @@ base-ref: a743a9f8775876fee91774471fa8191e1c3e5a3b
 - 不翻译用户名、订单号、金额等动态数据；首页静态文案已全覆盖，不动。
 - 白名单只打在**纯品牌容器**上（容器内无待翻译文案），避免误伤普通文案。
 
+archived-with: 2026-12-30-i18n-portal-home-and-brand
 ---
 
 ### Task 1: PortalHeader 品牌白名单
@@ -49,6 +51,7 @@ Expected: PASS（PortalHeader 既有用例全绿）
 
 - [ ] **Step 3: 勾选 tasks.md A1**
 
+archived-with: 2026-12-30-i18n-portal-home-and-brand
 ---
 
 ### Task 2: SSO 落地页品牌白名单
@@ -78,6 +81,7 @@ Expected: PASS
 
 - [ ] **Step 3: 勾选 tasks.md A2**
 
+archived-with: 2026-12-30-i18n-portal-home-and-brand
 ---
 
 ### Task 3: 开发者中心 hero 品牌白名单
@@ -102,6 +106,7 @@ Expected: PASS（next build 通过）
 
 - [ ] **Step 3: 勾选 tasks.md A3**
 
+archived-with: 2026-12-30-i18n-portal-home-and-brand
 ---
 
 ### Task 4: 全量验证
@@ -123,6 +128,7 @@ Expected: 构建成功
 
 勾选 tasks.md B1/B2/B3。
 
+archived-with: 2026-12-30-i18n-portal-home-and-brand
 ---
 
 ## 最终 build 提交
