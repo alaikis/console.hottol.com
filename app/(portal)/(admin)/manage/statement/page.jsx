@@ -10,6 +10,7 @@ import {
 import { ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter } from '@/components/Modal';
 import { Input, NumberField } from '@/components/FormControls';
 import { DataGrid } from '@/components/DataGrid';
+import SearchForm from '@/components/SearchForm';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
 import { AdminCredGuard } from '@/components/AdminCredGuard';
@@ -165,13 +166,7 @@ export default function ManageStatementPage() { useI18nTick();
       />
 
       {/* 搜索栏 */}
-      <div
-        style={{
-          display: 'flex', gap: 12, marginTop: 16, flexWrap: 'wrap',
-          padding: 'var(--space-md, 16px)', border: '1px solid var(--border, #e8e8e8)',
-          borderRadius: 'var(--radius, 8px)', background: 'var(--bg-secondary, #fafafa)',
-        }}
-      >
+      <SearchForm>
         <Input
           placeholder={t("租户名称")}
           style={{ width: 200 }}
@@ -179,7 +174,7 @@ export default function ManageStatementPage() { useI18nTick();
           onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { tenant_name__contains: v }); }); }}
         />
         <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>{t("搜索")}</Button>
-      </div>
+      </SearchForm>
 
       {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
       {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || t('加载失败')}</Alert>}

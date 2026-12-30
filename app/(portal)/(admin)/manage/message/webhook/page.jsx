@@ -12,6 +12,7 @@ import {
 import { ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter } from '@/components/Modal';
 import { Input, TextArea } from '@/components/FormControls';
 import { DataGrid } from '@/components/DataGrid';
+import SearchForm from '@/components/SearchForm';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
 import { AdminCredGuard } from '@/components/AdminCredGuard';
@@ -227,13 +228,7 @@ export default function ManageMessageWebhookPage() { useI18nTick();
       />
 
       {/* 搜索栏 */}
-      <div
-        style={{
-          display: 'flex', gap: 12, marginTop: 16, flexWrap: 'wrap',
-          padding: 'var(--space-md, 16px)', border: '1px solid var(--border, #e8e8e8)',
-          borderRadius: 'var(--radius, 8px)', background: 'var(--bg-secondary, #fafafa)',
-        }}
-      >
+      <SearchForm>
         <Input
           placeholder={t("回调地址")}
           style={{ width: 240 }}
@@ -241,7 +236,7 @@ export default function ManageMessageWebhookPage() { useI18nTick();
           onValueChange={function (v) { setKeyword(function (k) { return Object.assign({}, k, { url__contains: v }); }); }}
         />
         <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>{t("搜索")}</Button>
-      </div>
+      </SearchForm>
 
       {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
       {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || t('加载失败')}</Alert>}
