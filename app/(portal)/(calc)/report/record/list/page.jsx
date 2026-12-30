@@ -11,6 +11,7 @@ import { Button, Spinner, Alert, ListBox } from '@heroui/react';
 import { ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter } from '@/components/Modal';
 import { Input, TextArea, SelectRoot, SelectTrigger, SelectValue, SelectPopover } from '@/components/FormControls';
 import { DataGrid } from '@/components/DataGrid';
+import SearchForm from '@/components/SearchForm';
 import { PageHeader } from '@/components/PageHeader';
 import { toast } from '@heroui/react';
 import apis from '@/lib/apis';
@@ -216,13 +217,7 @@ export default function ReportRecordPage() { useI18nTick();
       />
 
       {/* 搜索栏 */}
-      <div
-        style={{
-          display: 'flex', gap: 12, marginTop: 16, flexWrap: 'wrap', alignItems: 'center',
-          padding: 'var(--space-md, 16px)', border: '1px solid var(--border, #e8e8e8)',
-          borderRadius: 'var(--radius, 8px)', background: 'var(--bg-secondary, #fafafa)',
-        }}
-      >
+      <SearchForm>
         <SelectRoot
           placeholder={i18nText("请选择模板")}
           style={{ width: 220 }}
@@ -247,7 +242,7 @@ export default function ReportRecordPage() { useI18nTick();
         )}
         <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>{i18nText("查询")}</Button>
         <Button size="sm" variant="solid" onPress={onNew}>{i18nText("新增数据")}</Button>
-      </div>
+      </SearchForm>
 
       {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
       {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || i18nText('加载失败')}</Alert>}

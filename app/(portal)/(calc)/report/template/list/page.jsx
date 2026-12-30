@@ -12,6 +12,7 @@ import {
 import { ModalRoot, ModalBody, ModalHeader, ModalContainer, ModalFooter } from '@/components/Modal';
 import { Input, TextArea } from '@/components/FormControls';
 import { DataGrid } from '@/components/DataGrid';
+import SearchForm from '@/components/SearchForm';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
 import { toast } from '@heroui/react';
@@ -222,13 +223,7 @@ export default function ReportTemplatePage() { useI18nTick();
       />
 
       {/* 搜索栏 */}
-      <div
-        style={{
-          display: 'flex', gap: 12, marginTop: 16, flexWrap: 'wrap',
-          padding: 'var(--space-md, 16px)', border: '1px solid var(--border, #e8e8e8)',
-          borderRadius: 'var(--radius, 8px)', background: 'var(--bg-secondary, #fafafa)',
-        }}
-      >
+      <SearchForm>
         <Input
           placeholder={t("模板名称")}
           style={{ width: 200 }}
@@ -237,7 +232,7 @@ export default function ReportTemplatePage() { useI18nTick();
         />
         <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>{t("查询")}</Button>
         <Button size="sm" variant="solid" onPress={onNew}>{t("新建模板")}</Button>
-      </div>
+      </SearchForm>
 
       {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
       {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || t('加载失败')}</Alert>}
