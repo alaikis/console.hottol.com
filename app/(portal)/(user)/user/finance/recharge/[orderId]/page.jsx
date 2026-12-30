@@ -6,7 +6,7 @@ import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 // API：order/recharge（订单充值）+ order/detail（订单详情，逐字对齐 extract）
 // 说明：动态路由 [orderId] 取 useParams，对齐 react-router 的 recharge/:orderId
 import { useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import { Card, CardContent, Button, Alert, Spinner } from '@heroui/react';
 import { Input } from '@/components/FormControls';
@@ -17,6 +17,7 @@ import HttpPost from '@/lib/request';
 
 export default function FinanceRechargePage() { useI18nTick();
   var { orderId } = useParams();
+  var router = useRouter();
   var queryClient = useQueryClient();
 
   var confirm = useConfirm();
@@ -97,7 +98,7 @@ export default function FinanceRechargePage() { useI18nTick();
         subTitle={orderId ? t('订单号 ') + orderId : t('请选择订单')}
         onBack={function () {
           // 返回消费记录页（对齐 extract recharge → invoice 导航）
-          window.location.href = '/user/finance/invoice';
+          router.push('/user/finance/invoice');
         }}
       />
 

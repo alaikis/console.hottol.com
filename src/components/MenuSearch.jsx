@@ -3,6 +3,8 @@
 // MenuSearch — Header 菜单搜索（命令面板风格，支持 Ctrl/Cmd+K）
 // 数据来源：后台菜单树（usePortalMenu）+ 静态 PORTAL_NAV；isManageGroup 过滤平台管理组，/manage/* 不可搜
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Link } from 'next/link';
 import { t as i18nText, useT as useI18nTick } from '@/lib/i18n/i18n';
 import { Search, CornerDownLeft } from 'lucide-react';
 import { ModalRoot, ModalContainer, ModalBody } from '@/components/Modal';
@@ -45,6 +47,7 @@ function flattenEntries(groups) {
 }
 
 export function MenuSearch() { useI18nTick();
+  var router = useRouter();
   var menu = usePortalMenu();
   var [open, setOpen] = useState(false);
   var [query, setQuery] = useState('');
@@ -88,7 +91,7 @@ export function MenuSearch() { useI18nTick();
   var go = function (item) {
     if (!item) return;
     setOpen(false);
-    window.location.href = item.href;
+    router.push(item.href);
   };
 
   var onInputKeyDown = function (e) {
@@ -147,7 +150,7 @@ export function MenuSearch() { useI18nTick();
                 results.map(function (item, idx) {
                   var isActive = idx === activeIdx;
                   return (
-                    <a
+                    <Link
                       key={item.href}
                       href={item.href}
                       role="option"
@@ -161,7 +164,7 @@ export function MenuSearch() { useI18nTick();
                         <span className="portal-search-item-href">{item.href}</span>
                       </span>
                       <span className="portal-search-item-group">{item.group}</span>
-                    </a>
+                    </Link>
                   );
                 })
               )}

@@ -5,11 +5,19 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, TenantProvider } from '../lib/auth';
 import { PortalHeader } from '../components/PortalHeader';
 
+function LinkMock(props) {
+  return React.createElement('a', Object.assign({ href: props.href }, props), props.children);
+}
 vi.mock('next/navigation', function () {
-  return { useRouter: function () { return { push: vi.fn(), refresh: vi.fn() }; } };
+  return {
+    useRouter: function () { return { push: vi.fn(), refresh: vi.fn() }; },
+    usePathname: function () { return '/'; },
+    useSearchParams: function () { return new URLSearchParams(); },
+    useParams: function () { return {}; },
+  };
 });
 vi.mock('next/link', function () {
-  return { default: function Link(props) { return React.createElement('a', { href: props.href }, props.children); } };
+  return { default: LinkMock, Link: LinkMock };
 });
 vi.mock('@/lib/apis', function () {
   return {

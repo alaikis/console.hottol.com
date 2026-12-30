@@ -173,7 +173,7 @@ export function PortalHeader() { useI18nTick();
                       setUserGroupOpen(function (cur) {
                         return Object.assign({}, cur, { [group.key]: false });
                       });
-                      if (typeof key === "string" && key.indexOf("/") === 0) window.location.href = key;
+                      if (typeof key === "string" && key.indexOf("/") === 0) router.push(key);
                     }}
                   >
                     {group.children.map(function (item) {
@@ -290,9 +290,9 @@ export function PortalHeader() { useI18nTick();
             <Dropdown.Popover>
               <Dropdown.Menu
                 onAction={function (key) {
-                  if (key === "profile") {
-                    window.location.href = "/corp/info";
-                    setUserMenuOpen(false);
+                    if (key === "profile") {
+                      router.push("/corp/info");
+                      setUserMenuOpen(false);
                   } else if (key === "logout") {
                     logout();
                   }

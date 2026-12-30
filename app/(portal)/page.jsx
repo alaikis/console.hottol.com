@@ -34,6 +34,7 @@ import {
 import { useAuth, useTenant } from '@/lib/auth';
 import apis from '@/lib/apis';
 import HttpPost from '@/lib/request';
+import Link from 'next/link';
 import { PORTAL_NAV } from '@/lib/portalNav';
 import { usePortalMenu } from '@/lib/usePortalMenu';
 
@@ -367,13 +368,13 @@ export default function HomePage() { useI18nTick();
                       {group.children.map(function (child) {
                         var href = child.redirect_url || child.router;
                         return (
-                          <a key={child.id} href={href} className="home-service-card">
+                          <Link key={child.id} href={href} className="home-service-card">
                             <span className="home-service-icon">
                               <ServiceIcon name={child.name} href={href} />
                             </span>
                             <span className="home-service-name">{i18nText(child.name)}</span>
                             <ChevronRight size={13} strokeWidth={1.75} className="home-service-arrow" />
-                          </a>
+                          </Link>
                         );
                       })}
                     </div>
@@ -412,9 +413,9 @@ export default function HomePage() { useI18nTick();
                 ) : (
                   <div className="home-balance-row">
                     <span className="home-balance-value">¥{Number(balanceInfo.balance || 0).toFixed(2)}</span>
-                    <a href="/user/finance/recharge" className="home-link-inline">
+                    <Link href="/user/finance/recharge" className="home-link-inline">
                       {i18nText('去充值')} <ChevronRight size={12} strokeWidth={1.75} />
-                    </a>
+                    </Link>
                   </div>
                 )}
               </div>
@@ -494,14 +495,14 @@ export default function HomePage() { useI18nTick();
                 {quickLinks.map(function (q) {
                   var Icon = q.icon;
                   return (
-                    <a key={q.key} href={q.href} className="home-quick-item">
+                    <Link key={q.key} href={q.href} className="home-quick-item">
                       <span className="home-quick-icon"><Icon size={15} strokeWidth={1.75} /></span>
                       <span style={{ minWidth: 0, flex: 1 }}>
                         <span className="home-quick-label">{q.label}</span>
                         <span className="home-quick-desc">{q.desc}</span>
                       </span>
                       <ChevronRight size={13} strokeWidth={1.75} className="home-service-arrow" />
-                    </a>
+                    </Link>
                   );
                 })}
               </div>
@@ -518,9 +519,9 @@ export default function HomePage() { useI18nTick();
               <h2 className="home-panel-title">{i18nText('近期订单')}</h2>
               <div className="home-panel-sub">{i18nText('最近提交的订单与交付状态')}</div>
             </div>
-            <a href="/user/finance/invoice" className="home-link-inline">
+            <Link href="/user/finance/invoice" className="home-link-inline">
               {i18nText('查看全部')} <ChevronRight size={12} strokeWidth={1.75} />
-            </a>
+            </Link>
           </div>
 
           {recentQuery.isLoading ? (
@@ -567,9 +568,9 @@ export default function HomePage() { useI18nTick();
               <h2 className="home-panel-title">{i18nText('最近交易')}</h2>
               <div className="home-panel-sub">{i18nText('资金流水与结算状态')}</div>
             </div>
-            <a href="/user/finance/bills" className="home-link-inline">
+            <Link href="/user/finance/bills" className="home-link-inline">
               {i18nText('查看全部')} <ChevronRight size={12} strokeWidth={1.75} />
-            </a>
+            </Link>
           </div>
 
           {financeQuery.isLoading ? (

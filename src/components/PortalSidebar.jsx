@@ -8,6 +8,7 @@ import { t, useT as useI18nTick } from '@/lib/i18n/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { usePathname } from 'next/navigation';
+import Link from 'next/link';
 import {
   LayoutDashboard,
   Shield,
@@ -100,14 +101,14 @@ function FlyoutNavNode({ node, pathname, onNavigate }) { useI18nTick();
     var active = isHrefActive(pathname, node.href);
     return (
       <li className="portal-flyout-node">
-        <a
+        <Link
           href={node.href}
           aria-current={active ? 'page' : undefined}
           className={active ? 'portal-flyout-link is-active' : 'portal-flyout-link'}
           onClick={onNavigate}
         >
           {t(node.label)}
-        </a>
+        </Link>
       </li>
     );
   }
@@ -121,14 +122,14 @@ function FlyoutNavNode({ node, pathname, onNavigate }) { useI18nTick();
     >
       {node.href ? (
         <div className="portal-nav-row">
-          <a
+          <Link
             href={node.href}
             aria-current={isHrefActive(pathname, node.href) ? 'page' : undefined}
             className={isHrefActive(pathname, node.href) ? 'portal-flyout-link is-active' : 'portal-flyout-link'}
             onClick={onNavigate}
           >
             {t(node.label)}
-          </a>
+          </Link>
           <button
             type="button"
             className="portal-nav-caret-btn"
@@ -195,14 +196,14 @@ function PortalNavNode({ node, pathname, depth, onNavigate }) { useI18nTick();
     if (!node.href) return null;
     return (
       <li className="portal-nav-node">
-        <a
+        <Link
           href={node.href}
           aria-current={active ? 'page' : undefined}
           className={active ? 'portal-nav-link is-active' : 'portal-nav-link'}
           onClick={onNavigate}
         >
           {t(node.label)}
-        </a>
+        </Link>
       </li>
     );
   }
