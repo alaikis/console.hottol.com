@@ -200,11 +200,10 @@ export default function SSOPage() { useI18nTick();
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, background: 'var(--bg-secondary, #fafafa)' }}>
       <Card style={{ minWidth: 360, maxWidth: 420 }}>
-        {/* 品牌区（对齐 extract sso-brand） */}
-        <div style={{ textAlign: 'center', padding: 'var(--space-lg, 24px) var(--space-lg, 24px) 0' }}>
+        {/* 品牌区（对齐 extract sso-brand）——专有名词，排除出 Laker DOM 桥接翻译扫描 */}
+        <div style={{ textAlign: 'center', padding: 'var(--space-lg, 24px) var(--space-lg, 24px) 0' }} translate="no" data-no-translate>
           <div style={{ width: 48, height: 48, borderRadius: 10, background: 'var(--primary, #1a1a1a)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 700, margin: '0 auto var(--space-sm, 8px)' }}>H</div>
           <h1 style={{ margin: 0, fontSize: 'var(--font-size-xl, 20px)', color: 'var(--text-primary, #171717)' }}>HOTTOL</h1>
-          <p style={{ margin: '4px 0 0', fontSize: 'var(--font-size-sm, 12px)', color: 'var(--text-tertiary, #737373)' }}>{i18nText("河图洛书 · 云平台管理控制台")}</p>
         </div>
 
         <div style={{ padding: 'var(--space-lg, 24px)' }}>

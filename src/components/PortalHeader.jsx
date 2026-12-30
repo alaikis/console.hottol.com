@@ -135,8 +135,8 @@ export function PortalHeader() { useI18nTick();
 
   return (
     <header className="portal-header">
-      {/* 品牌区 */}
-      <a href="/" className="portal-brand">
+      {/* 品牌区（专有名词，排除出 Laker DOM 桥接翻译扫描） */}
+      <a href="/" className="portal-brand" translate="no" data-no-translate>
         <span className="portal-brand-mark">H</span>
         <span className="portal-brand-name">HOTTOL</span>
         <span className="portal-brand-sub">IAM Portal</span>

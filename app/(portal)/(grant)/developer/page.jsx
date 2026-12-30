@@ -201,7 +201,7 @@ export default function DeveloperPlatformPage() { useI18nTick();
         <div className="dev-hero-main">
           <div className="dev-hero-eyebrow">
             <Code2 size={14} strokeWidth={1.75} />
-            <span>HOTTOL OPEN PLATFORM</span>
+            <span translate="no" data-no-translate>HOTTOL OPEN PLATFORM</span>
           </div>
           <h1 className="dev-hero-title">{i18nText('开放平台 · 开发者中心')}</h1>
           <p className="dev-hero-desc">
