@@ -205,6 +205,7 @@ export default function SSOPage() { useI18nTick();
           <div style={{ width: 48, height: 48, borderRadius: 10, background: 'var(--primary, #1a1a1a)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 700, margin: '0 auto var(--space-sm, 8px)' }}>H</div>
           <h1 style={{ margin: 0, fontSize: 'var(--font-size-xl, 20px)', color: 'var(--text-primary, #171717)' }}>HOTTOL</h1>
         </div>
+        <p style={{ margin: '0 0 4px', textAlign: 'center', fontSize: 'var(--font-size-sm, 12px)', color: 'var(--text-tertiary, #737373)' }}>{i18nText("河图洛书 · 云平台管理控制台")}</p>
 
         <div style={{ padding: 'var(--space-lg, 24px)' }}>
           {/* 加载中（兑换/验证） */}
