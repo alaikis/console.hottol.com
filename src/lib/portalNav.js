@@ -9,8 +9,8 @@ export var PORTAL_NAV = [
     children: [{ key: 'home', label: '工作台', href: '/' }],
   },
   {
-    key: 'devops',
-    label: '云服务',
+    key: 'comm',
+    label: '通信中心',
     children: [
       { key: 'sms-home', label: '短信服务概览', href: '/devops/sms/home' },
       { key: 'sms-sign', label: '短信签名', href: '/devops/sms/sign' },
@@ -21,26 +21,14 @@ export var PORTAL_NAV = [
       { key: 'ses-domain', label: '邮件域名', href: '/devops/ses/domain' },
       { key: 'ses-account', label: '邮件账户', href: '/devops/ses/account' },
       { key: 'ses-records', label: '邮件记录', href: '/devops/ses/records' },
-      { key: 'storage-endpoint', label: '存储节点', href: '/devops/storage/endpoint' },
-      { key: 'storage-buckets', label: '存储桶', href: '/devops/storage/buckets' },
+      { key: 'push-channel', label: '推送通道', href: '/comm/msg-push/channel' },
+      { key: 'push-consumer', label: '授权受众', href: '/comm/msg-push/consumer' },
+      { key: 'push-record', label: '推送记录', href: '/comm/msg-push/record' },
     ],
   },
   {
-    key: 'calc',
-    label: '计算与报表',
-    children: [
-      { key: 'scheduler-home', label: '计划任务', href: '/calc/scheduler/home' },
-      { key: 'scheduler-registry', label: '执行客户端', href: '/calc/scheduler/registry' },
-      { key: 'scheduler-group', label: '执行组', href: '/calc/scheduler/execute_group' },
-      { key: 'backup-database', label: '数据库备份', href: '/calc/backup/database' },
-      { key: 'report-template', label: '模板设计', href: '/report/template/list' },
-      { key: 'report-record', label: '数据生成', href: '/report/record/list' },
-      { key: 'files-task', label: '文档生成任务', href: '/files/generate/task' },
-    ],
-  },
-  {
-    key: 'grant',
-    label: '授权与应用',
+    key: 'auth-center',
+    label: '授权中心',
     children: [
       { key: 'developer-open', label: '开放平台', href: '/developer' },
       { key: 'grant-list', label: '授权集中管理', href: '/grant/list' },
@@ -48,6 +36,36 @@ export var PORTAL_NAV = [
       { key: 'app-list', label: '应用管理', href: '/applications/list' },
       { key: 'app-clients', label: '客户端管理', href: '/applications/clients' },
       { key: 'app-authorizes', label: '开发者管理', href: '/applications/authorizes' },
+      { key: 'eiam-product', label: '企业 IAM 产品', href: '/user/eiam/product' },
+      { key: 'eiam-group', label: '企业 IAM 组', href: '/user/eiam/group' },
+      { key: 'eiam-endpoint', label: '企业 IAM 端点', href: '/user/eiam/endpoint' },
+    ],
+  },
+  {
+    key: 'file-gen',
+    label: '文件生成中心',
+    children: [
+      { key: 'files-task', label: '文档生成任务', href: '/files/generate/task' },
+      { key: 'report-template', label: '模板设计', href: '/report/template/list' },
+      { key: 'report-record', label: '数据生成', href: '/report/record/list' },
+    ],
+  },
+  {
+    key: 'scheduler-center',
+    label: '计划任务中心',
+    children: [
+      { key: 'scheduler-home', label: '计划任务', href: '/calc/scheduler/home' },
+      { key: 'scheduler-registry', label: '执行客户端', href: '/calc/scheduler/registry' },
+      { key: 'scheduler-group', label: '执行组', href: '/calc/scheduler/execute_group' },
+      { key: 'backup-database', label: '数据库备份', href: '/calc/backup/database' },
+    ],
+  },
+  {
+    key: 'cloud',
+    label: '云服务',
+    children: [
+      { key: 'storage-endpoint', label: '存储节点', href: '/devops/storage/endpoint' },
+      { key: 'storage-buckets', label: '存储桶', href: '/devops/storage/buckets' },
     ],
   },
   {
@@ -57,9 +75,6 @@ export var PORTAL_NAV = [
       { key: 'inp-domain', label: '穿透域名', href: '/network/inp/domain' },
       { key: 'inp-port', label: '端口转发', href: '/network/inp/port' },
       { key: 'inp-client', label: '网络终端', href: '/network/inp/client' },
-      { key: 'push-channel', label: '推送通道', href: '/comm/msg-push/channel' },
-      { key: 'push-consumer', label: '授权受众', href: '/comm/msg-push/consumer' },
-      { key: 'push-record', label: '推送记录', href: '/comm/msg-push/record' },
     ],
   },
   {
@@ -80,6 +95,10 @@ export var PORTAL_NAV = [
       { key: 'rbac', label: 'RBAC 权限', href: '/manage/rbac' },
       { key: 'system-config', label: '系统配置', href: '/manage/system/config' },
       { key: 'system-audit', label: '审计日志', href: '/manage/system/audit' },
+      { key: 'msg-template', label: '消息模板', href: '/manage/message/template' },
+      { key: 'msg-channel', label: '通道管理', href: '/manage/message/channel' },
+      { key: 'msg-webhook', label: 'Webhook 订阅', href: '/manage/message/webhook' },
+      { key: 'msg-record', label: '发送记录', href: '/manage/message/record' },
     ],
   },
 ];
@@ -105,28 +124,48 @@ function registerHeaderUserGroups() {
 // 动态路由（订单充值详情）前缀
 var KNOWN_DYNAMIC_PREFIXES = ['/user/finance/recharge'];
 
-// v1 后端 group 为模块 code；映射为界面分组名
+// v1 后端 group 为模块 code；映射为界面分组名（保留旧值向后兼容）
 var MODULE_GROUP_LABELS = {
-  iam: '授权与身份',
-  auth: '授权与身份',
-  message: '消息服务',
-  messaging: '消息服务',
-  comm: '消息服务',
-  file: '文件与存储',
-  storage: '文件与存储',
-  report: '报表与统计',
-  scheduler: '计算与调度',
+  // 四大功能域中心（consolidate-four-domains）
+  comm: '通信中心',
+  message: '通信中心',
+  messaging: '通信中心',
+  sms: '通信中心',
+  ses: '通信中心',
+  push: '通信中心',
+  'msg-push': '通信中心',
+  auth: '授权中心',
+  iam: '授权中心',
+  grant: '授权中心',
+  application: '授权中心',
+  developer: '授权中心',
+  eiam: '授权中心',
+  file: '文件生成中心',
+  files: '文件生成中心',
+  report: '文件生成中心',
+  generate: '文件生成中心',
+  scheduler: '计划任务中心',
+  calc: '计划任务中心',
+  backup: '计划任务中心',
+  plan: '计划任务中心',
+  // 边缘组（v1 模块 code 兜底，避免新菜单落问号）
+  storage: '云服务',
+  filecloud: '云服务',
+  inp: '网络与消息',
+  network: '网络与消息',
   workflow: '工作流与运维',
-  inp: '网络与INP',
-  network: '网络与INP',
   ai: 'AI 与翻译',
   translate: '翻译服务',
   others: '其他服务',
   other: '其他服务',
 };
 
-// 分组展示顺序
+// 分组展示顺序（四大功能域中心置顶，边缘组与平台管理殿后）
 export var GROUP_ORDER = [
+  '通信中心',
+  '授权中心',
+  '文件生成中心',
+  '计划任务中心',
   'IAM中心',
   '消息中心',
   '文件中心',
@@ -151,14 +190,14 @@ export var GROUP_ORDER = [
 
 // 无 group 字段时的名称关键词兜底（对齐旧版 SERVICE_GROUP_DEFS）
 var GROUP_KEYWORD_RULES = [
-  { label: '授权与身份', keywords: ['授权', '用户', '开发者', 'eiam', 'IAM'] },
-  { label: '消息服务', keywords: ['通讯服务', '短信', '邮件', '推送', '模板', '发送记录'] },
-  { label: '文件与存储', keywords: ['存储', '文件', '云盘', '文档'] },
-  { label: '报表与统计', keywords: ['报表', '统计', '报告'] },
+  { label: '通信中心', keywords: ['短信', '邮件', '通讯服务', '推送通道', '授权受众', '推送记录'] },
+  { label: '授权中心', keywords: ['授权', '应用管理', '客户端管理', '开发者管理', '开放平台', 'eiam', 'IAM'] },
+  { label: '文件生成中心', keywords: ['文档生成', '模板设计', '数据生成'] },
+  { label: '计划任务中心', keywords: ['计划任务', '执行客户端', '执行组', '数据库备份'] },
+  { label: '云服务', keywords: ['存储节点', '存储桶', '存储'] },
+  { label: '网络与消息', keywords: ['穿透域名', '端口转发', '网络终端', '内网穿透', 'INP'] },
   { label: '翻译服务', keywords: ['翻译', '语料', '人工智能'] },
-  { label: '计算与调度', keywords: ['计算', '调度', '计划任务', '备份'] },
   { label: '工作流与运维', keywords: ['商业服务', '工作流', '流程', '运维', '同步'] },
-  { label: '网络与INP', keywords: ['网络', '内网穿透', '穿透', 'INP'] },
 ];
 
 export function normalizePortalHref(href) {
@@ -368,6 +407,14 @@ export var HEADER_USER_GROUPS = [
 ];
 // 注册 HEADER_USER_GROUPS 的 5 个用户中心 href 进白名单（用户中心移至右上角后仍需可搜索/可达）
 registerHeaderUserGroups();
+// eiam 3 页（product/group/endpoint）由侧栏授权中心 + Header「团队→授权管理」双入口可达，
+// group/endpoint 两个 href 不在 HEADER_USER_GROUPS（Header 只露出 product 入口），
+// 需单独补注册进 KNOWN_HREFS，否则侧栏授权中心的 eiam group/endpoint 项会被白名单过滤
+var KNOWN_EIAM_HREFS = ['/user/eiam/group', '/user/eiam/endpoint'];
+KNOWN_EIAM_HREFS.forEach(function (href) {
+  KNOWN_HREFS[href] = true;
+  HREF_GROUP_LABELS[href] = '授权中心';
+});
 
 // 管理区菜单（旧版 ADMIN_GROUP_DEFS）：静态定义。门户已移除「管理区」Dropdown 入口，
 // 超管改为纯 /manage URL 直访；本导出保留供 /manage 落地页与未来管理壳引用
@@ -414,6 +461,16 @@ export var ADMIN_NAV_GROUPS = [
     children: [
       { key: 'system-config', label: '系统配置', href: '/manage/system/config' },
       { key: 'system-audit', label: '审计日志', href: '/manage/system/audit' },
+    ],
+  },
+  {
+    key: 'message',
+    label: '消息中心',
+    children: [
+      { key: 'msg-template', label: '消息模板', href: '/manage/message/template' },
+      { key: 'msg-channel', label: '通道管理', href: '/manage/message/channel' },
+      { key: 'msg-webhook', label: 'Webhook 订阅', href: '/manage/message/webhook' },
+      { key: 'msg-record', label: '发送记录', href: '/manage/message/record' },
     ],
   },
 ];

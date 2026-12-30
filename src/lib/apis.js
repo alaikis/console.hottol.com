@@ -178,12 +178,14 @@ export const createChannel = (params) => AdminPost("/admin/channel/create", para
 export const updateChannel = (params) => AdminPost("/admin/channel/update", params);
 export const deleteChannel = (params) => AdminPost("/admin/channel/delete", params);
 export const testChannel = (params) => AdminPost("/admin/channel/test", params);
+export const setChannelStatus = (params) => AdminPost("/admin/channel/status", params);
 // Webhook
 export const getWebhookList = (params) => AdminPost("/admin/webhook/list", params);
 export const subscribeWebhook = (params) => AdminPost("/admin/webhook/subscribe", params);
 export const updateWebhook = (params) => AdminPost("/admin/webhook/update", params);
 export const deleteWebhook = (params) => AdminPost("/admin/webhook/delete", params);
 export const testWebhook = (params) => AdminPost("/admin/webhook/test", params);
+export const setWebhookStatus = (params) => AdminPost("/admin/webhook/status", params);
 // Message Stats
 export const getMessageRecordList = (params) => AdminPost("/admin/message/record/list", params);
 // Package

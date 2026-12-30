@@ -30,7 +30,7 @@ describe('portalNav（后端菜单树 + 白名单 + 超管管理区）', () => {
     expect(groups[0].children[0].href).toBe('/');
     var labels = groups.map(function (g) { return g.label; });
     expect(labels).toContain('消息中心');
-    expect(labels).toContain('授权与身份');
+    expect(labels).toContain('授权中心');
     expect(labels).not.toContain('其他服务');
 
     var cloud = groups.filter(function (g) { return g.label === '消息中心'; })[0];
@@ -46,9 +46,9 @@ describe('portalNav（后端菜单树 + 白名单 + 超管管理区）', () => {
     expect(sms.children[0].label).toBe('短信签名');
     expect(sms.children[0].href).toBe('/devops/sms/sign');
 
-    var iam = groups.filter(function (g) { return g.label === '授权与身份'; })[0];
-    expect(iam.children).toHaveLength(1);
-    expect(iam.children[0].href).toBe('/user/manage');
+    var auth = groups.filter(function (g) { return g.label === '授权中心'; })[0];
+    expect(auth.children).toHaveLength(1);
+    expect(auth.children[0].href).toBe('/user/manage');
   });
 
   it('后台无可用菜单时回退静态 PORTAL_NAV', () => {
@@ -64,6 +64,7 @@ describe('portalNav（后端菜单树 + 白名单 + 超管管理区）', () => {
       '费用中心',
       '开放平台',
       '系统设置',
+      '消息中心',
     ]);
     ADMIN_NAV_GROUPS.forEach(function (g) {
       expect(g.children.length).toBeGreaterThan(0);

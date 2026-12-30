@@ -11,6 +11,7 @@ import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard,
   Shield,
+  Key,
   MessageSquare,
   HardDrive,
   BarChart3,
@@ -23,6 +24,7 @@ import {
   Package,
   CreditCard,
   Code2,
+  FileText,
 } from 'lucide-react';
 import { PORTAL_NAV } from '@/lib/portalNav';
 import { usePortalMenu } from '@/lib/usePortalMenu';
@@ -50,18 +52,21 @@ function resolveGroupIcon(group) {
   var key = String((group && group.key) || '');
   var text = label + ' ' + key;
   if (/概览|工作台|overview/.test(text)) return LayoutDashboard;
-  if (/IAM|授权|身份|用户中心|用户/.test(text)) return Shield;
-  if (/消息|通讯|云服务|message|messaging/.test(text)) return MessageSquare;
+  if (/IAM|身份|用户中心|用户/.test(text)) return Shield;
+  if (/授权中心|开放平台|开发者|grant|application/.test(text)) return Key;
+  if (/通信中心|消息|通讯|短信|邮件|sms|message|messaging/.test(text)) return MessageSquare;
+  if (/文件生成中心|文档生成|报告|模板设计|数据生成/.test(text)) return FileText;
   if (/文件|存储|file|storage/.test(text)) return HardDrive;
   if (/报表|统计|report/.test(text)) return BarChart3;
-  if (/计算|调度|运营|scheduler/.test(text)) return Clock;
+  if (/计划任务中心|调度|运营|scheduler/.test(text)) return Clock;
+  if (/计算|calc/.test(text)) return Clock;
   if (/工作流|流程|运维|workflow/.test(text)) return Workflow;
   if (/网络|INP|inp|network/.test(text)) return Network;
   if (/AI|翻译|语料|智能|ai|translate/.test(text)) return Languages;
   if (/平台管理|管理|设置|system/.test(text)) return Settings;
   if (/套餐|package/.test(text)) return Package;
   if (/费用|计费|账单|finance|billing/.test(text)) return CreditCard;
-  if (/开放|授权与应用|code|open/.test(text)) return Code2;
+  if (/开放|code|open/.test(text)) return Code2;
   return Boxes;
 }
 
