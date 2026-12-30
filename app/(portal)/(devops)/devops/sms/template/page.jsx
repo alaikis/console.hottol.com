@@ -9,6 +9,7 @@ import { useQuery, useMutation, useQueryClient } from '@/lib/query';
 import { Button, Radio, Spinner, Alert, ListBox } from '@heroui/react';
 import { ModalRoot, ModalBody, ModalHeader, ModalContainer } from '@/components/Modal';
 import { Input, TextArea, RadioGroup, SelectRoot, SelectTrigger, SelectValue, SelectPopover } from '@/components/FormControls';
+import SearchForm from '@/components/SearchForm';
 import { DataGrid } from '@/components/DataGrid';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@/components/ConfirmDialog';
@@ -176,7 +177,7 @@ export default function SmsTemplatePage() { useI18nTick();
       />
 
       {/* 搜索栏 */}
-      <div style={{ display: 'flex', gap: 12, marginTop: 16, flexWrap: 'wrap' }}>
+      <SearchForm>
         <Input
           placeholder={i18nText("模板名称")}
           style={{ width: 200 }}
@@ -197,7 +198,7 @@ export default function SmsTemplatePage() { useI18nTick();
           </ListBox></SelectPopover>
         </SelectRoot>
         <Button size="sm" variant="flat" onPress={function () { setPage(1); }}>{i18nText("搜索")}</Button>
-      </div>
+      </SearchForm>
 
       {listQuery.isLoading && <div style={{ textAlign: 'center', padding: 40 }}><Spinner size="lg" /></div>}
       {listQuery.isError && <Alert color="danger" variant="soft">{(listQuery.error && listQuery.error.message) || i18nText('加载失败')}</Alert>}
